@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "registry:build": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON scripts/build-registry.ts",
+    "registry:build": "node scripts/run-registry-build.mjs",
     "build": "rm -rf .next out && npm run registry:build && next build",
     "start": "next start",
     "lint": "next lint"
