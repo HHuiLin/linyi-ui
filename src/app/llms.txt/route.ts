@@ -44,7 +44,7 @@ export function GET() {
     "- 仓库协作真源：参与源码迭代前须先阅读仓库根目录的 `DESIGN_PRINCIPLES.md`（文案与写作、视觉、动效、性能、无障碍、工程契约、测试与回填协议）与 `ROADMAP.md`（分阶段执行手册）；跨项目可复制的通用版为 `docs/通用规范.md`。",
     "- 文案：自然、平实的中文，不用身体感动词、促销用语、网感词与模板句；词表在 `scripts/writing-rules.mjs`，`npm run writing:check` 在构建前自动检查。",
     "- 画布底色：东方素宣 #EFECE4 / 端砚黑漆 #12110F，1px 发丝描边，20/12px 同心圆角。",
-    "- 按钮材质与触感：默认按钮（`Button` / `.ui-btn`）保持 1px 细描边平面触感与克制按压微收缩（`scale(0.975)`）；薄液态玻璃（`LiquidGlassButton` / `.lg-btn`）与 1px 边框流光（`.btn-beam`）仅用于每页 1–2 处核心主操作按钮；旗舰折射透镜采用 WebGL 1 Snell 着色器。",
+    "- 按钮材质与触感：默认按钮（`Button` / `.ui-btn`）保持 1px 细描边平面触感与克制按压微收缩（`scale(0.975)`）；薄液态玻璃（`LiquidGlassButton` / `.lg-btn`）与 1px 边框流光（`.btn-beam`）仅用于每页 1–2 处核心主操作按钮；曲面折射透镜采用 WebGL 1 Snell 着色器。",
     "- 强调色：朱砂印泥 #C23B26（暗色 #DA523B），辅以松石黛绿 #2C6B5E，仅用于主操作与关键状态。",
     "- 交互底座：基于 @base-ui/react 无样式原语（MIT 开源）+ cva + cn()，零全局站点耦合。",
     "- 动效与性能红线：采用低质量弹簧（mass 0.3–0.6）与 `[0.16, 1, 0.3, 1]` 缓动曲线；连续手势用 `useMotionValue` + `useSpring` 直驱 `transform`/`clipPath`，禁止 `width` 布局重排与全屏 `mix-blend-mode` 叠层；多活组件展示区必须配合 `useInView` 懒挂载与 `contain: paint`。",

@@ -4,8 +4,8 @@
 
 ## 特性概览
 
-- **双主题视觉体系**：东方素宣浅色（`#EFECE4` / `#F9F7F1`）与端砚黑漆深色（`#12110F` / `#1A1815`），单一强调色朱砂印泥（`#C23B26` / `#DA523B`）配松石黛绿（`#2C6B5E`）。
-- **5 大组件目录（128 个独立源码组件，以 `public/r/registry.json` 实时清单为准）**：基础原语（UI）、光学与动效（Motion）、东方雅集（Oriental）、AI 代理（Agents）与业务整页区块（Blocks）。
+- **四套主题预设与三档密度**：覆盖东方素宣浅色（`#EFECE4` / `#F9F7F1`）、端砚黑漆深色（`#12110F` / `#1A1815`）与中性浅深四套预设，配合紧凑/标准/宽松三档信息密度、8 色低饱和图表调色盘与朱砂印泥（`#C23B26` / `#DA523B`）单一强调色。
+- **5 大组件目录与专题聚合（128 个独立源码组件，以 `public/r/registry.json` 实时清单为准）**：基础原语（UI）、动效组件（Motion）、东方雅集（Oriental）、AI 代理（Agents）与业务区块（Blocks），另提供 `/components` 全量目录、`/charts` 图表聚合页与 `/sounds` 交互音效聚合页。
 - **设计规范与演进路线**：文案与写作、视觉、动效、性能、无障碍、工程契约、测试与回填协议见 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md)，可复制到其他项目的通用版见 [docs/通用规范.md](./docs/通用规范.md)，分阶段迭代计划与执行状态见 [ROADMAP.md](./ROADMAP.md)。
 - **4 套完整交互模板**：AI 产品官网、AI 代理工作台、SaaS 数据控制台与东方器物品牌官网。
 - **Registry 源码交付**：内置 `scripts/build-registry.ts`，自动构建 `public/r/registry.json`、`public/r/linyi-theme.json` 及单组件 JSON 清单，同时提供 `/llms.txt` 结构化索引。

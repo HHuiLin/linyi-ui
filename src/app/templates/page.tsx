@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
@@ -23,7 +22,6 @@ export default function TemplatesPage() {
 
           <Link href="/pricing" className="lg-btn lg-accent btn-beam px-5 h-control-md text-xs">
             <span>查看 Pro 授权方案</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -46,7 +44,6 @@ export default function TemplatesPage() {
                     className="ui-btn ui-btn-solid h-8 px-4 text-xs"
                   >
                     <span>全屏交互预览</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
 

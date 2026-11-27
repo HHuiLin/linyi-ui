@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
 import { EASE_OUT } from "@/lib/motion";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -94,7 +94,6 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
               className="ui-btn ui-btn-solid h-8 px-3.5 text-xs"
             >
               <span>全屏预览</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>

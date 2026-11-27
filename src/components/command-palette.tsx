@@ -181,9 +181,15 @@ export function CommandPalette() {
     setActiveIdx(0);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 16);
+    const canHover =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const timer = canHover
+      ? window.setTimeout(() => inputRef.current?.focus(), 16)
+      : undefined;
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       document.body.style.overflow = prevOverflow;
     };
   }, [cmdOpen]);
@@ -272,7 +278,7 @@ export function CommandPalette() {
                 placeholder={`搜索 ${CATALOG_ITEMS.length} 个组件、摘要、编号（如 E.04、图表、表格）...`}
                 aria-label="搜索组件"
                 aria-controls="cmd-results"
-                className="flex-1 bg-transparent text-sm outline-none focus-visible:outline-none"
+                className="flex-1 bg-transparent text-base sm:text-sm outline-none focus-visible:outline-none"
                 style={{ color: "var(--fg-primary)" }}
               />
               <kbd className="font-mono-num text-[10px] opacity-50">ESC</kbd>

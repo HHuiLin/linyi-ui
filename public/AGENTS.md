@@ -1,6 +1,6 @@
 # AGENTS.md — Linyi UI
 
-This repository and documentation site (`https://linyiui.cn`) exposes a standard shadcn-compatible React 19 + Tailwind CSS v4 + Base UI + Motion component registry designed for autonomous coding agents, including **Claude Code**, **OpenAI Codex**, **Google Gemini CLI / Antigravity**, and **xAI Grok**.
+This repository and documentation site (`https://linyiui.cn`) exposes a standard shadcn-compatible React 19 + Tailwind CSS v4 + Base UI + Motion component registry designed for autonomous coding agents, including **Claude Code**, **OpenAI Codex**, **Google Gemini CLI / Antigravity**, **Cursor**, and **VS Code** (via native MCP or static indexes).
 
 ## Quick Discovery
 
@@ -71,8 +71,8 @@ npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json
 
 - **Source of Truth (In-Repo Contributions)**: Read `DESIGN_PRINCIPLES.md` (copy & writing, visual, motion, performance, accessibility, component contracts, testing, backfill protocol, pitfalls) and `ROADMAP.md` (staged execution plan) before starting any repository iteration. A project-agnostic copy lives in `docs/通用规范.md`.
 - **Copy Check**: All UI copy, docs and comments must pass `npm run writing:check` (word list in `scripts/writing-rules.mjs`, run automatically before `npm run build`).
-- **Canvas**: Eastern Xuan Paper light (`#EFECE4` / `#F9F7F1`) and Inkstone Lacquer dark (`#12110F` / `#1A1815`), with 1px hairline borders and 20px / 12px concentric radii.
-- **Button Material & Tactility**: Default buttons (`Button` / `.ui-btn`) use flat 1px hairline styling with restrained press feedback (`scale(0.975)`). Thin optical Liquid Glass (`LiquidGlassButton` / `.lg-btn`) and 1px border beam (`.btn-beam`) are reserved strictly for 1–2 primary CTA buttons per page; flagship refractive lenses use WebGL 1 Snell refraction shaders.
+- **Canvas & Presets**: Four semantic theme presets — Eastern Xuan Paper light (`#EFECE4` / `#F9F7F1`), Inkstone Lacquer dark (`#12110F` / `#1A1815`), and Neutral light/dark (`data-preset="xuan" | "neutral"`) — plus three information density modes (`data-density="compact" | "default" | "comfortable"`), 1px hairline borders, and 20px / 12px concentric radii.
+- **Button Material & Tactility**: Default buttons (`Button` / `.ui-btn`) use flat 1px hairline styling with restrained press feedback (`scale(0.975)`). Thin optical Liquid Glass (`LiquidGlassButton` / `.lg-btn`) and 1px border beam (`.btn-beam`) are reserved strictly for 1–2 primary CTA buttons per page; curved refractive lenses use WebGL 1 Snell refraction shaders.
 - **Single Accent**: Cinnabar Vermilion (`#C23B26`, dark `#DA523B`) with Pine-Jade (`#2C6B5E`) for positive status.
 - **Interactive Primitives**: Built on headless `@base-ui/react` primitives (MIT) + `cva` + `cn()`, with zero global site coupling.
 - **Motion**: Use low-mass calibrated springs (`mass: 0.3–0.6`) and exponential easing `[0.16, 1, 0.3, 1]` from `@/lib/motion`. Prefer `useMotionValue` + `useSpring` for continuous gestures to avoid React re-renders. Animate GPU properties (`transform`, `opacity`, `clipPath`) instead of `width`/`height` layout thrashing.

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -12,9 +12,8 @@ export default function NotFound() {
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>返回首页</span>
           </Link>
-          <Link href="/components/ui" className="ui-btn ui-btn-default px-5 h-control-md text-xs">
+          <Link href="/components" className="ui-btn ui-btn-default px-5 h-control-md text-xs">
             <span>组件目录</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
           <Link href="/pricing" className="ui-btn ui-btn-default px-5 h-control-md text-xs">
             <span>定价</span>

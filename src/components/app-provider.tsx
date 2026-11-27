@@ -358,7 +358,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={SPRING_SNAPPY}
-              className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-medium pointer-events-none whitespace-nowrap"
+              className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[var(--z-toast)] px-4 py-2 rounded-full text-xs font-medium pointer-events-none whitespace-nowrap"
               style={{
                 background: "var(--bg-inverse)",
                 color: "var(--fg-inverse)",

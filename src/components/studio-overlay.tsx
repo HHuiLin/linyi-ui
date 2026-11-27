@@ -57,7 +57,7 @@ export function StudioOverlay({ open, onClose, section, slug, title, values }: S
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           className="fixed inset-0 z-[var(--z-modal)] flex flex-col items-center justify-center p-4 backdrop-blur-xl"
-          style={{ background: "rgba(12, 12, 11, 0.94)", color: "#F3F1EC" }}
+          style={{ background: "rgba(12, 12, 11, 0.94)", color: "var(--code-surface-fg, #F3F1EC)" }}
         >
           <div className="w-full max-w-3xl flex flex-wrap items-center justify-between gap-3 mb-4 text-xs">
             <span className="font-mono-num">{title}</span>

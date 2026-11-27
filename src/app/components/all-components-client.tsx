@@ -135,7 +135,7 @@ export function AllComponentsClient() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="按名称、用途或编号筛选..."
               aria-label="筛选组件"
-              className="flex-1 min-w-0 bg-transparent text-xs outline-none focus-visible:outline-none"
+              className="flex-1 min-w-0 bg-transparent text-base sm:text-xs outline-none focus-visible:outline-none"
               style={{ color: "var(--fg-primary)" }}
             />
             {query && (

@@ -139,7 +139,7 @@ export function SiteHeader() {
     {
       href: "/components/motion",
       label: SECTION_META.motion.label,
-      desc: "光学折射透镜、书架与微交互控件",
+      desc: "光学折射透镜、书架与动效控件",
       count: getItemsBySection("motion").length,
       icon: Sparkles,
     },
@@ -235,7 +235,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-40 h-14 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+      className={`sticky top-0 z-[var(--z-header)] h-14 transition-[background-color,border-color,backdrop-filter] duration-300 ${
         showGlass ? "site-header-glass" : "bg-transparent"
       }`}
       style={{
@@ -325,7 +325,7 @@ export function SiteHeader() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={EASE_OUT}
-                    className="absolute left-0 top-full mt-2 w-[328px] p-1.5 rounded-[16px] z-50 space-y-1"
+                    className="absolute left-0 top-full mt-2 w-[328px] p-1.5 rounded-[16px] z-[var(--z-popover)] space-y-1"
                     style={{
                       background: "var(--bg-surface)",
                       border: "1px solid var(--line-strong)",
@@ -525,7 +525,7 @@ export function SiteHeader() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.98 }}
                   transition={EASE_OUT}
-                  className="absolute right-0 top-full mt-2 w-[264px] p-3.5 rounded-[16px] z-50 space-y-3.5"
+                  className="absolute right-0 top-full mt-2 w-[264px] p-3.5 rounded-[16px] z-[var(--z-popover)] space-y-3.5"
                   style={{
                     background: "var(--bg-surface)",
                     border: "1px solid var(--line-strong)",

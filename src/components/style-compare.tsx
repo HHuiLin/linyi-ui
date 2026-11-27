@@ -92,7 +92,7 @@ export function StyleCompare() {
                 className="font-mono-num text-[11px]"
                 style={{ color: noGradient ? "var(--fg-muted)" : "rgba(255,255,255,0.75)" }}
               >
-                LIFETIME
+                全量版
               </span>
             </div>
 

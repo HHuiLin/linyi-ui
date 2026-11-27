@@ -290,7 +290,7 @@ export function ComponentDetailClient({
             <div className="flex-1 flex items-center justify-center px-4 pb-6">
               <div
                 style={{ maxWidth: activeViewport.maxWidth }}
-                className={`w-full transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`w-full transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   viewport !== "desktop"
                     ? "rounded-[14px] border border-[var(--line-strong)] bg-[var(--bg-canvas)]/80 shadow-[var(--elevation-panel)] overflow-hidden"
                     : ""
@@ -447,7 +447,13 @@ export function ComponentDetailClient({
           transition={EASE_OUT}
         >
           {tab === "code" && (
-            <div className="relative rounded-[12px] overflow-hidden" style={{ background: "#141412", color: "#E6E4DC" }}>
+            <div
+              className="relative rounded-[12px] overflow-hidden"
+              style={{
+                background: "var(--code-surface-bg, #141412)",
+                color: "var(--code-surface-fg, #E6E4DC)",
+              }}
+            >
               {registrySource && !isCodeLocked && (
                 <div
                   className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num"
@@ -456,7 +462,10 @@ export function ComponentDetailClient({
                     background: "rgba(255,255,255,0.025)",
                   }}
                 >
-                  <span className="flex items-center gap-2 text-[#C8C5BC]">
+                  <span
+                    className="flex items-center gap-2 opacity-80"
+                    style={{ color: "var(--code-surface-fg, #E6E4DC)" }}
+                  >
                     <FileCode2 className="w-3.5 h-3.5 opacity-70" />
                     <span>
                       {codeView === "component"
@@ -471,7 +480,7 @@ export function ComponentDetailClient({
                         className="px-2 py-0.5 rounded-[5px] text-[10px]"
                         style={{
                           background: "rgba(255,255,255,0.07)",
-                          color: "#D8D5CC",
+                          color: "var(--code-surface-fg, #E6E4DC)",
                         }}
                       >
                         {dep}
@@ -513,11 +522,11 @@ export function ComponentDetailClient({
                         onKeyDown={(e) => e.key === "Enter" && handleUnlock()}
                         placeholder="输入激活码"
                         aria-label="Pro 激活码"
-                        className="text-xs font-mono-num px-3.5 min-h-[34px] rounded-full outline-none w-44"
+                        className="text-base sm:text-xs font-mono-num px-3.5 min-h-[34px] rounded-full outline-none w-44"
                         style={{
                           background: "rgba(255,255,255,0.08)",
                           border: "1px solid rgba(255,255,255,0.16)",
-                          color: "#F3F1EC",
+                          color: "var(--code-surface-fg, #E6E4DC)",
                         }}
                       />
                       <button type="button" onClick={handleUnlock} className="lg-btn lg-accent btn-beam px-4 min-h-[34px] text-xs">

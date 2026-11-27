@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { KeyRound, CheckCircle2, ArrowUpRight, RotateCcw, Terminal } from "lucide-react";
+import { KeyRound, CheckCircle2, RotateCcw, Terminal } from "lucide-react";
 import { useApp, type ProLicenseTier } from "@/components/app-provider";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -66,7 +66,6 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
                 className="ui-btn ui-btn-solid px-4 h-control-md text-xs"
               >
                 <span>查看 Pro 源码</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
               <button
                 type="button"
@@ -85,7 +84,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
                 onChange={(e) => setKeyInput(e.target.value)}
                 placeholder="输入授权激活码"
                 aria-label="Pro 激活码"
-                className="flex-1 md:w-56 text-xs font-mono-num px-3.5 h-control-md rounded-pill outline-none border border-line-strong bg-well text-fg focus:border-accent"
+                className="flex-1 md:w-56 text-base sm:text-xs font-mono-num px-3.5 h-control-md rounded-pill outline-none border border-line-strong bg-well text-fg focus:border-accent"
               />
               <button type="submit" className="ui-btn ui-btn-accent px-5 h-control-md text-xs flex-shrink-0">
                 <span>激活</span>

@@ -202,8 +202,8 @@ export function ValuePropsSplit() {
               data-theme="obsidian"
               className="rounded-well overflow-hidden flex-1"
               style={{
-                background: "#141412",
-                color: "#E6E4DC",
+                background: "var(--code-surface-bg, #141412)",
+                color: "var(--code-surface-fg, #E6E4DC)",
                 border: "1px solid rgba(255,252,245,0.10)",
               }}
             >

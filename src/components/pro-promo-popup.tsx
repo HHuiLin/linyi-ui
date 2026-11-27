@@ -127,7 +127,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
           exit={{ opacity: 0, y: 12, scale: 0.98, transition: EASE_EXIT }}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 rounded-2xl p-2 sm:inset-x-auto sm:right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:w-[22rem]"
+          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[var(--z-header)] rounded-2xl p-2 sm:inset-x-auto sm:right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:w-[22rem]"
           style={{
             background: "var(--bg-surface)",
             color: "var(--fg-primary)",
@@ -163,7 +163,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   color: "var(--fg-inverse)",
                 }}
               >
-                买断特惠
+                一次买断
               </span>
             </div>
 
@@ -283,14 +283,14 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
           {/* Copy + Price + CTA */}
           <div className="px-2 pt-3 pb-1.5">
             <h3 id="pro-popup-title" className="text-[15px] font-semibold tracking-tight">
-              体验还顺手吗？
+              Linyi Pro 完整版
             </h3>
             <p
               id="pro-popup-body"
               className="mt-1 text-xs leading-5"
               style={{ color: "var(--fg-secondary)" }}
             >
-              升级 Linyi Pro 解锁全部 {proCount} 个高工艺组件、{orientalCount} 个东方雅集器物与 {TEMPLATES.length} 套完整交互整站模板。
+              包含全部 {proCount} 个 Pro 组件、{orientalCount} 个东方雅集器物与 {TEMPLATES.length} 套完整交互整站模板。
             </p>
 
             <div className="mt-3.5 flex items-end justify-between gap-3">

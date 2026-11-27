@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Terminal, Bot, FolderTree, ArrowUpRight } from "lucide-react";
+import { Terminal, Bot, FolderTree } from "lucide-react";
 import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -82,8 +82,7 @@ export function DeliveryPreview() {
           className="inline-flex items-center gap-1 font-mono-num text-[11px] hover:underline"
           style={{ color: "var(--fg-secondary)" }}
         >
-          <span>示例</span>
-          <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+          <span>查看示例</span>
         </Link>
       </div>
 
@@ -91,8 +90,8 @@ export function DeliveryPreview() {
         data-theme="obsidian"
         className="rounded-well overflow-hidden"
         style={{
-          background: "#141412",
-          color: "#F3F1EC",
+          background: "var(--code-surface-bg, #141412)",
+          color: "var(--code-surface-fg, #E6E4DC)",
           border: "1px solid rgba(255,252,245,0.10)",
         }}
       >
@@ -129,7 +128,7 @@ export function DeliveryPreview() {
                   ? "var(--accent)"
                   : line.muted
                   ? "rgba(243,239,230,0.58)"
-                  : "#F3EFE6",
+                  : "var(--code-surface-fg, #E6E4DC)",
               }}
             >
               {line.prompt && (

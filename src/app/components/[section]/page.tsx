@@ -20,7 +20,7 @@ export async function generateMetadata({
   }
   return {
     title: `${meta.title}（${meta.label}）`,
-    description: `Linyi UI ${meta.label}组件目录，在线交互预览与 shadcn CLI 一键安装。`,
+    description: `Linyi UI ${meta.label}组件目录，提供在线交互预览与 shadcn CLI 源码安装。`,
   };
 }
 

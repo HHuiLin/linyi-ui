@@ -91,7 +91,7 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
               backgroundColor: "var(--bg-canvas)",
               color: "var(--fg-primary)",
             }}
-            className="w-full inset-well transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="w-full inset-well transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
           >
             <TemplateRenderer slug={tpl.slug} />
           </div>

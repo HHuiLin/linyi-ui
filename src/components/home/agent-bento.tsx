@@ -186,7 +186,7 @@ export function AgentBento({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num" style={{ color: "var(--fg-muted)" }}>
                 <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
-                <span>AGENT WORKFLOW</span>
+                <span>代理工作流</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1">
@@ -390,7 +390,7 @@ export function AgentBento({
           <div className="inset-well flex-1 p-4 flex flex-col justify-between gap-4">
             <div className="flex items-center gap-1.5 text-[11px] font-mono-num" style={{ color: "var(--fg-muted)" }}>
               <Terminal className="w-3.5 h-3.5" />
-              <span>THEME TOKENS</span>
+              <span>主题变量</span>
             </div>
 
             <div className="grid grid-cols-4 gap-2">
@@ -507,7 +507,7 @@ export function AgentBento({
                       <span>代理与 MCP 入口</span>
                     </span>
                     <span className="font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
-                      MCP READY
+                      原生 MCP
                     </span>
                   </div>
 

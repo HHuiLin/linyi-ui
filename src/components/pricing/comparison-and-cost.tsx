@@ -35,8 +35,8 @@ export function CostReplacementCard() {
             data-theme="obsidian"
             className="px-4 sm:px-5 py-4 flex items-center justify-between gap-4"
             style={{
-              background: "#141412",
-              color: "#F3F1EC",
+              background: "var(--bg-surface)",
+              color: "var(--fg-primary)",
             }}
           >
             <span className="text-xs font-semibold">Linyi Pro 全量合集（一次买断）</span>

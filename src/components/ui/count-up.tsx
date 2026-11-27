@@ -23,7 +23,7 @@ export function CountUp({ value, className, duration = 1.1 }: CountUpProps) {
     if (!el || !inView || reduce) return;
     const controls = animate(0, value, {
       duration,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => {
         el.textContent = String(Math.round(v));
       },
