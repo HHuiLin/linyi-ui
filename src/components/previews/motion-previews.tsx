@@ -27,6 +27,12 @@ import { AnimatedBadgeDemo } from "@/registry/motion/animated-badge/demo";
 import { LiquidSwitchDemo } from "@/registry/motion/liquid-switch/demo";
 import { ThemeToggleDemo } from "@/registry/motion/theme-toggle/demo";
 import { DownloadButtonDemo } from "@/registry/motion/download-button/demo";
+import { SoundPadDemo } from "@/registry/motion/sound-pad/demo";
+import { HoldToConfirmDemo } from "@/registry/motion/hold-to-confirm/demo";
+import { SparklineChartDemo } from "@/registry/motion/sparkline-chart/demo";
+import type { ChartPeriod } from "@/registry/motion/sparkline-chart/component";
+import { MorphingTextDemo } from "@/registry/motion/morphing-text/demo";
+import { SwipeCardStackDemo } from "@/registry/motion/swipe-card-stack/demo";
 
 const LiquidGlassLensDemo = dynamic(
   () =>
@@ -151,6 +157,42 @@ export function MotionPreview({
         <DownloadButtonDemo
           sound={values.sound !== false}
           durationMs={values.durationMs !== undefined ? Number(values.durationMs) : 2000}
+          compact={compact}
+        />
+      );
+    case "sound-pad":
+      return (
+        <SoundPadDemo
+          pitch={values.pitch !== undefined ? Number(values.pitch) : 1}
+          compact={compact}
+        />
+      );
+    case "hold-to-confirm":
+      return (
+        <HoldToConfirmDemo
+          holdMs={values.holdMs !== undefined ? Number(values.holdMs) : 1100}
+          tone={(values.tone as "danger" | "solid") ?? "danger"}
+          compact={compact}
+        />
+      );
+    case "sparkline-chart":
+      return (
+        <SparklineChartDemo
+          period={(values.period as ChartPeriod) ?? "30d"}
+          compact={compact}
+        />
+      );
+    case "morphing-text":
+      return (
+        <MorphingTextDemo
+          autoPlay={Boolean(values.autoPlay)}
+          compact={compact}
+        />
+      );
+    case "swipe-card-stack":
+      return (
+        <SwipeCardStackDemo
+          threshold={values.threshold !== undefined ? Number(values.threshold) : 75}
           compact={compact}
         />
       );

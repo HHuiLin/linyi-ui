@@ -1538,6 +1538,251 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "sound-pad",
+    "section": "motion",
+    "code": "M.25",
+    "name": "拟物音效按键台",
+    "summary": "零外部音频文件的 Web Audio 物理合成音垫，含风铃、水泡、木磬与机械键四类实时音色。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "pitch",
+        "label": "音高倍率",
+        "type": "range",
+        "min": 0.75,
+        "max": 1.35,
+        "step": 0.05,
+        "unit": "x",
+        "defaultValue": 1
+      }
+    ],
+    "specs": [
+      {
+        "label": "零资产物理合成",
+        "content": "基于 Web Audio API 谐波与滤波噪声实时合成风铃、水泡、木磬、机械键，无需加载任何音频文件。"
+      },
+      {
+        "label": "弹簧与声波反馈",
+        "content": "使用 SPRING_KEYCAP 低质量弹簧按压并同步扩散单层声波环，点击延迟低于 10ms。"
+      },
+      {
+        "label": "无障碍与静音联动",
+        "content": "支持键盘 Enter/Space 触发，并自动遵循全局静音开关状态。"
+      }
+    ]
+  },
+  {
+    "slug": "hold-to-confirm",
+    "section": "motion",
+    "code": "M.26",
+    "name": "长按确认按钮",
+    "summary": "面向危险与不可逆操作的长按蓄力确认控件，零重排弹簧填充进度与松手弹性回退。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "holdMs",
+        "label": "蓄力时长",
+        "type": "range",
+        "min": 600,
+        "max": 2000,
+        "step": 100,
+        "unit": "ms",
+        "defaultValue": 1100
+      },
+      {
+        "key": "tone",
+        "label": "语义风格",
+        "type": "select",
+        "options": [
+          {
+            "value": "danger",
+            "label": "朱砂警示"
+          },
+          {
+            "value": "solid",
+            "label": "墨色确认"
+          }
+        ],
+        "defaultValue": "danger"
+      }
+    ],
+    "specs": [
+      {
+        "label": "防误触物理交互",
+        "content": "使用 useMotionValue + SPRING_PROGRESS 直驱 clipPath 蓄力，中途松手即时回弹归零，无每帧 React 重渲染。"
+      },
+      {
+        "label": "双层高对比蒙版",
+        "content": "底层与反色顶层共享同一 clipPath 进度蒙版，填充越过文字边缘时字符反色过渡锐利清晰。"
+      },
+      {
+        "label": "音效与键盘支持",
+        "content": "支持鼠标、触摸长按与键盘 Space/Enter 蓄力，完成瞬间播放成功和弦。"
+      }
+    ]
+  },
+  {
+    "slug": "sparkline-chart",
+    "section": "motion",
+    "code": "M.27",
+    "name": "交互走势微图表",
+    "summary": "零图表库依赖的 SVG 弹簧走势图，支持指针磁吸十字准星、周期切换与离散刻度音效。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "period",
+        "label": "默认周期",
+        "type": "select",
+        "options": [
+          {
+            "value": "7d",
+            "label": "7 天"
+          },
+          {
+            "value": "30d",
+            "label": "30 天"
+          },
+          {
+            "value": "90d",
+            "label": "90 天"
+          }
+        ],
+        "defaultValue": "30d"
+      }
+    ],
+    "specs": [
+      {
+        "label": "零第三方图表依赖",
+        "content": "使用纯 SVG 平滑曲线路径与线性渐变面积，包体轻量且天然适配浅深双主题变量。"
+      },
+      {
+        "label": "磁吸弹簧十字准星",
+        "content": "通过 useMotionValue + SPRING_PROGRESS 平滑跟随指针对应数据点，仅在跨越离散点位时触发轻触刻度音。"
+      },
+      {
+        "label": "周期切换动效",
+        "content": "7D / 30D / 90D 切换时曲线平滑重绘，顶部指标与涨跌幅采用等宽数字防止跳动。"
+      }
+    ]
+  },
+  {
+    "slug": "morphing-text",
+    "section": "motion",
+    "code": "M.28",
+    "name": "字符变形文本",
+    "summary": "基于字符级共享 layoutId 的丝滑变形文本，相同字母平滑滑行归位，常用于状态与动词切换。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "autoPlay",
+        "label": "自动轮播",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "字符级共享布局",
+        "content": "为重复字母分配递增键位（如 e-1、e-2），通过 layoutId 让共享字符平滑滑行至新位置。"
+      },
+      {
+        "label": "低质量弹簧收尾",
+        "content": "新旧字符进出使用 SPRING_SNAPPY 与 popLayout 模式，避免切换时产生整行跳动。"
+      },
+      {
+        "label": "状态词条交互",
+        "content": "支持手动点击切换或定时轮播，适用于按钮状态词、标题动态词与加载文案。"
+      }
+    ]
+  },
+  {
+    "slug": "swipe-card-stack",
+    "section": "motion",
+    "code": "M.29",
+    "name": "手势卡片堆叠",
+    "summary": "物理弹簧拖拽卡片栈，横向滑动按位移实时旋转并抛出切卡，附翻页音效与键盘切换。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "threshold",
+        "label": "切卡阈值",
+        "type": "range",
+        "min": 45,
+        "max": 140,
+        "step": 5,
+        "unit": "px",
+        "defaultValue": 75
+      }
+    ],
+    "specs": [
+      {
+        "label": "GPU 连续拖拽映射",
+        "content": "使用 useMotionValue 监听水平拖拽 x，经 useTransform 直接映射卡片倾角与透明度，零 React 重渲染。"
+      },
+      {
+        "label": "三层景深堆叠",
+        "content": "后方卡片按层级缩进与微降透明，顶卡划出后以 SPRING_SMOOTH 自然顶升补位。"
+      },
+      {
+        "label": "多方式可访问切换",
+        "content": "支持拖拽抛卡、点击卡片切换与底部圆点指示，并触发轻快翻页气泡音。"
+      }
+    ]
+  },
+  {
     "slug": "ru-kiln-surface",
     "section": "oriental",
     "code": "E.01",
@@ -3852,6 +4097,51 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "等宽版本日期",
         "content": "版本号与发布日期使用 tabular-nums 排版，保持列表对齐。"
+      }
+    ]
+  },
+  {
+    "slug": "beam-flow",
+    "section": "blocks",
+    "code": "B.19",
+    "name": "节点流光拓扑",
+    "summary": "面向 AI 代理与多端集成的贝塞尔光束拓扑图，支持点击切换聚焦链路并触发轻触音效。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "speed",
+        "label": "流光周期",
+        "type": "range",
+        "min": 1.2,
+        "max": 4,
+        "step": 0.2,
+        "unit": "s",
+        "defaultValue": 2.4
+      }
+    ],
+    "specs": [
+      {
+        "label": "零重排 SVG 光束",
+        "content": "采用 strokeDashoffset GPU 动画沿三次贝塞尔路径输送脉冲光束，支持减少动态偏好自动降级。"
+      },
+      {
+        "label": "多代理拓扑交互",
+        "content": "点击左侧输入源（Claude / Codex / Gemini）可单独高亮对应数据链路，清晰表达架构流向。"
+      },
+      {
+        "label": "同心圆角容器",
+        "content": "所有节点采用统一发丝描边与温暖底色，在浅色宣纸与深色端砚主题下均保持清晰对比。"
       }
     ]
   }

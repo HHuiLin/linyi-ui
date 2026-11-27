@@ -9,6 +9,7 @@ import {
   Check,
   ChevronDown,
   Layers,
+  LineChart,
   Sparkles,
   Stamp,
   Bot,
@@ -32,7 +33,8 @@ const HERO_CATEGORIES = [
   { href: "/components/blocks", label: "业务区块", icon: LayoutGrid },
   { href: "/components/oriental", label: "东方雅集", icon: Stamp },
   { href: "/components/motion", label: "微交互", icon: Sparkles },
-  { href: "/components/motion/download-button", label: "音效", icon: AudioLines },
+  { href: "/components/motion/sparkline-chart", label: "图表", icon: LineChart },
+  { href: "/components/motion/sound-pad", label: "音效", icon: AudioLines },
 ] as const;
 
 const FAQS = [

@@ -8,7 +8,10 @@ export type SoundEffectName =
   | "stamp"
   | "downloadStart"
   | "success"
-  | "pop";
+  | "pop"
+  | "bell"
+  | "bubble"
+  | "wood";
 
 export interface SoundOptions {
   /** Pitch multiplier (default 1) */
@@ -181,6 +184,27 @@ export function playSound(name: SoundEffectName, options: SoundOptions = {}) {
     }
     case "pop": {
       playTone(ctx, now, "sine", 340 * pitch, 780 * pitch, 0.055, 0.085 * vol);
+      break;
+    }
+    case "bell": {
+      // Crystalline metallic bell with inharmonic partials
+      playTone(ctx, now, "sine", 1174.66 * pitch, 1174.66 * pitch, 0.58, 0.1 * vol);
+      playTone(ctx, now, "sine", 2349.32 * pitch, 2349.32 * pitch, 0.36, 0.042 * vol);
+      playTone(ctx, now, "sine", 3135.96 * pitch, 3135.96 * pitch, 0.22, 0.022 * vol);
+      playNoiseBurst(ctx, now, 0.012, "highpass", 4200 * pitch, 1.5, 0.04 * vol);
+      break;
+    }
+    case "bubble": {
+      // Smooth upward resonant pitch-sweep water droplet
+      playTone(ctx, now, "sine", 310 * pitch, 920 * pitch, 0.085, 0.11 * vol);
+      playTone(ctx, now + 0.02, "triangle", 620 * pitch, 1280 * pitch, 0.05, 0.03 * vol);
+      break;
+    }
+    case "wood": {
+      // Hollow resonant wooden block / bamboo clack
+      playTone(ctx, now, "triangle", 680 * pitch, 490 * pitch, 0.075, 0.14 * vol);
+      playTone(ctx, now, "sine", 1360 * pitch, 1020 * pitch, 0.042, 0.055 * vol);
+      playNoiseBurst(ctx, now, 0.018, "bandpass", 1500 * pitch, 2.4, 0.09 * vol);
       break;
     }
   }

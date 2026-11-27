@@ -46,5 +46,7 @@ npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json
 
 - **Canvas**: Eastern Xuan Paper light (`#EFECE4` / `#F9F7F1`) and Inkstone Lacquer dark (`#12110F` / `#1A1815`).
 - **Single Accent**: Cinnabar Vermilion (`#C23B26`, dark `#DA523B`) with Pine-Jade (`#2C6B5E`) for positive status.
-- **Motion**: Use low-mass calibrated springs (`mass: 0.3–0.6`) and exponential easing `[0.16, 1, 0.3, 1]` from `@/lib/motion`. Prefer `useMotionValue` + `useSpring` for continuous gestures to avoid React re-renders.
-- **Sound**: Use `@/lib/sound` (`playSound`) for tactile Web Audio API feedback without external audio assets.
+- **Motion**: Use low-mass calibrated springs (`mass: 0.3–0.6`) and exponential easing `[0.16, 1, 0.3, 1]` from `@/lib/motion`. Prefer `useMotionValue` + `useSpring` for continuous gestures to avoid React re-renders. Animate GPU properties (`transform`, `opacity`, `clipPath`) instead of `width`/`height` layout thrashing.
+- **Performance Isolation**: Never use full-viewport `fixed` `mix-blend-mode` overlays. Always wrap dense live-preview grids with `useInView({ once: true, margin: "200px 0px" })` and `contain: paint`.
+- **Restrained Chrome**: Keep component cards clean without redundant `ArrowUpRight` icons on cards or Pro buttons; reveal card title pills gently on hover/focus.
+- **Sound**: Use `@/lib/sound` (`playSound`) for tactile Web Audio API feedback without external audio assets, respecting the global mute toggle.

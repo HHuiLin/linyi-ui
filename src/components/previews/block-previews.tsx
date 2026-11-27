@@ -19,6 +19,7 @@ import { AuthCardDemo } from "@/registry/blocks/auth-card/demo";
 import { SettingsPanelDemo } from "@/registry/blocks/settings-panel/demo";
 import { TestimonialsWallDemo } from "@/registry/blocks/testimonials-wall/demo";
 import { ChangelogFeedDemo } from "@/registry/blocks/changelog-feed/demo";
+import { BeamFlowDemo } from "@/registry/blocks/beam-flow/demo";
 
 export function BlockPreview({
   slug,
@@ -77,6 +78,13 @@ export function BlockPreview({
       return <TestimonialsWallDemo compact={compact} />;
     case "changelog-feed":
       return <ChangelogFeedDemo compact={compact} />;
+    case "beam-flow":
+      return (
+        <BeamFlowDemo
+          speed={values.speed !== undefined ? Number(values.speed) : 2.4}
+          compact={compact}
+        />
+      );
     default:
       return null;
   }

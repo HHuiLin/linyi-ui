@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { EASE_OUT, SPRING_SMOOTH } from "@/lib/motion";
+import { playSound } from "@/lib/sound";
 
 export interface BookshelfItem {
   id: string;
@@ -49,6 +50,9 @@ export function Bookshelf({
   const selectIndex = (next: number, moveDomFocus = false) => {
     if (!books.length) return;
     const clamped = ((next % books.length) + books.length) % books.length;
+    if (clamped !== currentIndex) {
+      playSound("tap", { pitch: 0.92 + clamped * 0.05, volume: 0.45 });
+    }
     if (!isControlled) {
       setInternalIndex(clamped);
     }
@@ -101,7 +105,6 @@ export function Bookshelf({
               role="tab"
               aria-selected={pulled}
               tabIndex={pulled ? 0 : -1}
-              layout
               onClick={() => selectIndex(idx)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               whileHover={{ y: pulled ? -10 : -4 }}

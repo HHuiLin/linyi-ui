@@ -15,7 +15,8 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { SPRING_PROGRESS, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { playSound } from "@/lib/sound";
 
 export type DynamicIslandMode = "build" | "audio" | "sync";
 
@@ -134,7 +135,6 @@ export function DynamicIsland({
 
   return (
     <motion.div
-      layout
       animate={{
         width: open ? expandedWidth : compactWidth,
         borderRadius: open ? 22 : 999,
@@ -150,7 +150,10 @@ export function DynamicIsland({
       {/* Top Toggle Trigger Row */}
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          playSound("tap", { pitch: open ? 0.92 : 1.06, volume: 0.45 });
+          setOpen((o) => !o);
+        }}
         aria-expanded={open}
         className="flex w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
       >
@@ -212,10 +215,10 @@ export function DynamicIsland({
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/12">
                   <motion.div
-                    animate={{ width: `${cancelled ? 0 : progress}%` }}
-                    transition={SPRING_SMOOTH}
+                    animate={{ scaleX: cancelled ? 0 : progress / 100 }}
+                    transition={SPRING_PROGRESS}
                     className={cn(
-                      "h-full rounded-full",
+                      "h-full w-full origin-left rounded-full",
                       isDone ? "bg-success" : "bg-accent"
                     )}
                   />

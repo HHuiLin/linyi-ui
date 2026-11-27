@@ -310,7 +310,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "sound"
       ],
       "files": [
         {
@@ -758,6 +759,114 @@
         {
           "path": "src/registry/motion/theme-toggle/component.tsx",
           "target": "components/linyi/theme-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sound-pad",
+      "type": "registry:ui",
+      "title": "拟物音效按键台",
+      "description": "零外部音频文件的 Web Audio 物理合成音垫，含风铃、水泡、木磬与机械键四类实时音色。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/sound-pad/component.tsx",
+          "target": "components/linyi/sound-pad.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hold-to-confirm",
+      "type": "registry:ui",
+      "title": "长按确认按钮",
+      "description": "面向危险与不可逆操作的长按蓄力确认控件，零重排弹簧填充进度与松手弹性回退。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/hold-to-confirm/component.tsx",
+          "target": "components/linyi/hold-to-confirm.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sparkline-chart",
+      "type": "registry:ui",
+      "title": "交互走势微图表",
+      "description": "零图表库依赖的 SVG 弹簧走势图，支持指针磁吸十字准星、周期切换与离散刻度音效。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/sparkline-chart/component.tsx",
+          "target": "components/linyi/sparkline-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "morphing-text",
+      "type": "registry:ui",
+      "title": "字符变形文本",
+      "description": "基于字符级共享 layoutId 的丝滑变形文本，相同字母平滑滑行归位，常用于状态与动词切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/morphing-text/component.tsx",
+          "target": "components/linyi/morphing-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "swipe-card-stack",
+      "type": "registry:ui",
+      "title": "手势卡片堆叠",
+      "description": "物理弹簧拖拽卡片栈，横向滑动按位移实时旋转并抛出切卡，附翻页音效与键盘切换。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/swipe-card-stack/component.tsx",
+          "target": "components/linyi/swipe-card-stack.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1622,7 +1731,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "sound"
       ],
       "files": [
         {
@@ -1906,6 +2016,28 @@
         {
           "path": "src/registry/blocks/changelog-feed/component.tsx",
           "target": "components/linyi/changelog-feed.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "beam-flow",
+      "type": "registry:block",
+      "title": "节点流光拓扑",
+      "description": "面向 AI 代理与多端集成的贝塞尔光束拓扑图，支持点击切换聚焦链路并触发轻触音效。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/beam-flow/component.tsx",
+          "target": "components/linyi/beam-flow.tsx",
           "type": "registry:block"
         }
       ]
