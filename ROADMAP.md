@@ -9,10 +9,10 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 阶段 6：全量终检验收与 GitHub 仓库同步 |
-| **下一待执行任务** | `P6-2`（整理提交记录并同步推送至 GitHub 仓库） |
-| **总进度** | `29 / 30` 项已完成（97%） |
-| **基线提交记录** | `3a76ac3` |
+| **当前阶段** | 全部阶段已完成（阶段 0 至阶段 6） |
+| **下一待执行任务** | 无（本手册 30 项任务已全部完成；后续迭代请先在第四章新增任务卡片） |
+| **总进度** | `30 / 30` 项已完成（100%） |
+| **基线提交记录** | `7465954`（已同步至 GitHub `origin/main`） |
 | **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 光学与动效 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / 代理组件 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
 | **最后同步日期** | `2026-11-27` |
 
@@ -61,7 +61,7 @@
 | **阶段 3** | 业务复合组件与可视化 | 补齐中后台与智能体刚需：搜索选择、日期选择、数据表格、全局通知、图表与文档渲染 | `5 / 5` | `[x]` |
 | **阶段 4** | 存量生产化、多端适配与性能加固 | 解除演示写死耦合，补齐无障碍与键盘导航，完成手机/平板/电脑宽窄屏适配与全站性能优化 | `6 / 6` | `[x]` |
 | **阶段 5** | 代理接入与工程化防线 | 落地原生 MCP 服务、增强 `llms.txt` 接口契约、建立自动化测试与无障碍校验 | `3 / 3` | `[x]` |
-| **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `1 / 2` | `[-]` |
+| **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `2 / 2` | `[x]` |
 
 ---
 
@@ -338,7 +338,7 @@
   - **涉及文件**：全仓库验收核查、`ROADMAP.md`
   - **验收标准**：全部命令退出码为 0、无类型或无障碍严重违规、多端宽窄屏与性能核验通过、阶段 0 至阶段 5 全部任务均已标记 `[x]` 并完成中文回填。
 
-- [ ] **`P6-2` 整理提交记录并同步推送至 GitHub 仓库**
+- [x] **`P6-2` 整理提交记录并同步推送至 GitHub 仓库**（完成于 `2026-11-27`；成果提交 `7465954` 已推送至 `origin/main`，本条回填另以同步提交推送）
   - **执行内容**：
     1. 执行 `git status` 与 `git diff --stat` 核查变更清单，确认不含临时文件、无效压缩包、凭据或误改文件。
     2. 核对本手册 `ROADMAP.md` 已完成最终回填（`P6-1` 标为 `[x]`、日志完整），按语义整理清晰的提交记录并执行 `git commit`。
@@ -397,3 +397,4 @@
 | `2026-11-27` | `P5-3` | `[x]` | 测试环境：新增 `vitest.config.mts`（jsdom 环境、`@` 路径别名）与 `tests/setup.ts`（补齐 `ResizeObserver`、立即进入视口的 `IntersectionObserver`、`matchMedia`、指针捕获、`getAnimations`，画布 `getContext` 返回 `null` 走降级路径）；`package.json` 新增 `npm test`、`npm run test:watch`、`npm run test:a11y` 与 `npm run registry:verify`，`tsconfig.json` 排除 `tests`、`packages` 与测试配置，避免影响站点类型检查。用例：`tests/registry/demos.smoke.test.tsx` 自动收集全部 128 个演示逐一渲染；`tests/a11y/demos.a11y.test.tsx` 对全部演示运行 `axe-core`（严重与致命级违规必须为 0，颜色对比度与页面地标规则因 jsdom 无真实布局而跳过）；`tests/ui/{form-controls,overlays,navigation-display}.test.tsx` 覆盖全部 34 个基础原语的渲染、键盘操作、受控与非受控、禁用与错误态；`tests/agents-blocks/core.test.tsx` 覆盖 `PromptInput`、`MessageBubble`、`ApprovalCard`、`StreamingResponse`、`DataTable`、`AuthCard`、`CommandPalette`；`tests/mcp/server.test.ts` 通过内存传输验证 MCP 4 个工具。无障碍校验首轮发现并修复 7 处真实问题：`bar-chart` 与 `donut-chart` 的 `role="img"` 内嵌可聚焦柱块（改为 `role="group"`）、`number-ticker` 无角色元素使用 `aria-label`（改为屏幕阅读器专用文本）、`avatar` 状态点缺少角色（补 `role="img"`）、`skeleton` 演示容器缺少角色（补 `role="status"`）、`timeline` 的 `tablist` 内含 `progressbar`（改为同级结构，几何位置不变）、`slider` 标签未关联滑块（改用 `Slider.Label` 自动关联）；交互用例另发现 `DataTable` 加载态缺少 `aria-busy` 并已补齐。清单校验：新增 `scripts/verify-registry.ts`，检查三件套文件、元数据与目录一致、编号前缀与唯一性、注册名与中文名唯一、演示导出、预览注册、npm 依赖声明完整与裸色值回归，`scripts/run-registry-build.mjs` 改为可指定脚本并在 `npm run build` 生成清单前执行。校验首轮发现并处理：`motion/download-button` 与 `motion/theme-toggle` 同为 `M.24`，按不复用编号原则将后加入的 `download-button` 改为 `M.33` 并同步首页文案；`motion/dropdown-menu` 与 `motion/collapsible` 和基础原语中文名重复，分别改名为「液态玻璃下拉菜单」「平滑折叠面板」；`motion/liquid-glass-lens` 散落的画布色值集中为 `LENS_PALETTE` 具名常量，`color-selector` 默认色板与 `anodized-metal-card` 规格文案用 `verify-registry: allow-hex` 标注理由；`oriental/` 中 15 个组件的器物材质算法常量（共 229 处）写入 `scripts/hex-baseline.json`，只允许减少不允许新增 | `npm test` 通过（7 个文件 327 条）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run build` 通过（清单校验 128 个组件全部满足、属性契约 128/128、150 个静态页面）；`npx tsc --noEmit` 无错误；`npm run mcp:smoke` 通过；反向验证：临时注入裸色值与缺文件目录后校验脚本均正确报错；浏览器复核 `timeline` 进度线仍垂直居中、`slider` 已通过 `aria-labelledby` 关联标签且外观不变 | 阶段 5 全部完成，衔接 `P6-1`：全阶段验收复核与全链路回归；遗留技术债：`oriental/` 存量材质常量按基线逐步改为可覆盖的 `--oriental-*` 变量 |
 | `2026-11-27` | `P6-1` | `[-]` | 启动阶段 6（全量终检验收与 GitHub 仓库同步），按序执行 `npm run lint`、`npm test`、`npm run test:a11y`、`npm run build`、`npm run mcp:smoke`，并逐条对照阶段 0 至阶段 5 共 28 项验收标准与 `DESIGN_PRINCIPLES.md` 第五章反模式清单复核 | 开工登记完成，已确认阶段 0 至阶段 5 共 28 项均为 `[x]` | 执行全链路工程校验 |
 | `2026-11-27` | `P6-1` | `[x]` | 验收标准复核：逐条核对阶段 0 至阶段 5 共 28 项任务，均已标记 `[x]` 且日志完整；按 `DESIGN_PRINCIPLES.md` 第五章静态扫描 `src/`，宽高动画、弹簧 `mass >= 0.8`、指针移动内直接 `setState`、`body` 全屏混合模式、卡片 `ArrowUpRight` 与 `transition-all` 均零命中。发现问题：`npm run lint` 原为 `next lint`，仓库从未配置 ESLint，运行即进入交互式初始化并以退出码 1 结束。处理方式：经用户授权安装 `eslint@9`、`eslint-config-next@15.5.29` 与 `@eslint/eslintrc`，新增 `eslint.config.mjs`（沿用 `next/core-web-vitals` 与 `next/typescript` 规则，忽略 `out`、`public`、`src/generated` 等产物目录），`lint` 脚本改为 `eslint .`（`next lint` 已被官方标记弃用）。首轮检查出 2 个错误与 7 个警告并全部修复：`ui/calendar` 受控模式下每次渲染都新建日期对象，导致 5 个回调与缓存逐次失效，改为以时间戳为依赖的 `useMemo` 生成 `selectedRange` 与 `viewMonth`；`ui/tag-input` 中未重新赋值的 `let` 改为 `const`；`tests/mcp/server.test.ts` 中的 `any` 补充注释说明。构建方式：检测到本机已有运行中的开发服务器占用 `.next`，为避免 `npm run build` 删除其目录造成互相干扰，在仓库内执行清单校验与生成后，将仓库复制到临时目录执行完整 `npm run build`。浏览器抽检（以构建产物静态服务）：四套外观（东方素宣、端砚黑漆、中性浅色、中性深色）切换生效，正文对比度 14.37～18.15:1、次要文字 5.07～6.58:1；首页、组件总览、3 个分类页、3 个组件详情页、定价、Pro、模板总览与 2 套模板共 13 个页面在 `375`/`768`/`1024`/`1440`/`1920` 五档宽度下逐段滚动触发懒挂载后，均无页面级横向溢出与越界元素；手机宽度下数据表格演示按需加载后正常渲染；日历范围选择、跨月切换与方向键导航正常，控制台无报错。减弱动效与主题包：`linyi-theme.json` 含减弱动效降级规则且无站点专属样式泄漏。代理与清单：`registry.json` 共 132 条（128 个组件与 4 个公共依赖）且名称唯一、单组件文件无缺失，`registry-api.json` 含 128 份属性契约，`/llms.txt` 含 MCP 与 `/llms-full.txt` 入口 | `npm run lint` 退出码 0（零错误零警告）；`npx tsc --noEmit` 退出码 0；`npm test` 通过（7 个文件 327 条）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run registry:verify` 通过（128 个组件）；`npm run build` 通过（清单校验、属性契约 128/128、构建期代码检查与类型检查零错误、150 个静态页面）；`npm run mcp:smoke` 通过（4 个工具，检索首位 `data-table`，`Switch` 契约 15 个属性，主题 4 套） | 衔接 `P6-2`：核查变更清单、整理提交并推送至 GitHub |
+| `2026-11-27` | `P6-2` | `[x]` | 变更核查：`git status` 共 390 个文件（新增 162、修改 228）；`.gitignore` 已排除 `node_modules`、`.next`、`out`、`linyiui-static-out.zip` 与 `*.tsbuildinfo`；扫描新增内容未发现密钥、令牌、私钥与本机绝对路径（唯一命中为 `tests/agents-blocks/core.test.tsx` 中的测试用假密码），无构建产物与临时文件混入；终检期间为浏览器抽检临时追加的 `.claude/launch.json` 静态服务配置已还原，该文件仅保留开发服务器启动配置并随本次提交纳入版本管理。远端核查：`git remote -v` 指向 `https://github.com/HHuiLin/linyi-ui.git`，`git fetch origin` 后本地与远端均为 `3a76ac3`，可直接快进推送。提交与推送：将阶段 0 至阶段 6 成果整理为一条按阶段分段说明的提交 `7465954`，执行 `git push origin main`（`3a76ac3..7465954`）；随后回填本条记录并以同步提交再次推送 | `git rev-parse HEAD`、`git rev-parse origin/main` 与 `git ls-remote origin refs/heads/main` 均为 `74659541e23a30bc79a31f156e16e8aa392333ea`；30 项任务全部为 `[x]` | 本手册全部完成；遗留技术债：`oriental/` 存量材质常量（`scripts/hex-baseline.json` 共 229 处）逐步改为可覆盖的 `--oriental-*` 变量 |
