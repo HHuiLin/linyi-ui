@@ -78,15 +78,13 @@ button,
    ============================================================================ */
 
 @layer components {
-  /* Recessed well container: consumes preset surface/grain tokens cleanly */
+  /* Recessed well container: clean cross-browser gradient surface (no noisy soft-light tile on mobile WebKit) */
   .inset-well {
     position: relative;
     border-radius: 12px;
     overflow: hidden;
     background-color: var(--well-surface-bg, var(--bg-well));
-    background-image: var(--paper-grain-image), var(--well-surface-grad, none);
-    background-size: 192px 192px, 100% 100%;
-    background-blend-mode: soft-light, normal;
+    background-image: var(--well-surface-grad, none);
     border: 1px solid var(--well-surface-border, var(--line-well));
     box-shadow: var(--well-surface-shadow, var(--well-shadow));
     transition: border-color 200ms ease, box-shadow 200ms ease;
