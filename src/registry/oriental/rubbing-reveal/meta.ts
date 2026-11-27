@@ -9,8 +9,8 @@ export const meta: RegistryMeta = {
   tier: "pro",
   isNew: true,
   featuredHome: true,
-  dependencies: ["motion"],
-  registryDependencies: ["cn", "motion"],
+  dependencies: [],
+  registryDependencies: ["cn"],
   params: [
     {
       key: "method",

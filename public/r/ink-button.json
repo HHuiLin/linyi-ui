@@ -4,9 +4,7 @@
   "type": "registry:ui",
   "title": "墨键",
   "description": "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
     "cn",
     "linyi-theme"

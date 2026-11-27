@@ -69,10 +69,11 @@ export function MotionPreview({
     case "liquid-glass-button":
       return (
         <LiquidGlassButtonDemo
-          variant={(values.variant as LiquidGlassButtonVariant) ?? "clear"}
+          variant={(values.variant as LiquidGlassButtonVariant) ?? "accent"}
           radius={Number(values.radius ?? 32)}
-          blur={Number(values.blur ?? 2.5)}
+          blur={Number(values.blur ?? 8)}
           sheen={values.sheen !== false}
+          beam={values.beam !== false}
           compact={compact}
         />
       );

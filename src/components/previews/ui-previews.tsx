@@ -29,9 +29,9 @@ export function UiPreview({
     case "button":
       return (
         <ButtonDemo
-          variant={(values.variant as ButtonProps["variant"]) ?? "accent"}
+          variant={(values.variant as ButtonProps["variant"]) ?? "surface"}
           size={(values.size as ButtonProps["size"]) ?? "md"}
-          radius={(values.radius as ButtonProps["radius"]) ?? "pill"}
+          radius={(values.radius as ButtonProps["radius"]) ?? "rect"}
           loading={Boolean(values.loading)}
           disabled={Boolean(values.disabled)}
           compact={compact}

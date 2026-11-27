@@ -79,7 +79,7 @@ export function BreadcrumbDemo({ compact = false }: BreadcrumbDemoProps) {
         <button
           type="button"
           onClick={() => setSlashSep((s) => !s)}
-          className="lg-btn lg-clear px-3 py-1 text-[11px]"
+          className="ui-btn ui-btn-default px-3 py-1 text-[11px]"
         >
           <span>分隔符：{slashSep ? "/" : ">"}</span>
         </button>

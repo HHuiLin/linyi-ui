@@ -66,7 +66,7 @@ export function SiteHeader() {
             type="button"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
             aria-expanded={mobileNavOpen}
-            className="lg:hidden lg-btn lg-ivory w-9 h-9 flex-shrink-0"
+            className="lg:hidden ui-btn ui-btn-ghost w-9 h-9 flex-shrink-0"
             aria-label={mobileNavOpen ? "关闭导航" : "打开导航"}
           >
             {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -133,7 +133,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="lg-btn lg-ivory h-9 w-9 xl:w-36 xl:px-3 text-xs justify-center xl:justify-between whitespace-nowrap"
+            className="ui-btn ui-btn-default h-9 w-9 xl:w-36 xl:px-3 text-xs justify-center xl:justify-between whitespace-nowrap"
             aria-label="搜索组件"
           >
             <span className="flex items-center gap-1.5 opacity-75">
@@ -156,7 +156,7 @@ export function SiteHeader() {
 
           <Link
             href="/pro"
-            className={`lg-btn ${proUnlocked ? "lg-ivory" : "lg-gold"} h-9 px-3 sm:px-3.5 lg:px-4 text-xs whitespace-nowrap`}
+            className={`${proUnlocked ? "ui-btn ui-btn-default" : "lg-btn lg-accent btn-beam"} h-9 px-3 sm:px-3.5 lg:px-4 text-xs whitespace-nowrap`}
           >
             <span>
               {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "Linyi Pro"}

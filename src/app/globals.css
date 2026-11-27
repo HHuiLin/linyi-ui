@@ -172,34 +172,82 @@
   --elevation-dialog: 0 28px 64px -18px rgba(46, 36, 22, 0.28), 0 4px 12px rgba(46, 36, 22, 0.08);
   --scrim-backdrop: rgba(28, 24, 18, 0.42);
 
-  /* 5-Layer Optical CSS Liquid Glass (Light) */
-  --og-clear-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.22) 52%, rgba(255, 255, 255, 0.36) 100%);
-  --og-clear-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.32) 52%, rgba(255, 255, 255, 0.48) 100%);
+  /* Thin Optical CSS Liquid Glass (Light — flat at rest, whisper specular on hover) */
+  --og-clear-bg: rgba(255, 255, 255, 0.48);
+  --og-clear-bg-hover: rgba(255, 255, 255, 0.72);
+  --og-clear-bg-press: rgba(230, 225, 213, 0.84);
   --og-clear-fg: #1F1C18;
-  --og-clear-rim-a: rgba(255, 255, 255, 0.98);
-  --og-clear-rim-b: rgba(255, 255, 255, 0.72);
+  --og-clear-rim-a: rgba(31, 28, 24, 0.24);
+  --og-clear-rim-b: rgba(255, 255, 255, 0.85);
   --og-clear-shadow:
-    0 10px 24px -12px rgba(46, 36, 22, 0.22),
-    0 2px 5px -1px rgba(46, 36, 22, 0.08),
-    0 0 0 0.5px rgba(54, 44, 30, 0.12),
-    inset 0 2px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -2px 4px rgba(46, 36, 22, 0.06),
-    inset 1.5px 0 2px rgba(255, 255, 255, 0.62),
-    inset -1.5px 0 2px rgba(46, 36, 22, 0.04);
+    0 0.5px 1px rgba(31, 28, 24, 0.04),
+    inset 0 0 0 1px rgba(31, 28, 24, 0.11),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.75);
+  --og-clear-shadow-hover:
+    0 1px 2px rgba(31, 28, 24, 0.06),
+    inset 0 0 0 1px rgba(31, 28, 24, 0.19),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
+  --og-clear-shadow-press:
+    inset 0 0 0 1px rgba(31, 28, 24, 0.18),
+    inset 0 1px 1.5px rgba(31, 28, 24, 0.09);
 
-  --og-dark-bg: linear-gradient(180deg, rgba(38, 36, 32, 0.86) 0%, rgba(22, 20, 17, 0.92) 62%, rgba(30, 28, 24, 0.88) 100%);
-  --og-dark-bg-hover: linear-gradient(180deg, rgba(48, 45, 40, 0.92) 0%, rgba(28, 26, 22, 0.95) 62%, rgba(38, 35, 31, 0.92) 100%);
+  --og-dark-bg: rgba(31, 28, 24, 0.90);
+  --og-dark-bg-hover: rgba(44, 40, 34, 0.95);
+  --og-dark-bg-press: rgba(20, 18, 15, 0.98);
   --og-dark-fg: #F5F2EA;
   --og-dark-shadow:
-    0 12px 26px -10px rgba(18, 16, 13, 0.46),
-    0 2px 6px rgba(18, 16, 13, 0.20),
-    0 0 0 0.5px rgba(255, 250, 240, 0.14),
-    inset 0 2px 1.5px rgba(255, 250, 240, 0.42),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
-    inset 1px 0 1.5px rgba(255, 250, 240, 0.18);
+    0 1px 2px rgba(18, 16, 13, 0.18),
+    inset 0 0 0 1px rgba(255, 250, 240, 0.10),
+    inset 0 0.5px 0 rgba(255, 250, 240, 0.20);
+  --og-dark-shadow-hover:
+    0 1px 3px rgba(18, 16, 13, 0.24),
+    inset 0 0 0 1px rgba(255, 250, 240, 0.18),
+    inset 0 0.5px 0 rgba(255, 250, 240, 0.30);
+  --og-dark-shadow-press:
+    inset 0 0 0 1px rgba(255, 250, 240, 0.08),
+    inset 0 1px 2px rgba(0, 0, 0, 0.42);
+
+  --og-accent-bg: rgba(194, 59, 38, 0.91);
+  --og-accent-bg-hover: rgba(204, 65, 43, 0.96);
+  --og-accent-bg-press: rgba(168, 46, 28, 0.98);
+  --og-accent-shadow:
+    0 1px 2px rgba(120, 26, 12, 0.16),
+    inset 0 0 0 1px rgba(128, 28, 14, 0.26),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.30);
+  --og-accent-shadow-hover:
+    0 1px 3px rgba(120, 26, 12, 0.20),
+    inset 0 0 0 1px rgba(128, 28, 14, 0.30),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.44);
+  --og-accent-shadow-press:
+    inset 0 0 0 1px rgba(96, 18, 8, 0.38),
+    inset 0 1px 2px rgba(60, 10, 4, 0.28);
+
+  --og-specular-veil: rgba(255, 255, 255, 0.13);
+  --og-specular-clear-veil: rgba(255, 255, 255, 0.30);
+  --beam-clear-a: rgba(194, 59, 38, 0.16);
+  --beam-clear-b: rgba(194, 59, 38, 0.66);
+  --beam-clear-c: rgba(206, 158, 84, 0.42);
+  --beam-dark-a: rgba(245, 236, 218, 0.20);
+  --beam-dark-b: rgba(255, 248, 232, 0.86);
+  --beam-dark-c: rgba(218, 174, 102, 0.42);
+  --beam-accent-a: rgba(255, 224, 198, 0.36);
+  --beam-accent-b: rgba(255, 250, 242, 0.94);
+  --beam-accent-c: rgba(255, 212, 180, 0.40);
+
+  /* Flat Hairline Controls (Light — Linear / Apple Notes restraint) */
+  --ui-btn-bg: #FCFBF7;
+  --ui-btn-bg-hover: #FFFFFF;
+  --ui-btn-bg-press: #EAE5D9;
+  --ui-btn-shadow: 0 0.5px 1px rgba(31, 28, 24, 0.05), inset 0 0 0 1px rgba(31, 28, 24, 0.10);
+  --ui-btn-shadow-hover: 0 1px 2px rgba(31, 28, 24, 0.06), inset 0 0 0 1px rgba(31, 28, 24, 0.18);
+  --ui-btn-shadow-press: inset 0 0 0 1px rgba(31, 28, 24, 0.16), inset 0 1px 1.5px rgba(31, 28, 24, 0.08);
+  --ui-ghost-hover: rgba(31, 28, 24, 0.052);
+  --ui-ghost-press: rgba(31, 28, 24, 0.095);
+  --ui-solid-hover: #302B25;
+  --ui-solid-press: #14120F;
 
   --og-bar-bg: rgba(242, 239, 231, 0.80);
-  --tab-pill-shadow: 0 1px 3px rgba(46, 36, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --tab-pill-shadow: 0 0.5px 1.5px rgba(31, 28, 24, 0.08), inset 0 0 0 0.5px rgba(31, 28, 24, 0.08);
 
   /* Ink Five Tones (墨分五色) — 焦 浓 重 淡 清, on xuan paper */
   --ink-1: #14110E;
@@ -210,40 +258,21 @@
   --ink-paper: #F3EFE5;
   --seal-ink: #B8382A;
 
-  /* Ivory Lacquer controls (象牙漆 · 浅色) — chips, secondary buttons, segmented thumbs, ghost slabs */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Flat Restrained Controls (浅色 — 1px hairline, zero bounce) */
+  --ease-spring: cubic-bezier(0.2, 0, 0, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --tactile-bg:
-    radial-gradient(120% 70% at 50% -30%, rgba(255, 255, 255, 0.95), transparent 62%),
-    linear-gradient(180deg, #FDFBF6 0%, #F2EDE1 100%);
-  --tactile-bg-hover:
-    radial-gradient(120% 70% at 50% -30%, rgba(255, 255, 255, 1), transparent 62%),
-    linear-gradient(180deg, #FFFDF9 0%, #F5F1E6 100%);
-  --tactile-shadow:
-    0 1px 2px rgba(70, 55, 30, 0.08),
-    0 6px 14px -8px rgba(70, 55, 30, 0.26),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(150, 120, 70, 0.12);
-  --tactile-shadow-hover:
-    0 2px 3px rgba(70, 55, 30, 0.08),
-    0 10px 18px -9px rgba(70, 55, 30, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(150, 120, 70, 0.12);
-  --tactile-shadow-press:
-    inset 0 2px 4px rgba(110, 88, 50, 0.18),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.6);
-  --lacquer-edge: rgba(150, 120, 70, 0.24);
-  --lacquer-edge-hover: rgba(150, 120, 70, 0.4);
-  --groove-bg: linear-gradient(180deg, #E7E1D3 0%, #F0EBDF 100%);
-  --track-shadow:
-    inset 0 1px 3px rgba(90, 70, 40, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+  --tactile-bg: #FCFBF7;
+  --tactile-bg-hover: #FFFFFF;
+  --tactile-shadow: 0 0.5px 1px rgba(31, 28, 24, 0.05);
+  --tactile-shadow-hover: 0 1px 2px rgba(31, 28, 24, 0.06);
+  --tactile-shadow-press: inset 0 1px 1.5px rgba(31, 28, 24, 0.08);
+  --lacquer-edge: rgba(31, 28, 24, 0.11);
+  --lacquer-edge-hover: rgba(31, 28, 24, 0.20);
+  --groove-bg: #EAE5D9;
+  --track-shadow: inset 0 1px 2px rgba(31, 28, 24, 0.07);
   --gilt-line: linear-gradient(90deg, transparent, rgba(206, 164, 92, 0.85) 30%, rgba(232, 196, 128, 1) 50%, rgba(206, 164, 92, 0.85) 70%, transparent);
-  --tactile-accent-bg: linear-gradient(180deg, rgba(194, 59, 38, 0.06) 0%, rgba(194, 59, 38, 0.13) 100%);
-  --tactile-accent-shadow:
-    0 1px 2px rgba(194, 59, 38, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.62),
-    inset 0 -1px 0 rgba(194, 59, 38, 0.10);
+  --tactile-accent-bg: rgba(194, 59, 38, 0.085);
+  --tactile-accent-shadow: 0 0.5px 1px rgba(194, 59, 38, 0.08);
 }
 
 /* Warm Inkstone Lacquer (端砚黑漆 · 暖金墨韵 — 深色) */
@@ -309,31 +338,89 @@
   --elevation-dialog: 0 32px 72px -16px rgba(0, 0, 0, 0.84), 0 4px 16px rgba(0, 0, 0, 0.56);
   --scrim-backdrop: rgba(8, 8, 7, 0.64);
 
-  --og-clear-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 54%, rgba(255, 255, 255, 0.11) 100%);
-  --og-clear-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 54%, rgba(255, 255, 255, 0.16) 100%);
+  --og-clear-bg: rgba(245, 236, 218, 0.065);
+  --og-clear-bg-hover: rgba(245, 236, 218, 0.11);
+  --og-clear-bg-press: rgba(13, 12, 10, 0.68);
   --og-clear-fg: #F3EFE6;
-  --og-clear-rim-a: rgba(245, 236, 218, 0.72);
-  --og-clear-rim-b: rgba(245, 236, 218, 0.26);
+  --og-clear-rim-a: rgba(245, 236, 218, 0.42);
+  --og-clear-rim-b: rgba(245, 236, 218, 0.18);
   --og-clear-shadow:
-    0 12px 28px -8px rgba(0, 0, 0, 0.74),
-    0 2px 6px rgba(0, 0, 0, 0.45),
-    0 0 0 0.5px rgba(245, 236, 218, 0.15),
-    inset 0 2px 1.5px rgba(245, 236, 218, 0.38),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
-    inset 1px 0 1.5px rgba(245, 236, 218, 0.18);
+    0 1px 1.5px rgba(0, 0, 0, 0.26),
+    inset 0 0 0 1px rgba(245, 236, 218, 0.11),
+    inset 0 0.5px 0 rgba(255, 248, 235, 0.14);
+  --og-clear-shadow-hover:
+    0 1px 2px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(245, 236, 218, 0.20),
+    inset 0 0.5px 0 rgba(255, 248, 235, 0.22);
+  --og-clear-shadow-press:
+    inset 0 0 0 1px rgba(245, 236, 218, 0.14),
+    inset 0 1px 2px rgba(0, 0, 0, 0.48);
 
-  --og-dark-bg: linear-gradient(180deg, rgba(252, 251, 248, 0.90) 0%, rgba(235, 232, 224, 0.84) 100%);
-  --og-dark-bg-hover: linear-gradient(180deg, rgba(255, 255, 252, 0.96) 0%, rgba(242, 240, 234, 0.92) 100%);
-  --og-dark-fg: #171512;
+  --og-dark-bg: rgba(243, 239, 230, 0.92);
+  --og-dark-bg-hover: rgba(255, 255, 255, 0.98);
+  --og-dark-bg-press: rgba(221, 215, 202, 0.96);
+  --og-dark-fg: #14120F;
   --og-dark-shadow:
-    0 12px 28px -8px rgba(0, 0, 0, 0.72),
-    0 2px 6px rgba(0, 0, 0, 0.36),
-    0 0 0 0.5px rgba(255, 255, 255, 0.6),
-    inset 0 2px 2px rgba(255, 255, 255, 1),
-    inset 0 -2px 3px rgba(20, 20, 18, 0.16);
+    0 1px 2px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 0.5px 0 #ffffff;
+  --og-dark-shadow-hover:
+    0 1px 3px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+    inset 0 0.5px 0 #ffffff;
+  --og-dark-shadow-press:
+    inset 0 0 0 1px rgba(31, 28, 24, 0.18),
+    inset 0 1px 2px rgba(20, 18, 15, 0.18);
+
+  --og-accent-bg: rgba(218, 82, 59, 0.88);
+  --og-accent-bg-hover: rgba(226, 91, 68, 0.94);
+  --og-accent-bg-press: rgba(190, 66, 46, 0.98);
+  --og-accent-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 224, 210, 0.16),
+    inset 0 0.5px 0 rgba(255, 238, 228, 0.34);
+  --og-accent-shadow-hover:
+    0 1px 3px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(255, 228, 216, 0.26),
+    inset 0 0.5px 0 rgba(255, 242, 235, 0.46);
+  --og-accent-shadow-press:
+    inset 0 0 0 1px rgba(255, 210, 194, 0.14),
+    inset 0 1px 2px rgba(0, 0, 0, 0.42);
+
+  --og-specular-veil: rgba(255, 255, 255, 0.11);
+  --og-specular-clear-veil: rgba(245, 236, 218, 0.09);
+  --beam-clear-a: rgba(245, 236, 218, 0.16);
+  --beam-clear-b: rgba(245, 236, 218, 0.82);
+  --beam-clear-c: rgba(218, 82, 59, 0.52);
+  --beam-dark-a: rgba(194, 59, 38, 0.16);
+  --beam-dark-b: rgba(194, 59, 38, 0.70);
+  --beam-dark-c: rgba(214, 168, 96, 0.42);
+  --beam-accent-a: rgba(255, 228, 212, 0.34);
+  --beam-accent-b: rgba(255, 248, 240, 0.96);
+  --beam-accent-c: rgba(255, 206, 180, 0.42);
+
+  /* Flat Hairline Controls (Dark — Linear / Apple Notes restraint) */
+  --ui-btn-bg: #1E1C18;
+  --ui-btn-bg-hover: #25221D;
+  --ui-btn-bg-press: #14120F;
+  --ui-btn-shadow:
+    0 1px 1.5px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(245, 236, 218, 0.095),
+    inset 0 0.5px 0 rgba(255, 248, 235, 0.08);
+  --ui-btn-shadow-hover:
+    0 1px 2px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(245, 236, 218, 0.17),
+    inset 0 0.5px 0 rgba(255, 248, 235, 0.14);
+  --ui-btn-shadow-press:
+    inset 0 0 0 1px rgba(245, 236, 218, 0.12),
+    inset 0 1px 2px rgba(0, 0, 0, 0.48);
+  --ui-ghost-hover: rgba(245, 236, 218, 0.068);
+  --ui-ghost-press: rgba(245, 236, 218, 0.115);
+  --ui-solid-hover: #FFFFFF;
+  --ui-solid-press: #DDD7CA;
 
   --og-bar-bg: rgba(21, 19, 16, 0.82);
-  --tab-pill-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(245, 236, 218, 0.12);
+  --tab-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 248, 235, 0.10);
 
   /* Ink Five Tones inverted to moon-white on inkstone (墨分五色 · 深色) */
   --ink-1: #F4EFE6;
@@ -344,37 +431,18 @@
   --ink-paper: #14110E;
   --seal-ink: #D2533C;
 
-  /* Black Lacquer controls (黑漆 · 深色) */
-  --tactile-bg:
-    radial-gradient(120% 70% at 50% -30%, rgba(255, 236, 210, 0.14), transparent 62%),
-    linear-gradient(180deg, #2A221C 0%, #18130F 100%);
-  --tactile-bg-hover:
-    radial-gradient(120% 70% at 50% -30%, rgba(255, 236, 210, 0.19), transparent 62%),
-    linear-gradient(180deg, #30271F 0%, #1C1612 100%);
-  --tactile-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.55),
-    0 8px 16px -10px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 236, 210, 0.08),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
-  --tactile-shadow-hover:
-    0 2px 4px rgba(0, 0, 0, 0.58),
-    0 12px 22px -12px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(255, 236, 210, 0.11),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
-  --tactile-shadow-press:
-    inset 0 2px 5px rgba(0, 0, 0, 0.6),
-    inset 0 -1px 0 rgba(255, 236, 210, 0.04);
-  --lacquer-edge: rgba(196, 154, 88, 0.24);
-  --lacquer-edge-hover: rgba(196, 154, 88, 0.42);
-  --groove-bg: linear-gradient(180deg, #0D0A08 0%, #16110E 100%);
-  --track-shadow:
-    inset 0 1px 3px rgba(0, 0, 0, 0.65),
-    inset 0 -1px 0 rgba(255, 236, 210, 0.04);
-  --tactile-accent-bg: linear-gradient(180deg, rgba(218, 82, 59, 0.12) 0%, rgba(218, 82, 59, 0.2) 100%);
-  --tactile-accent-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 220, 205, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  /* Flat Restrained Controls (深色 — 1px hairline, zero bounce) */
+  --tactile-bg: #1E1C18;
+  --tactile-bg-hover: #25221D;
+  --tactile-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.28), inset 0 0.5px 0 rgba(255, 248, 235, 0.08);
+  --tactile-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 0.5px 0 rgba(255, 248, 235, 0.13);
+  --tactile-shadow-press: inset 0 1px 2px rgba(0, 0, 0, 0.48);
+  --lacquer-edge: rgba(245, 236, 218, 0.10);
+  --lacquer-edge-hover: rgba(245, 236, 218, 0.19);
+  --groove-bg: #0F0E0C;
+  --track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  --tactile-accent-bg: rgba(218, 82, 59, 0.13);
+  --tactile-accent-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.25);
 }
 
 /* Smooth View Transition theme switch */
@@ -504,6 +572,18 @@ body::before {
    COMPONENT PRIMITIVES (@layer components so Tailwind utilities win cleanly)
    ============================================================================ */
 
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes linyi-beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
 @layer components {
   /* Concentric Architecture Containers (20px outer / 8px padding / 12px well) */
   /* Card frame: geometry here, ivory-lacquer visuals shared with .lacquer-panel below */
@@ -558,7 +638,129 @@ body::before {
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 236, 210, 0.04);
   }
 
-  /* 5-Layer Optical CSS Liquid Glass Button System */
+  /* ==========================================================================
+     FLAT BUTTON PRIMITIVES (.ui-btn) — Default system (Linear / Apple Notes)
+     Near-flat at rest, 1px hairline borders, zero deformation, zero bounce.
+     ========================================================================== */
+  .ui-btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+    transition:
+      background-color 140ms cubic-bezier(0.2, 0, 0, 1),
+      color 140ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 140ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 140ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 140ms ease;
+  }
+
+  .ui-btn:disabled,
+  .ui-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .ui-btn-default {
+    background-color: var(--ui-btn-bg);
+    color: var(--fg-primary);
+    box-shadow: var(--ui-btn-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-default:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--ui-btn-bg-hover);
+      box-shadow: var(--ui-btn-shadow-hover);
+    }
+  }
+  .ui-btn-default:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-btn-bg-press);
+    box-shadow: var(--ui-btn-shadow-press);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-solid {
+    background-color: var(--bg-inverse);
+    color: var(--fg-inverse);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-solid:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--ui-solid-hover);
+    }
+  }
+  .ui-btn-solid:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-solid-press);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.30);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-accent {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    box-shadow: var(--og-accent-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-accent-bg-hover);
+      box-shadow: var(--og-accent-shadow-hover);
+    }
+  }
+  .ui-btn-accent:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-accent-bg-press);
+    box-shadow: var(--og-accent-shadow-press);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-ghost {
+    background-color: transparent;
+    color: var(--fg-secondary);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--ui-ghost-hover);
+      color: var(--fg-primary);
+    }
+  }
+  .ui-btn-ghost:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-ghost-press);
+    color: var(--fg-primary);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-danger {
+    background-color: var(--status-danger-soft);
+    color: var(--status-danger);
+    box-shadow: inset 0 0 0 1px var(--status-danger-border);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-danger:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--status-danger);
+      color: var(--accent-fg);
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+  }
+  .ui-btn-danger:active:not(:disabled):not([aria-disabled="true"]) {
+    filter: brightness(0.92);
+    transition-duration: 40ms;
+  }
+
+  /* ==========================================================================
+     THIN OPTICAL LIQUID GLASS PRIMARY BUTTON (.lg-btn)
+     Reserved for at most 1–2 primary buttons per page & LiquidGlassButton.
+     Near-flat at rest, zero deformation, whisper-quiet pointer specular,
+     optional 1px flowing border beam (.btn-beam).
+     ========================================================================== */
   .lg-btn {
     position: relative;
     isolation: isolate;
@@ -572,42 +774,43 @@ body::before {
     user-select: none;
     overflow: hidden;
     font-weight: 500;
-    letter-spacing: -0.01em;
-    backdrop-filter: blur(2.4px) saturate(185%) brightness(1.06);
-    -webkit-backdrop-filter: blur(2.4px) saturate(185%) brightness(1.06);
+    letter-spacing: -0.012em;
+    backdrop-filter: blur(8px) saturate(145%);
+    -webkit-backdrop-filter: blur(8px) saturate(145%);
     transition:
-      transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow 200ms ease,
-      background 180ms ease,
-      opacity 180ms ease;
+      background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      color 140ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 140ms ease;
   }
 
   .lg-btn-rect {
     border-radius: 12px;
   }
 
+  /* Pointer-tracked 1px specular rim — quiet at rest, reveals subtly on hover */
   .lg-btn::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     pointer-events: none;
     z-index: 2;
-    background: linear-gradient(
-      136deg,
-      var(--rim-a, var(--og-clear-rim-a)) 0%,
-      rgba(255, 255, 255, 0.14) 28%,
-      rgba(255, 255, 255, 0.02) 52%,
-      rgba(255, 255, 255, 0.20) 76%,
-      var(--rim-b, var(--og-clear-rim-b)) 100%
+    opacity: 0;
+    background: radial-gradient(
+      circle 68px at var(--mx, 50%) var(--my, 0%),
+      var(--rim-hot, var(--og-clear-rim-a)),
+      transparent 72%
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
+  /* Ultra-thin surface optical veil — invisible at rest, gentle on hover */
   .lg-btn::after {
     content: "";
     position: absolute;
@@ -615,30 +818,13 @@ body::before {
     border-radius: inherit;
     pointer-events: none;
     z-index: 1;
-    background:
-      radial-gradient(
-        circle 72px at var(--mx, 28%) var(--my, 18%),
-        rgba(255, 255, 255, 0.54),
-        rgba(255, 255, 255, 0.06) 48%,
-        transparent 72%
-      ),
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0) 44%,
-        rgba(255, 255, 255, 0.10) 100%
-      );
-  }
-
-  .lg-btn::after {
-    transition: opacity 220ms ease;
-  }
-
-  [data-theme="obsidian"] .lg-dark::after {
-    opacity: 0.45;
-  }
-  [data-theme="obsidian"] .lg-clear::after {
-    opacity: 0.52;
+    opacity: 0;
+    background: radial-gradient(
+      circle 74px at var(--mx, 50%) var(--my, 0%),
+      var(--veil-hot, var(--og-specular-veil)),
+      transparent 70%
+    );
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .lg-btn > * {
@@ -647,114 +833,161 @@ body::before {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .lg-btn:hover:not(:disabled):not([aria-disabled="true"]) {
-      transform: translateY(-1px) scale(1.018);
+    .lg-btn:hover:not(:disabled):not([aria-disabled="true"])::before,
+    .lg-btn:hover:not(:disabled):not([aria-disabled="true"])::after {
+      opacity: 1;
     }
   }
 
   .lg-btn:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: scaleX(1.024) scaleY(0.948);
-    transition-duration: 85ms;
+    transition-duration: 40ms;
+  }
+  .lg-btn:active:not(:disabled):not([aria-disabled="true"])::before,
+  .lg-btn:active:not(:disabled):not([aria-disabled="true"])::after {
+    opacity: 0.38;
+    transition-duration: 40ms;
   }
 
   .lg-btn:disabled,
   .lg-btn[aria-disabled="true"] {
-    opacity: 0.46;
+    opacity: 0.45;
     cursor: not-allowed;
-    transform: none;
+    pointer-events: none;
   }
 
   .lg-clear {
-    background: var(--og-clear-bg);
+    background-color: var(--og-clear-bg);
     color: var(--og-clear-fg);
     box-shadow: var(--og-clear-shadow);
+    --rim-hot: var(--og-clear-rim-a);
+    --veil-hot: var(--og-specular-clear-veil);
+    --beam-a: var(--beam-clear-a);
+    --beam-b: var(--beam-clear-b);
+    --beam-c: var(--beam-clear-c);
   }
-  .lg-clear:hover:not(:disabled):not([aria-disabled="true"]) {
-    background: var(--og-clear-bg-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .lg-clear:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-clear-bg-hover);
+      box-shadow: var(--og-clear-shadow-hover);
+    }
+  }
+  .lg-clear:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-clear-bg-press);
+    box-shadow: var(--og-clear-shadow-press);
   }
 
   .lg-dark {
-    background: var(--og-dark-bg);
+    background-color: var(--og-dark-bg);
     color: var(--og-dark-fg);
     box-shadow: var(--og-dark-shadow);
-    --rim-a: rgba(255, 255, 255, 0.72);
-    --rim-b: rgba(255, 255, 255, 0.32);
+    --rim-hot: rgba(255, 250, 240, 0.56);
+    --veil-hot: rgba(255, 255, 255, 0.10);
+    --beam-a: var(--beam-dark-a);
+    --beam-b: var(--beam-dark-b);
+    --beam-c: var(--beam-dark-c);
   }
-  .lg-dark:hover:not(:disabled):not([aria-disabled="true"]) {
-    background: var(--og-dark-bg-hover);
+  [data-theme="obsidian"] .lg-dark {
+    --rim-hot: rgba(31, 28, 24, 0.30);
+    --veil-hot: rgba(255, 255, 255, 0.24);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-dark:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-dark-bg-hover);
+      box-shadow: var(--og-dark-shadow-hover);
+    }
+  }
+  .lg-dark:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-dark-bg-press);
+    box-shadow: var(--og-dark-shadow-press);
   }
 
   .lg-accent {
-    background-image:
-      linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 62%),
-      linear-gradient(180deg, rgba(var(--accent-rgb), 0.78) 0%, rgba(var(--accent-rgb), 0.94) 100%);
-    background-size: 280% 100%, 100% 100%;
-    background-position: 130% 0, 0 0;
-    background-repeat: no-repeat;
+    background-color: var(--og-accent-bg);
     color: var(--accent-fg);
-    box-shadow:
-      0 12px 26px -8px rgba(var(--accent-rgb), 0.50),
-      0 2px 6px rgba(var(--accent-rgb), 0.26),
-      0 0 0 0.5px rgba(255, 255, 255, 0.24),
-      inset 0 2px 2px rgba(255, 255, 255, 0.64),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.22);
-    --rim-a: rgba(255, 255, 255, 0.90);
-    --rim-b: rgba(255, 255, 255, 0.44);
+    box-shadow: var(--og-accent-shadow);
+    --rim-hot: rgba(255, 246, 238, 0.62);
+    --veil-hot: var(--og-specular-veil);
+    --beam-a: var(--beam-accent-a);
+    --beam-b: var(--beam-accent-b);
+    --beam-c: var(--beam-accent-c);
   }
-  .lg-accent:hover:not(:disabled):not([aria-disabled="true"]) {
-    background-image:
-      linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 62%),
-      linear-gradient(180deg, rgba(var(--accent-rgb), 0.86) 0%, rgba(var(--accent-rgb), 1) 100%);
-    background-position: -30% 0, 0 0;
-    transition:
-      transform 250ms var(--ease-spring),
-      box-shadow 200ms ease,
-      background-position 900ms var(--ease-out-soft),
-      opacity 180ms ease;
+  @media (hover: hover) and (pointer: fine) {
+    .lg-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-accent-bg-hover);
+      box-shadow: var(--og-accent-shadow-hover);
+    }
+  }
+  .lg-accent:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-accent-bg-press);
+    box-shadow: var(--og-accent-shadow-press);
   }
 
-  /* Ivory Lacquer secondary button (象牙漆) — same lacquer as panels, gilt line on top.
-     Opaque: no backdrop blur, no glass rim/spotlight. Hairline edge drawn as an inset ring. */
+  /* 1px Flowing Border Light (.btn-beam — inspired by beUI, single-accent Linyi palette)
+     Uses @property --beam-angle conic-gradient strictly masked to the 1px border ring. */
+  .btn-beam::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.78;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0%,
+      transparent 62%,
+      var(--beam-a, var(--beam-clear-a)) 74%,
+      var(--beam-b, var(--beam-clear-b)) 84%,
+      var(--beam-c, var(--beam-clear-c)) 91%,
+      transparent 98%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: linyi-beam-spin 4.2s linear infinite;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-beam:hover:not(:disabled):not([aria-disabled="true"])::before {
+      opacity: 1;
+    }
+  }
+  .btn-beam:active:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 0.45;
+    transition-duration: 40ms;
+  }
+
+  /* Backwards-compatible aliases (.lg-ivory / .lg-ink / .lg-gold) flattened to zero-deformation */
   .lg-ivory {
     color: var(--fg-primary);
-    background: var(--tactile-bg);
+    background: var(--ui-btn-bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow: inset 0 0 0 1px var(--lacquer-edge), var(--tactile-shadow);
+    box-shadow: var(--ui-btn-shadow);
   }
+  .lg-ivory::before,
   .lg-ivory::after {
     display: none;
   }
   @media (hover: hover) and (pointer: fine) {
     .lg-ivory:hover:not(:disabled):not([aria-disabled="true"]) {
-      background: var(--tactile-bg-hover);
-      box-shadow: inset 0 0 0 1px var(--lacquer-edge-hover), var(--tactile-shadow-hover);
+      background: var(--ui-btn-bg-hover);
+      box-shadow: var(--ui-btn-shadow-hover);
     }
   }
   .lg-ivory:active:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow: inset 0 0 0 1px var(--lacquer-edge-hover), var(--tactile-shadow-press);
+    background: var(--ui-btn-bg-press);
+    box-shadow: var(--ui-btn-shadow-press);
   }
 
-  /* Black Lacquer button (黑漆推光) with a faint gilt edge; inverts to ivory lacquer in dark theme.
-     The gilt edge is an inset ring animated through box-shadow only (no border, no layout shift). */
   .lg-ink {
-    --ink-edge: rgba(196, 154, 88, 0.4);
-    color: #F3E9D8;
-    background:
-      radial-gradient(120% 70% at 50% -25%, rgba(255, 236, 210, 0.2), transparent 60%),
-      linear-gradient(180deg, #30261F 0%, #1A1410 60%, #120E0B 100%);
+    color: var(--fg-inverse);
+    background: var(--bg-inverse);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow:
-      inset 0 0 0 1px var(--ink-edge),
-      inset 0 1px 0 rgba(255, 228, 190, 0.16),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-      0 1px 2px rgba(30, 18, 10, 0.25),
-      0 8px 16px -9px rgba(30, 18, 10, 0.5);
-    transition:
-      transform 250ms var(--ease-spring),
-      box-shadow 260ms ease,
-      opacity 180ms ease;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.12);
   }
   .lg-ink::before,
   .lg-ink::after {
@@ -762,122 +995,41 @@ body::before {
   }
   @media (hover: hover) and (pointer: fine) {
     .lg-ink:hover:not(:disabled):not([aria-disabled="true"]) {
-      box-shadow:
-        inset 0 0 0 1px rgba(226, 188, 120, 0.8),
-        inset 0 1px 0 rgba(255, 228, 190, 0.2),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-        0 2px 3px rgba(30, 18, 10, 0.26),
-        0 12px 20px -10px rgba(30, 18, 10, 0.55);
+      background: var(--ui-solid-hover);
     }
   }
   .lg-ink:active:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow:
-      inset 0 0 0 1px var(--ink-edge),
-      inset 0 2px 5px rgba(0, 0, 0, 0.6);
-  }
-  [data-theme="obsidian"] .lg-ink {
-    --ink-edge: rgba(214, 176, 106, 0.55);
-    color: #2A2218;
-    text-shadow: none;
-    background:
-      radial-gradient(120% 70% at 50% -30%, rgba(255, 255, 255, 0.95), transparent 62%),
-      linear-gradient(180deg, #F7F2E6 0%, #E6DECC 100%);
-    box-shadow:
-      inset 0 0 0 1px var(--ink-edge),
-      inset 0 1px 0 #fff,
-      inset 0 -1px 0 rgba(150, 120, 70, 0.2),
-      0 1px 2px rgba(0, 0, 0, 0.5),
-      0 8px 16px -9px rgba(0, 0, 0, 0.7);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    [data-theme="obsidian"] .lg-ink:hover:not(:disabled):not([aria-disabled="true"]) {
-      box-shadow:
-        inset 0 0 0 1px rgba(196, 150, 70, 0.85),
-        inset 0 1px 0 #fff,
-        inset 0 -1px 0 rgba(150, 120, 70, 0.2),
-        0 2px 3px rgba(0, 0, 0, 0.5),
-        0 12px 20px -10px rgba(0, 0, 0, 0.75);
-    }
-  }
-  [data-theme="obsidian"] .lg-ink:active:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow: inset 0 0 0 1px var(--ink-edge), inset 0 2px 5px rgba(110, 88, 50, 0.3);
+    background: var(--ui-solid-press);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.30);
   }
 
-  /* Gilt Cinnabar Lacquer (洒金朱漆) — Pro & flagship actions.
-     Deep push-polished vermilion lacquer with irregular gold-leaf flakes and a warm sweep on hover.
-     Opaque surface: backdrop blur is disabled; no CSS filter (keeps WebKit radius clipping intact). */
   .lg-gold {
-    color: #FFF0DC;
-    text-shadow: 0 -0.5px 0 rgba(60, 8, 2, 0.55), 0 1px 0 rgba(255, 214, 176, 0.14);
-    background:
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='40'><g fill='%23E6BE74'><polygon points='6,8 7.5,7.2 7.9,8.7 6.6,9.4' opacity='.92'/><polygon points='21,27 22.2,26.5 22.5,27.9' opacity='.7'/><polygon points='38,12 39.7,11.3 40.2,12.6 38.9,13.5 38.1,13' opacity='.88'/><polygon points='52,30 53.1,29.4 53.5,30.7' opacity='.62'/><polygon points='29,5 29.9,4.7 30.1,5.6' opacity='.55'/><polygon points='12,33 13.3,32.4 13.7,33.6 12.6,34.1' opacity='.78'/><polygon points='58,16 58.9,15.8 59.1,16.7' opacity='.5'/><polygon points='45,23 45.8,22.8 45.9,23.6' opacity='.45'/></g><g fill='%23FFE9B8'><polygon points='39.1,11.7 39.7,11.5 39.8,12' opacity='.95'/><polygon points='6.5,7.9 7.1,7.6 7.3,8.2' opacity='.95'/><polygon points='12.4,32.7 13,32.5 13.1,33' opacity='.8'/></g></svg>") 0 0 / 64px 40px,
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='40'><g fill='%23E6BE74'><polygon points='6,8 7.5,7.2 7.9,8.7 6.6,9.4' opacity='.92'/><polygon points='21,27 22.2,26.5 22.5,27.9' opacity='.7'/><polygon points='38,12 39.7,11.3 40.2,12.6 38.9,13.5 38.1,13' opacity='.88'/><polygon points='52,30 53.1,29.4 53.5,30.7' opacity='.62'/><polygon points='12,33 13.3,32.4 13.7,33.6 12.6,34.1' opacity='.78'/></g></svg>") 23px 17px / 47px 29px,
-      radial-gradient(70% 55% at 50% -6%, rgba(255, 222, 196, 0.42), transparent 72%),
-      radial-gradient(130% 150% at 50% 45%, transparent 52%, rgba(55, 7, 2, 0.38) 100%),
-      linear-gradient(180deg, #B6392A 0%, #96291A 55%, #7A1D10 100%);
-    background-color: #96291A;
-    background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow:
-      0 1px 2px rgba(80, 16, 6, 0.32),
-      0 10px 20px -10px rgba(140, 35, 20, 0.6),
-      inset 0 0 0 1px rgba(70, 12, 4, 0.55),
-      inset 0 -2px 4px rgba(50, 6, 2, 0.35);
-    transition:
-      transform 250ms var(--ease-spring),
-      box-shadow 220ms ease,
-      background-position 900ms var(--ease-out-soft),
-      opacity 180ms ease;
-  }
-  .lg-gold::before {
-    display: none;
-  }
-  .lg-gold::after {
-    background: linear-gradient(105deg, transparent 34%, rgba(255, 236, 204, 0.3) 50%, transparent 66%) no-repeat;
-    background-size: 260% 100%;
-    background-position: 140% 0;
-    mix-blend-mode: screen;
-    opacity: 0;
-    /* fade out, then rewind off-screen — leaving mid-sweep never snaps the light back */
-    transition: opacity 200ms ease, background-position 0s linear 220ms;
+    color: var(--accent-fg);
+    background-color: var(--og-accent-bg);
+    box-shadow: var(--og-accent-shadow);
+    --rim-hot: rgba(255, 246, 238, 0.62);
+    --veil-hot: var(--og-specular-veil);
+    --beam-a: var(--beam-accent-a);
+    --beam-b: var(--beam-accent-b);
+    --beam-c: var(--beam-accent-c);
   }
   @media (hover: hover) and (pointer: fine) {
     .lg-gold:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-position: 3px 1px, 20px 19px, 0 0, 0 0, 0 0;
-      box-shadow:
-        0 2px 3px rgba(80, 16, 6, 0.32),
-        0 14px 26px -12px rgba(160, 42, 24, 0.66),
-        inset 0 0 0 1px rgba(70, 12, 4, 0.5),
-        inset 0 -2px 4px rgba(50, 6, 2, 0.3),
-        inset 0 1px 0 rgba(255, 226, 196, 0.14);
-    }
-    .lg-gold:hover:not(:disabled):not([aria-disabled="true"])::after {
-      opacity: 1;
-      background-position: -40% 0;
-      transition: opacity 120ms ease, background-position 1100ms var(--ease-out-soft);
+      background-color: var(--og-accent-bg-hover);
+      box-shadow: var(--og-accent-shadow-hover);
     }
   }
   .lg-gold:active:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow:
-      inset 0 0 0 1px rgba(60, 8, 2, 0.6),
-      inset 0 2px 6px rgba(40, 5, 1, 0.65),
-      inset 0 -1px 0 rgba(255, 214, 160, 0.12);
-  }
-  [data-theme="obsidian"] .lg-gold {
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.6),
-      0 12px 24px -12px rgba(218, 82, 59, 0.5),
-      inset 0 0 0 1px rgba(40, 5, 1, 0.6),
-      inset 0 -2px 4px rgba(40, 5, 1, 0.4);
+    background-color: var(--og-accent-bg-press);
+    box-shadow: var(--og-accent-shadow-press);
   }
 
   /* ==========================================================================
-     TACTILE PRIMITIVES — paper/lacquer slabs with hairline rims, lift & press
-     .tactile        raised chip / secondary control (static on <span>, live on a/button)
+     TACTILE PRIMITIVES — flat hairline controls, zero deformation
+     .tactile        flat hairline chip / secondary control
      .tactile-accent cinnabar-tinted variant
-     .tactile-ghost  invisible at rest, slab rises on hover, sinks on press
-     .tactile-track  sunken groove for segmented controls
+     .tactile-ghost  invisible at rest, quiet wash on hover, crisp press
+     .tactile-track  subtle groove for segmented controls
      ========================================================================== */
   .tactile {
     position: relative;
@@ -887,11 +1039,10 @@ body::before {
     border: 1px solid var(--lacquer-edge);
     box-shadow: var(--tactile-shadow);
     transition:
-      transform 300ms var(--ease-spring),
-      box-shadow 220ms ease,
-      border-color 180ms ease,
-      background 220ms ease,
-      color 160ms ease;
+      box-shadow 140ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 140ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 140ms cubic-bezier(0.2, 0, 0, 1),
+      color 140ms cubic-bezier(0.2, 0, 0, 1);
   }
   .tactile-accent {
     background: var(--tactile-accent-bg);
@@ -905,7 +1056,6 @@ body::before {
   }
   @media (hover: hover) and (pointer: fine) {
     :is(a, button, [role="button"]).tactile:hover:not(:disabled):not([aria-pressed="true"]) {
-      transform: translateY(-1px);
       background: var(--tactile-bg-hover);
       border-color: var(--lacquer-edge-hover);
       box-shadow: var(--tactile-shadow-hover);
@@ -913,15 +1063,14 @@ body::before {
     }
     :is(a, button, [role="button"]).tactile-accent:hover:not(:disabled) {
       background: var(--tactile-accent-bg);
-      border-color: rgba(var(--accent-rgb), 0.55);
-      box-shadow: 0 6px 14px -8px rgba(var(--accent-rgb), 0.45), var(--tactile-accent-shadow);
+      border-color: rgba(var(--accent-rgb), 0.50);
       color: var(--accent);
     }
   }
   :is(a, button, [role="button"]).tactile:active:not(:disabled) {
-    transform: translateY(0.5px) scale(0.975);
+    background: var(--groove-bg);
     box-shadow: var(--tactile-shadow-press);
-    transition-duration: 90ms;
+    transition-duration: 40ms;
   }
   .tactile[aria-pressed="true"],
   .tactile[data-active="true"] {
@@ -929,11 +1078,6 @@ body::before {
     border-color: var(--lacquer-edge-hover);
     box-shadow: var(--tactile-shadow-press);
     color: var(--fg-primary);
-  }
-
-  /* Lacquer controls carry no gilt line — the gilt line is reserved for panels (.lacquer-panel). */
-  .lg-ivory::before {
-    display: none;
   }
 
   .lacquer-thumb {
@@ -947,7 +1091,7 @@ body::before {
   .tactile-ghost {
     position: relative;
     isolation: isolate;
-    transition: transform 300ms var(--ease-spring), color 160ms ease;
+    transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
   }
   .tactile-ghost::before {
     content: "";
@@ -955,35 +1099,23 @@ body::before {
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--tactile-bg);
-    border: 1px solid var(--line-subtle);
-    box-shadow: var(--tactile-shadow);
+    background: var(--ui-ghost-hover);
     opacity: 0;
-    transform: scale(0.94);
-    transition:
-      opacity 180ms ease,
-      transform 320ms var(--ease-spring),
-      box-shadow 160ms ease;
+    transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1);
     pointer-events: none;
   }
   @media (hover: hover) and (pointer: fine) {
     .tactile-ghost:hover::before {
       opacity: 1;
-      transform: scale(1);
     }
   }
   .tactile-ghost[aria-current="page"]::before,
   .tactile-ghost[data-active="true"]::before {
     opacity: 1;
-    transform: scale(1);
-  }
-  .tactile-ghost:active {
-    transform: scale(0.98);
-    transition-duration: 90ms;
   }
   .tactile-ghost:active::before {
-    box-shadow: var(--tactile-shadow-press);
-    transition-duration: 90ms;
+    background: var(--ui-ghost-press);
+    transition-duration: 40ms;
   }
 
   /* Ivory Lacquer Panel (象牙漆 · 描金线) — tables, FAQ, metric bars and card frames.
@@ -1097,20 +1229,20 @@ body::before {
     box-shadow: var(--track-shadow);
   }
 
-  /* Directional icon nudge on hover — arrows lean toward where they lead */
-  :is(.lg-btn, .tactile, .tactile-ghost, .group) :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-chevron-right) {
-    transition: transform 320ms var(--ease-spring), opacity 180ms ease;
+  /* Directional icon precision glide on hover — zero overshoot */
+  :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost, .group) :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-chevron-right) {
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 140ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
-    :is(.lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-right,
-    :is(.lg-btn, .tactile, .tactile-ghost):hover .lucide-chevron-right {
-      transform: translateX(2.5px);
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-right,
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-chevron-right {
+      transform: translateX(2px);
     }
-    :is(.lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-up-right {
-      transform: translate(2px, -2px);
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-up-right {
+      transform: translate(1.5px, -1.5px);
     }
-    :is(.lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-left {
-      transform: translateX(-2.5px);
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-left {
+      transform: translateX(-2px);
     }
   }
 
@@ -1286,8 +1418,11 @@ body::before {
   ::view-transition-new(root) {
     animation-duration: 1ms !important;
   }
+  .ui-btn,
   .lg-btn,
+  .lg-btn::before,
   .lg-btn::after,
+  .btn-beam::before,
   .lacquer-panel::before,
   .lacquer-panel::after,
   .tactile,
@@ -1299,6 +1434,9 @@ body::before {
   .metal-card-inner,
   .metal-sheen {
     transition-duration: 1ms !important;
+  }
+  .btn-beam::before {
+    animation: none !important;
   }
   .animate-pulse,
   .animate-ping {

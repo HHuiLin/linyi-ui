@@ -278,7 +278,7 @@ export function FileUpload({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="lg-btn lg-dark h-control-sm px-4 text-xs"
+            className="ui-btn ui-btn-solid h-control-sm px-4 text-xs"
           >
             <span>选择本地文件</span>
           </button>

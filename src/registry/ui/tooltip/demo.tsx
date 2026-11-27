@@ -14,7 +14,7 @@ export function TooltipDemo({ side = "top", compact = false }: TooltipDemoProps)
     return (
       <TooltipProvider delay={120}>
         <Tooltip>
-          <TooltipTrigger className="lg-btn lg-clear h-8 px-3.5 text-xs">
+          <TooltipTrigger className="ui-btn ui-btn-default h-8 px-3.5 text-xs">
             <span>悬停查看提示</span>
           </TooltipTrigger>
           <TooltipContent side={side}>
@@ -29,7 +29,7 @@ export function TooltipDemo({ side = "top", compact = false }: TooltipDemoProps)
     <TooltipProvider delay={120}>
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <Tooltip>
-          <TooltipTrigger className="lg-btn lg-clear h-9 px-3.5 text-xs">
+          <TooltipTrigger className="ui-btn ui-btn-default h-9 px-3.5 text-xs">
             <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>CLI 安装</span>
           </TooltipTrigger>
@@ -39,7 +39,7 @@ export function TooltipDemo({ side = "top", compact = false }: TooltipDemoProps)
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger className="lg-btn lg-clear h-9 px-3.5 text-xs">
+          <TooltipTrigger className="ui-btn ui-btn-default h-9 px-3.5 text-xs">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>AI 索引</span>
           </TooltipTrigger>
@@ -49,7 +49,7 @@ export function TooltipDemo({ side = "top", compact = false }: TooltipDemoProps)
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger className="lg-btn lg-dark h-9 px-3.5 text-xs">
+          <TooltipTrigger className="ui-btn ui-btn-solid h-9 px-3.5 text-xs">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>MIT 许可</span>
           </TooltipTrigger>

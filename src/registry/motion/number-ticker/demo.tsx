@@ -23,7 +23,7 @@ export function NumberTickerDemo({ compact = false }: NumberTickerDemoProps) {
         <button
           type="button"
           onClick={() => setValue((v) => v + 137)}
-          className="lg-btn lg-clear px-3.5 py-1.5 text-xs"
+          className="ui-btn ui-btn-default px-3.5 py-1.5 text-xs"
         >
           <span className="font-mono-num">+137</span>
         </button>
@@ -59,7 +59,7 @@ export function NumberTickerDemo({ compact = false }: NumberTickerDemoProps) {
             setValue((v) => v + 137);
             setRate((r) => Math.min(99.9, Number((r + 0.3).toFixed(1))));
           }}
-          className="lg-btn lg-clear px-3.5 py-1.5 text-xs"
+          className="ui-btn ui-btn-default px-3.5 py-1.5 text-xs"
         >
           <span className="font-mono-num">+137</span>
         </button>
@@ -69,7 +69,7 @@ export function NumberTickerDemo({ compact = false }: NumberTickerDemoProps) {
             setValue((v) => v + 500);
             setRate((r) => Math.min(99.9, Number((r + 0.5).toFixed(1))));
           }}
-          className="lg-btn lg-dark px-3.5 py-1.5 text-xs"
+          className="ui-btn ui-btn-solid px-3.5 py-1.5 text-xs"
         >
           <span className="font-mono-num">+500</span>
         </button>

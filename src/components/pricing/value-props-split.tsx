@@ -12,8 +12,8 @@ const PILLARS = [
     icon: Layers,
   },
   {
-    title: "光学 CSS 与 WebGL 折射",
-    desc: "常规控件使用 5 层光学 CSS；折射透镜使用 WebGL 1 着色器，跨浏览器表现一致。",
+    title: "薄液态玻璃与 WebGL 折射",
+    desc: "常规控件默认无材质纯平；核心主按钮使用薄液态玻璃与 1px 边框流光，折射透镜使用 WebGL 1 着色器。",
     icon: Sparkles,
   },
   {
@@ -93,13 +93,13 @@ const VALUE_PROPS: readonly ValuePropItem[] = [
     icon: Code2,
     specimenTitle: "components/linyi/button.tsx",
     specimenCode: `export const buttonVariants = cva(
-  "inline-flex items-center justify-center font-medium",
+  "ui-btn outline-none focus-visible:ring-2",
   {
     variants: {
       variant: {
-        accent: "lg-btn lg-accent",
-        clear: "lg-btn lg-clear",
-        surface: "bg-surface border border-line-strong",
+        surface: "ui-btn-default",
+        dark: "ui-btn-solid",
+        ghost: "ui-btn-ghost",
       },
     },
   }

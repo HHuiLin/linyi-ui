@@ -292,7 +292,7 @@ export function SongMistHero({
             <button
               type="button"
               onClick={handlePrimary}
-              className={cn("lg-btn", st.ctaClass, compact ? "h-7 px-3 text-[11px]" : "h-9 px-5 text-xs")}
+              className={cn("lg-btn btn-beam", st.ctaClass, compact ? "h-7 px-3 text-[11px]" : "h-9 px-5 text-xs")}
             >
               <span>{primaryLabel}</span>
             </button>
@@ -300,7 +300,7 @@ export function SongMistHero({
               <button
                 type="button"
                 onClick={handleSecondary}
-                className="lg-btn lg-clear h-9 px-4 text-xs"
+                className="ui-btn ui-btn-default h-9 px-4 text-xs"
                 style={{ color: st.fg }}
               >
                 <span>{secondaryLabel}</span>

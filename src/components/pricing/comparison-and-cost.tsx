@@ -95,21 +95,22 @@ interface PlanColumn {
   name: string;
   short: string;
   price: string;
-  btn: "lg-ivory" | "lg-ink" | "lg-gold";
+  btn: "ui-btn ui-btn-default" | "ui-btn ui-btn-solid" | "lg-btn lg-accent btn-beam";
   featured?: boolean;
 }
 
 /** Single source of truth for both the desktop table and the mobile focus view. */
 const PLANS: PlanColumn[] = [
-  { key: "uiYearly", sku: "ui-yearly", name: "UI 年度", short: "UI 年度", price: "¥299/年", btn: "lg-ivory" },
-  { key: "uiLifetime", sku: "ui-lifetime", name: "UI 买断", short: "UI 买断", price: "¥499", btn: "lg-ivory" },
-  { key: "orientalKit", sku: "oriental-kit", name: "东方雅集", short: "东方", price: "¥399", btn: "lg-ivory" },
-  { key: "aiKit", sku: "ai-kit", name: "AI 套件", short: "AI", price: "¥399", btn: "lg-ink" },
-  { key: "bundle", sku: "bundle", name: "Pro 全量", short: "全量", price: "¥699", btn: "lg-gold", featured: true },
+  { key: "uiYearly", sku: "ui-yearly", name: "UI 年度", short: "UI 年度", price: "¥299/年", btn: "ui-btn ui-btn-default" },
+  { key: "uiLifetime", sku: "ui-lifetime", name: "UI 买断", short: "UI 买断", price: "¥499", btn: "ui-btn ui-btn-default" },
+  { key: "orientalKit", sku: "oriental-kit", name: "东方雅集", short: "东方", price: "¥399", btn: "ui-btn ui-btn-default" },
+  { key: "aiKit", sku: "ai-kit", name: "AI 套件", short: "AI", price: "¥399", btn: "ui-btn ui-btn-solid" },
+  { key: "bundle", sku: "bundle", name: "Pro 全量", short: "全量", price: "¥699", btn: "lg-btn lg-accent btn-beam", featured: true },
 ];
 const BUNDLE = PLANS[PLANS.length - 1];
 
 export interface LicenseComparisonTableProps {
+  freeCount?: number;
   uiProCount: number;
   orientalProCount: number;
   aiProCount: number;
@@ -117,6 +118,7 @@ export interface LicenseComparisonTableProps {
 }
 
 export function LicenseComparisonTable({
+  freeCount = 52,
   uiProCount,
   orientalProCount,
   aiProCount,
@@ -130,7 +132,7 @@ export function LicenseComparisonTable({
       title: "组件与区块目录",
       rows: [
         {
-          feature: "基础原语与开源体验组件（MIT 47 个）",
+          feature: `基础原语与开源体验组件（MIT ${freeCount} 个）`,
           uiYearly: true,
           uiLifetime: true,
           orientalKit: true,
@@ -282,7 +284,7 @@ export function LicenseComparisonTable({
               <button
                 type="button"
                 onClick={() => onSelectPlan?.(plan.sku)}
-                className={`lg-btn ${plan.btn} h-8 px-3.5 text-[11px]`}
+                className={`${plan.btn} h-8 px-3.5 text-[11px]`}
                 aria-label={`选择${plan.name}`}
               >
                 <span>选择</span>
@@ -345,7 +347,7 @@ export function LicenseComparisonTable({
           <button
             type="button"
             onClick={() => onSelectPlan?.(focusPlan.sku)}
-            className={`lg-btn ${focusPlan.btn} flex-1 h-control-md text-xs`}
+            className={`${focusPlan.btn} flex-1 h-control-md text-xs`}
           >
             <span>选择{focusPlan.name}</span>
           </button>
@@ -353,7 +355,7 @@ export function LicenseComparisonTable({
             <button
               type="button"
               onClick={() => onSelectPlan?.(BUNDLE.sku)}
-              className={`lg-btn ${BUNDLE.btn} flex-1 h-control-md text-xs`}
+              className={`${BUNDLE.btn} flex-1 h-control-md text-xs`}
             >
               <span>选择{BUNDLE.name}</span>
             </button>

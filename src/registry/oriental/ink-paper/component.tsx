@@ -447,7 +447,7 @@ export function InkPaper({
         <button type="button" aria-pressed={quant} onClick={() => setQuant((q) => !q)} className="tactile px-3 min-h-[30px] rounded-full text-[11px]">
           墨分五色{quant ? " · 开" : ""}
         </button>
-        <button type="button" onClick={() => (settings.current.clear += 1)} className="lg-btn lg-ink px-3.5 min-h-[30px] text-[11px]">
+        <button type="button" onClick={() => (settings.current.clear += 1)} className="ui-btn ui-btn-solid px-3.5 min-h-[30px] text-[11px]">
           <span>换一张纸</span>
         </button>
       </div>

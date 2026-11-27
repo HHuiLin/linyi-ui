@@ -125,7 +125,7 @@ export function Stepper({
           disabled={disabled || atMin}
           onClick={() => applyValue(currentVal - step)}
           aria-label="减少"
-          className="lg-btn lg-clear h-9 w-9"
+          className="ui-btn ui-btn-default h-9 w-9"
         >
           <Minus className="h-3.5 w-3.5" />
         </motion.button>
@@ -153,7 +153,7 @@ export function Stepper({
           disabled={disabled || atMax}
           onClick={() => applyValue(currentVal + step)}
           aria-label="增加"
-          className="lg-btn lg-dark h-9 w-9"
+          className="ui-btn ui-btn-solid h-9 w-9"
         >
           <Plus className="h-3.5 w-3.5" />
         </motion.button>

@@ -45,10 +45,10 @@ export function StyleCompare() {
       <div className="flex items-center justify-between px-1 pb-3">
         <h2 className="text-xs font-semibold">样式对比</h2>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setAll(false)} className="lg-btn lg-ivory text-xs px-3.5 min-h-[32px]">
+          <button type="button" onClick={() => setAll(false)} className="ui-btn ui-btn-default text-xs px-3.5 min-h-[32px]">
             <span>还原</span>
           </button>
-          <button type="button" onClick={() => setAll(true)} className="lg-btn lg-accent text-xs px-3.5 min-h-[32px]">
+          <button type="button" onClick={() => setAll(true)} className="ui-btn ui-btn-accent text-xs px-3.5 min-h-[32px]">
             <span>全部应用</span>
           </button>
         </div>
@@ -129,7 +129,7 @@ export function StyleCompare() {
               <button
                 type="button"
                 onClick={() => router.push("/pricing")}
-                className={`lg-btn ${singleAccent ? "lg-ink" : "lg-ivory"} w-full py-2.5 text-xs`}
+                className={`ui-btn ${singleAccent ? "ui-btn-solid" : "ui-btn-default"} w-full py-2.5 text-xs`}
               >
                 <span>立即获取</span>
               </button>

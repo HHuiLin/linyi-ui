@@ -145,11 +145,11 @@ export default function HomePage() {
         </Reveal>
 
         <Reveal delay={0.12} className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <Link href="/components/motion" className="lg-btn lg-gold px-6 min-h-[42px] text-xs">
+          <Link href="/components/motion" className="lg-btn lg-accent btn-beam px-6 min-h-[42px] text-xs">
             <span>浏览全部组件</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <Link href="/pro" className="lg-btn lg-ivory px-6 min-h-[42px] text-xs">
+          <Link href="/pro" className="ui-btn ui-btn-default px-6 min-h-[42px] text-xs">
             <span>探索 Linyi Pro</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
@@ -292,7 +292,7 @@ export default function HomePage() {
         </AnimatePresence>
 
         <div className="flex justify-center pt-2">
-          <Link href={activeSectionMeta.href} className="lg-btn lg-ivory px-5 min-h-[40px] text-xs">
+          <Link href={activeSectionMeta.href} className="ui-btn ui-btn-default px-5 min-h-[40px] text-xs">
             <span>
               查看全部 {activeSectionCount} 个{activeSectionMeta.label}
             </span>
@@ -351,12 +351,12 @@ export default function HomePage() {
               ¥0 / ¥399–¥699 买断
             </div>
             <div className="col-span-3 flex justify-center">
-              <Link href="/components/motion" className="lg-btn lg-ivory px-4 min-h-[34px] text-xs">
+              <Link href="/components/motion" className="ui-btn ui-btn-default px-4 min-h-[34px] text-xs">
                 <span>浏览</span>
               </Link>
             </div>
             <div className="col-span-3 flex justify-center">
-              <Link href="/pricing" className="lg-btn lg-gold px-4 min-h-[34px] text-xs">
+              <Link href="/pricing" className="lg-btn lg-accent btn-beam px-4 min-h-[34px] text-xs">
                 <span>获取 Pro</span>
               </Link>
             </div>

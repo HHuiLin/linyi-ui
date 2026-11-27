@@ -57,9 +57,9 @@ function getTeamDiscount(seats: number): number {
 
 export function PricingMatrix({
   uiProCount = 17,
-  orientalProCount = 12,
+  orientalProCount = 13,
   aiProCount = 10,
-  freeComponents = 47,
+  freeComponents = 52,
   proUnlocked = false,
   onSelectPlan,
   compact = false,
@@ -342,7 +342,7 @@ export function PricingMatrix({
                   uiPrice.total
                 )
               }
-              className="lg-btn lg-clear mt-7 h-control-lg w-full text-xs"
+              className="ui-btn ui-btn-default mt-7 h-control-lg w-full text-xs"
             >
               <span>
                 {selectedSku === (uiCycle === "yearly" ? "ui-yearly" : "ui-lifetime")
@@ -444,7 +444,7 @@ export function PricingMatrix({
             <button
               type="button"
               onClick={() => handleSelect("bundle", bundlePrice.unit, bundlePrice.total)}
-              className="lg-btn lg-accent relative z-10 mt-7 h-control-lg w-full text-xs"
+              className="lg-btn lg-accent btn-beam relative z-10 mt-7 h-control-lg w-full text-xs"
             >
               <span>
                 {proUnlocked
@@ -478,7 +478,7 @@ export function PricingMatrix({
 
               <ul className="space-y-2.5 text-xs text-fg-secondary">
                 {[
-                  `全部 16 个东方雅集组件（含 ${orientalProCount} 个 Pro 源码）`,
+                  `全部 22 个东方雅集组件（含 ${orientalProCount} 个 Pro 源码）`,
                   "金石拓片、汉简简册、唐镜螺钿与藻井同心罗盘",
                   "点茶涟漪、宋画烟岚首屏、和田玉透光与苏绣丝光",
                   "堆朱大漆、多宝格展柜与五朝代材质 Token 工坊",
@@ -501,7 +501,7 @@ export function PricingMatrix({
             <button
               type="button"
               onClick={() => handleSelect("oriental-kit", orientalPrice.unit, orientalPrice.total)}
-              className="lg-btn lg-clear mt-7 h-control-lg w-full text-xs"
+              className="ui-btn ui-btn-default mt-7 h-control-lg w-full text-xs"
             >
               <span>
                 {selectedSku === "oriental-kit"
@@ -558,7 +558,7 @@ export function PricingMatrix({
             <button
               type="button"
               onClick={() => handleSelect("ai-kit", aiPrice.unit, aiPrice.total)}
-              className="lg-btn lg-dark mt-7 h-control-lg w-full text-xs"
+              className="ui-btn ui-btn-solid mt-7 h-control-lg w-full text-xs"
             >
               <span>
                 {selectedSku === "ai-kit"
@@ -584,7 +584,7 @@ export function PricingMatrix({
         <button
           type="button"
           onClick={() => handleSelect("free", 0, 0)}
-          className="lg-btn lg-clear h-8 px-3.5 text-xs flex-shrink-0 self-start sm:self-auto"
+          className="ui-btn ui-btn-default h-8 px-3.5 text-xs flex-shrink-0 self-start sm:self-auto"
         >
           <span>浏览 Free 组件</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />

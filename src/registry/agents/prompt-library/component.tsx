@@ -137,7 +137,7 @@ export function PromptLibrary({
         <button
           type="button"
           onClick={handleCopy}
-          className="lg-btn lg-dark h-8 px-3 text-[11px] flex-shrink-0"
+          className="ui-btn ui-btn-solid h-8 px-3 text-[11px] flex-shrink-0"
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           <span>{copied ? "已复制" : "复制"}</span>

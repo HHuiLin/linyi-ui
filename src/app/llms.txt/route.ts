@@ -6,6 +6,11 @@ export const dynamic = "force-static";
 export function GET() {
   const proCount = REGISTRY_ITEMS.filter((i) => i.tier === "pro").length;
   const freeCount = REGISTRY_ITEMS.length - proCount;
+  const orientalItems = REGISTRY_ITEMS.filter((i) => i.section === "oriental");
+  const orientalProCount = orientalItems.filter((i) => i.tier === "pro").length;
+  const agentItems = REGISTRY_ITEMS.filter((i) => i.section === "agents");
+  const agentProCount = agentItems.filter((i) => i.tier === "pro").length;
+  const uiProCount = proCount - orientalProCount - agentProCount;
 
   const lines: string[] = [
     "# Linyi UI",
@@ -34,9 +39,9 @@ export function GET() {
     "",
     "## 授权概览",
     `- Free (¥0 · MIT): ${freeCount} 个组件源码直接安装，全站 ${REGISTRY_ITEMS.length} 个组件开放交互预览与演播态。`,
-    "- UI 与区块版 (¥299/年 或 ¥499 买断): 17 个 Pro 光学动效与业务区块；买断版额外包含 2 套整站模板（AI 产品官网 + SaaS 控制台）。",
-    "- 东方雅集套件 (¥399 买断): 全部 16 个历代东方器物与材质样式组件（含 12 个 Pro 源码）、五朝代材质 Token 预设与「东方器物品牌官网」整站模板。",
-    "- AI 代理套件 (¥399 买断): 全部 18 个 AI 代理组件（含 10 个 Pro）与 AI 代理工作台模板。",
+    `- UI 与区块版 (¥299/年 或 ¥499 买断): ${uiProCount} 个 Pro 光学动效与业务区块；买断版额外包含 2 套整站模板（AI 产品官网 + SaaS 控制台）。`,
+    `- 东方雅集套件 (¥399 买断): 全部 ${orientalItems.length} 个历代东方器物与水墨材质组件（含 ${orientalProCount} 个 Pro 源码）、五朝代材质 Token 预设与「东方器物品牌官网」整站模板。`,
+    `- AI 代理套件 (¥399 买断): 全部 ${agentItems.length} 个 AI 代理组件（含 ${agentProCount} 个 Pro）与 AI 代理工作台模板。`,
     `- Pro 全量合集 (¥699 买断): 完整包含全部 ${proCount} 个 Pro 组件区块（UI + 东方雅集 + AI）+ 全部 4 套整站模板及后续更新，团队 2–50 席支持阶梯折扣。`,
     "",
     `## 已发布 Registry 真组件 (${REGISTRY_ITEMS.length})`,

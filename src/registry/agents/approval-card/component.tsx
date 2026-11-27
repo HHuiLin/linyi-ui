@@ -172,7 +172,7 @@ export function ApprovalCard({
               <button
                 type="button"
                 onClick={() => decide("denied")}
-                className="lg-btn lg-clear flex-1 h-8 px-3 text-xs"
+                className="ui-btn ui-btn-default flex-1 h-8 px-3 text-xs"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>拒绝</span>
@@ -180,7 +180,7 @@ export function ApprovalCard({
               <button
                 type="button"
                 onClick={() => decide("approved")}
-                className="lg-btn lg-accent flex-1 h-8 px-3 text-xs"
+                className="ui-btn ui-btn-accent flex-1 h-8 px-3 text-xs"
               >
                 <Check className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>允许</span>

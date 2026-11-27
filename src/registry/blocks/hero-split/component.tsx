@@ -84,7 +84,7 @@ export function HeroSplit({
       <div className="md:col-span-6 space-y-4">
         <div className="inline-flex items-center gap-2 font-mono-num text-[11px] text-fg-secondary">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          <span>v2.5 · 86 个源码组件</span>
+          <span>v2.6 · 92 个源码组件</span>
         </div>
 
         <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight text-fg">
@@ -95,7 +95,7 @@ export function HeroSplit({
           <button
             type="button"
             onClick={handlePrimary}
-            className="lg-btn lg-accent h-control-md px-5 text-xs"
+            className="lg-btn lg-accent btn-beam h-control-md px-5 text-xs"
           >
             <span>开始使用</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -103,7 +103,7 @@ export function HeroSplit({
           <button
             type="button"
             onClick={handleSecondary}
-            className="lg-btn lg-clear h-control-md px-4 text-xs"
+            className="ui-btn ui-btn-default h-control-md px-4 text-xs"
           >
             <span>查看文档</span>
           </button>
@@ -114,7 +114,7 @@ export function HeroSplit({
 
         <div className="grid grid-cols-3 gap-3 pt-3 border-t border-line">
           {[
-            { v: "86", k: "独立源码" },
+            { v: "92", k: "独立源码" },
             { v: "0", k: "运行时锁定" },
             { v: "MIT", k: "基础开源" },
           ].map((s) => (

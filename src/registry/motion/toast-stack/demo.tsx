@@ -58,14 +58,14 @@ export function ToastStackDemo({ compact = false }: ToastStackDemoProps) {
         <button
           type="button"
           onClick={handleAdd}
-          className="lg-btn lg-dark px-3.5 py-1.5 text-xs"
+          className="ui-btn ui-btn-solid px-3.5 py-1.5 text-xs"
         >
           <span>新增通知</span>
         </button>
         <button
           type="button"
           onClick={handleReset}
-          className="lg-btn lg-clear px-3.5 py-1.5 text-xs"
+          className="ui-btn ui-btn-default px-3.5 py-1.5 text-xs"
         >
           <span>恢复默认</span>
         </button>

@@ -173,7 +173,7 @@ export function MotionDropdownMenu({
         aria-controls={`menu-${uid}`}
         onClick={() => setOpenState(!isOpen)}
         onKeyDown={handleTriggerKeyDown}
-        className="lg-btn lg-clear px-3.5 min-h-[36px] text-xs w-full justify-between"
+        className="ui-btn ui-btn-default px-3.5 min-h-[36px] text-xs w-full justify-between"
       >
         <span className="truncate">{selectedOption?.label ?? placeholder}</span>
         <motion.span

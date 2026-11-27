@@ -129,7 +129,7 @@ export function SettingsPanel({ compact = false, className }: SettingsPanelProps
               <button
                 type="button"
                 onClick={copyKey}
-                className="lg-btn lg-dark h-8 px-3 text-[11px] flex-shrink-0"
+                className="ui-btn ui-btn-solid h-8 px-3 text-[11px] flex-shrink-0"
               >
                 {copiedKey ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedKey ? "已复制" : "复制"}</span>

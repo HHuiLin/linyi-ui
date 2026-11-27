@@ -206,7 +206,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const target = e.target as HTMLElement | null;
-      const btn = target?.closest?.(".lg-btn") as HTMLElement | null;
+      const btn = target?.closest?.(".lg-btn:not(.lg-ivory):not(.lg-ink)") as HTMLElement | null;
       if (!btn) return;
       const r = btn.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;

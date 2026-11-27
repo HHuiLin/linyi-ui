@@ -253,7 +253,7 @@ export function RoiCalculator({
           <button
             type="button"
             onClick={onAction}
-            className="lg-btn lg-accent h-control-lg w-full text-xs"
+            className="lg-btn lg-accent btn-beam h-control-lg w-full text-xs"
           >
             <span>获取 Pro · ¥{proPrice}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

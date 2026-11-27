@@ -109,11 +109,11 @@ export default function PricingPage() {
             </h1>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a href="#plans" className="lg-btn lg-gold px-6 h-control-lg text-xs">
+              <a href="#plans" className="lg-btn lg-accent btn-beam px-6 h-control-lg text-xs">
                 <span>选择方案</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
-              <Link href="/pro" className="lg-btn lg-ivory px-6 h-control-lg text-xs">
+              <Link href="/pro" className="ui-btn ui-btn-default px-6 h-control-lg text-xs">
                 <span>全部 Pro 组件</span>
               </Link>
             </div>
@@ -167,6 +167,7 @@ export default function PricingPage() {
 
         {/* 7. SKU COMPARISON TABLE */}
         <LicenseComparisonTable
+          freeCount={counts.freeCount}
           uiProCount={counts.uiProCount}
           orientalProCount={counts.orientalProCount}
           aiProCount={counts.aiProCount}

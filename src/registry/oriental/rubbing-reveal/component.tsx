@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
 
 export type RubbingMethod = "wujin" | "chanyi" | "zhuta";
 
@@ -26,7 +24,7 @@ const METHODS: Record<
 > = {
   wujin: { label: "乌金拓", rgb: [22, 20, 18], alpha: 0.44, chipBg: "#1F1C18", chipFg: "#F5F2EA" },
   chanyi: { label: "蝉翼拓", rgb: [54, 49, 43], alpha: 0.22, chipBg: "#8B8275", chipFg: "#FFFFFF" },
-  zhuta: { label: "朱拓", rgb: [194, 59, 38], alpha: 0.36, chipBg: "#C23B26", chipFg: "#FFFFFF" },
+  zhuta: { label: "朱拓", rgb: [184, 51, 34], alpha: 0.36, chipBg: "#B83322", chipFg: "#FFFFFF" },
 };
 
 const METHOD_KEYS: RubbingMethod[] = ["wujin", "chanyi", "zhuta"];
@@ -40,17 +38,14 @@ export function RubbingReveal({
   compact = false,
   className,
 }: RubbingRevealProps) {
-  const uid = React.useId();
   const [internalMethod, setInternalMethod] = React.useState<RubbingMethod>(method ?? "wujin");
-  const [progress, setProgress] = React.useState(24);
+  const [progress, setProgress] = React.useState(26);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const maskRef = React.useRef<HTMLCanvasElement | null>(null);
   const scratchRef = React.useRef<HTMLCanvasElement | null>(null);
   const dprRef = React.useRef<number>(1);
   const rubbingRef = React.useRef(false);
   const strokesRef = React.useRef(0);
-  const pendingPointsRef = React.useRef<Array<{ x: number; y: number }>>([]);
-  const rafRef = React.useRef<number>(0);
 
   React.useEffect(() => {
     if (method) setInternalMethod(method);
@@ -58,25 +53,19 @@ export function RubbingReveal({
 
   const activeMethod = method ?? internalMethod;
 
-  const ensureRetinaSurfaces = React.useCallback(() => {
-    if (typeof document === "undefined" || typeof window === "undefined") return 1;
+  const setupSurfaces = React.useCallback(() => {
+    if (typeof document === "undefined") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     dprRef.current = dpr;
+
     const physW = Math.round(LOGICAL_W * dpr);
     const physH = Math.round(LOGICAL_H * dpr);
 
-    const canvas = canvasRef.current;
-    if (canvas && (canvas.width !== physW || canvas.height !== physH)) {
+    if (canvas.width !== physW || canvas.height !== physH) {
       canvas.width = physW;
       canvas.height = physH;
-    }
-
-    if (!scratchRef.current) {
-      scratchRef.current = document.createElement("canvas");
-    }
-    if (scratchRef.current.width !== physW || scratchRef.current.height !== physH) {
-      scratchRef.current.width = physW;
-      scratchRef.current.height = physH;
     }
 
     const mask = maskRef.current ?? document.createElement("canvas");
@@ -99,30 +88,34 @@ export function RubbingReveal({
       mctx.font = "500 13px ui-monospace, SFMono-Regular, Menlo, monospace";
       mctx.fillText(caption, LOGICAL_W / 2, 148);
       mctx.globalCompositeOperation = "source-over";
-      maskRef.current = mask;
     }
-    return dpr;
+    maskRef.current = mask;
+
+    const scratch = scratchRef.current ?? document.createElement("canvas");
+    scratch.width = physW;
+    scratch.height = physH;
+    scratchRef.current = scratch;
   }, [inscription, caption]);
 
   const dabAt = React.useCallback(
     (x: number, y: number, currentMethod: RubbingMethod, radius: number) => {
       const canvas = canvasRef.current;
       const mask = maskRef.current;
-      const tmp = scratchRef.current;
-      if (!canvas || !mask || !tmp) return;
+      const scratch = scratchRef.current;
+      if (!canvas || !mask || !scratch) return;
       const ctx = canvas.getContext("2d");
-      const tctx = tmp.getContext("2d");
+      const tctx = scratch.getContext("2d");
       if (!ctx || !tctx) return;
 
       const dpr = dprRef.current;
       const spec = METHODS[currentMethod];
 
       tctx.setTransform(1, 0, 0, 1, 0, 0);
-      tctx.clearRect(0, 0, tmp.width, tmp.height);
-      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       tctx.globalCompositeOperation = "source-over";
+      tctx.clearRect(0, 0, scratch.width, scratch.height);
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Multi-lobe organic silk dabber footprint (avoids flat circular stamp)
+      // Multi-lobe organic silk dabber footprint (reuses scratch canvas, zero per-frame allocation)
       for (let i = 0; i < 3; i++) {
         const ox = Math.sin(x * 0.13 + i * 2.1) * radius * 0.24;
         const oy = Math.cos(y * 0.17 + i * 1.7) * radius * 0.24;
@@ -143,10 +136,9 @@ export function RubbingReveal({
       tctx.setTransform(1, 0, 0, 1, 0, 0);
       tctx.globalCompositeOperation = "destination-in";
       tctx.drawImage(mask, 0, 0);
-      tctx.globalCompositeOperation = "source-over";
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(tmp, 0, 0);
+      ctx.drawImage(scratch, 0, 0);
     },
     []
   );
@@ -175,44 +167,19 @@ export function RubbingReveal({
   );
 
   React.useEffect(() => {
-    ensureRetinaSurfaces();
+    setupSurfaces();
     seedPreview(activeMethod);
-  }, [ensureRetinaSurfaces, seedPreview, activeMethod]);
-
-  React.useEffect(() => {
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
+  }, [setupSurfaces, seedPreview, activeMethod]);
 
   const toLogicalPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const r = canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return { x: 0, y: 0 };
     return {
       x: ((e.clientX - r.left) / r.width) * LOGICAL_W,
       y: ((e.clientY - r.top) / r.height) * LOGICAL_H,
     };
   };
-
-  const flushPendingDabs = React.useCallback(() => {
-    rafRef.current = 0;
-    const pts = pendingPointsRef.current;
-    if (!pts.length) return;
-    const batch = pts.splice(0, pts.length);
-    // Coalesce densely packed move samples to at most 2 dabs per frame for crisp 60fps interaction
-    const step = Math.max(1, Math.floor(batch.length / 2));
-    let count = 0;
-    for (let i = 0; i < batch.length; i += step) {
-      dabAt(batch[i].x, batch[i].y, activeMethod, brushSize);
-      count += 1;
-    }
-    strokesRef.current += count;
-    if (strokesRef.current % 3 === 0) {
-      setProgress((prev) => Math.min(100, prev + 2));
-    }
-  }, [activeMethod, brushSize, dabAt]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     rubbingRef.current = true;
@@ -225,19 +192,16 @@ export function RubbingReveal({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!rubbingRef.current) return;
-    pendingPointsRef.current.push(toLogicalPoint(e));
-    if (!rafRef.current) {
-      rafRef.current = requestAnimationFrame(flushPendingDabs);
+    const p = toLogicalPoint(e);
+    dabAt(p.x, p.y, activeMethod, brushSize);
+    strokesRef.current += 1;
+    if (strokesRef.current % 3 === 0) {
+      setProgress((prev) => Math.min(100, prev + 2));
     }
   };
 
   const handlePointerUp = () => {
     rubbingRef.current = false;
-    pendingPointsRef.current.length = 0;
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
   };
 
   const revealAll = () => {
@@ -247,8 +211,8 @@ export function RubbingReveal({
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let x = 24; x <= 416; x += 34) {
-      for (let y = 26; y <= 194; y += 32) {
+    for (let x = 24; x <= LOGICAL_W - 24; x += 34) {
+      for (let y = 26; y <= LOGICAL_H - 26; y += 32) {
         dabAt(x, y, activeMethod, brushSize * 1.15);
       }
     }
@@ -284,16 +248,21 @@ export function RubbingReveal({
           boxShadow: "inset 0 2px 6px rgba(48, 38, 24, 0.08)",
         }}
       >
-        {/* Subtle embossed stone relief guide before ink is applied */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <div
-            className={cn("font-serif font-semibold tracking-[0.26em] pl-[0.26em]", compact ? "text-lg" : "text-2xl")}
+            className={cn(
+              "font-serif font-semibold tracking-[0.26em] pl-[0.26em]",
+              compact ? "text-lg" : "text-2xl"
+            )}
             style={{ color: "rgba(92, 82, 68, 0.14)", textShadow: "0 1px 0 rgba(255,255,255,0.75)" }}
           >
             {inscription}
           </div>
           {!compact && (
-            <div className="mt-2 font-mono-num text-[10px] tracking-[0.18em]" style={{ color: "rgba(92, 82, 68, 0.34)" }}>
+            <div
+              className="mt-2 font-mono-num text-[10px] tracking-[0.18em]"
+              style={{ color: "rgba(92, 82, 68, 0.34)" }}
+            >
               按住宣纸涂抹拓印 · {progress}%
             </div>
           )}
@@ -301,8 +270,6 @@ export function RubbingReveal({
 
         <canvas
           ref={canvasRef}
-          width={LOGICAL_W}
-          height={LOGICAL_H}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -321,44 +288,33 @@ export function RubbingReveal({
                 key={key}
                 type="button"
                 onClick={() => selectMethod(key)}
-                className="relative rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-colors"
+                className="rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-opacity"
                 style={{
+                  background: active ? m.chipBg : "var(--bg-well)",
                   color: active ? m.chipFg : "var(--fg-secondary)",
                 }}
               >
-                {active && (
-                  <motion.span
-                    layoutId={`rubbing-method-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-pill"
-                    style={{ background: m.chipBg }}
-                  />
-                )}
-                <span className="relative z-10">{m.label}</span>
+                {m.label}
               </button>
             );
           })}
         </div>
 
         <div className="flex items-center gap-2 pr-1">
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.94 }}
-            transition={SPRING_SNAPPY}
             onClick={revealAll}
             className="cursor-pointer font-medium text-accent hover:underline"
           >
             全拓
-          </motion.button>
-          <motion.button
+          </button>
+          <button
             type="button"
-            whileTap={{ scale: 0.94 }}
-            transition={SPRING_SNAPPY}
             onClick={resetPaper}
             className="cursor-pointer text-fg-muted hover:text-fg"
           >
             重铺
-          </motion.button>
+          </button>
         </div>
       </div>
     </div>

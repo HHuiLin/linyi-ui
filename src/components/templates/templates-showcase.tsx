@@ -51,7 +51,7 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
             type="button"
             onClick={prev}
             aria-label="上一个模板"
-            className="lg-btn lg-ivory w-8 h-8"
+            className="ui-btn ui-btn-default w-8 h-8"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -59,11 +59,11 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
             type="button"
             onClick={next}
             aria-label="下一个模板"
-            className="lg-btn lg-ivory w-8 h-8"
+            className="ui-btn ui-btn-default w-8 h-8"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
-          <Link href="/templates" className="lg-btn lg-ivory h-8 px-3 text-xs">
+          <Link href="/templates" className="ui-btn ui-btn-default h-8 px-3 text-xs">
             <span>全部模板</span>
           </Link>
         </div>
@@ -90,7 +90,7 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
             </span>
             <Link
               href={`/templates/${current.slug}`}
-              className="lg-btn lg-ink h-8 px-3.5 text-xs"
+              className="ui-btn ui-btn-solid h-8 px-3.5 text-xs"
             >
               <span>全屏预览</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

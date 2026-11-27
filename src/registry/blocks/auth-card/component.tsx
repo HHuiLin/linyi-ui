@@ -107,7 +107,7 @@ export function AuthCard({ compact = false, className }: AuthCardProps) {
           />
         </label>
 
-        <button type="submit" className="lg-btn lg-accent h-control-md w-full text-xs mt-1">
+        <button type="submit" className="lg-btn lg-accent btn-beam h-control-md w-full text-xs mt-1">
           <span>{mode === "login" ? "登录工作区" : "创建账号"}</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
@@ -124,14 +124,14 @@ export function AuthCard({ compact = false, className }: AuthCardProps) {
         <button
           type="button"
           onClick={() => setStatus("已触发 GitHub OAuth 登录")}
-          className="lg-btn lg-clear h-9 text-xs"
+          className="ui-btn ui-btn-default h-9 text-xs"
         >
           <span>GitHub</span>
         </button>
         <button
           type="button"
           onClick={() => setStatus("已触发 Google OAuth 登录")}
-          className="lg-btn lg-clear h-9 text-xs"
+          className="ui-btn ui-btn-default h-9 text-xs"
         >
           <span>Google</span>
         </button>

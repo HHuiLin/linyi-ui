@@ -13,6 +13,7 @@ export interface LiquidGlassButtonProps
   radius?: number;
   blur?: number;
   sheen?: boolean;
+  beam?: boolean;
 }
 
 const SIZE_CLASSES: Record<LiquidGlassButtonSize, string> = {
@@ -28,11 +29,12 @@ const VARIANT_CLASSES: Record<LiquidGlassButtonVariant, string> = {
 };
 
 export function LiquidGlassButton({
-  variant = "clear",
+  variant = "accent",
   size = "md",
   radius,
   blur,
   sheen = true,
+  beam = false,
   disabled,
   className,
   style,
@@ -57,8 +59,8 @@ export function LiquidGlassButton({
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (sheen) {
-      e.currentTarget.style.setProperty("--mx", "28%");
-      e.currentTarget.style.setProperty("--my", "18%");
+      e.currentTarget.style.setProperty("--mx", "50%");
+      e.currentTarget.style.setProperty("--my", "0%");
     }
     onPointerLeave?.(e);
   };
@@ -69,8 +71,8 @@ export function LiquidGlassButton({
       : {}),
     ...(blur !== undefined
       ? {
-          backdropFilter: `blur(${blur}px) saturate(185%) brightness(1.06)`,
-          WebkitBackdropFilter: `blur(${blur}px) saturate(185%) brightness(1.06)`,
+          backdropFilter: `blur(${blur}px) saturate(145%)`,
+          WebkitBackdropFilter: `blur(${blur}px) saturate(145%)`,
         }
       : {}),
     ...style,
@@ -87,6 +89,7 @@ export function LiquidGlassButton({
         "lg-btn",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
+        beam && "btn-beam",
         !sheen && "[&::after]:opacity-0",
         className
       )}

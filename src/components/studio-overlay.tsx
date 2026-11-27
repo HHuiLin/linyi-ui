@@ -75,7 +75,7 @@ export function StudioOverlay({ open, onClose, section, slug, title, values }: S
               <button
                 type="button"
                 onClick={() => setSurface((s) => (s === "paper" ? "obsidian" : "paper"))}
-                className="lg-btn lg-ivory px-3.5 min-h-[34px] text-xs"
+                className="ui-btn ui-btn-default px-3.5 min-h-[34px] text-xs"
               >
                 <span>{surface === "paper" ? "素宣" : "端砚"}</span>
               </button>
@@ -83,7 +83,7 @@ export function StudioOverlay({ open, onClose, section, slug, title, values }: S
               <button
                 type="button"
                 onClick={onClose}
-                className="lg-btn lg-ink px-3.5 min-h-[34px] text-xs font-mono-num"
+                className="ui-btn ui-btn-solid px-3.5 min-h-[34px] text-xs font-mono-num"
               >
                 <span>退出 (P)</span>
               </button>

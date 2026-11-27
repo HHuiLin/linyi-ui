@@ -123,7 +123,7 @@ export function AnimatedAlertDemo({ compact = false }: AnimatedAlertDemoProps) {
               <button
                 type="button"
                 onClick={() => setVisible(true)}
-                className="lg-btn lg-clear px-3.5 h-8 text-xs"
+                className="ui-btn ui-btn-default px-3.5 h-8 text-xs"
               >
                 <span>重新显示提示</span>
               </button>

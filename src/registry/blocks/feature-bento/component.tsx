@@ -57,7 +57,7 @@ export function FeatureBento({ compact = false, className }: FeatureBentoProps) 
           <button
             type="button"
             onClick={() => setDarkToken((v) => !v)}
-            className="lg-btn lg-clear h-7 px-2.5 text-[10px]"
+            className="ui-btn ui-btn-default h-7 px-2.5 text-[10px]"
           >
             <span>{darkToken ? "切素宣" : "切端砚"}</span>
           </button>

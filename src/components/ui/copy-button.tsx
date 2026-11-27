@@ -14,9 +14,9 @@ interface CopyButtonProps {
 }
 
 const VARIANT_CLASS = {
-  clear: "lg-ivory",
-  dark: "lg-ink",
-  accent: "lg-accent",
+  clear: "ui-btn-default",
+  dark: "ui-btn-solid",
+  accent: "ui-btn-accent",
 } as const;
 
 /**
@@ -48,7 +48,7 @@ export function CopyButton({
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "已复制" : label}
-      className={`lg-btn ${VARIANT_CLASS[variant]} px-3.5 min-h-[34px] text-xs flex-shrink-0 ${className}`}
+      className={`ui-btn ${VARIANT_CLASS[variant]} px-3.5 min-h-[34px] text-xs flex-shrink-0 ${className}`}
     >
       {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
       <span>{copied ? "已复制" : label}</span>

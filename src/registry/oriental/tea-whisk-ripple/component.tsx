@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
 
 export type TeaBrewState = "foam" | "clear" | "ink";
 
@@ -61,12 +59,12 @@ export function TeaWhiskRipple({
   compact = false,
   className,
 }: TeaWhiskRippleProps) {
-  const uid = React.useId();
   const [internalBrew, setInternalBrew] = React.useState<TeaBrewState>(brew ?? "foam");
-  const wrapRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const ripplesRef = React.useRef<Ripple[]>([]);
+  const rafRef = React.useRef<number>(0);
   const lastSpawnRef = React.useRef(0);
+  const dprRef = React.useRef(1);
 
   React.useEffect(() => {
     if (brew) setInternalBrew(brew);
@@ -75,71 +73,35 @@ export function TeaWhiskRipple({
   const activeBrew = brew ?? internalBrew;
   const spec = BREW_META[activeBrew];
 
-  const spawnRipple = React.useCallback((x: number, y: number, strength = 1) => {
-    ripplesRef.current.push({
-      x,
-      y,
-      r: 6,
-      maxR: (58 + Math.random() * 28) * strength,
-      alpha: 0.56 * strength,
-    });
-    if (ripplesRef.current.length > 26) {
-      ripplesRef.current.shift();
-    }
-  }, []);
+  const drawFrame = React.useCallback(
+    (animateNext: boolean) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-  React.useEffect(() => {
-    const canvas = canvasRef.current;
-    const wrap = wrapRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const phys = Math.round(LOGICAL_SIZE * dpr);
-    if (canvas.width !== phys || canvas.height !== phys) {
-      canvas.width = phys;
-      canvas.height = phys;
-    }
-
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const [rr, rg, rb] = BREW_META[activeBrew].rippleRgb;
-    let rafId = 0;
-    let inView = true;
-    let tabVisible = typeof document === "undefined" ? true : document.visibilityState === "visible";
-    let lastTime = performance.now();
-
-    // Seed an initial gentle breathing ripple on state change
-    spawnRipple(LOGICAL_SIZE / 2, LOGICAL_SIZE / 2, 0.9);
-
-    const drawFrame = (now: number, stepPhysics: boolean) => {
-      const dt = Math.min(48, Math.max(8, now - lastTime)) / 16.667;
-      lastTime = now;
+      const dpr = dprRef.current;
+      const [rr, rg, rb] = BREW_META[activeBrew].rippleRgb;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
 
-      // Soft ambient foam swirl
-      const t = now * 0.0005;
-      const sx = LOGICAL_SIZE / 2 + Math.cos(t) * 14;
-      const sy = LOGICAL_SIZE / 2 + Math.sin(t * 0.8) * 12;
-      const amb = ctx.createRadialGradient(sx, sy, 4, sx, sy, 86);
+      // Soft central foam luminosity
+      const amb = ctx.createRadialGradient(116, 112, 4, 120, 120, 84);
       amb.addColorStop(0, `rgba(${rr}, ${rg}, ${rb}, ${activeBrew === "foam" ? 0.24 : 0.1})`);
       amb.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = amb;
       ctx.beginPath();
-      ctx.arc(sx, sy, 86, 0, Math.PI * 2);
+      ctx.arc(120, 120, 84, 0, Math.PI * 2);
       ctx.fill();
 
-      const speed = (1.45 - viscosity * 0.72) * dt;
-      const decay = Math.pow(0.955 + viscosity * 0.02, dt);
+      const speed = 1.45 - viscosity * 0.72;
       const next: Ripple[] = [];
       for (const rp of ripplesRef.current) {
-        if (stepPhysics) {
+        if (animateNext) {
           rp.r += speed;
-          rp.alpha *= decay;
+          rp.alpha *= 0.955 + viscosity * 0.02;
         }
-
         if (rp.r < rp.maxR && rp.alpha > 0.015) {
           const grad = ctx.createRadialGradient(
             rp.x,
@@ -150,7 +112,7 @@ export function TeaWhiskRipple({
             rp.r + 4
           );
           grad.addColorStop(0, "rgba(0,0,0,0)");
-          grad.addColorStop(0.68, `rgba(${rr}, ${rg}, ${rb}, ${rp.alpha * 0.7})`);
+          grad.addColorStop(0.68, `rgba(${rr}, ${rg}, ${rb}, ${rp.alpha * 0.72})`);
           grad.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -160,57 +122,77 @@ export function TeaWhiskRipple({
         }
       }
       ripplesRef.current = next;
-    };
 
+      // On-demand rAF: stop automatically once all ripples settle (0% idle CPU)
+      if (animateNext && next.length > 0 && !document.hidden) {
+        rafRef.current = requestAnimationFrame(() => drawFrame(true));
+      } else {
+        rafRef.current = 0;
+      }
+    },
+    [activeBrew, viscosity]
+  );
+
+  const ensureLoop = React.useCallback(() => {
+    if (rafRef.current) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      drawFrame(lastTime, false);
+      drawFrame(false);
       return;
     }
+    rafRef.current = requestAnimationFrame(() => drawFrame(true));
+  }, [drawFrame]);
 
-    const tick = (now: number) => {
-      if (!inView || !tabVisible) {
-        rafId = 0;
-        return;
+  const spawnRipple = React.useCallback(
+    (x: number, y: number, strength = 1) => {
+      ripplesRef.current.push({
+        x,
+        y,
+        r: 6,
+        maxR: (58 + Math.random() * 28) * strength,
+        alpha: 0.56 * strength,
+      });
+      if (ripplesRef.current.length > 24) {
+        ripplesRef.current.shift();
       }
-      drawFrame(now, true);
-      rafId = requestAnimationFrame(tick);
-    };
+      ensureLoop();
+    },
+    [ensureLoop]
+  );
 
-    const syncLoop = () => {
-      if (inView && tabVisible) {
-        if (!rafId) {
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(tick);
-        }
-      } else if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dprRef.current = dpr;
+    const phys = Math.round(LOGICAL_SIZE * dpr);
+    if (canvas.width !== phys || canvas.height !== phys) {
+      canvas.width = phys;
+      canvas.height = phys;
+    }
 
-    const io =
-      wrap && typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver((entries) => {
-            inView = entries[0]?.isIntersecting ?? true;
-            syncLoop();
-          })
-        : null;
-    if (wrap && io) io.observe(wrap);
+    spawnRipple(120, 120, 0.85);
 
     const onVisibility = () => {
-      tabVisible = document.visibilityState === "visible";
-      syncLoop();
+      if (document.hidden && rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      } else if (!document.hidden && ripplesRef.current.length > 0) {
+        ensureLoop();
+      }
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    syncLoop();
-
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
     };
-  }, [activeBrew, viscosity, spawnRipple]);
+  }, [activeBrew, viscosity, spawnRipple, ensureLoop]);
 
   const handlePointer = (e: React.PointerEvent<HTMLCanvasElement>, force = false) => {
     const now = performance.now();
@@ -219,7 +201,6 @@ export function TeaWhiskRipple({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const r = canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
     const x = ((e.clientX - r.left) / r.width) * LOGICAL_SIZE;
     const y = ((e.clientY - r.top) / r.height) * LOGICAL_SIZE;
     spawnRipple(x, y, force ? 1.2 : 0.8);
@@ -231,13 +212,10 @@ export function TeaWhiskRipple({
   };
 
   return (
-    <div ref={wrapRef} className={cn("flex flex-col items-center gap-3 select-none", className)}>
-      {/* Jian-ware dark tea bowl rim */}
-      <motion.div
-        whileTap={{ scale: 0.975 }}
-        transition={SPRING_SNAPPY}
+    <div className={cn("flex flex-col items-center gap-3 select-none", className)}>
+      <div
         className={cn(
-          "relative rounded-full p-2 transition-colors duration-500",
+          "relative rounded-full p-2 transition-all duration-500",
           compact ? "h-[146px] w-[146px]" : "h-[196px] w-[196px]"
         )}
         style={{
@@ -256,8 +234,6 @@ export function TeaWhiskRipple({
         >
           <canvas
             ref={canvasRef}
-            width={LOGICAL_SIZE}
-            height={LOGICAL_SIZE}
             onPointerDown={(e) => handlePointer(e, true)}
             onPointerMove={(e) => handlePointer(e, false)}
             className="h-full w-full cursor-pointer touch-none"
@@ -269,7 +245,7 @@ export function TeaWhiskRipple({
             {spec.label.slice(0, 2)}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <div className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface p-1 text-[11px]">
         {BREW_KEYS.map((key) => {
@@ -280,18 +256,11 @@ export function TeaWhiskRipple({
               type="button"
               onClick={() => selectBrew(key)}
               className={cn(
-                "relative rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-colors",
-                active ? "text-fg-inverse" : "text-fg-secondary hover:text-fg"
+                "rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-colors",
+                active ? "bg-inverse text-fg-inverse" : "text-fg-secondary hover:text-fg"
               )}
             >
-              {active && (
-                <motion.span
-                  layoutId={`tea-brew-pill-${uid}`}
-                  transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-pill bg-inverse"
-                />
-              )}
-              <span className="relative z-10">{BREW_META[key].label}</span>
+              {BREW_META[key].label}
             </button>
           );
         })}

@@ -75,7 +75,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/components/motion/liquid-glass-lens"
-                className="lg-btn lg-ink px-4 h-control-md text-xs"
+                className="ui-btn ui-btn-solid px-4 h-control-md text-xs"
               >
                 <span>查看 Pro 源码</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
               <button
                 type="button"
                 onClick={resetPro}
-                className="lg-btn lg-ivory px-3.5 h-control-md text-xs"
+                className="ui-btn ui-btn-default px-3.5 h-control-md text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>重置</span>
@@ -99,7 +99,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
                 aria-label="Pro 激活码"
                 className="flex-1 md:w-56 text-xs font-mono-num px-3.5 h-control-md rounded-pill outline-none border border-line-strong bg-well text-fg focus:border-accent"
               />
-              <button type="submit" className="lg-btn lg-gold px-5 h-control-md text-xs flex-shrink-0">
+              <button type="submit" className="ui-btn ui-btn-accent px-5 h-control-md text-xs flex-shrink-0">
                 <span>解锁</span>
               </button>
             </form>

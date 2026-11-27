@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "墨键",
   summary: "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
   tier: "free",
-  dependencies: ["lucide-react"],
+  dependencies: [],
   registryDependencies: ["linyi-theme"],
   params: [
     { key: "deposition", label: "边缘积墨", type: "toggle", defaultValue: true },

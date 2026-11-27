@@ -85,7 +85,7 @@ function AiLandingTemplate({ embedded }: { embedded?: boolean }) {
           <button
             type="button"
             onClick={() => handleJump("tpl-ai-pricing", "开始使用")}
-            className="lg-btn lg-dark h-7 px-3 text-[11px]"
+            className="ui-btn ui-btn-solid h-7 px-3 text-[11px]"
           >
             <span>开始使用</span>
           </button>
@@ -309,7 +309,7 @@ function OrientalAtelierTemplate({ embedded }: { embedded?: boolean }) {
         <button
           type="button"
           onClick={() => setReserved((r) => !r)}
-          className={cn("lg-btn h-7 px-3 text-[11px]", reserved ? "lg-accent" : "lg-dark")}
+          className={cn("ui-btn h-7 px-3 text-[11px]", reserved ? "ui-btn-accent" : "ui-btn-solid")}
         >
           {reserved && <Check className="w-3 h-3" aria-hidden="true" />}
           <span>{reserved ? "已登记品鉴" : "预约品鉴"}</span>

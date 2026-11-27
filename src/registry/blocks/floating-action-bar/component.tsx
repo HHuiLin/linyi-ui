@@ -56,7 +56,7 @@ export function FloatingActionBar({
                 type="button"
                 onClick={onCopy}
                 className={cn(
-                  "lg-btn lg-clear text-xs",
+                  "ui-btn ui-btn-ghost text-xs",
                   compact ? "h-7 w-7 p-0" : "h-control-sm px-3"
                 )}
                 aria-label="复制选中项"
@@ -71,7 +71,7 @@ export function FloatingActionBar({
                 type="button"
                 onClick={onArchive}
                 className={cn(
-                  "lg-btn lg-clear text-xs",
+                  "ui-btn ui-btn-ghost text-xs",
                   compact ? "h-7 w-7 p-0" : "h-control-sm px-3"
                 )}
                 aria-label="归档选中项"
@@ -86,7 +86,7 @@ export function FloatingActionBar({
                 type="button"
                 onClick={onDelete}
                 className={cn(
-                  "lg-btn lg-accent text-xs",
+                  "lg-btn lg-accent btn-beam text-xs",
                   compact ? "h-7 w-7 p-0" : "h-control-sm px-3"
                 )}
                 aria-label="删除选中项"

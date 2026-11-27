@@ -13,7 +13,7 @@ export const meta: RegistryMeta = {
   specs: [
     {
       label: "液态玻璃浮层",
-      content: "采用 .lg-bar 光学背板与 .lg-btn 按钮组合，在浅色宣纸与暖曜石背景均保持清晰层次。",
+      content: "采用 .lg-bar 背板与轻量工具按钮，仅主操作保留薄液态玻璃与 1px 边框流光。",
     },
     {
       label: "条件弹簧浮现",

@@ -46,7 +46,7 @@ export function PaginationDemo({ compact = false }: PaginationDemoProps) {
             setTotalPages(nextTotal);
             setFullPage((p) => Math.min(p, nextTotal));
           }}
-          className="lg-btn lg-clear px-3 py-1 text-[11px]"
+          className="ui-btn ui-btn-default px-3 py-1 text-[11px]"
         >
           <span>{totalPages === 12 ? "切换为 5 页" : "切换为 12 页"}</span>
         </button>

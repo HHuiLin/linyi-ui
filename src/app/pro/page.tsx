@@ -77,11 +77,11 @@ export default function ProPage() {
             </h1>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a href="#pro-plans" className="lg-btn lg-gold px-6 h-control-lg text-xs">
+              <a href="#pro-plans" className="lg-btn lg-accent btn-beam px-6 h-control-lg text-xs">
                 <span>{proUnlocked ? "查看已激活状态" : "获取 Pro 全量 · ¥699"}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
-              <Link href="/pricing" className="lg-btn lg-ivory px-6 h-control-lg text-xs">
+              <Link href="/pricing" className="ui-btn ui-btn-default px-6 h-control-lg text-xs">
                 <span>查看完整定价页</span>
               </Link>
             </div>

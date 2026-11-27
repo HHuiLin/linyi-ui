@@ -40,7 +40,7 @@
       "name": "linyi-theme",
       "type": "registry:style",
       "title": "Linyi UI 主题样式包",
-      "description": "东方素宣 (#EFECE4) 与端砚黑漆 (#12110F) 双主题变量、Tailwind v4 @theme 映射、同心圆角容器与 5 层光学液态玻璃样式表。",
+      "description": "东方素宣 (#EFECE4) 与端砚黑漆 (#12110F) 双主题变量、Tailwind v4 @theme 映射、同心圆角容器、无材质平面按钮与薄液态玻璃边框流光样式表。",
       "dependencies": [],
       "files": [
         {
@@ -54,7 +54,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "按钮",
-      "description": "融合 5 层光学液态玻璃与哑光细描边的多变体基础按钮。",
+      "description": "默认无材质、1px 细描边与零形变色阶反馈的基础按钮。",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -271,8 +271,10 @@
       "name": "liquid-glass-button",
       "type": "registry:ui",
       "title": "液态玻璃按钮",
-      "description": "5 层光学 CSS 结构，低模糊高通透与对角菲涅尔亮边。",
-      "dependencies": [],
+      "description": "静止近平面、零形变触感与 1px 边框流光的主按钮组件。",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "cn"
       ],
@@ -808,12 +810,9 @@
       "type": "registry:ui",
       "title": "金石拓片揭示板",
       "description": "Canvas 模拟拓包擦拭传拓显影，支持乌金拓、蝉翼拓与朱拓三种真实纸墨质感切换。",
-      "dependencies": [
-        "motion"
-      ],
+      "dependencies": [],
       "registryDependencies": [
-        "cn",
-        "motion"
+        "cn"
       ],
       "files": [
         {
@@ -888,12 +887,9 @@
       "type": "registry:ui",
       "title": "茶百戏点茶涟漪台",
       "description": "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
-      "dependencies": [
-        "motion"
-      ],
+      "dependencies": [],
       "registryDependencies": [
-        "cn",
-        "motion"
+        "cn"
       ],
       "files": [
         {
@@ -1067,9 +1063,7 @@
       "type": "registry:ui",
       "title": "墨键",
       "description": "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "cn",
         "linyi-theme"

@@ -82,7 +82,7 @@ export function ProBentoWall({
             onChange={setFilter}
           />
         ) : (
-          <Link href="/pro" className="lg-btn lg-ivory px-4 h-control-md text-xs self-start sm:self-auto">
+          <Link href="/pro" className="ui-btn ui-btn-default px-4 h-control-md text-xs self-start sm:self-auto">
             <span>全部 {allProItems.length} 个 Pro</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>

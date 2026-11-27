@@ -29,7 +29,7 @@ export function InkPaperDemo({
         <button
           type="button"
           onClick={() => setSheet((n) => n + 1)}
-          className="lg-btn lg-ink px-3.5 min-h-[30px] text-[11px]"
+          className="ui-btn ui-btn-solid px-3.5 min-h-[30px] text-[11px]"
         >
           <span>换一张纸</span>
         </button>

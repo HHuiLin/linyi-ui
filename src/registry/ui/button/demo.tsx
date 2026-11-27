@@ -14,9 +14,9 @@ export interface ButtonDemoProps {
 }
 
 export function ButtonDemo({
-  variant = "accent",
+  variant = "surface",
   size = "md",
-  radius = "pill",
+  radius = "rect",
   loading = false,
   disabled = false,
   compact = false,
@@ -26,13 +26,13 @@ export function ButtonDemo({
   if (compact) {
     return (
       <div className="flex flex-wrap items-center justify-center gap-2 p-2">
-        <Button variant="clear" size="sm" onClick={() => setCount((c) => c + 1)}>
-          <span>清透原玻</span>
-        </Button>
-        <Button variant="accent" size="sm" onClick={() => setCount((c) => c + 1)}>
-          <span>朱砂琉璃</span>
-        </Button>
         <Button variant="surface" size="sm" onClick={() => setCount((c) => c + 1)}>
+          <span>默认</span>
+        </Button>
+        <Button variant="dark" size="sm" onClick={() => setCount((c) => c + 1)}>
+          <span>墨色</span>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setCount((c) => c + 1)}>
           <span>计数 {count}</span>
         </Button>
       </div>
@@ -59,17 +59,17 @@ export function ButtonDemo({
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button variant="clear" size="sm" radius={radius}>
-          <span>清透</span>
+        <Button variant="surface" size="sm" radius={radius}>
+          <span>默认</span>
         </Button>
         <Button variant="dark" size="sm" radius={radius}>
-          <span>曜石</span>
+          <span>墨色</span>
         </Button>
         <Button variant="accent" size="sm" radius={radius}>
           <span>强调</span>
         </Button>
-        <Button variant="surface" size="sm" radius={radius}>
-          <span>哑光</span>
+        <Button variant="clear" size="sm" radius={radius}>
+          <span>描边</span>
         </Button>
         <Button variant="ghost" size="sm" radius={radius}>
           <span>轻量</span>
@@ -77,7 +77,7 @@ export function ButtonDemo({
         <Button variant="danger" size="sm" radius={radius}>
           <span>删除</span>
         </Button>
-        <Button variant="surface" size="icon-sm" radius={radius} aria-label="新增">
+        <Button variant="ghost" size="icon-sm" radius={radius} aria-label="新增">
           <Plus className="w-3.5 h-3.5" />
         </Button>
       </div>

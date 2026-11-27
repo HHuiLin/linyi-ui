@@ -244,7 +244,7 @@ export function PromptInput({
             disabled={!canSend && !justSent}
             onClick={handleSubmit}
             onPointerMove={handlePointerMove}
-            className="lg-btn lg-accent h-7 px-3 text-[11px]"
+            className="ui-btn ui-btn-accent h-7 px-3 text-[11px]"
           >
             {justSent ? <Check className="w-3 h-3" aria-hidden="true" /> : <Send className="w-3 h-3" aria-hidden="true" />}
             <span>{justSent ? "已发送" : "发送"}</span>

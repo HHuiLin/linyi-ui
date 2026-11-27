@@ -144,7 +144,7 @@ async function main() {
     type: "registry:style",
     title: "Linyi UI 主题样式包",
     description:
-      "东方素宣 (#EFECE4) 与端砚黑漆 (#12110F) 双主题变量、Tailwind v4 @theme 映射、同心圆角容器与 5 层光学液态玻璃样式表。",
+      "东方素宣 (#EFECE4) 与端砚黑漆 (#12110F) 双主题变量、Tailwind v4 @theme 映射、同心圆角容器、无材质平面按钮与薄液态玻璃边框流光样式表。",
     dependencies: [],
     cssVars: {
       light: {

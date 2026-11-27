@@ -9,7 +9,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "ui",
     "code": "U.01",
     "name": "按钮",
-    "summary": "融合 5 层光学液态玻璃与哑光细描边的多变体基础按钮。",
+    "summary": "默认无材质、1px 细描边与零形变色阶反馈的基础按钮。",
     "tier": "free",
     "featuredHome": true,
     "dependencies": [
@@ -24,20 +24,20 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "type": "select",
         "options": [
           {
+            "value": "surface",
+            "label": "默认"
+          },
+          {
+            "value": "dark",
+            "label": "墨色"
+          },
+          {
             "value": "accent",
             "label": "朱砂"
           },
           {
             "value": "clear",
-            "label": "原玻"
-          },
-          {
-            "value": "dark",
-            "label": "曜石"
-          },
-          {
-            "value": "surface",
-            "label": "哑光"
+            "label": "描边"
           },
           {
             "value": "ghost",
@@ -48,7 +48,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
             "label": "危险"
           }
         ],
-        "defaultValue": "accent"
+        "defaultValue": "surface"
       },
       {
         "key": "size",
@@ -76,15 +76,15 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "type": "select",
         "options": [
           {
-            "value": "pill",
-            "label": "胶囊"
-          },
-          {
             "value": "rect",
             "label": "圆角"
+          },
+          {
+            "value": "pill",
+            "label": "胶囊"
           }
         ],
-        "defaultValue": "pill"
+        "defaultValue": "rect"
       },
       {
         "key": "loading",
@@ -102,15 +102,15 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "specs": [
       {
         "label": "变体体系",
-        "content": "通过 cva 管理 6 种材质变体、5 种统一高度尺寸与双圆角形态。"
+        "content": "默认无材质纯平，涵盖默认、墨色、朱砂、描边、轻量与危险 6 种变体及 5 种尺寸。"
       },
       {
-        "label": "独立运行",
-        "content": "内置局部指针高光坐标计算，零全局依赖，复制单文件即可独立编译运行。"
+        "label": "零形变反馈",
+        "content": "外框不缩放、不上浮、不压扁，通过 140ms 悬停明度过渡与 40ms 按压收暗建立触感。"
       },
       {
-        "label": "交互标准",
-        "content": "完整支持 loading（aria-busy）、disabled 与高对比 keyboard focus-visible。"
+        "label": "职责分离",
+        "content": "常规界面操作默认使用本组件；液态玻璃材质统一收口至 LiquidGlassButton 用于少量主按钮。"
       }
     ]
   },
@@ -725,10 +725,12 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "motion",
     "code": "M.02",
     "name": "液态玻璃按钮",
-    "summary": "5 层光学 CSS 结构，低模糊高通透与对角菲涅尔亮边。",
+    "summary": "静止近平面、零形变触感与 1px 边框流光的主按钮组件。",
     "tier": "free",
     "featuredHome": true,
-    "dependencies": [],
+    "dependencies": [
+      "lucide-react"
+    ],
     "registryDependencies": [],
     "params": [
       {
@@ -737,25 +739,25 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "type": "select",
         "options": [
           {
+            "value": "accent",
+            "label": "朱砂薄玻"
+          },
+          {
             "value": "clear",
-            "label": "清透原玻"
+            "label": "清透薄玻"
           },
           {
             "value": "dark",
-            "label": "曜石暗玻"
-          },
-          {
-            "value": "accent",
-            "label": "朱砂琉璃"
+            "label": "曜石薄玻"
           }
         ],
-        "defaultValue": "clear"
+        "defaultValue": "accent"
       },
       {
         "key": "radius",
         "label": "圆角",
         "type": "range",
-        "min": 6,
+        "min": 8,
         "max": 32,
         "step": 2,
         "unit": "px",
@@ -767,29 +769,35 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "type": "range",
         "min": 0,
         "max": 14,
-        "step": 0.5,
+        "step": 1,
         "unit": "px",
-        "defaultValue": 2.5
+        "defaultValue": 8
+      },
+      {
+        "key": "beam",
+        "label": "边框流光",
+        "type": "toggle",
+        "defaultValue": true
       },
       {
         "key": "sheen",
-        "label": "跟手高光",
+        "label": "悬停微光",
         "type": "toggle",
         "defaultValue": true
       }
     ],
     "specs": [
       {
-        "label": "光学层级",
-        "content": "低模糊高饱和透底、1.25px 对角菲涅尔描边、顶部折射高光与指针光斑。"
+        "label": "使用克制",
+        "content": "每页仅用于 1–2 处核心主按钮；静止贴合画布，无厚重投影与渐变鼓包。"
       },
       {
-        "label": "物理反馈",
-        "content": "悬停微抬升，按压瞬时横向微延展并沿弹性曲线回弹，禁用态保持静止。"
+        "label": "1px 边框流光",
+        "content": "通过 @property 与 conic-gradient 裁切至 1px 描边环，浅深双主题下保持单色系克制流转。"
       },
       {
-        "label": "主题适配",
-        "content": "清透原玻、曜石暗玻与朱砂琉璃三态均在浅/深双主题下保持清晰对比度。"
+        "label": "零形变交互",
+        "content": "外框不缩放不压扁，悬停显露跟手微光与箭头平移，按压 40ms 收暗触底。"
       }
     ]
   },
@@ -1764,12 +1772,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "tier": "pro",
     "isNew": true,
     "featuredHome": true,
-    "dependencies": [
-      "motion"
-    ],
+    "dependencies": [],
     "registryDependencies": [
-      "cn",
-      "motion"
+      "cn"
     ],
     "params": [
       {
@@ -1975,12 +1980,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "茶百戏点茶涟漪台",
     "summary": "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
     "tier": "pro",
-    "dependencies": [
-      "motion"
-    ],
+    "dependencies": [],
     "registryDependencies": [
-      "cn",
-      "motion"
+      "cn"
     ],
     "params": [
       {
@@ -2472,9 +2474,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "墨键",
     "summary": "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
     "tier": "free",
-    "dependencies": [
-      "lucide-react"
-    ],
+    "dependencies": [],
     "registryDependencies": [
       "linyi-theme"
     ],
@@ -3506,7 +3506,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "specs": [
       {
         "label": "液态玻璃浮层",
-        "content": "采用 .lg-bar 光学背板与 .lg-btn 按钮组合，在浅色宣纸与暖曜石背景均保持清晰层次。"
+        "content": "采用 .lg-bar 背板与轻量工具按钮，仅主操作保留薄液态玻璃与 1px 边框流光。"
       },
       {
         "label": "条件弹簧浮现",

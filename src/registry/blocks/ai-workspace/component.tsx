@@ -237,7 +237,7 @@ export function AIWorkspace({
             type="button"
             onClick={() => handleSend()}
             disabled={!input.trim() || thinking}
-            className="lg-btn lg-accent h-7 w-7 flex-shrink-0 p-0"
+            className="ui-btn ui-btn-accent h-7 w-7 flex-shrink-0 p-0"
             aria-label="发送消息"
           >
             <Send className="h-3 w-3" />
@@ -412,7 +412,7 @@ export function AIWorkspace({
             type="button"
             onClick={() => handleSend()}
             disabled={!input.trim() || thinking}
-            className="lg-btn lg-accent h-control-sm px-3.5 text-xs"
+            className="ui-btn ui-btn-accent h-control-sm px-3.5 text-xs"
             aria-label="发送"
           >
             <span>发送</span>

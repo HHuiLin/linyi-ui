@@ -126,7 +126,7 @@ export function DualPricing({
           <button
             type="button"
             onClick={() => handleSelect("pro")}
-            className="lg-btn lg-accent mt-2.5 h-6 w-full text-[10px]"
+            className="lg-btn lg-accent btn-beam mt-2.5 h-6 w-full text-[10px]"
           >
             <span>{selected === "pro" ? "已选择" : "选择 Pro"}</span>
           </button>
@@ -283,7 +283,7 @@ export function DualPricing({
           <button
             type="button"
             onClick={() => handleSelect("pro")}
-            className="lg-btn lg-accent mt-6 h-control-md w-full px-4 text-xs"
+            className="lg-btn lg-accent btn-beam mt-6 h-control-md w-full px-4 text-xs"
           >
             <span>{selected === "pro" ? "已选专业完整版" : proTier.cta}</span>
             <ArrowRight className="h-3.5 w-3.5" />
