@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "type": "registry:ui",
+  "title": "输入框",
+  "description": "基于 Base UI Input 原语，统一三档高度与前后缀插槽。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/input/component.tsx",
+      "target": "components/linyi/input.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Input as BaseInput } from \"@base-ui/react/input\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const inputContainerVariants = cva(\n  \"flex items-center gap-2 w-full rounded-control border transition-colors text-fg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35 has-[:focus-visible]:border-accent has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface border-line hover:border-line-strong\",\n        well: \"bg-well border-line-well hover:border-line-strong\",\n        ghost: \"bg-transparent border-transparent hover:bg-well/70\",\n      },\n      size: {\n        sm: \"h-control-sm px-2.5 text-xs\",\n        md: \"h-control-md px-3 text-xs\",\n        lg: \"h-control-lg px-3.5 text-sm\",\n      },\n      invalid: {\n        true: \"border-danger hover:border-danger has-[:focus-visible]:border-danger has-[:focus-visible]:ring-danger/30\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nexport interface InputProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseInput>, \"size\">,\n    VariantProps<typeof inputContainerVariants> {\n  leading?: React.ReactNode;\n  trailing?: React.ReactNode;\n  containerClassName?: string;\n}\n\nexport function Input({\n  className,\n  containerClassName,\n  variant = \"surface\",\n  size = \"md\",\n  invalid = false,\n  leading,\n  trailing,\n  disabled,\n  ...props\n}: InputProps) {\n  return (\n    <div\n      data-invalid={invalid ? \"true\" : undefined}\n      data-disabled={disabled ? \"true\" : undefined}\n      className={cn(inputContainerVariants({ variant, size, invalid }), containerClassName)}\n    >\n      {leading && (\n        <span className=\"flex items-center text-fg-muted flex-shrink-0\" aria-hidden=\"true\">\n          {leading}\n        </span>\n      )}\n      <BaseInput\n        disabled={disabled}\n        aria-invalid={invalid || undefined}\n        className={cn(\n          \"w-full min-w-0 flex-1 bg-transparent text-inherit placeholder:text-fg-muted outline-none focus-visible:outline-none disabled:cursor-not-allowed\",\n          className\n        )}\n        {...props}\n      />\n      {trailing && <span className=\"flex items-center flex-shrink-0\">{trailing}</span>}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

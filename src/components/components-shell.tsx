@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
+import { ArrowUpRight, Sun, Moon, Monitor, X } from "lucide-react";
+import { SPRING_SNAPPY } from "@/lib/motion";
+import { SidebarNav } from "./sidebar-nav";
+import { ProBadge } from "./ui/pro-badge";
+import { SpringTabs } from "./ui/spring-tabs";
+import { useApp, type ThemePreference } from "./app-provider";
+
+const MOBILE_THEME_OPTIONS = [
+  { id: "paper" as ThemePreference, label: "浅色", icon: <Sun className="w-3.5 h-3.5" /> },
+  { id: "obsidian" as ThemePreference, label: "深色", icon: <Moon className="w-3.5 h-3.5" /> },
+  { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
+] as const;
+
+export function ComponentsShell({ children }: { children: React.ReactNode }) {
+  const { mobileNavOpen, setMobileNavOpen, proUnlocked, themePref, setThemePref } = useApp();
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="移动端组件目录"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 md:hidden flex"
+            style={{ background: "rgba(14,14,13,0.45)" }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileNavOpen(false);
+            }}
+          >
+            <motion.aside
+              aria-label="移动端组件目录"
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={SPRING_SNAPPY}
+              className="w-72 max-w-[82vw] h-full p-4 overflow-y-auto no-scrollbar overscroll-contain flex flex-col justify-between gap-4"
+              style={{ background: "var(--bg-canvas)", borderRight: "1px solid var(--line-subtle)" }}
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-sm font-semibold">目录</span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="lg-btn lg-clear w-8 h-8"
+                    aria-label="关闭目录"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <SidebarNav scope="mobile" onNavigate={() => setMobileNavOpen(false)} />
+              </div>
+
+              <div
+                className="pt-3 sm:hidden flex items-center justify-between"
+                style={{ borderTop: "1px solid var(--line-subtle)" }}
+              >
+                <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                  主题
+                </span>
+                <SpringTabs
+                  layoutId="drawer-theme-pill"
+                  ariaLabel="抽屉主题切换"
+                  size="sm"
+                  options={MOBILE_THEME_OPTIONS}
+                  value={themePref}
+                  onChange={setThemePref}
+                />
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 3-Column Responsive Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_260px] gap-6 xl:gap-8 items-start">
+        <aside
+          aria-label="侧边组件目录"
+          className="hidden md:block sticky top-[76px] max-h-[calc(100vh-88px)] overflow-y-auto no-scrollbar overscroll-contain pr-1"
+        >
+          <SidebarNav scope="desktop" />
+        </aside>
+
+        <main className="min-w-0">{children}</main>
+
+        <aside aria-label="快捷与 Pro 信息" className="hidden xl:block sticky top-[76px] space-y-4">
+          <div
+            data-theme="obsidian"
+            className="rounded-[18px] p-4 space-y-3"
+            style={{
+              background: "#141412",
+              color: "#F5F4EF",
+              border: "1px solid rgba(255,255,255,0.12)",
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold flex items-center gap-2">
+                <span>Linyi</span>
+                <ProBadge />
+              </span>
+              <span className="font-mono-num text-sm font-semibold">¥399 起</span>
+            </div>
+            <p className="text-[11px] leading-relaxed opacity-75">
+              包含全部 Pro 光学动效、东方雅集、AI 代理与整页区块源码及后续更新。
+            </p>
+            <div className="space-y-2">
+              <Link href="/pricing" className="lg-btn lg-accent w-full py-2.5 text-xs">
+                <span>{proUnlocked ? "管理 Pro 授权" : "定价与授权"}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/pro" className="lg-btn lg-clear w-full py-2 text-[11px]">
+                <span>全部 Pro 组件</span>
+              </Link>
+            </div>
+          </div>
+
+          <div
+            className="rounded-[18px] p-4 space-y-2.5 text-xs"
+            style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
+          >
+            <div className="font-medium">快捷键</div>
+            <div className="flex items-center justify-between text-[11px]" style={{ color: "var(--fg-secondary)" }}>
+              <span>全局搜索</span>
+              <kbd className="font-mono-num px-1.5 py-0.5 rounded" style={{ background: "var(--bg-well)" }}>
+                ⌘K
+              </kbd>
+            </div>
+            <div className="flex items-center justify-between text-[11px]" style={{ color: "var(--fg-secondary)" }}>
+              <span>演播态录屏</span>
+              <kbd className="font-mono-num px-1.5 py-0.5 rounded" style={{ background: "var(--bg-well)" }}>
+                P
+              </kbd>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,86 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowRight, Plus } from "lucide-react";
+import { Button, type ButtonProps } from "./component";
+
+export interface ButtonDemoProps {
+  variant?: ButtonProps["variant"];
+  size?: ButtonProps["size"];
+  radius?: ButtonProps["radius"];
+  loading?: boolean;
+  disabled?: boolean;
+  compact?: boolean;
+}
+
+export function ButtonDemo({
+  variant = "accent",
+  size = "md",
+  radius = "pill",
+  loading = false,
+  disabled = false,
+  compact = false,
+}: ButtonDemoProps) {
+  const [count, setCount] = useState(0);
+
+  if (compact) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-2 p-2">
+        <Button variant="clear" size="sm" onClick={() => setCount((c) => c + 1)}>
+          <span>清透原玻</span>
+        </Button>
+        <Button variant="accent" size="sm" onClick={() => setCount((c) => c + 1)}>
+          <span>朱砂琉璃</span>
+        </Button>
+        <Button variant="surface" size="sm" onClick={() => setCount((c) => c + 1)}>
+          <span>计数 {count}</span>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-md flex flex-col items-center gap-6 py-4">
+      <div className="w-full rounded-well border border-line bg-surface p-6 flex flex-col items-center gap-4">
+        <Button
+          variant={variant}
+          size={size}
+          radius={radius}
+          loading={loading}
+          disabled={disabled}
+          onClick={() => setCount((c) => c + 1)}
+        >
+          <span>{loading ? "处理中" : "执行操作"}</span>
+          {!loading && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
+        </Button>
+        <span className="font-mono-num text-[11px] text-fg-muted">
+          已触发 {String(count).padStart(2, "0")} 次
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button variant="clear" size="sm" radius={radius}>
+          <span>清透</span>
+        </Button>
+        <Button variant="dark" size="sm" radius={radius}>
+          <span>曜石</span>
+        </Button>
+        <Button variant="accent" size="sm" radius={radius}>
+          <span>强调</span>
+        </Button>
+        <Button variant="surface" size="sm" radius={radius}>
+          <span>哑光</span>
+        </Button>
+        <Button variant="ghost" size="sm" radius={radius}>
+          <span>轻量</span>
+        </Button>
+        <Button variant="danger" size="sm" radius={radius}>
+          <span>删除</span>
+        </Button>
+        <Button variant="surface" size="icon-sm" radius={radius} aria-label="新增">
+          <Plus className="w-3.5 h-3.5" />
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { TEMPLATES } from "@/data/templates";
+import { ProBadge } from "@/components/ui/pro-badge";
+import { TemplateRenderer } from "@/components/templates/template-renderer";
+import { SiteFooter } from "@/components/site-footer";
+
+export default function TemplatesPage() {
+  return (
+    <>
+      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-12">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="font-mono-num text-xs text-fg-muted">
+              {TEMPLATES.length} 套整站模板
+            </div>
+            <h1 className="text-3xl font-semibold tracking-tight">完整模板</h1>
+          </div>
+
+          <Link href="/pricing" className="lg-btn lg-accent px-5 h-control-md text-xs">
+            <span>查看 Pro 授权方案</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="space-y-10">
+          {TEMPLATES.map((tpl) => (
+            <article key={tpl.slug} className="specimen-panel p-3 space-y-3">
+              <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="font-mono-num text-xs text-fg-muted">{tpl.code}</span>
+                  <h2 className="text-base font-semibold">{tpl.name}</h2>
+                  <ProBadge />
+                  <span className="font-mono-num text-xs text-fg-secondary">
+                    单购 ¥{tpl.price} · {tpl.includedIn.join(" / ")}
+                  </span>
+                </div>
+
+                <Link
+                  href={`/templates/${tpl.slug}`}
+                  className="lg-btn lg-dark h-8 px-4 text-xs"
+                >
+                  <span>全屏交互预览</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="inset-well max-h-[460px] overflow-y-auto no-scrollbar">
+                <TemplateRenderer slug={tpl.slug} embedded />
+              </div>
+
+              <div className="px-2 pb-1 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-fg-secondary">{tpl.summary}</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {tpl.sections.map((sec) => (
+                    <span
+                      key={sec}
+                      className="rounded-pill border border-line bg-well px-2.5 py-0.5 text-[11px] text-fg-secondary"
+                    >
+                      {sec}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </main>
+
+      <SiteFooter />
+    </>
+  );
+}

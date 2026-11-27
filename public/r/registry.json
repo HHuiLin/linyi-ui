@@ -1,0 +1,1768 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "linyi-ui",
+  "homepage": "https://linyi-ui.local",
+  "items": [
+    {
+      "name": "cn",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Tailwind CSS class merging helper built on clsx and tailwind-merge.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "src/lib/cn.ts",
+          "target": "lib/cn.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "motion",
+      "description": "Linyi UI calibrated spring and easing motion presets for Motion React.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion.ts",
+          "target": "lib/motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "linyi-theme",
+      "type": "registry:style",
+      "title": "Linyi UI 主题样式包",
+      "description": "东方素宣 (#EFECE4) 与端砚黑漆 (#12110F) 双主题变量、Tailwind v4 @theme 映射、同心圆角容器与 5 层光学液态玻璃样式表。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/app/globals.css",
+          "target": "styles/linyi-theme.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "按钮",
+      "description": "融合 5 层光学液态玻璃与哑光细描边的多变体基础按钮。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/button/component.tsx",
+          "target": "components/linyi/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "输入框",
+      "description": "基于 Base UI Input 原语，统一三档高度与前后缀插槽。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/input/component.tsx",
+          "target": "components/linyi/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "徽章",
+      "description": "7 种语义状态与可选脉冲指示圆点的轻量标识组件。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/badge/component.tsx",
+          "target": "components/linyi/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "开关",
+      "description": "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/switch/component.tsx",
+          "target": "components/linyi/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "标签页",
+      "description": "基于 Base UI Tabs 与原生滑块指示器，支持胶囊、分段与下划线三种形态。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/tabs/component.tsx",
+          "target": "components/linyi/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "滑块",
+      "description": "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/slider/component.tsx",
+          "target": "components/linyi/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "对话框",
+      "description": "基于 Base UI Dialog 原语，Portal 渲染、自动焦点锁定与 Esc 关闭。",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/dialog/component.tsx",
+          "target": "components/linyi/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "下拉菜单",
+      "description": "基于 Base UI Menu 原语，支持 Portal 防裁切、勾选条目与键盘高亮。",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/dropdown-menu/component.tsx",
+          "target": "components/linyi/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "选择器",
+      "description": "基于 Base UI Select 原语，支持键盘检索、分组标签与同心弹层定位。",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/select/component.tsx",
+          "target": "components/linyi/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "文字提示",
+      "description": "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/tooltip/component.tsx",
+          "target": "components/linyi/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "liquid-glass-lens",
+      "type": "registry:ui",
+      "title": "WebGL 折射透镜",
+      "description": "实时 Snell 曲面折射、RGB 边缘色散与液态融合。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/liquid-glass-lens/component.tsx",
+          "target": "components/linyi/liquid-glass-lens.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "liquid-glass-button",
+      "type": "registry:ui",
+      "title": "液态玻璃按钮",
+      "description": "5 层光学 CSS 结构，低模糊高通透与对角菲涅尔亮边。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/liquid-glass-button/component.tsx",
+          "target": "components/linyi/liquid-glass-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bookshelf",
+      "type": "registry:ui",
+      "title": "3D 书架",
+      "description": "点击书脊平滑抽出，支持键盘左右切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bookshelf/component.tsx",
+          "target": "components/linyi/bookshelf.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "before-after-slider",
+      "type": "registry:ui",
+      "title": "前后对比滑块",
+      "description": "拖动分割手柄实时对比两种界面或图像状态。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/before-after-slider/component.tsx",
+          "target": "components/linyi/before-after-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "anodized-metal-card",
+      "type": "registry:ui",
+      "title": "阳极金属翻转卡",
+      "description": "3D 光泽跟手倾斜，点击 180° 翻转查看背面参数。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/anodized-metal-card/component.tsx",
+          "target": "components/linyi/anodized-metal-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "refraction-dock",
+      "type": "registry:ui",
+      "title": "光学悬浮 Dock",
+      "description": "液态玻璃托盘配距离余弦感应放大。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/refraction-dock/component.tsx",
+          "target": "components/linyi/refraction-dock.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "液态分段滑块",
+      "description": "内嵌槽轨道配液态玻璃激活态，支持方向键切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/segmented-control/component.tsx",
+          "target": "components/linyi/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "motion-dropdown-menu",
+      "type": "registry:ui",
+      "title": "下拉菜单",
+      "description": "可组合液态玻璃弹出菜单，带清晰快捷键分组。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/dropdown-menu/component.tsx",
+          "target": "components/linyi/motion-dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "版本时间轴",
+      "description": "横向可点选里程碑轨道，适合更新日志与进度节点。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/timeline/component.tsx",
+          "target": "components/linyi/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-alert",
+      "type": "registry:ui",
+      "title": "状态提示条",
+      "description": "支持信息、成功、警告、错误四种克制状态切换。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/animated-alert/component.tsx",
+          "target": "components/linyi/animated-alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "折叠面板",
+      "description": "平滑展开与收起辅助内容，无高度跳动。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/collapsible/component.tsx",
+          "target": "components/linyi/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "arc-picker",
+      "type": "registry:ui",
+      "title": "弧形选择器",
+      "description": "沿圆弧分布的刻度选择器，适合档位与时段调节。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/arc-picker/component.tsx",
+          "target": "components/linyi/arc-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tilt-card",
+      "type": "registry:ui",
+      "title": "微倾斜卡片",
+      "description": "低阻尼指针倾斜与顶部 1px 折射反光。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/tilt-card/component.tsx",
+          "target": "components/linyi/tilt-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-selector",
+      "type": "registry:ui",
+      "title": "色相选择器",
+      "description": "多色相实时切换并输出对应 Hex 与 RGB 令牌。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/color-selector/component.tsx",
+          "target": "components/linyi/color-selector.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "动态分页器",
+      "description": "等宽数字页码配液态玻璃激活态指示。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/pagination/component.tsx",
+          "target": "components/linyi/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "头像叠组",
+      "description": "悬停平滑散开并显示成员标识。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/avatar-group/component.tsx",
+          "target": "components/linyi/avatar-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "路径面包屑",
+      "description": "紧凑层级导航，当前节点以高对比加粗区分。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/breadcrumb/component.tsx",
+          "target": "components/linyi/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "自适应步进器",
+      "description": "等宽数字滚动增减，带边界阻尼提示。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/stepper/component.tsx",
+          "target": "components/linyi/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "数值滚动",
+      "description": "平滑插值过渡的等宽数字计数器。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/number-ticker/component.tsx",
+          "target": "components/linyi/number-ticker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:ui",
+      "title": "通知堆叠",
+      "description": "多层叠放轻提示，悬停自动展开全部条目。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/toast-stack/component.tsx",
+          "target": "components/linyi/toast-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "range-slider",
+      "type": "registry:ui",
+      "title": "精密范围滑块",
+      "description": "刻度标尺滑块配实时数值读数。",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/range-slider/component.tsx",
+          "target": "components/linyi/range-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-badge",
+      "type": "registry:ui",
+      "title": "状态徽章",
+      "description": "1% 强调色呼吸圆点与细描边胶囊标识。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/animated-badge/component.tsx",
+          "target": "components/linyi/animated-badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "liquid-switch",
+      "type": "registry:ui",
+      "title": "液态弹性开关",
+      "description": "按压横向延展的液态拨动开关。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/liquid-switch/component.tsx",
+          "target": "components/linyi/liquid-switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "type": "registry:ui",
+      "title": "三态主题切换",
+      "description": "浅色、深色、跟随系统三态分段切换器。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/theme-toggle/component.tsx",
+          "target": "components/linyi/theme-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ru-kiln-surface",
+      "type": "registry:ui",
+      "title": "宋窑釉面容器",
+      "description": "宋代五大名窑（汝/官/哥/建/定）次表面釉光、紫口铁足边晕与跟手脂光质感容器。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/ru-kiln-surface/component.tsx",
+          "target": "components/linyi/ru-kiln-surface.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lattice-aperture",
+      "type": "registry:ui",
+      "title": "苏作花窗借景框",
+      "description": "以粉墙黛瓦实墙镂空景窗承载多层水墨烟岚，指针移动产生「移步换景」景深视差。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/lattice-aperture/component.tsx",
+          "target": "components/linyi/lattice-aperture.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inlay-stele",
+      "type": "registry:ui",
+      "title": "错金银规格碑",
+      "description": "商周青铜铜绿包浆与错金银掠光参数铭牌，支持青铜错金、素宣碑石与乌银墨碑三态质感切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/inlay-stele/component.tsx",
+          "target": "components/linyi/inlay-stele.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cinnabar-seal",
+      "type": "registry:ui",
+      "title": "宣纸朱砂印鉴",
+      "description": "具矿物朱砂颗粒肌理与纸面按压微渗手感的东方篆印组件，支持朱文、白文与闲章三态落印。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/cinnabar-seal/component.tsx",
+          "target": "components/linyi/cinnabar-seal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rubbing-reveal",
+      "type": "registry:ui",
+      "title": "金石拓片揭示板",
+      "description": "Canvas 模拟拓包擦拭传拓显影，支持乌金拓、蝉翼拓与朱拓三种真实纸墨质感切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/rubbing-reveal/component.tsx",
+          "target": "components/linyi/rubbing-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bamboo-slips-ledger",
+      "type": "registry:ui",
+      "title": "汉简编联简册",
+      "description": "仿居延汉简韦编连简结构，立式竹简带木理包浆质感，点击抽简上浮并平滑展开考据释文。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/bamboo-slips-ledger/component.tsx",
+          "target": "components/linyi/bamboo-slips-ledger.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "nacre-mirror-stage",
+      "type": "registry:ui",
+      "title": "唐镜螺钿光晕台",
+      "description": "八瓣葵花唐镜轮廓配曜黑髹漆与珍珠母贝微折射虹彩，随 3D 指针倾角流转温润贝光。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/nacre-mirror-stage/component.tsx",
+          "target": "components/linyi/nacre-mirror-stage.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "caisson-compass",
+      "type": "registry:ui",
+      "title": "藻井同心罗盘",
+      "description": "源自敦煌与唐构斗八藻井的叠层穹顶罗盘，方、八角与圆三层以不同角速度精密对位旋锁。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/caisson-compass/component.tsx",
+          "target": "components/linyi/caisson-compass.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tea-whisk-ripple",
+      "type": "registry:ui",
+      "title": "茶百戏点茶涟漪台",
+      "description": "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/tea-whisk-ripple/component.tsx",
+          "target": "components/linyi/tea-whisk-ripple.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "butterfly-folio",
+      "type": "registry:ui",
+      "title": "宋版蝴蝶装对页",
+      "description": "还原宋刻善本版心、黑鱼尾与中缝纸页弧面折影的双叶对开阅读器，翻叶平滑柔润。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/butterfly-folio/component.tsx",
+          "target": "components/linyi/butterfly-folio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "song-mist-hero",
+      "type": "registry:ui",
+      "title": "宋画烟岚山水首屏",
+      "description": "以水墨晕染云岚与三远景深替代矢量线条，支持素宣晨雾、端砚夜泊与青绿江山三种画境切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/song-mist-hero/component.tsx",
+          "target": "components/linyi/song-mist-hero.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "jade-translucency-pad",
+      "type": "registry:ui",
+      "title": "和田玉透光触控盘",
+      "description": "模拟羊脂白玉、碧玉与墨玉的油脂温润光泽与按压内部次表面透光，可连续拖滑调节数值。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/jade-translucency-pad/component.tsx",
+          "target": "components/linyi/jade-translucency-pad.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "silk-brocade-card",
+      "type": "registry:ui",
+      "title": "苏绣经纬光泽卡",
+      "description": "以正交双轴各向异性丝光模拟江南素绢与织锦，随指针角度变化呈现柔和经纬游光。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/silk-brocade-card/component.tsx",
+          "target": "components/linyi/silk-brocade-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "carved-lacquer-card",
+      "type": "registry:ui",
+      "title": "漆器堆朱质感层卡",
+      "description": "多层推光大漆阶梯包浆容器，支持朱漆、推光黑漆与犀皮斑漆三态温润镜面漆光切换。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/carved-lacquer-card/component.tsx",
+          "target": "components/linyi/carved-lacquer-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "duobaoge-bento",
+      "type": "registry:ui",
+      "title": "多宝格错落展柜",
+      "description": "源自清宫博古架的东方原生非对称 Bento 展陈区块，含月格、错格与可滑出暗格抽屉。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/duobaoge-bento/component.tsx",
+          "target": "components/linyi/duobaoge-bento.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dynasty-palette-studio",
+      "type": "registry:ui",
+      "title": "历代材质样式工坊",
+      "description": "将商周青铜、汉唐朱漆、宋代素宣天青、明代花梨与清代霁蓝封装为可实时切换并复制的 CSS 样式系统。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/dynasty-palette-studio/component.tsx",
+          "target": "components/linyi/dynasty-palette-studio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "voice-orb",
+      "type": "registry:ui",
+      "title": "语音光球",
+      "description": "随对话状态切换静音、聆听与输出波形。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/voice-orb/component.tsx",
+          "target": "components/linyi/voice-orb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dot-matrix-loader",
+      "type": "registry:ui",
+      "title": "点阵加载器",
+      "description": "程序化点阵场，支持波纹、轨道与扫描三种节奏。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/dot-matrix-loader/component.tsx",
+          "target": "components/linyi/dot-matrix-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "指令输入框",
+      "description": "含模型选择、附件开关与液态玻璃发送按钮。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/prompt-input/component.tsx",
+          "target": "components/linyi/prompt-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:ui",
+      "title": "工具审批卡",
+      "description": "清晰呈现待执行命令，提供允许与拒绝双向操作。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/approval-card/component.tsx",
+          "target": "components/linyi/approval-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-diff",
+      "type": "registry:ui",
+      "title": "文件差异对比",
+      "description": "等宽行号与增删高亮，适配代码代理输出审阅。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/file-diff/component.tsx",
+          "target": "components/linyi/file-diff.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-result",
+      "type": "registry:ui",
+      "title": "工具调用结果",
+      "description": "可折叠展开的结构化工具输入与返回状态。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/tool-result/component.tsx",
+          "target": "components/linyi/tool-result.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "streaming-response",
+      "type": "registry:ui",
+      "title": "流式输出块",
+      "description": "平滑逐段呈现文本与光标状态，支持重新生成。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/streaming-response/component.tsx",
+          "target": "components/linyi/streaming-response.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "todo-list",
+      "type": "registry:ui",
+      "title": "代理任务清单",
+      "description": "实时展示计划步骤的进行中与完成状态。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/todo-list/component.tsx",
+          "target": "components/linyi/todo-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "消息气泡",
+      "description": "高对比问答排版，附带时间戳与复制操作。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/message-bubble/component.tsx",
+          "target": "components/linyi/message-bubble.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "代码块容器",
+      "description": "带语言标识、行号与一键复制的代码展示槽。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/code-block/component.tsx",
+          "target": "components/linyi/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citations",
+      "type": "registry:ui",
+      "title": "引用来源条",
+      "description": "可点击展开网页与文档来源的编号胶囊。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/citations/component.tsx",
+          "target": "components/linyi/citations.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-activity",
+      "type": "registry:ui",
+      "title": "代理活动流",
+      "description": "按时间顺序记录读取、检索与构建步骤。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/agent-activity/component.tsx",
+          "target": "components/linyi/agent-activity.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reasoning-tree",
+      "type": "registry:ui",
+      "title": "推理过程树",
+      "description": "可折叠的多阶段推理轨迹组件，支持耗时标记、执行状态与批量展开收起。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/reasoning-tree/component.tsx",
+          "target": "components/linyi/reasoning-tree.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-selector",
+      "type": "registry:ui",
+      "title": "模型参数切换器",
+      "description": "展示上下文窗口与响应档位的模型选择器，内置温度与输出长度调节滑块。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/model-selector/component.tsx",
+          "target": "components/linyi/model-selector.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "artifact-split",
+      "type": "registry:ui",
+      "title": "产物分屏预览",
+      "description": "左侧指令记录与右侧实时预览 / 源码切换的产物面板，支持多版本对比。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/artifact-split/component.tsx",
+          "target": "components/linyi/artifact-split.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rag-panel",
+      "type": "registry:ui",
+      "title": "知识库检索面板",
+      "description": "面向 RAG 场景的文档片段命中面板，支持关键词筛选、分类标签与相似度进度条。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/rag-panel/component.tsx",
+          "target": "components/linyi/rag-panel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-kanban",
+      "type": "registry:ui",
+      "title": "多代理任务看板",
+      "description": "展示待执行、执行中与已完成三列状态的多代理协同任务流，点击任务卡片可推进状态。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/agent-kanban/component.tsx",
+          "target": "components/linyi/agent-kanban.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-library",
+      "type": "registry:ui",
+      "title": "提示词模板库",
+      "description": "带占位变量编辑与实时拼装预览的结构化提示词模板选择器。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/prompt-library/component.tsx",
+          "target": "components/linyi/prompt-library.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-workspace",
+      "type": "registry:block",
+      "title": "AI 对话工作台",
+      "description": "完整问答流、点阵思考态与液态玻璃输入栏。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/ai-workspace/component.tsx",
+          "target": "components/linyi/ai-workspace.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "dual-pricing",
+      "type": "registry:block",
+      "title": "双栏定价区块",
+      "description": "浅色 Free 与暖曜石反色 Pro 对称组合。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/dual-pricing/component.tsx",
+          "target": "components/linyi/dual-pricing.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "bento-metrics",
+      "type": "registry:block",
+      "title": "Bento 指标大屏",
+      "description": "1px 发丝分隔与等宽数字关键指标网格。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/bento-metrics/component.tsx",
+          "target": "components/linyi/bento-metrics.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "dynamic-island",
+      "type": "registry:block",
+      "title": "灵动岛状态条",
+      "description": "点击在紧凑胶囊与展开控制面板间平滑形变。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/dynamic-island/component.tsx",
+          "target": "components/linyi/dynamic-island.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "command-palette-block",
+      "type": "registry:block",
+      "title": "命令面板",
+      "description": "实时过滤组件与快捷操作的键盘面板。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/command-palette-block/component.tsx",
+          "target": "components/linyi/command-palette-block.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "notification-stack",
+      "type": "registry:block",
+      "title": "通知中心",
+      "description": "支持已读切换与清空操作的通知列表区块。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/notification-stack/component.tsx",
+          "target": "components/linyi/notification-stack.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "project-folder",
+      "type": "registry:block",
+      "title": "项目文件夹",
+      "description": "悬停展开内部预览卡片的立体文件夹组件。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/project-folder/component.tsx",
+          "target": "components/linyi/project-folder.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "floating-action-bar",
+      "type": "registry:block",
+      "title": "悬浮操作栏",
+      "description": "选中条目后浮现的液态玻璃批量操作栏。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/floating-action-bar/component.tsx",
+          "target": "components/linyi/floating-action-bar.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:block",
+      "title": "文件上传区",
+      "description": "带拖拽状态反馈与模拟上传进度的文件槽。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/file-upload/component.tsx",
+          "target": "components/linyi/file-upload.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:block",
+      "title": "验证码输入",
+      "description": "6 位自动跳转等宽验证码格子，支持粘贴填充。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/otp-input/component.tsx",
+          "target": "components/linyi/otp-input.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pricing-matrix",
+      "type": "registry:block",
+      "title": "多维定价矩阵",
+      "description": "个人/团队席位滑块联动、三组产品 SKU 卡片（含卡内年度/买断切换）与开源基线条。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/pricing-matrix/component.tsx",
+          "target": "components/linyi/pricing-matrix.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "roi-calculator",
+      "type": "registry:block",
+      "title": "研发成本计算器",
+      "description": "交互式项目工时与研发成本对比估算器，支持场景预设与水平条动画对比。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/roi-calculator/component.tsx",
+          "target": "components/linyi/roi-calculator.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "hero-split",
+      "type": "registry:block",
+      "title": "双栏产品首屏",
+      "description": "非对称双栏着陆页首屏区块，右侧内置可切换实时状态卡片与底部指标栏。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/hero-split/component.tsx",
+          "target": "components/linyi/hero-split.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "feature-bento",
+      "type": "registry:block",
+      "title": "特性网格区块",
+      "description": "5 格非对称 Bento 特性展示网格，内置 CLI 命令槽与实时双主题变量切换卡片。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/feature-bento/component.tsx",
+          "target": "components/linyi/feature-bento.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "auth-card",
+      "type": "registry:block",
+      "title": "登录与注册面板",
+      "description": "集成登录/注册弹簧切换、表单校验反馈与第三方 OAuth 入口的认证区块。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/auth-card/component.tsx",
+          "target": "components/linyi/auth-card.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "settings-panel",
+      "type": "registry:block",
+      "title": "工作区设置区块",
+      "description": "含左侧分类导航、液态开关、脱敏密钥复制与成员席位列表的后台设置区块。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/settings-panel/component.tsx",
+          "target": "components/linyi/settings-panel.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "testimonials-wall",
+      "type": "registry:block",
+      "title": "用户反馈墙",
+      "description": "按研发角色筛选的双栏真实反馈网格，保持克制单色卡片与清晰信息分隔。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/testimonials-wall/component.tsx",
+          "target": "components/linyi/testimonials-wall.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "changelog-feed",
+      "type": "registry:block",
+      "title": "版本更新日志",
+      "description": "按新增、优化与修复分类筛选的版本发布时间流区块，适配产品文档与发版页。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/changelog-feed/component.tsx",
+          "target": "components/linyi/changelog-feed.tsx",
+          "type": "registry:block"
+        }
+      ]
+    }
+  ]
+}

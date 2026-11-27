@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonials-wall",
+  "type": "registry:block",
+  "title": "用户反馈墙",
+  "description": "按研发角色筛选的双栏真实反馈网格，保持克制单色卡片与清晰信息分隔。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/testimonials-wall/component.tsx",
+      "target": "components/linyi/testimonials-wall.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface FeedbackItem {\n  id: string;\n  author: string;\n  role: string;\n  category: \"前端\" | \"独立开发\" | \"设计系统\";\n  quote: string;\n}\n\nconst FEEDBACKS: FeedbackItem[] = [\n  {\n    id: \"f1\",\n    author: \"顾明\",\n    role: \"前端负责人\",\n    category: \"前端\",\n    quote: \"源码直接通过 CLI 写入本地仓库，排查样式和改状态都没有黑盒障碍。\",\n  },\n  {\n    id: \"f2\",\n    author: \"沈青\",\n    role: \"独立开发者\",\n    category: \"独立开发\",\n    quote: \"用 AI 代理组件搭完对话工作台初版只花了两天，浅深主题一次对齐。\",\n  },\n  {\n    id: \"f3\",\n    author: \"许然\",\n    role: \"设计系统工程师\",\n    category: \"设计系统\",\n    quote: \"20px 外壳与 12px 内槽的同心圆角秩序非常清晰，内部团队很容易照着扩展。\",\n  },\n  {\n    id: \"f4\",\n    author: \"陆宁\",\n    role: \"全栈工程师\",\n    category: \"前端\",\n    quote: \"Base UI 原语加 Tailwind v4 变量迁移成本低，在 Safari 上液态玻璃表现也一致。\",\n  },\n];\n\nconst CATEGORIES = [\"全部\", \"前端\", \"独立开发\", \"设计系统\"] as const;\n\nexport interface TestimonialsWallProps {\n  compact?: boolean;\n  className?: string;\n}\n\nexport function TestimonialsWall({ compact = false, className }: TestimonialsWallProps) {\n  const [cat, setCat] = React.useState<(typeof CATEGORIES)[number]>(\"全部\");\n  const visible = cat === \"全部\" ? FEEDBACKS : FEEDBACKS.filter((f) => f.category === cat);\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] grid grid-cols-2 gap-1.5\", className)}>\n        {FEEDBACKS.slice(0, 2).map((f) => (\n          <div key={f.id} className=\"rounded-[10px] border border-line bg-surface p-2 space-y-1\">\n            <div className=\"text-[9px] font-semibold text-fg\">{f.author}</div>\n            <div className=\"text-[9px] text-fg-secondary line-clamp-2 leading-snug\">{f.quote}</div>\n          </div>\n        ))}\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-2xl space-y-4\", className)}>\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        {CATEGORIES.map((c) => (\n          <button\n            key={c}\n            type=\"button\"\n            onClick={() => setCat(c)}\n            className={cn(\n              \"rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors\",\n              cat === c\n                ? \"border-accent-border bg-accent-soft text-accent font-medium\"\n                : \"border-line bg-surface text-fg-secondary hover:border-line-strong\"\n            )}\n          >\n            {c}\n          </button>\n        ))}\n      </div>\n\n      <div className=\"grid grid-cols-1 sm:grid-cols-2 gap-3\">\n        {visible.map((item) => (\n          <article\n            key={item.id}\n            className=\"rounded-panel border border-line bg-surface p-4 flex flex-col justify-between gap-4\"\n          >\n            <p className=\"text-xs leading-relaxed text-fg\">{item.quote}</p>\n            <div className=\"flex items-center justify-between pt-3 border-t border-line text-[11px]\">\n              <span className=\"font-medium text-fg\">{item.author}</span>\n              <span className=\"text-fg-muted\">{item.role}</span>\n            </div>\n          </article>\n        ))}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "折叠面板",
+  "description": "平滑展开与收起辅助内容，无高度跳动。",
+  "dependencies": [
+    "motion",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/collapsible/component.tsx",
+      "target": "components/linyi/collapsible.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { ChevronRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface CollapsibleProps {\n  title: string;\n  badge?: string;\n  defaultOpen?: boolean;\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  children: React.ReactNode;\n  className?: string;\n}\n\nexport function Collapsible({\n  title,\n  badge,\n  defaultOpen = false,\n  open,\n  onOpenChange,\n  children,\n  className,\n}: CollapsibleProps) {\n  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);\n  const uid = React.useId();\n  const triggerId = `collapsible-trigger-${uid}`;\n  const contentId = `collapsible-content-${uid}`;\n\n  const isControlled = open !== undefined;\n  const isOpen = isControlled ? open : internalOpen;\n\n  const toggle = () => {\n    const next = !isOpen;\n    if (!isControlled) {\n      setInternalOpen(next);\n    }\n    onOpenChange?.(next);\n  };\n\n  return (\n    <div\n      className={cn(\n        \"w-full rounded-well border border-line bg-surface overflow-hidden transition-colors hover:border-line-strong\",\n        className\n      )}\n    >\n      <button\n        id={triggerId}\n        type=\"button\"\n        onClick={toggle}\n        aria-expanded={isOpen}\n        aria-controls={contentId}\n        className=\"w-full min-h-[42px] px-3.5 flex items-center justify-between gap-2 text-xs font-medium text-fg cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent\"\n      >\n        <span className=\"truncate\">{title}</span>\n        <span className=\"flex items-center gap-2 flex-shrink-0\">\n          {badge && (\n            <span className=\"font-mono-num text-[10px] px-1.5 py-0.5 rounded-badge bg-well text-fg-secondary border border-line\">\n              {badge}\n            </span>\n          )}\n          <motion.span\n            animate={{ rotate: isOpen ? 90 : 0 }}\n            transition={SPRING_SNAPPY}\n            className=\"text-fg-muted flex items-center\"\n          >\n            <ChevronRight className=\"w-4 h-4\" />\n          </motion.span>\n        </span>\n      </button>\n\n      <AnimatePresence initial={false}>\n        {isOpen && (\n          <motion.div\n            id={contentId}\n            role=\"region\"\n            aria-labelledby={triggerId}\n            initial={{ height: 0, opacity: 0 }}\n            animate={{ height: \"auto\", opacity: 1 }}\n            exit={{ height: 0, opacity: 0 }}\n            transition={SPRING_SMOOTH}\n            className=\"overflow-hidden\"\n          >\n            <div className=\"px-3.5 pb-3 pt-2.5 border-t border-line text-xs text-fg-secondary\">\n              {children}\n            </div>\n          </motion.div>\n        )}\n      </AnimatePresence>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

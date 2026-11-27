@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "floating-action-bar",
+  "type": "registry:block",
+  "title": "悬浮操作栏",
+  "description": "选中条目后浮现的液态玻璃批量操作栏。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/floating-action-bar/component.tsx",
+      "target": "components/linyi/floating-action-bar.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, AnimatePresence } from \"motion/react\";\nimport { Copy, Archive, Trash2, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface FloatingActionBarProps {\n  selectedCount: number;\n  onCopy?: () => void;\n  onArchive?: () => void;\n  onDelete?: () => void;\n  onClear?: () => void;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function FloatingActionBar({\n  selectedCount,\n  onCopy,\n  onArchive,\n  onDelete,\n  onClear,\n  compact = false,\n  className,\n}: FloatingActionBarProps) {\n  return (\n    <AnimatePresence>\n      {selectedCount > 0 && (\n        <motion.div\n          role=\"toolbar\"\n          aria-label=\"批量操作栏\"\n          initial={{ opacity: 0, y: 14, scale: 0.96 }}\n          animate={{ opacity: 1, y: 0, scale: 1 }}\n          exit={{ opacity: 0, y: 12, scale: 0.96 }}\n          transition={SPRING_SNAPPY}\n          className={cn(\n            \"lg-bar inline-flex items-center rounded-pill\",\n            compact ? \"gap-1.5 px-3 py-1.5\" : \"gap-2 px-3.5 py-2\",\n            className\n          )}\n        >\n          <div className=\"flex items-center gap-1.5 pl-1 pr-1.5\">\n            <span className=\"h-1.5 w-1.5 rounded-full bg-accent\" aria-hidden=\"true\" />\n            <span className=\"font-mono-num text-xs font-medium text-fg\">\n              已选 {selectedCount} 项\n            </span>\n          </div>\n\n          <span className=\"h-4 w-px bg-line-strong\" aria-hidden=\"true\" />\n\n          <div className=\"flex items-center gap-1.5\">\n            {onCopy && (\n              <button\n                type=\"button\"\n                onClick={onCopy}\n                className={cn(\n                  \"lg-btn lg-clear text-xs\",\n                  compact ? \"h-7 w-7 p-0\" : \"h-control-sm px-3\"\n                )}\n                aria-label=\"复制选中项\"\n              >\n                <Copy className=\"h-3.5 w-3.5\" />\n                {!compact && <span>复制</span>}\n              </button>\n            )}\n\n            {onArchive && (\n              <button\n                type=\"button\"\n                onClick={onArchive}\n                className={cn(\n                  \"lg-btn lg-clear text-xs\",\n                  compact ? \"h-7 w-7 p-0\" : \"h-control-sm px-3\"\n                )}\n                aria-label=\"归档选中项\"\n              >\n                <Archive className=\"h-3.5 w-3.5\" />\n                {!compact && <span>归档</span>}\n              </button>\n            )}\n\n            {onDelete && (\n              <button\n                type=\"button\"\n                onClick={onDelete}\n                className={cn(\n                  \"lg-btn lg-accent text-xs\",\n                  compact ? \"h-7 w-7 p-0\" : \"h-control-sm px-3\"\n                )}\n                aria-label=\"删除选中项\"\n              >\n                <Trash2 className=\"h-3.5 w-3.5\" />\n                {!compact && <span>删除</span>}\n              </button>\n            )}\n          </div>\n\n          {onClear && (\n            <button\n              type=\"button\"\n              onClick={onClear}\n              aria-label=\"取消选择\"\n              className=\"ml-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg\"\n            >\n              <X className=\"h-3.5 w-3.5\" />\n            </button>\n          )}\n        </motion.div>\n      )}\n    </AnimatePresence>\n  );\n}\n"
+    }
+  ]
+}

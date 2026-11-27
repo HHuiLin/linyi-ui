@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "滑块",
+  "description": "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/slider/component.tsx",
+      "target": "components/linyi/slider.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Slider as BaseSlider } from \"@base-ui/react/slider\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface SliderProps extends React.ComponentPropsWithRef<typeof BaseSlider.Root> {\n  label?: string;\n  unit?: string;\n  showValue?: boolean;\n  showTicks?: boolean;\n  tickCount?: number;\n}\n\nexport function Slider({\n  className,\n  label,\n  unit = \"\",\n  showValue = false,\n  showTicks = false,\n  tickCount = 5,\n  value,\n  defaultValue,\n  ...props\n}: SliderProps) {\n  const initialVal = value ?? defaultValue;\n  const thumbCount = Array.isArray(initialVal) ? initialVal.length : 1;\n\n  return (\n    <BaseSlider.Root\n      value={value}\n      defaultValue={defaultValue}\n      className={cn(\"w-full select-none space-y-2\", className)}\n      {...props}\n    >\n      {(label || showValue) && (\n        <div className=\"flex items-center justify-between gap-2 text-xs\">\n          {label ? <span className=\"font-medium text-fg\">{label}</span> : <span />}\n          {showValue && (\n            <BaseSlider.Value className=\"font-mono-num text-accent\">\n              {(formattedValues) =>\n                formattedValues.length > 1\n                  ? `${formattedValues[0]}${unit} – ${formattedValues[1]}${unit}`\n                  : `${formattedValues[0]}${unit}`\n              }\n            </BaseSlider.Value>\n          )}\n        </div>\n      )}\n\n      <BaseSlider.Control className=\"relative flex w-full touch-none items-center py-2 cursor-pointer data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\">\n        <BaseSlider.Track className=\"relative h-1.5 w-full rounded-full bg-well border border-line-well overflow-visible\">\n          <BaseSlider.Indicator className=\"h-full rounded-full bg-accent\" />\n          {Array.from({ length: thumbCount }).map((_, idx) => (\n            <BaseSlider.Thumb\n              key={idx}\n              index={idx}\n              className=\"block w-4 h-4 rounded-full bg-white border-[1.5px] border-accent shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 hover:scale-110 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\"\n            />\n          ))}\n        </BaseSlider.Track>\n      </BaseSlider.Control>\n\n      {showTicks && tickCount >= 2 && (\n        <div className=\"flex items-center justify-between px-0.5\" aria-hidden=\"true\">\n          {Array.from({ length: tickCount }).map((_, idx) => (\n            <span\n              key={idx}\n              className={cn(\n                \"w-px bg-line-strong\",\n                idx === 0 || idx === tickCount - 1 ? \"h-2\" : \"h-1.5 opacity-70\"\n              )}\n            />\n          ))}\n        </div>\n      )}\n    </BaseSlider.Root>\n  );\n}\n"
+    }
+  ]
+}

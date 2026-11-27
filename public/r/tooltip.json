@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "文字提示",
+  "description": "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/tooltip/component.tsx",
+      "target": "components/linyi/tooltip.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tooltip as BaseTooltip } from \"@base-ui/react/tooltip\";\nimport { cn } from \"@/lib/cn\";\n\nexport const TooltipProvider = BaseTooltip.Provider;\nexport const Tooltip = BaseTooltip.Root;\nexport const TooltipTrigger = BaseTooltip.Trigger;\n\nexport interface TooltipContentProps\n  extends React.ComponentPropsWithRef<typeof BaseTooltip.Popup> {\n  side?: React.ComponentProps<typeof BaseTooltip.Positioner>[\"side\"];\n  sideOffset?: number;\n}\n\nexport function TooltipContent({\n  className,\n  side = \"top\",\n  sideOffset = 8,\n  children,\n  ...props\n}: TooltipContentProps) {\n  return (\n    <BaseTooltip.Portal>\n      <BaseTooltip.Positioner\n        side={side}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BaseTooltip.Popup\n          className={cn(\n            \"rounded-[9px] border border-line-strong bg-inverse px-2.5 py-1.5 text-[11px] leading-snug text-fg-inverse shadow-popover outline-none\",\n            \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]\",\n            \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n            className\n          )}\n          {...props}\n        >\n          {children}\n        </BaseTooltip.Popup>\n      </BaseTooltip.Positioner>\n    </BaseTooltip.Portal>\n  );\n}\n"
+    }
+  ]
+}

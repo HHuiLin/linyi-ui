@@ -1,0 +1,260 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
+import { Search, ArrowRight, Sun, Moon } from "lucide-react";
+import { CATALOG_ITEMS, SECTION_META } from "@/data/catalog";
+import { TEMPLATES } from "@/data/templates";
+import { SPRING_SNAPPY } from "@/lib/motion";
+import { ProBadge } from "./ui/pro-badge";
+import { useApp } from "./app-provider";
+
+type PaletteAction =
+  | { kind: "item"; id: string; href: string; code: string; name: string; section: string; pro: boolean }
+  | { kind: "page"; id: string; href: string; code: string; name: string; section: string; pro?: boolean }
+  | { kind: "theme"; id: string; name: string };
+
+const QUICK_PAGES = [
+  { id: "page-templates", href: "/templates", code: "TPL", name: `完整模板（${TEMPLATES.length} 套）`, section: "页面", pro: true },
+  { id: "page-template-oriental", href: "/templates/oriental-atelier", code: "T.04", name: "东方器物品牌官网", section: "模板", pro: true },
+  { id: "page-pricing", href: "/pricing", code: "PRO", name: "定价与授权方案", section: "页面", pro: true },
+  { id: "page-pro", href: "/pro", code: "PRO", name: "Linyi Pro 组件全景", section: "页面", pro: true },
+];
+
+export function CommandPalette() {
+  const { cmdOpen, setCmdOpen, theme, toggleTheme } = useApp();
+  const [query, setQuery] = useState("");
+  const [activeIdx, setActiveIdx] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const router = useRouter();
+
+  const actions = useMemo<PaletteAction[]>(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = !q
+      ? CATALOG_ITEMS.slice(0, 12)
+      : CATALOG_ITEMS.filter(
+          (s) =>
+            s.name.toLowerCase().includes(q) ||
+            s.slug.toLowerCase().includes(q) ||
+            SECTION_META[s.section].label.toLowerCase().includes(q)
+        );
+
+    const list: PaletteAction[] = filtered.map((item) => ({
+      kind: "item",
+      id: `${item.section}-${item.slug}`,
+      href: `/components/${item.section}/${item.slug}`,
+      code: item.code,
+      name: item.name,
+      section: SECTION_META[item.section].label,
+      pro: item.tier === "pro",
+    }));
+
+    const matchingPages: PaletteAction[] = QUICK_PAGES.filter(
+      (p) =>
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.href.toLowerCase().includes(q) ||
+        "pro pricing 定价 授权".includes(q)
+    ).map((p) => ({
+      kind: "page" as const,
+      ...p,
+    }));
+
+    list.push(...matchingPages);
+
+    list.push({
+      kind: "theme",
+      id: "toggle-theme",
+      name: `切换为${theme === "paper" ? "端砚深色" : "素宣浅色"}`,
+    });
+
+    return list;
+  }, [query, theme]);
+
+  const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
+
+  useEffect(() => {
+    if (!cmdOpen) return;
+    setQuery("");
+    setActiveIdx(0);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 16);
+    return () => {
+      window.clearTimeout(timer);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [cmdOpen]);
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!cmdOpen) return;
+    rowRefs.current[activeIdx]?.scrollIntoView({ block: "nearest" });
+  }, [activeIdx, cmdOpen]);
+
+  const execute = useCallback(
+    (action: PaletteAction) => {
+      setCmdOpen(false);
+      if (action.kind === "item" || action.kind === "page") {
+        router.push(action.href);
+      } else {
+        toggleTheme();
+      }
+    },
+    [router, setCmdOpen, toggleTheme]
+  );
+
+  useEffect(() => {
+    if (!cmdOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setCmdOpen(false);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIdx((i) => (actions.length ? (i + 1) % actions.length : 0));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIdx((i) => (actions.length ? (i - 1 + actions.length) % actions.length : 0));
+      } else if (e.key === "Enter" && actions[activeIdx]) {
+        e.preventDefault();
+        execute(actions[activeIdx]);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cmdOpen, actions, activeIdx, execute, setCmdOpen]);
+
+  return (
+    <AnimatePresence>
+      {cmdOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="全局命令搜索"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 backdrop-blur-sm"
+          style={{ background: "rgba(14, 14, 13, 0.45)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCmdOpen(false);
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={SPRING_SNAPPY}
+            className="w-full max-w-lg rounded-[20px] overflow-hidden"
+            style={{
+              background: "var(--bg-surface)",
+              border: "1px solid var(--line-strong)",
+              boxShadow: "0 24px 60px -20px rgba(0,0,0,0.4)",
+            }}
+          >
+            <div
+              className="flex items-center gap-3 px-4 h-12 border-b border-[var(--line-subtle)] focus-within:border-[var(--accent-border)] transition-colors"
+            >
+              <Search className="w-4 h-4 opacity-50 flex-shrink-0" aria-hidden="true" />
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`搜索 ${CATALOG_ITEMS.length} 个组件...`}
+                aria-label="搜索组件"
+                aria-controls="cmd-results"
+                className="flex-1 bg-transparent text-sm outline-none focus-visible:outline-none"
+                style={{ color: "var(--fg-primary)" }}
+              />
+              <kbd className="font-mono-num text-[10px] opacity-50">ESC</kbd>
+            </div>
+
+            <div
+              id="cmd-results"
+              role="listbox"
+              aria-label="搜索结果"
+              className="p-2 max-h-[360px] overflow-y-auto no-scrollbar overscroll-contain space-y-0.5"
+            >
+              {query.trim() && !hasItemMatches && (
+                <div className="px-3 py-4 text-center text-xs" style={{ color: "var(--fg-muted)" }}>
+                  未找到与「{query.trim()}」匹配的组件
+                </div>
+              )}
+              {actions.map((action, idx) => {
+                const selected = idx === activeIdx;
+                return (
+                  <button
+                    key={action.id}
+                    ref={(el) => {
+                      rowRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onClick={() => execute(action)}
+                    className="relative w-full flex items-center justify-between px-3 min-h-[38px] rounded-[10px] text-left text-xs cursor-pointer"
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="cmd-active-row"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-0 rounded-[10px] pointer-events-none"
+                        style={{ background: "var(--bg-well)" }}
+                      />
+                    )}
+
+                    {action.kind === "item" || action.kind === "page" ? (
+                      <>
+                        <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono-num text-[10px] w-8" style={{ color: "var(--fg-muted)" }}>
+                            {action.code}
+                          </span>
+                          <span className="font-medium truncate">{action.name}</span>
+                          <span className="text-[11px]" style={{ color: "var(--fg-muted)" }}>
+                            {action.section}
+                          </span>
+                        </div>
+                        <div className="relative z-10 flex items-center gap-2 flex-shrink-0">
+                          {action.pro && <ProBadge />}
+                          <ArrowRight className="w-3.5 h-3.5 opacity-45" aria-hidden="true" />
+                        </div>
+                      </>
+                    ) : (
+                      <span className="relative z-10 flex items-center gap-2.5">
+                        {theme === "paper" ? (
+                          <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        <span>{action.name}</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="px-4 py-2 flex items-center justify-between font-mono-num text-[10px]"
+              style={{
+                borderTop: "1px solid var(--line-subtle)",
+                color: "var(--fg-muted)",
+              }}
+            >
+              <span>↑↓ 选择 · ↵ 打开</span>
+              <span>/llms.txt</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

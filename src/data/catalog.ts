@@ -1,0 +1,167 @@
+import { REGISTRY_ITEMS, getRegistrySource } from "@/generated/registry-sources";
+
+export type CatalogSection = "ui" | "motion" | "oriental" | "agents" | "blocks";
+export type ItemTier = "free" | "pro";
+
+export interface ParamDef {
+  key: string;
+  label: string;
+  type: "range" | "select" | "toggle";
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
+  options?: { value: string; label: string }[];
+  defaultValue: number | string | boolean;
+}
+
+export interface SpecCard {
+  label: string;
+  content: string;
+}
+
+export interface CatalogItem {
+  slug: string;
+  registryName?: string;
+  section: CatalogSection;
+  code: string;
+  name: string;
+  summary: string;
+  tier: ItemTier;
+  isNew?: boolean;
+  featuredHome?: boolean;
+  dependencies?: string[];
+  registryDependencies?: string[];
+  params?: ParamDef[];
+  specs?: [SpecCard, SpecCard, SpecCard];
+}
+
+export const SECTION_META: Record<
+  CatalogSection,
+  { id: CatalogSection; label: string; title: string; href: string }
+> = {
+  ui: {
+    id: "ui",
+    label: "基础",
+    title: "基础交互原语",
+    href: "/components/ui",
+  },
+  motion: {
+    id: "motion",
+    label: "组件",
+    title: "光学与动效组件",
+    href: "/components/motion",
+  },
+  oriental: {
+    id: "oriental",
+    label: "东方雅集",
+    title: "历代东方材质与器物组件",
+    href: "/components/oriental",
+  },
+  agents: {
+    id: "agents",
+    label: "AI 代理",
+    title: "AI 代理交互组件",
+    href: "/components/agents",
+  },
+  blocks: {
+    id: "blocks",
+    label: "区块",
+    title: "整页与复合区块",
+    href: "/components/blocks",
+  },
+};
+
+export const CATALOG_ITEMS: CatalogItem[] = REGISTRY_ITEMS;
+
+export function getItemsBySection(section: CatalogSection): CatalogItem[] {
+  return CATALOG_ITEMS.filter((i) => i.section === section);
+}
+
+export function getHomeFeaturedBySection(section: CatalogSection): CatalogItem[] {
+  return CATALOG_ITEMS.filter((i) => i.section === section && i.featuredHome).slice(0, 8);
+}
+
+export function getCatalogItem(section: string, slug: string): CatalogItem | undefined {
+  return CATALOG_ITEMS.find((i) => i.section === section && i.slug === slug);
+}
+
+export function getItemBySlug(slug: string): CatalogItem | undefined {
+  return CATALOG_ITEMS.find((i) => i.slug === slug);
+}
+
+export function getDefaultParams(item: CatalogItem): Record<string, number | string | boolean> {
+  const out: Record<string, number | string | boolean> = {};
+  for (const p of item.params ?? []) {
+    out[p.key] = p.defaultValue;
+  }
+  return out;
+}
+
+export function getCliCommand(item: CatalogItem, pm: "bun" | "npm" | "pnpm" | "yarn" = "bun"): string {
+  const pkg = `@linyi-ui/${item.registryName ?? item.slug}`;
+  if (pm === "bun") return `bunx --bun shadcn@latest add ${pkg}`;
+  if (pm === "pnpm") return `pnpm dlx shadcn@latest add ${pkg}`;
+  if (pm === "yarn") return `yarn dlx shadcn@latest add ${pkg}`;
+  return `npx shadcn@latest add ${pkg}`;
+}
+
+export function generateItemCode(
+  item: CatalogItem,
+  values: Record<string, number | string | boolean>,
+  view: "component" | "demo" = "component"
+): string {
+  const registrySource = getRegistrySource(item.section, item.slug);
+  if (registrySource) {
+    return view === "demo" ? registrySource.demoCode : registrySource.componentCode;
+  }
+
+  const pascal = item.slug
+    .split("-")
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join("");
+
+  const entries = Object.entries(values);
+  const propsLines = entries.length
+    ? entries
+        .map(([k, v]) =>
+          typeof v === "string" ? `      ${k}="${v}"` : `      ${k}={${String(v)}}`
+        )
+        .join("\n")
+    : `      className="w-full"`;
+
+  return `import { ${pascal} } from "@/components/linyi/${item.registryName ?? item.slug}";
+
+export function Example() {
+  return (
+    <${pascal}
+${propsLines}
+    />
+  );
+}`;
+}
+
+export function generateItemPrompt(
+  item: CatalogItem,
+  values: Record<string, number | string | boolean>
+): string {
+  const paramSummary = Object.entries(values)
+    .map(([k, v]) => `${k}=${String(v)}`)
+    .join("、");
+
+  return `按照 Linyi UI 规范生成「${item.name}」（${item.code}）：
+- 功能定位：${item.summary}
+- 色彩体系：东方素宣 #EFECE4 / 端砚黑漆 #12110F，1px 发丝描边，单一强调色朱砂印泥 #C23B26（暗色 #DA523B）
+- 按钮与交互：常规按钮采用 5 层光学 CSS 液态玻璃（blur(2.4px) saturate(185%)、1.25px 对角菲涅尔亮边、弹性按压回弹）
+- 当前参数：${paramSummary || "默认配置"}
+- 文案规范：使用自然、平实的中文表达，不添加冗余标语与次要装饰文本。`;
+}
+
+export function getItemSpecs(item: CatalogItem): [SpecCard, SpecCard, SpecCard] {
+  if (item.specs) return item.specs;
+  return [
+    { label: "设计目标", content: item.summary },
+    { label: "结构参数", content: "外容器 20px 圆角与 1px 描边，内嵌槽 12px 同心圆角，按钮使用 5 层光学液态玻璃。" },
+    { label: "验收标准", content: "浅/深主题对比清晰、键盘与指针交互完整、无多余辅助说明文字。" },
+  ];
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion",
+  "type": "registry:lib",
+  "title": "motion",
+  "description": "Linyi UI calibrated spring and easing motion presets for Motion React.",
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/lib/motion.ts",
+      "target": "lib/motion.ts",
+      "type": "registry:lib",
+      "content": "import type { Transition } from \"motion/react\";\n\n/**\n * Linyi UI unified physical motion tokens.\n * Calibrated for crisp tactile response without sluggish overshoot.\n */\nexport const SPRING_SNAPPY: Transition = {\n  type: \"spring\",\n  stiffness: 460,\n  damping: 34,\n  mass: 0.72,\n};\n\nexport const SPRING_SMOOTH: Transition = {\n  type: \"spring\",\n  stiffness: 320,\n  damping: 30,\n  mass: 0.9,\n};\n\nexport const SPRING_BOUNCY: Transition = {\n  type: \"spring\",\n  stiffness: 380,\n  damping: 22,\n  mass: 0.78,\n};\n\nexport const EASE_OUT: Transition = {\n  duration: 0.22,\n  ease: [0.22, 1, 0.36, 1],\n};\n"
+    }
+  ]
+}

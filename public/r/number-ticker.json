@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-ticker",
+  "type": "registry:ui",
+  "title": "数值滚动",
+  "description": "平滑插值过渡的等宽数字计数器。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/number-ticker/component.tsx",
+      "target": "components/linyi/number-ticker.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useMotionValueEvent, useReducedMotion, useSpring } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface NumberTickerProps {\n  value: number;\n  prefix?: string;\n  suffix?: string;\n  decimals?: number;\n  stiffness?: number;\n  damping?: number;\n  locale?: string;\n  className?: string;\n}\n\nexport function NumberTicker({\n  value,\n  prefix = \"\",\n  suffix = \"\",\n  decimals = 0,\n  stiffness = 120,\n  damping = 20,\n  locale = \"en-US\",\n  className,\n}: NumberTickerProps) {\n  const prefersReducedMotion = useReducedMotion();\n  const [display, setDisplay] = React.useState(value);\n  const springValue = useSpring(value, { stiffness, damping });\n\n  const formatter = React.useMemo(\n    () =>\n      new Intl.NumberFormat(locale, {\n        minimumFractionDigits: decimals,\n        maximumFractionDigits: decimals,\n      }),\n    [locale, decimals]\n  );\n\n  React.useEffect(() => {\n    if (prefersReducedMotion) {\n      springValue.jump(value);\n      setDisplay(value);\n      return;\n    }\n    springValue.set(value);\n  }, [value, prefersReducedMotion, springValue]);\n\n  useMotionValueEvent(springValue, \"change\", (latest) => {\n    if (prefersReducedMotion) return;\n    if (decimals === 0) {\n      setDisplay(Math.round(latest));\n    } else {\n      const factor = 10 ** decimals;\n      setDisplay(Math.round(latest * factor) / factor);\n    }\n  });\n\n  const formattedDisplay = formatter.format(prefersReducedMotion ? value : display);\n  const formattedTarget = `${prefix}${formatter.format(value)}${suffix}`;\n\n  return (\n    <span\n      className={cn(\"inline-flex items-baseline font-mono-num\", className)}\n      aria-label={formattedTarget}\n    >\n      {prefix ? <span aria-hidden=\"true\">{prefix}</span> : null}\n      <span aria-hidden=\"true\">{formattedDisplay}</span>\n      {suffix ? <span aria-hidden=\"true\">{suffix}</span> : null}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

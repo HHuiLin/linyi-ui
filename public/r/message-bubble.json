@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-bubble",
+  "type": "registry:ui",
+  "title": "消息气泡",
+  "description": "高对比问答排版，附带时间戳与复制操作。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/message-bubble/component.tsx",
+      "target": "components/linyi/message-bubble.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Copy } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type MessageBubbleRole = \"user\" | \"assistant\";\n\nexport interface MessageBubbleProps {\n  role: MessageBubbleRole;\n  content: string;\n  timestamp?: string;\n  model?: string;\n  onCopy?: (content: string) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function MessageBubble({\n  role,\n  content,\n  timestamp,\n  model,\n  onCopy,\n  compact = false,\n  className,\n}: MessageBubbleProps) {\n  const [copied, setCopied] = React.useState(false);\n  const timerRef = React.useRef<number | null>(null);\n  const isUser = role === \"user\";\n\n  React.useEffect(() => {\n    return () => {\n      if (timerRef.current !== null) window.clearTimeout(timerRef.current);\n    };\n  }, []);\n\n  const handleCopy = async () => {\n    try {\n      await navigator.clipboard?.writeText(content);\n    } catch {\n      // Ignore clipboard permission denial in sandboxed contexts\n    }\n    onCopy?.(content);\n    setCopied(true);\n    if (timerRef.current !== null) window.clearTimeout(timerRef.current);\n    timerRef.current = window.setTimeout(() => setCopied(false), 1400);\n  };\n\n  return (\n    <div\n      className={cn(\n        \"flex flex-col gap-1 max-w-[88%]\",\n        isUser ? \"ml-auto items-end\" : \"mr-auto items-start\",\n        className\n      )}\n    >\n      <div\n        className={cn(\n          \"rounded-[14px] leading-relaxed whitespace-pre-wrap break-words\",\n          compact ? \"px-3 py-2 text-[11px]\" : \"px-3.5 py-2.5 text-[13px]\",\n          isUser\n            ? \"bg-inverse text-fg-inverse rounded-br-[4px]\"\n            : \"bg-surface text-fg border border-line shadow-panel rounded-bl-[4px]\"\n        )}\n      >\n        {content}\n      </div>\n\n      {(timestamp || model || !compact) && (\n        <div\n          className={cn(\n            \"flex items-center gap-2 px-1 font-mono-num text-[10px] text-fg-muted\",\n            isUser && \"flex-row-reverse\"\n          )}\n        >\n          {model && !isUser && <span>{model}</span>}\n          {timestamp && <span>{timestamp}</span>}\n          <button\n            type=\"button\"\n            onClick={handleCopy}\n            className=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-pill hover:bg-well hover:text-fg cursor-pointer transition-colors\"\n            aria-label={copied ? \"已复制消息内容\" : \"复制消息内容\"}\n          >\n            {copied ? (\n              <Check className=\"w-2.5 h-2.5 text-success\" aria-hidden=\"true\" />\n            ) : (\n              <Copy className=\"w-2.5 h-2.5\" aria-hidden=\"true\" />\n            )}\n            <span>{copied ? \"已复制\" : \"复制\"}</span>\n          </button>\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

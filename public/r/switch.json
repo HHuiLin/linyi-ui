@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "开关",
+  "description": "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/switch/component.tsx",
+      "target": "components/linyi/switch.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as BaseSwitch } from \"@base-ui/react/switch\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nconst switchRootVariants = cva(\n  \"group relative inline-flex items-center flex-shrink-0 rounded-pill border border-line-strong bg-well shadow-[inset_0_1px_2px_rgba(0,0,0,0.10)] cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[checked]:bg-accent data-[checked]:border-accent data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      size: {\n        sm: \"w-9 h-5 p-[2px]\",\n        md: \"w-[46px] h-[26px] p-[2px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nconst switchThumbVariants = cva(\n  \"block rounded-pill bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_#ffffff] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]\",\n  {\n    variants: {\n      size: {\n        sm: \"w-4 h-3.5 group-[:active:not([data-disabled])]:w-5 data-[checked]:translate-x-[14px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[10px]\",\n        md: \"w-6 h-5 group-[:active:not([data-disabled])]:w-7 data-[checked]:translate-x-[16px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[12px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SwitchProps\n  extends React.ComponentPropsWithRef<typeof BaseSwitch.Root>,\n    VariantProps<typeof switchRootVariants> {}\n\nexport function Switch({ className, size = \"md\", ...props }: SwitchProps) {\n  return (\n    <BaseSwitch.Root className={cn(switchRootVariants({ size }), className)} {...props}>\n      <BaseSwitch.Thumb className={switchThumbVariants({ size })} />\n    </BaseSwitch.Root>\n  );\n}\n"
+    }
+  ]
+}

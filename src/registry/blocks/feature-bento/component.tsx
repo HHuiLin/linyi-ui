@@ -1,0 +1,106 @@
+"use client";
+
+import * as React from "react";
+import { Layers, Terminal, Cpu, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export interface FeatureBentoProps {
+  compact?: boolean;
+  className?: string;
+}
+
+export function FeatureBento({ compact = false, className }: FeatureBentoProps) {
+  const [darkToken, setDarkToken] = React.useState(false);
+
+  if (compact) {
+    return (
+      <div className={cn("w-full max-w-[260px] grid grid-cols-3 gap-1.5", className)}>
+        <div className="col-span-2 rounded-[10px] border border-line bg-surface p-2 space-y-1">
+          <div className="text-[9px] font-semibold text-fg">Base UI 原语</div>
+          <div className="h-1.5 w-2/3 rounded-full bg-well" />
+        </div>
+        <div className="rounded-[10px] bg-inverse text-fg-inverse p-2 flex flex-col justify-between">
+          <span className="font-mono-num text-[10px] text-accent">60fps</span>
+          <span className="text-[8px] opacity-70">弹簧</span>
+        </div>
+        <div className="rounded-[10px] border border-line bg-surface p-2 text-[9px] text-fg-secondary">
+          CLI
+        </div>
+        <div className="col-span-2 rounded-[10px] border border-line bg-surface p-2 flex items-center justify-between text-[9px]">
+          <span className="text-fg-secondary">双主题变量</span>
+          <span className="h-2 w-2 rounded-full bg-accent" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("w-full max-w-3xl grid grid-cols-1 md:grid-cols-12 gap-3", className)}>
+      {/* Cell 1: Wide */}
+      <div className="md:col-span-7 rounded-panel border border-line bg-surface p-5 flex flex-col justify-between gap-4">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-fg">shadcn CLI 源码同步</span>
+          <Terminal className="h-4 w-4 text-fg-muted" />
+        </div>
+        <div
+          className="rounded-well p-3 font-mono-num text-[11px]"
+          style={{ background: "#141412", color: "#E6E4DC" }}
+        >
+          <span className="opacity-50">$ </span>npx shadcn@latest add @linyi-ui/feature-bento
+        </div>
+      </div>
+
+      {/* Cell 2: Interactive Theme Token Toggle */}
+      <div className="md:col-span-5 rounded-panel border border-line bg-surface p-5 flex flex-col justify-between gap-4">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-fg">双主题语义变量</span>
+          <button
+            type="button"
+            onClick={() => setDarkToken((v) => !v)}
+            className="lg-btn lg-clear h-7 px-2.5 text-[10px]"
+          >
+            <span>{darkToken ? "切素宣" : "切端砚"}</span>
+          </button>
+        </div>
+        <div
+          className="rounded-well p-3.5 border transition-colors flex items-center justify-between font-mono-num text-xs"
+          style={{
+            background: darkToken ? "#12110F" : "#EFECE4",
+            color: darkToken ? "#F3EFE6" : "#1F1C18",
+            borderColor: darkToken ? "rgba(245,236,218,0.14)" : "rgba(54,44,30,0.12)",
+          }}
+        >
+          <span>{darkToken ? "#12110F" : "#EFECE4"}</span>
+          <span className="h-3 w-3 rounded-full bg-accent" />
+        </div>
+      </div>
+
+      {/* Cell 3 */}
+      <div className="md:col-span-4 rounded-panel border border-line bg-surface p-5 space-y-2.5">
+        <Layers className="h-4 w-4 text-accent" />
+        <div className="text-xs font-semibold text-fg">Base UI 无样式底座</div>
+        <div className="text-[11px] leading-relaxed text-fg-secondary">
+          键盘焦点、Portal 定位与 ARIA 语义内置于原语层。
+        </div>
+      </div>
+
+      {/* Cell 4 */}
+      <div className="md:col-span-4 rounded-panel border border-line bg-surface p-5 space-y-2.5">
+        <Cpu className="h-4 w-4 text-fg-muted" />
+        <div className="text-xs font-semibold text-fg">统一弹簧曲线</div>
+        <div className="text-[11px] leading-relaxed text-fg-secondary">
+          共享刚度与阻尼配置，自动适配减弱动效设置。
+        </div>
+      </div>
+
+      {/* Cell 5 */}
+      <div className="md:col-span-4 rounded-panel border border-line bg-surface p-5 space-y-2.5">
+        <ShieldCheck className="h-4 w-4 text-success" />
+        <div className="text-xs font-semibold text-fg">完整 TypeScript 类型</div>
+        <div className="text-[11px] leading-relaxed text-fg-secondary">
+          源码直接写入仓库，参与本地类型校验与打包优化。
+        </div>
+      </div>
+    </div>
+  );
+}

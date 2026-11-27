@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "liquid-switch",
+  "type": "registry:ui",
+  "title": "液态弹性开关",
+  "description": "按压横向延展的液态拨动开关。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/liquid-switch/component.tsx",
+      "target": "components/linyi/liquid-switch.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface LiquidSwitchProps {\n  checked?: boolean;\n  defaultChecked?: boolean;\n  onCheckedChange?: (checked: boolean) => void;\n  disabled?: boolean;\n  label?: string;\n  size?: \"sm\" | \"md\";\n  id?: string;\n  className?: string;\n}\n\nexport function LiquidSwitch({\n  checked,\n  defaultChecked = false,\n  onCheckedChange,\n  disabled = false,\n  label = \"切换开关\",\n  size = \"md\",\n  id,\n  className,\n}: LiquidSwitchProps) {\n  const [internalChecked, setInternalChecked] = React.useState(defaultChecked);\n  const isOn = checked ?? internalChecked;\n\n  const toggle = () => {\n    if (disabled) return;\n    const next = !isOn;\n    if (checked === undefined) {\n      setInternalChecked(next);\n    }\n    onCheckedChange?.(next);\n  };\n\n  const isSmall = size === \"sm\";\n\n  return (\n    <button\n      id={id}\n      type=\"button\"\n      role=\"switch\"\n      aria-checked={isOn}\n      aria-label={label}\n      disabled={disabled}\n      data-on={String(isOn)}\n      onClick={toggle}\n      className={cn(\n        \"group relative flex-shrink-0 rounded-pill border cursor-pointer transition-[background-color,border-color,opacity] duration-200 ease-out shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] disabled:opacity-45 disabled:cursor-not-allowed\",\n        isSmall ? \"h-[22px] w-[38px]\" : \"h-[26px] w-[46px]\",\n        isOn\n          ? \"border-accent bg-accent\"\n          : \"border-line-strong bg-well\",\n        className\n      )}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          \"pointer-events-none absolute top-[2px] left-[2px] block rounded-pill bg-white/95 shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_#ffffff] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none\",\n          isSmall\n            ? cn(\n                \"h-[16px] w-[18px]\",\n                !disabled && \"group-active:w-[22px]\",\n                isOn && \"translate-x-[14px]\",\n                isOn && !disabled && \"group-active:translate-x-[10px]\"\n              )\n            : cn(\n                \"h-[20px] w-[22px]\",\n                !disabled && \"group-active:w-[27px]\",\n                isOn && \"translate-x-[18px]\",\n                isOn && !disabled && \"group-active:translate-x-[13px]\"\n              )\n        )}\n      />\n    </button>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
+import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
+import { TEMPLATES } from "@/data/templates";
+import { EASE_OUT } from "@/lib/motion";
+import { ProBadge } from "@/components/ui/pro-badge";
+import { TemplateRenderer } from "./template-renderer";
+
+export interface TemplatesShowcaseProps {
+  heading?: string;
+}
+
+export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcaseProps) {
+  const [idx, setIdx] = useState(0);
+  const current = TEMPLATES[idx] ?? TEMPLATES[0];
+
+  const prev = () => setIdx((i) => (i - 1 + TEMPLATES.length) % TEMPLATES.length);
+  const next = () => setIdx((i) => (i + 1) % TEMPLATES.length);
+
+  return (
+    <section className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight">{heading}</h2>
+          <span className="font-mono-num text-xs text-fg-muted">
+            0{idx + 1} / 0{TEMPLATES.length}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-1.5 mr-1">
+            {TEMPLATES.map((t, tIdx) => (
+              <button
+                key={t.slug}
+                type="button"
+                onClick={() => setIdx(tIdx)}
+                className={`rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors ${
+                  tIdx === idx
+                    ? "border-line-strong bg-surface font-medium text-fg"
+                    : "border-line bg-transparent text-fg-secondary hover:text-fg"
+                }`}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="上一个模板"
+            className="lg-btn lg-clear w-8 h-8"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            aria-label="下一个模板"
+            className="lg-btn lg-clear w-8 h-8"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <Link href="/templates" className="lg-btn lg-clear h-8 px-3 text-xs">
+            <span>全部模板</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Browser-Frame Interactive Preview */}
+      <div className="specimen-panel p-2.5 space-y-2.5">
+        <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-fg/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-fg/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-fg/15" />
+            </div>
+            <span className="rounded-pill border border-line bg-well px-3 py-0.5 font-mono-num text-[11px] text-fg-secondary truncate">
+              {current.demoHost}
+            </span>
+            <ProBadge />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="font-mono-num text-xs text-fg-secondary hidden md:inline">
+              {current.includedIn.join(" · ")}
+            </span>
+            <Link
+              href={`/templates/${current.slug}`}
+              className="lg-btn lg-dark h-8 px-3.5 text-xs"
+            >
+              <span>全屏预览</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="inset-well max-h-[520px] overflow-y-auto no-scrollbar">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={current.slug}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={EASE_OUT}
+            >
+              <TemplateRenderer slug={current.slug} embedded />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-fg">{current.name}</span>
+            <span className="text-fg-secondary">{current.summary}</span>
+          </div>
+          <span className="font-mono-num text-xs text-accent flex-shrink-0">
+            单购 ¥{current.price} · Pro 全量含
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}

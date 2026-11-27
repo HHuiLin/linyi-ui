@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "徽章",
+  "description": "7 种语义状态与可选脉冲指示圆点的轻量标识组件。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/badge/component.tsx",
+      "target": "components/linyi/badge.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const badgeVariants = cva(\n  \"inline-flex items-center justify-center gap-1.5 font-medium leading-none whitespace-nowrap rounded-badge border transition-colors\",\n  {\n    variants: {\n      variant: {\n        neutral: \"bg-well text-fg-secondary border-line\",\n        accent: \"bg-accent-soft text-accent border-accent-border\",\n        success: \"bg-success-soft text-success border-success-border\",\n        warning: \"bg-warning-soft text-warning border-warning-border\",\n        danger: \"bg-danger-soft text-danger border-danger-border\",\n        info: \"bg-info-soft text-info border-info-border\",\n        outline: \"bg-transparent text-fg border-line-strong\",\n      },\n      size: {\n        sm: \"px-1.5 py-1 text-[10px]\",\n        md: \"px-2.5 py-1 text-xs rounded-pill\",\n      },\n    },\n    defaultVariants: {\n      variant: \"neutral\",\n      size: \"md\",\n    },\n  }\n);\n\nconst DOT_TONES = {\n  neutral: \"bg-fg-muted\",\n  accent: \"bg-accent\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n  danger: \"bg-danger\",\n  info: \"bg-info\",\n  outline: \"bg-fg\",\n} as const;\n\nexport interface BadgeProps\n  extends React.ComponentPropsWithRef<\"span\">,\n    VariantProps<typeof badgeVariants> {\n  dot?: boolean;\n  pulse?: boolean;\n}\n\nexport function Badge({\n  className,\n  variant = \"neutral\",\n  size = \"md\",\n  dot = false,\n  pulse = false,\n  children,\n  ...props\n}: BadgeProps) {\n  const dotClass = DOT_TONES[variant ?? \"neutral\"];\n\n  return (\n    <span className={cn(badgeVariants({ variant, size }), className)} {...props}>\n      {dot && (\n        <span className=\"relative flex w-1.5 h-1.5 flex-shrink-0\" aria-hidden=\"true\">\n          {pulse && (\n            <span\n              className={cn(\n                \"animate-ping absolute inline-flex h-full w-full rounded-full opacity-55\",\n                dotClass\n              )}\n            />\n          )}\n          <span className={cn(\"relative inline-flex rounded-full w-1.5 h-1.5\", dotClass)} />\n        </span>\n      )}\n      <span>{children}</span>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

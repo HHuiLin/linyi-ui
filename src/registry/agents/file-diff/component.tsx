@@ -1,0 +1,184 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronDown, FileCode2, FoldVertical, UnfoldVertical } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { SPRING_SMOOTH } from "@/lib/motion";
+
+export type FileDiffLineType = "context" | "add" | "remove";
+
+export interface FileDiffLine {
+  type: FileDiffLineType;
+  oldLine?: number;
+  newLine?: number;
+  content: string;
+}
+
+export interface FileDiffProps {
+  filePath: string;
+  lines: FileDiffLine[];
+  hunkHeader?: string;
+  defaultOpen?: boolean;
+  collapsible?: boolean;
+  defaultFoldContext?: boolean;
+  compact?: boolean;
+  className?: string;
+}
+
+export function FileDiff({
+  filePath,
+  lines,
+  hunkHeader,
+  defaultOpen = true,
+  collapsible = true,
+  defaultFoldContext = false,
+  compact = false,
+  className,
+}: FileDiffProps) {
+  const [open, setOpen] = React.useState(defaultOpen);
+  const [foldContext, setFoldContext] = React.useState(defaultFoldContext);
+
+  const additions = lines.filter((l) => l.type === "add").length;
+  const deletions = lines.filter((l) => l.type === "remove").length;
+  const contextCount = lines.filter((l) => l.type === "context").length;
+
+  const visibleLines = React.useMemo(() => {
+    if (!foldContext) return lines;
+    return lines.filter((l) => l.type !== "context");
+  }, [lines, foldContext]);
+
+  return (
+    <div
+      className={cn(
+        "w-full rounded-[14px] overflow-hidden bg-surface border border-line-strong shadow-panel",
+        className
+      )}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 px-3 min-h-[38px] bg-surface-2 border-b border-line">
+        {collapsible ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="flex items-center gap-1.5 min-w-0 font-mono-num text-[11px] text-fg hover:text-accent cursor-pointer transition-colors"
+          >
+            <ChevronDown
+              className={cn(
+                "w-3.5 h-3.5 text-fg-muted flex-shrink-0 transition-transform duration-200",
+                !open && "-rotate-90"
+              )}
+              aria-hidden="true"
+            />
+            <FileCode2 className="w-3.5 h-3.5 text-fg-secondary flex-shrink-0" aria-hidden="true" />
+            <span className="truncate">{filePath}</span>
+          </button>
+        ) : (
+          <div className="flex items-center gap-1.5 min-w-0 font-mono-num text-[11px] text-fg">
+            <FileCode2 className="w-3.5 h-3.5 text-fg-secondary flex-shrink-0" aria-hidden="true" />
+            <span className="truncate">{filePath}</span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          {!compact && contextCount > 0 && open && (
+            <button
+              type="button"
+              onClick={() => setFoldContext((f) => !f)}
+              className="inline-flex items-center gap-1 px-2 h-6 rounded-pill bg-well hover:bg-well/80 border border-line text-[10px] text-fg-secondary hover:text-fg cursor-pointer transition-colors"
+              aria-label={foldContext ? "展开上下文行" : "折叠上下文行"}
+            >
+              {foldContext ? (
+                <UnfoldVertical className="w-3 h-3" aria-hidden="true" />
+              ) : (
+                <FoldVertical className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>{foldContext ? "展开上下文" : "仅看变更"}</span>
+            </button>
+          )}
+          <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded-badge bg-success-soft text-success border border-success-border">
+            +{additions}
+          </span>
+          <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded-badge bg-danger-soft text-danger border border-danger-border">
+            -{deletions}
+          </span>
+        </div>
+      </div>
+
+      {/* Collapsible diff body */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={SPRING_SMOOTH}
+            className="overflow-hidden"
+          >
+            {hunkHeader && !compact && (
+              <div className="px-3 py-1 bg-well/70 border-b border-line font-mono-num text-[10px] text-fg-muted">
+                {hunkHeader}
+              </div>
+            )}
+
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full border-collapse font-mono-num text-[11px] leading-[1.6]">
+                <tbody>
+                  {visibleLines.map((line, idx) => {
+                    const isAdd = line.type === "add";
+                    const isRemove = line.type === "remove";
+                    const marker = isAdd ? "+" : isRemove ? "-" : " ";
+
+                    return (
+                      <tr
+                        key={`${idx}-${line.oldLine ?? "x"}-${line.newLine ?? "x"}`}
+                        className={cn(
+                          isAdd && "bg-success-soft",
+                          isRemove && "bg-danger-soft"
+                        )}
+                      >
+                        <td
+                          className={cn(
+                            "select-none text-right align-top border-r border-line text-[10px] text-fg-muted",
+                            compact ? "w-6 px-1.5" : "w-9 px-2"
+                          )}
+                        >
+                          {line.oldLine ?? ""}
+                        </td>
+                        <td
+                          className={cn(
+                            "select-none text-right align-top border-r border-line text-[10px] text-fg-muted",
+                            compact ? "w-6 px-1.5" : "w-9 px-2"
+                          )}
+                        >
+                          {line.newLine ?? ""}
+                        </td>
+                        <td
+                          className={cn(
+                            "select-none w-5 text-center align-top font-semibold",
+                            isAdd ? "text-success" : isRemove ? "text-danger" : "text-fg-muted"
+                          )}
+                        >
+                          {marker}
+                        </td>
+                        <td
+                          className={cn(
+                            "pr-3 py-0.5 whitespace-pre",
+                            isAdd ? "text-fg" : isRemove ? "text-fg-secondary" : "text-fg-secondary"
+                          )}
+                        >
+                          {line.content}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

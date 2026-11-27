@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "对话框",
+  "description": "基于 Base UI Dialog 原语，Portal 渲染、自动焦点锁定与 Esc 关闭。",
+  "dependencies": [
+    "@base-ui/react",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "button",
+    "input"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/dialog/component.tsx",
+      "target": "components/linyi/dialog.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Dialog as BaseDialog } from \"@base-ui/react/dialog\";\nimport { X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const Dialog = BaseDialog.Root;\nexport const DialogTrigger = BaseDialog.Trigger;\nexport const DialogClose = BaseDialog.Close;\n\nexport interface DialogContentProps extends React.ComponentPropsWithRef<typeof BaseDialog.Popup> {\n  showClose?: boolean;\n}\n\nexport function DialogContent({\n  className,\n  children,\n  showClose = true,\n  ...props\n}: DialogContentProps) {\n  return (\n    <BaseDialog.Portal>\n      <BaseDialog.Backdrop className=\"fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0\" />\n      <BaseDialog.Viewport className=\"fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4\">\n        <BaseDialog.Popup\n          className={cn(\n            \"relative w-full max-w-md rounded-panel bg-surface text-fg border border-line-strong shadow-dialog p-5 outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:translate-y-1\",\n            className\n          )}\n          {...props}\n        >\n          {children}\n          {showClose && (\n            <BaseDialog.Close\n              aria-label=\"关闭对话框\"\n              className=\"absolute top-3.5 right-3.5 inline-flex items-center justify-center w-8 h-8 rounded-pill text-fg-secondary hover:text-fg hover:bg-well transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent\"\n            >\n              <X className=\"w-4 h-4\" />\n            </BaseDialog.Close>\n          )}\n        </BaseDialog.Popup>\n      </BaseDialog.Viewport>\n    </BaseDialog.Portal>\n  );\n}\n\nexport function DialogHeader({ className, ...props }: React.ComponentPropsWithRef<\"div\">) {\n  return <div className={cn(\"space-y-1.5 pr-8\", className)} {...props} />;\n}\n\nexport function DialogTitle({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseDialog.Title>) {\n  return (\n    <BaseDialog.Title\n      className={cn(\"text-sm font-semibold tracking-tight text-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function DialogDescription({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseDialog.Description>) {\n  return (\n    <BaseDialog.Description\n      className={cn(\"text-xs leading-relaxed text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function DialogFooter({ className, ...props }: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      className={cn(\"mt-5 flex items-center justify-end gap-2 pt-3 border-t border-line\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}
