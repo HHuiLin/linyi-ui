@@ -38,14 +38,14 @@ const DYNASTIES: Record<DynastyKey, DynastyTheme> = {
     seal: "周",
     eraTag: "SHANG–ZHOU BRONZE",
     title: "氧化铜绿与错金银铭文质感",
-    swatch: "#2B3C36",
-    bg: "radial-gradient(120% 95% at 24% 16%, #2B3B35 0%, #17201D 60%, #101614 100%)",
+    swatch: "var(--oriental-dynasty-zhou-swatch, #2B3C36)",
+    bg: "radial-gradient(120% 95% at 24% 16%, var(--oriental-dynasty-zhou-bg-1, #2B3B35) 0%, var(--oriental-dynasty-zhou-bg-2, #17201D) 60%, var(--oriental-dynasty-zhou-bg-3, #101614) 100%)",
     surface: "rgba(255, 250, 236, 0.06)",
-    fg: "#F0EAE0",
+    fg: "var(--oriental-dynasty-zhou-fg, #F0EAE0)",
     fgSub: "rgba(240, 234, 224, 0.68)",
-    accent: "#D1B276",
+    accent: "var(--oriental-dynasty-zhou-accent, #D1B276)",
     border: "rgba(209, 178, 118, 0.34)",
-    tokens: `--bg-canvas: #161F1C;\n--bg-surface: #1F2B27;\n--accent: #D1B276;\n--patina: #3D6E61;`,
+    tokens: `--bg-canvas: #161F1C;\n--bg-surface: #1F2B27;\n--accent: #D1B276;\n--patina: #3D6E61;`, // verify-registry: allow-hex 供用户复制的变量代码片段，属内容数据
   },
   han: {
     key: "han",
@@ -53,14 +53,14 @@ const DYNASTIES: Record<DynastyKey, DynastyTheme> = {
     seal: "唐",
     eraTag: "HAN–TANG LACQUER",
     title: "曜黑推光大漆与朱砂螺钿微光",
-    swatch: "#8E261C",
-    bg: "radial-gradient(120% 95% at 24% 14%, #261B19 0%, #15100F 60%, #0D0A09 100%)",
+    swatch: "var(--oriental-dynasty-han-swatch, #8E261C)",
+    bg: "radial-gradient(120% 95% at 24% 14%, var(--oriental-dynasty-han-bg-1, #261B19) 0%, var(--oriental-dynasty-han-bg-2, #15100F) 60%, var(--oriental-dynasty-han-bg-3, #0D0A09) 100%)",
     surface: "rgba(255, 240, 232, 0.06)",
-    fg: "#F4EDE4",
+    fg: "var(--oriental-dynasty-han-fg, #F4EDE4)",
     fgSub: "rgba(244, 237, 228, 0.68)",
-    accent: "#C84230",
+    accent: "var(--oriental-dynasty-han-accent, #C84230)",
     border: "rgba(200, 66, 48, 0.38)",
-    tokens: `--bg-canvas: #14100F;\n--bg-surface: #1E1716;\n--accent: #C84230;\n--nacre: #9ACBC2;`,
+    tokens: `--bg-canvas: #14100F;\n--bg-surface: #1E1716;\n--accent: #C84230;\n--nacre: #9ACBC2;`, // verify-registry: allow-hex 供用户复制的变量代码片段，属内容数据
   },
   song: {
     key: "song",
@@ -68,14 +68,14 @@ const DYNASTIES: Record<DynastyKey, DynastyTheme> = {
     seal: "宋",
     eraTag: "SONG XUAN & RU WARE",
     title: "温润楮纸底色配汝窑天青与朱印",
-    swatch: "#8BA8A5",
-    bg: "radial-gradient(120% 95% at 22% 14%, #FDFCF8 0%, #F4F0E6 58%, #E9E4D8 100%)",
+    swatch: "var(--oriental-dynasty-song-swatch, #8BA8A5)",
+    bg: "radial-gradient(120% 95% at 22% 14%, var(--oriental-dynasty-song-bg-1, #FDFCF8) 0%, var(--oriental-dynasty-song-bg-2, #F4F0E6) 58%, var(--oriental-dynasty-song-bg-3, #E9E4D8) 100%)",
     surface: "rgba(54, 44, 30, 0.05)",
-    fg: "#1F1C18",
+    fg: "var(--oriental-dynasty-song-fg, #1F1C18)",
     fgSub: "rgba(31, 28, 24, 0.65)",
-    accent: "#5A7F7A",
+    accent: "var(--oriental-dynasty-song-accent, #5A7F7A)",
     border: "rgba(54, 44, 30, 0.16)",
-    tokens: `--bg-canvas: #EFECE4;\n--bg-surface: #F9F7F1;\n--accent: #C23B26;\n--celadon: #5A7F7A;`,
+    tokens: `--bg-canvas: #EFECE4;\n--bg-surface: #F9F7F1;\n--accent: #C23B26;\n--celadon: #5A7F7A;`, // verify-registry: allow-hex 供用户复制的变量代码片段，属内容数据
   },
   ming: {
     key: "ming",
@@ -83,14 +83,14 @@ const DYNASTIES: Record<DynastyKey, DynastyTheme> = {
     seal: "明",
     eraTag: "MING ROSEWOOD",
     title: "黄花梨暖木包浆与苏作园林留白",
-    swatch: "#755238",
-    bg: "radial-gradient(120% 95% at 24% 14%, #F7F1E7 0%, #ECE2D2 58%, #E0D3BF 100%)",
+    swatch: "var(--oriental-dynasty-ming-swatch, #755238)",
+    bg: "radial-gradient(120% 95% at 24% 14%, var(--oriental-dynasty-ming-bg-1, #F7F1E7) 0%, var(--oriental-dynasty-ming-bg-2, #ECE2D2) 58%, var(--oriental-dynasty-ming-bg-3, #E0D3BF) 100%)",
     surface: "rgba(104, 72, 46, 0.07)",
-    fg: "#2A1F16",
+    fg: "var(--oriental-dynasty-ming-fg, #2A1F16)",
     fgSub: "rgba(42, 31, 22, 0.68)",
-    accent: "#755238",
+    accent: "var(--oriental-dynasty-ming-accent, #755238)",
     border: "rgba(117, 82, 56, 0.28)",
-    tokens: `--bg-canvas: #F3ECE0;\n--bg-surface: #FAF5EC;\n--accent: #755238;\n--seal: #A33526;`,
+    tokens: `--bg-canvas: #F3ECE0;\n--bg-surface: #FAF5EC;\n--accent: #755238;\n--seal: #A33526;`, // verify-registry: allow-hex 供用户复制的变量代码片段，属内容数据
   },
   qing: {
     key: "qing",
@@ -98,14 +98,14 @@ const DYNASTIES: Record<DynastyKey, DynastyTheme> = {
     seal: "清",
     eraTag: "QING COBALT & FILIGREE",
     title: "官窑深霁蓝釉面配克制景泰细金",
-    swatch: "#223A5C",
-    bg: "radial-gradient(120% 95% at 26% 16%, #233B5D 0%, #15243A 60%, #0E1828 100%)",
+    swatch: "var(--oriental-dynasty-qing-swatch, #223A5C)",
+    bg: "radial-gradient(120% 95% at 26% 16%, var(--oriental-dynasty-qing-bg-1, #233B5D) 0%, var(--oriental-dynasty-qing-bg-2, #15243A) 60%, var(--oriental-dynasty-qing-bg-3, #0E1828) 100%)",
     surface: "rgba(255, 248, 232, 0.07)",
-    fg: "#F1EFEA",
+    fg: "var(--oriental-dynasty-qing-fg, #F1EFEA)",
     fgSub: "rgba(241, 239, 234, 0.68)",
-    accent: "#CFAF72",
+    accent: "var(--oriental-dynasty-qing-accent, #CFAF72)",
     border: "rgba(207, 175, 114, 0.36)",
-    tokens: `--bg-canvas: #132136;\n--bg-surface: #1B2E4A;\n--accent: #CFAF72;\n--cobalt: #2B4A73;`,
+    tokens: `--bg-canvas: #132136;\n--bg-surface: #1B2E4A;\n--accent: #CFAF72;\n--cobalt: #2B4A73;`, // verify-registry: allow-hex 供用户复制的变量代码片段，属内容数据
   },
 };
 
@@ -307,7 +307,7 @@ export function DynastyPaletteStudio({
                 transition={SPRING_SNAPPY}
                 onClick={copyTokens}
                 className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[11px] font-medium cursor-pointer transition-opacity hover:opacity-90"
-                style={{ background: active.accent, color: "#FFFFFF" }}
+                style={{ background: active.accent, color: "var(--oriental-dynasty-action-fg, #FFFFFF)" }}
               >
                 {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copied ? "已复制 Token" : "复制 CSS"}</span>

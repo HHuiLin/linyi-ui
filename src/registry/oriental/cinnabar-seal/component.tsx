@@ -90,7 +90,7 @@ export function CinnabarSeal({
           )}
           style={{
             background: isYin ? ink.color : ink.soft,
-            color: isYin ? "#FBF8F1" : ink.color,
+            color: isYin ? "var(--oriental-seal-yin-fg, #FBF8F1)" : ink.color,
             border: isYin ? `1px solid ${ink.color}` : `2px solid ${ink.color}`,
             boxShadow: isYin
               ? `0 8px 18px -10px ${ink.color}, inset 0 0 0 1.5px rgba(251, 248, 241, 0.24)`

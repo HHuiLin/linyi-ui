@@ -33,7 +33,7 @@ export const meta: RegistryMeta = {
     },
     {
       label: "键盘可访问",
-      content: "支持通过 Tab 聚焦链接触发展开，按 Escape 立即关闭，不阻断页面正常浏览节奏。",
+      content: "支持通过 Tab 聚焦链接触发展开，按 Escape 即可关闭，不阻断页面正常浏览节奏。",
     },
     {
       label: "轻量卡片容器",

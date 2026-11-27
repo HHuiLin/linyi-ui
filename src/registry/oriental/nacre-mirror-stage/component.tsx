@@ -119,23 +119,23 @@ export function NacreMirrorStage({
               <path d={MIRROR_PATH} />
             </clipPath>
             <radialGradient id={`lacquer-depth-${uid}`} cx="38%" cy="28%" r="74%">
-              <stop offset="0%" stopColor="#2A272A" />
-              <stop offset="56%" stopColor="#151417" />
-              <stop offset="100%" stopColor="#0C0B0D" />
+              <stop offset="0%" style={{ stopColor: "var(--oriental-nacre-lacquer-1, #2A272A)" }} />
+              <stop offset="56%" style={{ stopColor: "var(--oriental-nacre-lacquer-2, #151417)" }} />
+              <stop offset="100%" style={{ stopColor: "var(--oriental-nacre-lacquer-3, #0C0B0D)" }} />
             </radialGradient>
             <radialGradient ref={fieldRef} id={`nacre-field-${uid}`} cx="42%" cy="36%" r="58%">
               <stop
                 offset="0%"
-                stopColor={iridescence === "champagne" ? "#EED09B" : iridescence === "indigo" ? "#9C96E4" : "#9CDCD0"}
+                style={{ stopColor: iridescence === "champagne" ? "var(--oriental-nacre-champagne-core, #EED09B)" : iridescence === "indigo" ? "var(--oriental-nacre-indigo-core, #9C96E4)" : "var(--oriental-nacre-celadon-core, #9CDCD0)" }}
                 stopOpacity={0.42 * intensity}
               />
               <stop
                 offset="44%"
-                stopColor={iridescence === "champagne" ? "#9CD1C2" : "#7E98D4"}
+                style={{ stopColor: iridescence === "champagne" ? "var(--oriental-nacre-champagne-mid, #9CD1C2)" : "var(--oriental-nacre-mid, #7E98D4)" }}
                 stopOpacity={0.2 * intensity}
               />
-              <stop offset="76%" stopColor="#DCBC86" stopOpacity={0.14 * intensity} />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+              <stop offset="76%" style={{ stopColor: "var(--oriental-nacre-field-gold, #DCBC86)" }} stopOpacity={0.14 * intensity} />
+              <stop offset="100%" style={{ stopColor: "var(--oriental-nacre-field-edge, #000000)" }} stopOpacity="0" />
             </radialGradient>
           </defs>
 
@@ -166,7 +166,7 @@ export function NacreMirrorStage({
           />
         </motion.div>
 
-        <div className="relative z-10 text-center text-[#F3EFE6] pointer-events-none">
+        <div className="relative z-10 text-center text-[color:var(--oriental-nacre-fg,#F3EFE6)] pointer-events-none">
           <div className={cn("font-serif tracking-[0.26em] pl-[0.26em]", compact ? "text-base" : "text-xl")}>
             {title}
           </div>

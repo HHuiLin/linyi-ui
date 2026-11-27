@@ -114,6 +114,11 @@ const TOPIC_BY_HEADING: Array<{ match: RegExp; id: string }> = [
   { match: /视觉与材质/, id: "visual" },
   { match: /动效/, id: "motion" },
   { match: /反模式/, id: "anti-patterns" },
+  { match: /无障碍/, id: "a11y" },
+  { match: /组件工程契约/, id: "engineering" },
+  { match: /测试与校验/, id: "quality" },
+  { match: /迭代执行/, id: "workflow" },
+  { match: /踩过的坑/, id: "pitfalls" },
 ];
 
 function splitMarkdownSections(markdown: string): Array<{ id: string; title: string; content: string }> {

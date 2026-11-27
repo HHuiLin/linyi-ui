@@ -94,8 +94,8 @@ export function CaissonCompass({
             compact ? "h-[60px] w-[60px]" : "h-[82px] w-[82px]"
           )}
           style={{
-            background: "radial-gradient(circle at 32% 28%, #2E2A25 0%, #161411 100%)",
-            color: "#F5F2EA",
+            background: "radial-gradient(circle at 32% 28%, var(--oriental-caisson-hub-bg-1, #2E2A25) 0%, var(--oriental-caisson-hub-bg-2, #161411) 100%)",
+            color: "var(--oriental-caisson-hub-fg, #F5F2EA)",
             boxShadow: elevated
               ? "0 12px 24px -8px rgba(0,0,0,0.48), inset 0 1px 2px rgba(255,248,234,0.26)"
               : undefined,
@@ -108,7 +108,7 @@ export function CaissonCompass({
         </motion.div>
 
         {/* Upright centered label */}
-        <div className="pointer-events-none absolute z-20 text-center text-[#F5F2EA]">
+        <div className="pointer-events-none absolute z-20 text-center text-[color:var(--oriental-caisson-hub-fg,#F5F2EA)]">
           <div className={cn("font-serif font-medium", compact ? "text-xs" : "text-sm")}>
             {active.label}
           </div>

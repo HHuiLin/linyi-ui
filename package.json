@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "registry:build": "node scripts/run-registry-build.mjs",
-    "build": "rm -rf .next out && npm run registry:verify && npm run registry:build && next build",
+    "build": "rm -rf .next out && npm run writing:check && npm run registry:verify && npm run registry:build && next build",
     "start": "next start",
     "lint": "eslint .",
     "mcp": "node packages/mcp/src/index.mjs",
@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "vitest run tests/a11y",
-    "registry:verify": "node scripts/run-registry-build.mjs verify-registry.ts"
+    "registry:verify": "node scripts/run-registry-build.mjs verify-registry.ts",
+    "writing:check": "node scripts/check-writing.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -71,6 +71,18 @@ describe("Linyi UI MCP 服务", () => {
     const res = await call("get_design_rules", { topic: "tokens" });
     expect(res.structuredContent?.topics).toHaveLength(1);
     expect(res.structuredContent?.topics[0].content).toContain("--chart-1");
+    for (const [topic, keyword] of [
+      ["copy", "writing:check"],
+      ["a11y", "safe-area-inset"],
+      ["engineering", "三件套"],
+      ["quality", "test:a11y"],
+      ["workflow", "四处回填"],
+      ["pitfalls", "isComposing"],
+    ]) {
+      const one = await call("get_design_rules", { topic });
+      expect(one.structuredContent?.topics).toHaveLength(1);
+      expect(one.structuredContent?.topics[0].content).toContain(keyword);
+    }
   });
 
   it("list_presets 返回主题与密度并可筛选", async () => {

@@ -131,7 +131,7 @@ export function StyleCompare() {
                 onClick={() => router.push("/pricing")}
                 className={`ui-btn ${singleAccent ? "ui-btn-solid" : "ui-btn-default"} w-full py-2.5 text-xs`}
               >
-                <span>立即获取</span>
+                <span>获取完整版</span>
               </button>
             ) : (
               <button
@@ -148,7 +148,7 @@ export function StyleCompare() {
                   boxShadow: singleAccent ? "none" : "0 8px 20px rgba(244, 63, 94, 0.35)",
                 }}
               >
-                立即获取
+                获取完整版
               </button>
             )}
           </div>

@@ -9,9 +9,9 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 全部阶段已完成（阶段 0 至阶段 6） |
-| **下一待执行任务** | 无（本手册 30 项任务已全部完成；后续迭代请先在第四章新增任务卡片） |
-| **总进度** | `30 / 30` 项已完成（100%） |
+| **当前阶段** | 全部阶段已完成（阶段 0 至阶段 7） |
+| **下一待执行任务** | 无（本手册 32 项任务已全部完成；后续迭代请先在第四章新增任务卡片） |
+| **总进度** | `32 / 32` 项已完成（100%） |
 | **基线提交记录** | `7465954`（已同步至 GitHub `origin/main`） |
 | **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 光学与动效 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / 代理组件 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
 | **最后同步日期** | `2026-11-27` |
@@ -62,6 +62,7 @@
 | **阶段 4** | 存量生产化、多端适配与性能加固 | 解除演示写死耦合，补齐无障碍与键盘导航，完成手机/平板/电脑宽窄屏适配与全站性能优化 | `6 / 6` | `[x]` |
 | **阶段 5** | 代理接入与工程化防线 | 落地原生 MCP 服务、增强 `llms.txt` 接口契约、建立自动化测试与无障碍校验 | `3 / 3` | `[x]` |
 | **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `2 / 2` | `[x]` |
+| **阶段 7** | 规范整合与跨项目复用 | 把阶段 0 至阶段 6 沉淀的做法与写作规范并入设计规范，导出跨项目通用版，并把写作词表接入构建；清偿 `oriental/` 材质裸色值基线 | `2 / 2` | `[x]` |
 
 ---
 
@@ -349,6 +350,30 @@
 
 ---
 
+### 阶段 7：规范整合与跨项目复用
+
+> 目标：阶段 0 至阶段 6 完成后，把执行中沉淀的工程做法、踩过的坑与临听月八字站的通用写作规范并入 `DESIGN_PRINCIPLES.md`，另出一份不带本库专属取值的跨项目通用版，并把写作词表做成构建前的机械检查。
+
+- [x] **`P7-1` 整合设计、写作与工程规范并导出跨项目通用版**（完成于 `2026-11-27`；`DESIGN_PRINCIPLES.md` 扩为十章，新增 `docs/通用规范.md`、写作词表与检查脚本并接入构建与测试，`get_design_rules` 新增 5 个主题）
+  - **执行内容**：
+    1. 扩写 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md)：保留第一至第五章编号，第一章并入八字站 README「写文字和做设计的规则」中的通用写作条目；新增无障碍与多端适配、组件工程契约、测试与校验、迭代执行与回填协议、踩过的坑五章。
+    2. 新增 `docs/通用规范.md`：去掉本库专属色值、组件名与命令，保留可直接复制到其他项目的规则、任务卡片模板与日志模板。
+    3. 新增 `scripts/writing-rules.mjs`（词表唯一来源，每条带改法与例句）与 `scripts/check-writing.mjs`，接入 `npm run build` 与 `npm test`；修正现有命中文案。
+    4. 同步 `scripts/agent-manifests.ts` 章节映射、MCP `get_design_rules` 主题枚举与用例、`README.md`、`tests/README.md`、`/llms.txt`。
+  - **涉及文件**：`DESIGN_PRINCIPLES.md`、`docs/通用规范.md`、`scripts/{writing-rules,check-writing}.mjs`、`scripts/agent-manifests.ts`、`packages/mcp/src/server.mjs`、`tests/**`、`package.json`、`README.md`
+  - **验收标准**：`npm run writing:check` 零命中且词表自检通过；`npm test`、`npm run lint`、`npm run build`、`npm run mcp:smoke` 全部通过；`get_design_rules` 可按新增主题返回内容。
+
+- [x] **`P7-2` 东方器物材质色值抽离为可覆盖变量**（完成于 `2026-11-27`；15 个组件新增 202 个组件专属可覆盖变量，11 行内容数据与算法常量标注豁免，裸色值基线清零，改造前后计算样式一致）
+  - **执行内容**：
+    1. 将 `scripts/hex-baseline.json` 登记的 15 个 `oriental/` 组件共 229 处裸色值，按 `P1-4` 约定改写为 `var(--oriental-<组件>-<变体>-<用途>, #原值)`；变量名使用组件专属前缀，不写入全局 `tokens.css`，保证回退值即实际生效值、外观零变化。
+    2. SVG 渐变色标的 `stopColor` 属性不支持 `var()`，改为写入 `style`；Tailwind 任意值类名改为带类型提示的 `text-[color:var(...)]`。
+    3. 属于内容数据或算法常量、不应被主题覆盖的色值（界面展示的釉色色号、供复制的变量代码片段、遮罩画布纯黑），保留原值并以 `verify-registry: allow-hex` 标注理由。
+    4. 执行 `npm run registry:verify -- --update-hex-baseline` 收缩基线。
+  - **涉及文件**：`src/registry/oriental/**/component.tsx`、`scripts/hex-baseline.json`（不改动 `P7-1` 正在编辑的 `DESIGN_PRINCIPLES.md`，命名约定写入日志供其并入）
+  - **验收标准**：`oriental/` 裸色值基线清零；改造前后器物组件在浏览器中的计算样式一致；在宿主容器上覆盖任一变量可生效；`npm run lint`、`npm test`、`npm run build` 通过。
+
+---
+
 ## 五、过程性进展与执行回填日志（强制全中文）
 
 > **强约束**：每次开工、阶段推进、遇到阻塞或任务验收完成，**必须在本表底部追加全中文记录**，严禁使用英文叙述，严禁覆盖或删除历史记录。
@@ -398,3 +423,7 @@
 | `2026-11-27` | `P6-1` | `[-]` | 启动阶段 6（全量终检验收与 GitHub 仓库同步），按序执行 `npm run lint`、`npm test`、`npm run test:a11y`、`npm run build`、`npm run mcp:smoke`，并逐条对照阶段 0 至阶段 5 共 28 项验收标准与 `DESIGN_PRINCIPLES.md` 第五章反模式清单复核 | 开工登记完成，已确认阶段 0 至阶段 5 共 28 项均为 `[x]` | 执行全链路工程校验 |
 | `2026-11-27` | `P6-1` | `[x]` | 验收标准复核：逐条核对阶段 0 至阶段 5 共 28 项任务，均已标记 `[x]` 且日志完整；按 `DESIGN_PRINCIPLES.md` 第五章静态扫描 `src/`，宽高动画、弹簧 `mass >= 0.8`、指针移动内直接 `setState`、`body` 全屏混合模式、卡片 `ArrowUpRight` 与 `transition-all` 均零命中。发现问题：`npm run lint` 原为 `next lint`，仓库从未配置 ESLint，运行即进入交互式初始化并以退出码 1 结束。处理方式：经用户授权安装 `eslint@9`、`eslint-config-next@15.5.29` 与 `@eslint/eslintrc`，新增 `eslint.config.mjs`（沿用 `next/core-web-vitals` 与 `next/typescript` 规则，忽略 `out`、`public`、`src/generated` 等产物目录），`lint` 脚本改为 `eslint .`（`next lint` 已被官方标记弃用）。首轮检查出 2 个错误与 7 个警告并全部修复：`ui/calendar` 受控模式下每次渲染都新建日期对象，导致 5 个回调与缓存逐次失效，改为以时间戳为依赖的 `useMemo` 生成 `selectedRange` 与 `viewMonth`；`ui/tag-input` 中未重新赋值的 `let` 改为 `const`；`tests/mcp/server.test.ts` 中的 `any` 补充注释说明。构建方式：检测到本机已有运行中的开发服务器占用 `.next`，为避免 `npm run build` 删除其目录造成互相干扰，在仓库内执行清单校验与生成后，将仓库复制到临时目录执行完整 `npm run build`。浏览器抽检（以构建产物静态服务）：四套外观（东方素宣、端砚黑漆、中性浅色、中性深色）切换生效，正文对比度 14.37～18.15:1、次要文字 5.07～6.58:1；首页、组件总览、3 个分类页、3 个组件详情页、定价、Pro、模板总览与 2 套模板共 13 个页面在 `375`/`768`/`1024`/`1440`/`1920` 五档宽度下逐段滚动触发懒挂载后，均无页面级横向溢出与越界元素；手机宽度下数据表格演示按需加载后正常渲染；日历范围选择、跨月切换与方向键导航正常，控制台无报错。减弱动效与主题包：`linyi-theme.json` 含减弱动效降级规则且无站点专属样式泄漏。代理与清单：`registry.json` 共 132 条（128 个组件与 4 个公共依赖）且名称唯一、单组件文件无缺失，`registry-api.json` 含 128 份属性契约，`/llms.txt` 含 MCP 与 `/llms-full.txt` 入口 | `npm run lint` 退出码 0（零错误零警告）；`npx tsc --noEmit` 退出码 0；`npm test` 通过（7 个文件 327 条）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run registry:verify` 通过（128 个组件）；`npm run build` 通过（清单校验、属性契约 128/128、构建期代码检查与类型检查零错误、150 个静态页面）；`npm run mcp:smoke` 通过（4 个工具，检索首位 `data-table`，`Switch` 契约 15 个属性，主题 4 套） | 衔接 `P6-2`：核查变更清单、整理提交并推送至 GitHub |
 | `2026-11-27` | `P6-2` | `[x]` | 变更核查：`git status` 共 390 个文件（新增 162、修改 228）；`.gitignore` 已排除 `node_modules`、`.next`、`out`、`linyiui-static-out.zip` 与 `*.tsbuildinfo`；扫描新增内容未发现密钥、令牌、私钥与本机绝对路径（唯一命中为 `tests/agents-blocks/core.test.tsx` 中的测试用假密码），无构建产物与临时文件混入；终检期间为浏览器抽检临时追加的 `.claude/launch.json` 静态服务配置已还原，该文件仅保留开发服务器启动配置并随本次提交纳入版本管理。远端核查：`git remote -v` 指向 `https://github.com/HHuiLin/linyi-ui.git`，`git fetch origin` 后本地与远端均为 `3a76ac3`，可直接快进推送。提交与推送：将阶段 0 至阶段 6 成果整理为一条按阶段分段说明的提交 `7465954`，执行 `git push origin main`（`3a76ac3..7465954`）；随后回填本条记录并以同步提交再次推送 | `git rev-parse HEAD`、`git rev-parse origin/main` 与 `git ls-remote origin refs/heads/main` 均为 `74659541e23a30bc79a31f156e16e8aa392333ea`；30 项任务全部为 `[x]` | 本手册全部完成；遗留技术债：`oriental/` 存量材质常量（`scripts/hex-baseline.json` 共 229 处）逐步改为可覆盖的 `--oriental-*` 变量 |
+| `2026-11-27` | `P7-1` | `[-]` | 启动阶段 7：读取 `ROADMAP.md` 全部 30 项任务记录、`DESIGN_PRINCIPLES.md`、`tests/README.md`、临听月八字站 `README.md` 写作与设计规则及 `tools/writing-rules.mjs`；试扫全仓库文案，命中集中在技术术语（筛选、拖拽、吞吐、掐丝）、规范文档列举的禁用词本身，以及 4 处「立即」促销文案 | 开工登记完成 | 扩写设计规范、导出通用版并接入写作检查 |
+| `2026-11-27` | `P7-2` | `[-]` | 发现 `P7-1` 已由另一会话开工并占用编号，本任务登记为阶段 7 的 `P7-2` 并行推进，只改 `oriental/` 组件与基线文件。盘点 15 个组件共 229 处裸色值：约九成为样式对象中的背景渐变、文字色、强调色与胶囊底色，可直接改写为变量；`nacre-mirror-stage` 的 SVG 渐变色标需改为样式写法；`ru-kiln-surface` 的 `hex` 字段在界面上作为釉色色号文本展示、`dynasty-palette-studio` 的 `tokens` 字段是供用户复制的变量代码片段、`rubbing-reveal` 遮罩画布的纯黑属于算法常量，三者保留原值并标注豁免理由。确认全局 `tokens.css` 已定义 9 个通用 `--oriental-*` 变量会覆盖同名回退值，因此新变量一律采用组件专属前缀 | 开工登记完成 | 改造前先采集全部器物组件计算样式作为比对基准，再编写改写脚本逐文件改写 |
+| `2026-11-27` | `P7-1` | `[x]` | 规范整合：扩写 `DESIGN_PRINCIPLES.md`，第一至第五章编号不变（`ROADMAP.md` 引用了第四、第五章），第一章并入八字站通用写作条目（身体感动词扩充、促销用语、打包票、网感词、模板句、不贴标签、批量文案错开、全中文与技术原名、对外不提用过 AI），第二章并入版式三问与 UX/DX/AX 检查表，第三章补充四套预设、密度、图表色板、对比度与浮层层级，第四章补充直写 CSS 变量、`clipPath` 圆角、禁止 `transition-all` 与布局稳定，第五章反模式表由 7 行扩为 14 行；新增第六章无障碍、触屏与多端适配，第七章组件工程契约与交付流程，第八章测试与校验防线，第九章迭代执行与回填协议，第十章踩过的坑（12 条，来自阶段 0 至阶段 6 日志与八字站）。通用版：新增 `docs/通用规范.md`，去掉本库色值、组件名与命令，附「本项目取值」填写表、任务卡片模板与日志模板；八字站的命盘、合盘、付费素材等专用条目不搬。写作检查：新增 `scripts/writing-rules.mjs`（8 条规则，每条带改法与正反例，促销与打包票只查 `src/` 界面文字，技术术语设为例外）与 `scripts/check-writing.mjs`（Markdown 反引号与代码块内视为引用，单行可用 `writing: allow（原因）` 豁免，顶部 `CONFIG` 可直接复制到其他项目）；`package.json` 新增 `npm run writing:check` 并放在 `npm run build` 最前；新增 `tests/registry/writing.test.ts`。首轮扫描修正 6 处：`pro-promo-popup`「立即解锁」改为「解锁全部」，`style-compare` 两处「立即获取」改为「获取完整版」，`empty-state` 演示「立即创建」改为「直接创建」，`hover-card` 规格「立即关闭」改为「即可关闭」，`DESIGN_PRINCIPLES.md` 原「种草感」改为引用写法。同步：`scripts/agent-manifests.ts` 新增 `a11y`、`engineering`、`quality`、`workflow`、`pitfalls` 五个章节映射，`packages/mcp/src/server.mjs` 的 `get_design_rules` 主题枚举与说明同步扩充，`tests/mcp/server.test.ts` 逐个验证新主题；`README.md`、`tests/README.md`、`public/AGENTS.md`、`/llms.txt` 补充规范与检查入口。处理问题：本机 3000 端口开着开发服务器，在临时副本中执行完整构建；另一会话同时推进 `P7-2`，本任务未改动 `oriental/` 与 `scripts/hex-baseline.json` | `npm run writing:check` 通过（493 个文件零命中，词表自检通过）；反向验证注入「限时立即获取，干货满满」后报 3 处命中并以退出码 1 结束；`npm test` 通过（8 个文件 331 条）；`npm run lint` 零错误零警告；`npm run mcp:smoke` 通过；`npm run build` 通过（写作检查、清单校验 128 个组件、属性契约 128/128、150 个静态页面）；`public/r/design-rules.json` 共 12 个主题 | 等待 `P7-2` 完成后收口阶段 7；本次改动尚未提交 |
+| `2026-11-27` | `P7-2` | `[x]` | 改写方式：编写一次性改写脚本，按样式对象的变体键与字段名自动生成变量名，字段名单独占一行的写法（如 `slipBg:` 换行后取值）同样识别，JSX 内联样式、三元表达式与豁免位置共 39 行人工指定（28 行人工命名、11 行保留原值）；生成 `var(--oriental-<组件>-<变体>-<用途>, #原值)`，渐变按色标顺序编号，同名变量若对应不同色值脚本直接报错。结果：15 个组件共 229 处裸色值中 203 处改为 202 个组件专属变量（同色同用途复用一个变量，例如 `caisson-compass` 中枢文字色两处共用 `--oriental-caisson-hub-fg`）；`nacre-mirror-stage` 的 7 个 SVG 色标由 `stopColor` 属性改为 `style={{ stopColor }}`；`caisson-compass`、`carved-lacquer-card`、`nacre-mirror-stage` 的 Tailwind 任意值改为 `text-[color:var(...)]`；`ru-kiln-surface` 5 处釉色色号文本、`dynasty-palette-studio` 5 行供复制的变量代码片段、`rubbing-reveal` 遮罩画布纯黑共 11 行 26 处色值保留原值并以 `verify-registry: allow-hex` 写明原因；`scripts/hex-baseline.json` 收缩为空。等价性证明：把改写逆向还原后与 `HEAD` 中原文件逐字比对，15/15 个文件完全一致，覆盖演示中未渲染到的全部变体；检索全部样式与源码，被赋值定义的 `--oriental-*` 只有 `tokens.css` 的 9 个通用变量，与新变量无重名，回退值即实际生效值。浏览器比对：分别以改造前、改造后两份构建产物起静态服务，采集 15 个器物组件详情页在东方素宣与端砚黑漆下每个带内联样式元素与 SVG 色标的文字色、背景色、背景图、描边色、色标色、填充与阴影，30 组中 29 组逐行一致，余下 1 组差异仅为 React `useId` 生成的 SVG 渐变编号，与颜色无关；在根元素上覆盖 `--oriental-inlay-bronze-bg-1`、`--oriental-nacre-lacquer-1`、`--oriental-nacre-fg` 后，渐变首色、SVG 色标与 Tailwind 任意值文字色均随之改变，三种写法的覆盖都生效。文档：`P7-1` 收尾后在 `DESIGN_PRINCIPLES.md` 第三章补充器物材质变量命名约定、不写入 `tokens.css` 的原因、SVG 色标与 Tailwind 任意值写法及豁免边界，并更新基线已清零的说明 | `npm run lint` 零错误零警告；`npx tsc --noEmit` 无错误；`npm test` 通过（8 个文件 331 条，含 `P7-1` 新增写作检查用例）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run writing:check` 零命中；`npm run registry:verify` 通过且基线为空；`npm run build` 通过（150 个静态页面，因本机开发服务器占用 `.next`，在仓库副本中执行）；`npm run mcp:smoke` 通过；反向验证：向 `cinnabar-seal` 注入裸色值后校验报错「基线允许 0 处」，恢复后通过且基线文件未被改动 | 本手册全部完成；阶段 7 改动尚未提交，待确认后整理提交并推送 |

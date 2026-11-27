@@ -23,8 +23,8 @@ const LACQUER_SPECS: Record<
 > = {
   cinnabar: {
     label: "剔红朱漆",
-    outerBg: "linear-gradient(155deg, var(--oriental-lacquer-red, #8F251A) 0%, #63160F 56%, #450D08 100%)",
-    innerBg: "radial-gradient(125% 100% at 28% 14%, #A52E22 0%, #781D14 58%, #52110B 100%)",
+    outerBg: "linear-gradient(155deg, var(--oriental-lacquer-red, #8F251A) 0%, var(--oriental-carved-cinnabar-outer-bg-2, #63160F) 56%, var(--oriental-carved-cinnabar-outer-bg-3, #450D08) 100%)",
+    innerBg: "radial-gradient(125% 100% at 28% 14%, var(--oriental-carved-cinnabar-inner-bg-1, #A52E22) 0%, var(--oriental-carved-cinnabar-inner-bg-2, #781D14) 58%, var(--oriental-carved-cinnabar-inner-bg-3, #52110B) 100%)",
     rim: "rgba(255, 214, 194, 0.28)",
     sheen: "rgba(255, 228, 212, 0.34)",
     accent: "var(--oriental-gold, #F3D3A0)",
@@ -32,8 +32,8 @@ const LACQUER_SPECS: Record<
   },
   black: {
     label: "黑推光漆",
-    outerBg: "linear-gradient(155deg, #24211E 0%, var(--oriental-lacquer-black, #141210) 58%, #0A0908 100%)",
-    innerBg: "radial-gradient(125% 100% at 26% 16%, #2C2925 0%, #161412 58%, #0E0D0C 100%)",
+    outerBg: "linear-gradient(155deg, var(--oriental-carved-black-outer-bg-1, #24211E) 0%, var(--oriental-lacquer-black, #141210) 58%, var(--oriental-carved-black-outer-bg-3, #0A0908) 100%)",
+    innerBg: "radial-gradient(125% 100% at 26% 16%, var(--oriental-carved-black-inner-bg-1, #2C2925) 0%, var(--oriental-carved-black-inner-bg-2, #161412) 58%, var(--oriental-carved-black-inner-bg-3, #0E0D0C) 100%)",
     rim: "rgba(242, 224, 186, 0.22)",
     sheen: "rgba(248, 238, 218, 0.24)",
     accent: "var(--oriental-cinnabar, #DA523B)",
@@ -41,9 +41,9 @@ const LACQUER_SPECS: Record<
   },
   xipi: {
     label: "犀皮斑漆",
-    outerBg: "linear-gradient(155deg, #3D281D 0%, #241710 56%, #140C08 100%)",
+    outerBg: "linear-gradient(155deg, var(--oriental-carved-xipi-outer-bg-1, #3D281D) 0%, var(--oriental-carved-xipi-outer-bg-2, #241710) 56%, var(--oriental-carved-xipi-outer-bg-3, #140C08) 100%)",
     innerBg:
-      "radial-gradient(64% 58% at 28% 28%, rgba(186, 118, 54, 0.42), transparent 65%), radial-gradient(58% 52% at 76% 72%, rgba(168, 48, 32, 0.38), transparent 64%), linear-gradient(155deg, #2D1D14 0%, #19100B 100%)",
+      "radial-gradient(64% 58% at 28% 28%, rgba(186, 118, 54, 0.42), transparent 65%), radial-gradient(58% 52% at 76% 72%, rgba(168, 48, 32, 0.38), transparent 64%), linear-gradient(155deg, var(--oriental-carved-xipi-inner-bg-1, #2D1D14) 0%, var(--oriental-carved-xipi-inner-bg-2, #19100B) 100%)",
     rim: "rgba(226, 184, 122, 0.30)",
     sheen: "rgba(248, 218, 166, 0.30)",
     accent: "var(--oriental-gold, #E2BA78)",
@@ -130,7 +130,7 @@ export function CarvedLacquerCard({
       {/* Inner stepped lacquer bezel */}
       <div
         className={cn(
-          "relative overflow-hidden rounded-[13px] text-[#F7F1E8] transition-[background,border-color,box-shadow] duration-500 flex flex-col justify-between",
+          "relative overflow-hidden rounded-[13px] text-[color:var(--oriental-carved-inner-fg,#F7F1E8)] transition-[background,border-color,box-shadow] duration-500 flex flex-col justify-between",
           compact ? "min-h-[144px] p-4" : "min-h-[186px] p-5"
         )}
         style={{

@@ -24,7 +24,7 @@ const JADE_STYLES: Record<
   mutton: {
     label: "羊脂白玉",
     bodyBg:
-      "radial-gradient(125% 100% at 30% 18%, #FFFDF8 0%, var(--oriental-jade-mutton, #F2EFE6) 54%, #E3DFD3 100%)",
+      "radial-gradient(125% 100% at 30% 18%, var(--oriental-jade-pad-mutton-body-bg-1, #FFFDF8) 0%, var(--oriental-jade-mutton, #F2EFE6) 54%, var(--oriental-jade-pad-mutton-body-bg-3, #E3DFD3) 100%)",
     subGlow: "rgba(255, 224, 168, 0.56)",
     pressGlow: "rgba(246, 198, 120, 0.72)",
     fg: "var(--ink-1, #28241E)",
@@ -34,20 +34,20 @@ const JADE_STYLES: Record<
   spinach: {
     label: "和田碧玉",
     bodyBg:
-      "radial-gradient(125% 100% at 28% 18%, #4F7D6A 0%, var(--oriental-jade-spinach, #2D5346) 56%, #1B362D 100%)",
+      "radial-gradient(125% 100% at 28% 18%, var(--oriental-jade-pad-spinach-body-bg-1, #4F7D6A) 0%, var(--oriental-jade-spinach, #2D5346) 56%, var(--oriental-jade-pad-spinach-body-bg-3, #1B362D) 100%)",
     subGlow: "rgba(136, 224, 186, 0.44)",
     pressGlow: "rgba(164, 244, 206, 0.62)",
-    fg: "#EEF5F1",
+    fg: "var(--oriental-jade-pad-spinach-fg, #EEF5F1)",
     fgSub: "rgba(238, 245, 241, 0.72)",
     rim: "inset 0 0 0 1px rgba(164, 224, 196, 0.24), inset 0 3px 8px rgba(212, 255, 234, 0.26), inset 0 -12px 24px rgba(10, 24, 19, 0.55)",
   },
   inkjade: {
     label: "青花墨玉",
     bodyBg:
-      "radial-gradient(125% 100% at 26% 18%, #343635 0%, #1F2120 56%, #121312 100%)",
+      "radial-gradient(125% 100% at 26% 18%, var(--oriental-jade-pad-inkjade-body-bg-1, #343635) 0%, var(--oriental-jade-pad-inkjade-body-bg-2, #1F2120) 56%, var(--oriental-jade-pad-inkjade-body-bg-3, #121312) 100%)",
     subGlow: "rgba(206, 218, 212, 0.30)",
     pressGlow: "rgba(236, 226, 198, 0.44)",
-    fg: "#F2F0EA",
+    fg: "var(--oriental-jade-pad-inkjade-fg, #F2F0EA)",
     fgSub: "rgba(242, 240, 234, 0.66)",
     rim: "inset 0 0 0 1px rgba(232, 228, 218, 0.16), inset 0 2px 6px rgba(255, 255, 255, 0.14), inset 0 -12px 24px rgba(0, 0, 0, 0.68)",
   },

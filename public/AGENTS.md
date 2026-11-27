@@ -69,7 +69,8 @@ npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json
 
 ## Design & Engineering Baseline
 
-- **Source of Truth (In-Repo Contributions)**: Read `DESIGN_PRINCIPLES.md` for visual/motion/copy redlines and `ROADMAP.md` for the staged execution plan and mandatory backfill protocol before starting any repository iteration.
+- **Source of Truth (In-Repo Contributions)**: Read `DESIGN_PRINCIPLES.md` (copy & writing, visual, motion, performance, accessibility, component contracts, testing, backfill protocol, pitfalls) and `ROADMAP.md` (staged execution plan) before starting any repository iteration. A project-agnostic copy lives in `docs/通用规范.md`.
+- **Copy Check**: All UI copy, docs and comments must pass `npm run writing:check` (word list in `scripts/writing-rules.mjs`, run automatically before `npm run build`).
 - **Canvas**: Eastern Xuan Paper light (`#EFECE4` / `#F9F7F1`) and Inkstone Lacquer dark (`#12110F` / `#1A1815`), with 1px hairline borders and 20px / 12px concentric radii.
 - **Button Material & Tactility**: Default buttons (`Button` / `.ui-btn`) use flat 1px hairline styling with restrained press feedback (`scale(0.975)`). Thin optical Liquid Glass (`LiquidGlassButton` / `.lg-btn`) and 1px border beam (`.btn-beam`) are reserved strictly for 1–2 primary CTA buttons per page; flagship refractive lenses use WebGL 1 Snell refraction shaders.
 - **Single Accent**: Cinnabar Vermilion (`#C23B26`, dark `#DA523B`) with Pine-Jade (`#2C6B5E`) for positive status.

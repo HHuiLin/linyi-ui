@@ -22,9 +22,9 @@ const METHODS: Record<
   RubbingMethod,
   { label: string; rgb: [number, number, number]; alpha: number; chipBg: string; chipFg: string }
 > = {
-  wujin: { label: "乌金拓", rgb: [22, 20, 18], alpha: 0.44, chipBg: "#1F1C18", chipFg: "#F5F2EA" },
-  chanyi: { label: "蝉翼拓", rgb: [54, 49, 43], alpha: 0.22, chipBg: "#8B8275", chipFg: "#FFFFFF" },
-  zhuta: { label: "朱拓", rgb: [184, 51, 34], alpha: 0.36, chipBg: "#B83322", chipFg: "#FFFFFF" },
+  wujin: { label: "乌金拓", rgb: [22, 20, 18], alpha: 0.44, chipBg: "var(--oriental-rubbing-wujin-chip-bg, #1F1C18)", chipFg: "var(--oriental-rubbing-wujin-chip-fg, #F5F2EA)" },
+  chanyi: { label: "蝉翼拓", rgb: [54, 49, 43], alpha: 0.22, chipBg: "var(--oriental-rubbing-chanyi-chip-bg, #8B8275)", chipFg: "var(--oriental-rubbing-chanyi-chip-fg, #FFFFFF)" },
+  zhuta: { label: "朱拓", rgb: [184, 51, 34], alpha: 0.36, chipBg: "var(--oriental-rubbing-zhuta-chip-bg, #B83322)", chipFg: "var(--oriental-rubbing-zhuta-chip-fg, #FFFFFF)" },
 };
 
 const METHOD_KEYS: RubbingMethod[] = ["wujin", "chanyi", "zhuta"];
@@ -75,7 +75,7 @@ export function RubbingReveal({
     if (mctx) {
       mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       mctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
-      mctx.fillStyle = "#000000";
+      mctx.fillStyle = "#000000"; // verify-registry: allow-hex 遮罩画布只取透明度通道，纯黑为算法常量
       mctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
       // Carved intaglio characters remain paper-white while stone face takes ink
@@ -244,7 +244,7 @@ export function RubbingReveal({
         )}
         style={{
           background:
-            "radial-gradient(120% 100% at 30% 15%, #FAF7F0 0%, #EFEAE0 60%, #E5DFD2 100%)",
+            "radial-gradient(120% 100% at 30% 15%, var(--oriental-rubbing-stone-bg-1, #FAF7F0) 0%, var(--oriental-rubbing-stone-bg-2, #EFEAE0) 60%, var(--oriental-rubbing-stone-bg-3, #E5DFD2) 100%)",
           boxShadow: "inset 0 2px 6px rgba(48, 38, 24, 0.08)",
         }}
       >

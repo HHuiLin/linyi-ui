@@ -38,7 +38,7 @@ const MOOD_STYLES: Record<
 > = {
   morning: {
     label: "素宣晨雾",
-    canvasBg: "linear-gradient(180deg, #FAF8F2 0%, #EFECE3 62%, #E5E0D4 100%)",
+    canvasBg: "linear-gradient(180deg, var(--oriental-song-mist-morning-canvas-bg-1, #FAF8F2) 0%, var(--oriental-song-mist-morning-canvas-bg-2, #EFECE3) 62%, var(--oriental-song-mist-morning-canvas-bg-3, #E5E0D4) 100%)",
     farWash:
       "radial-gradient(62% 54% at 72% 66%, rgba(114, 120, 114, 0.24) 0%, rgba(114, 120, 114, 0.08) 54%, transparent 78%)",
     midWash:
@@ -47,14 +47,14 @@ const MOOD_STYLES: Record<
       "radial-gradient(64% 44% at 84% 96%, rgba(34, 32, 28, 0.44) 0%, rgba(34, 32, 28, 0.14) 50%, transparent 76%)",
     mistVeil:
       "linear-gradient(180deg, rgba(250, 248, 242, 0.72) 0%, rgba(250, 248, 242, 0.18) 46%, rgba(244, 240, 232, 0.62) 72%, rgba(235, 230, 218, 0.1) 100%)",
-    fg: "#1F1C18",
-    fgSub: "#5B5349",
-    sealBg: "#C23B26",
+    fg: "var(--oriental-song-mist-morning-fg, #1F1C18)",
+    fgSub: "var(--oriental-song-mist-morning-fg-sub, #5B5349)",
+    sealBg: "var(--oriental-song-mist-morning-seal-bg, #C23B26)",
     ctaClass: "lg-accent",
   },
   night: {
     label: "端砚夜泊",
-    canvasBg: "linear-gradient(180deg, #151412 0%, #1B1916 58%, #100F0D 100%)",
+    canvasBg: "linear-gradient(180deg, var(--oriental-song-mist-night-canvas-bg-1, #151412) 0%, var(--oriental-song-mist-night-canvas-bg-2, #1B1916) 58%, var(--oriental-song-mist-night-canvas-bg-3, #100F0D) 100%)",
     farWash:
       "radial-gradient(60% 52% at 68% 62%, rgba(214, 202, 178, 0.13) 0%, rgba(214, 202, 178, 0.04) 56%, transparent 78%)",
     midWash:
@@ -63,14 +63,14 @@ const MOOD_STYLES: Record<
       "radial-gradient(64% 46% at 84% 96%, rgba(8, 8, 7, 0.85) 0%, rgba(8, 8, 7, 0.35) 54%, transparent 78%)",
     mistVeil:
       "linear-gradient(180deg, rgba(20, 19, 17, 0.68) 0%, rgba(240, 228, 204, 0.06) 52%, rgba(18, 17, 15, 0.72) 100%)",
-    fg: "#F3EFE6",
-    fgSub: "#A9A295",
-    sealBg: "#DA523B",
+    fg: "var(--oriental-song-mist-night-fg, #F3EFE6)",
+    fgSub: "var(--oriental-song-mist-night-fg-sub, #A9A295)",
+    sealBg: "var(--oriental-song-mist-night-seal-bg, #DA523B)",
     ctaClass: "lg-accent",
   },
   qinglv: {
     label: "青绿江山",
-    canvasBg: "linear-gradient(180deg, #F4EFE2 0%, #E7DFCA 58%, #DDD4BC 100%)",
+    canvasBg: "linear-gradient(180deg, var(--oriental-song-mist-qinglv-canvas-bg-1, #F4EFE2) 0%, var(--oriental-song-mist-qinglv-canvas-bg-2, #E7DFCA) 58%, var(--oriental-song-mist-qinglv-canvas-bg-3, #DDD4BC) 100%)",
     farWash:
       "radial-gradient(62% 54% at 72% 64%, rgba(56, 114, 102, 0.34) 0%, rgba(56, 114, 102, 0.11) 54%, transparent 78%)",
     midWash:
@@ -79,9 +79,9 @@ const MOOD_STYLES: Record<
       "radial-gradient(64% 46% at 84% 96%, rgba(30, 64, 58, 0.52) 0%, rgba(30, 64, 58, 0.18) 52%, transparent 76%)",
     mistVeil:
       "linear-gradient(180deg, rgba(244, 239, 226, 0.7) 0%, rgba(244, 239, 226, 0.12) 48%, rgba(235, 226, 202, 0.54) 76%, transparent 100%)",
-    fg: "#1D2824",
-    fgSub: "#4E5C54",
-    sealBg: "#C23B26",
+    fg: "var(--oriental-song-mist-qinglv-fg, #1D2824)",
+    fgSub: "var(--oriental-song-mist-qinglv-fg-sub, #4E5C54)",
+    sealBg: "var(--oriental-song-mist-qinglv-seal-bg, #C23B26)",
     ctaClass: "lg-dark",
   },
 };
@@ -264,7 +264,7 @@ export function SongMistHero({
                 onClick={() => selectMood(key)}
                 className="relative rounded-pill px-2 py-0.5 text-[10px] font-medium cursor-pointer transition-colors"
                 style={{
-                  color: active ? (activeMood === "night" ? "#141311" : "#FAF8F2") : st.fgSub,
+                  color: active ? (activeMood === "night" ? "var(--oriental-song-mist-night-active-fg, #141311)" : "var(--oriental-song-mist-active-fg, #FAF8F2)") : st.fgSub,
                 }}
               >
                 {active && (

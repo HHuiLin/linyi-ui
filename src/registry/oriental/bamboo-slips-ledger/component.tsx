@@ -64,28 +64,28 @@ const WOOD_STYLES: Record<
 > = {
   bamboo: {
     slipBg:
-      "repeating-linear-gradient(90deg, rgba(112, 88, 44, 0.05) 0px, rgba(112, 88, 44, 0.05) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, #E5D9BF 0%, #D7C8A6 100%)",
+      "repeating-linear-gradient(90deg, rgba(112, 88, 44, 0.05) 0px, rgba(112, 88, 44, 0.05) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, var(--oriental-bamboo-bamboo-slip-bg-1, #E5D9BF) 0%, var(--oriental-bamboo-bamboo-slip-bg-2, #D7C8A6) 100%)",
     activeBg:
-      "repeating-linear-gradient(90deg, rgba(112, 88, 44, 0.05) 0px, rgba(112, 88, 44, 0.05) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, #F0E6CF 0%, #DFD1B0 100%)",
-    fg: "#2A2116",
+      "repeating-linear-gradient(90deg, rgba(112, 88, 44, 0.05) 0px, rgba(112, 88, 44, 0.05) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, var(--oriental-bamboo-bamboo-active-bg-1, #F0E6CF) 0%, var(--oriental-bamboo-bamboo-active-bg-2, #DFD1B0) 100%)",
+    fg: "var(--oriental-bamboo-bamboo-fg, #2A2116)",
     border: "rgba(104, 80, 44, 0.30)",
     cord: "rgba(184, 51, 34, 0.52)",
   },
   pine: {
     slipBg:
-      "repeating-linear-gradient(90deg, rgba(96, 62, 34, 0.06) 0px, rgba(96, 62, 34, 0.06) 1px, transparent 1px, transparent 5px), linear-gradient(180deg, #D9BEA0 0%, #C6A582 100%)",
+      "repeating-linear-gradient(90deg, rgba(96, 62, 34, 0.06) 0px, rgba(96, 62, 34, 0.06) 1px, transparent 1px, transparent 5px), linear-gradient(180deg, var(--oriental-bamboo-pine-slip-bg-1, #D9BEA0) 0%, var(--oriental-bamboo-pine-slip-bg-2, #C6A582) 100%)",
     activeBg:
-      "repeating-linear-gradient(90deg, rgba(96, 62, 34, 0.06) 0px, rgba(96, 62, 34, 0.06) 1px, transparent 1px, transparent 5px), linear-gradient(180deg, #E6CEB2 0%, #D3B492 100%)",
-    fg: "#2A1C11",
+      "repeating-linear-gradient(90deg, rgba(96, 62, 34, 0.06) 0px, rgba(96, 62, 34, 0.06) 1px, transparent 1px, transparent 5px), linear-gradient(180deg, var(--oriental-bamboo-pine-active-bg-1, #E6CEB2) 0%, var(--oriental-bamboo-pine-active-bg-2, #D3B492) 100%)",
+    fg: "var(--oriental-bamboo-pine-fg, #2A1C11)",
     border: "rgba(106, 66, 36, 0.34)",
     cord: "rgba(92, 54, 28, 0.56)",
   },
   charred: {
     slipBg:
-      "repeating-linear-gradient(90deg, rgba(255, 240, 214, 0.03) 0px, rgba(255, 240, 214, 0.03) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, #25211D 0%, #171512 100%)",
+      "repeating-linear-gradient(90deg, rgba(255, 240, 214, 0.03) 0px, rgba(255, 240, 214, 0.03) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, var(--oriental-bamboo-charred-slip-bg-1, #25211D) 0%, var(--oriental-bamboo-charred-slip-bg-2, #171512) 100%)",
     activeBg:
-      "repeating-linear-gradient(90deg, rgba(255, 240, 214, 0.04) 0px, rgba(255, 240, 214, 0.04) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, #322C26 0%, #201C18 100%)",
-    fg: "#EFE9DC",
+      "repeating-linear-gradient(90deg, rgba(255, 240, 214, 0.04) 0px, rgba(255, 240, 214, 0.04) 1px, transparent 1px, transparent 4px), linear-gradient(180deg, var(--oriental-bamboo-charred-active-bg-1, #322C26) 0%, var(--oriental-bamboo-charred-active-bg-2, #201C18) 100%)",
+    fg: "var(--oriental-bamboo-charred-fg, #EFE9DC)",
     border: "rgba(214, 183, 120, 0.28)",
     cord: "rgba(214, 183, 120, 0.56)",
   },

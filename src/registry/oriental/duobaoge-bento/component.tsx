@@ -70,10 +70,10 @@ export function DuobaogeBento({
   const current = items.find((i) => i.id === activeId) ?? items[0];
   const dark = cabinetTone === "rosewood";
 
-  const frameBg = dark ? "#241914" : "var(--bg-well)";
-  const cellBg = dark ? "#1A130F" : "var(--bg-surface)";
-  const cellFg = dark ? "#F2EBE0" : "var(--fg-primary)";
-  const cellSub = dark ? "#A99B8C" : "var(--fg-secondary)";
+  const frameBg = dark ? "var(--oriental-duobaoge-rosewood-frame-bg, #241914)" : "var(--bg-well)";
+  const cellBg = dark ? "var(--oriental-duobaoge-rosewood-cell-bg, #1A130F)" : "var(--bg-surface)";
+  const cellFg = dark ? "var(--oriental-duobaoge-rosewood-cell-fg, #F2EBE0)" : "var(--fg-primary)";
+  const cellSub = dark ? "var(--oriental-duobaoge-rosewood-cell-sub, #A99B8C)" : "var(--fg-secondary)";
   const cellBorder = dark ? "rgba(222, 192, 146, 0.18)" : "var(--line-subtle)";
 
   return (
@@ -115,8 +115,8 @@ export function DuobaogeBento({
               activeId === "moon" && "scale-105"
             )}
             style={{
-              background: "radial-gradient(circle at 35% 28%, #34547E 0%, #182942 100%)",
-              color: "#F3EFE6",
+              background: "radial-gradient(circle at 35% 28%, var(--oriental-duobaoge-moon-bg-1, #34547E) 0%, var(--oriental-duobaoge-moon-bg-2, #182942) 100%)",
+              color: "var(--oriental-duobaoge-moon-fg, #F3EFE6)",
               boxShadow: "inset 0 2px 4px rgba(255,255,255,0.22)",
             }}
           >
@@ -174,8 +174,8 @@ export function DuobaogeBento({
           onClick={() => setActiveId("inkstone")}
           className="col-span-3 row-span-4 rounded-[10px] p-2 flex items-center justify-center cursor-pointer transition"
           style={{
-            background: dark ? "#0D0A08" : "#1D1B18",
-            color: "#F3EFE6",
+            background: dark ? "var(--oriental-duobaoge-rosewood-inkstone-bg, #0D0A08)" : "var(--oriental-duobaoge-inkstone-bg, #1D1B18)",
+            color: "var(--oriental-duobaoge-inkstone-fg, #F3EFE6)",
             border: activeId === "inkstone" ? "1px solid var(--accent)" : "1px solid rgba(255,255,255,0.12)",
           }}
         >

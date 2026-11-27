@@ -270,7 +270,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                     className="inline-flex h-4 items-center rounded-full px-2 text-[8px] font-medium"
                     style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
                   >
-                    立即解锁
+                    解锁全部
                   </span>
                   <span className="h-4 flex-1 rounded-full" style={{ background: "var(--bg-well)" }} />
                 </div>

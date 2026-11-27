@@ -46,7 +46,7 @@ export function EmptyStateDemo({
         </EmptyStateIcon>
         <EmptyStateTitle>暂无可展示的组件记录</EmptyStateTitle>
         <EmptyStateDescription>
-          当前筛选条件下未匹配到数据，可重置筛选条件或立即创建第一条配置。
+          当前筛选条件下未匹配到数据，可重置筛选条件或直接创建第一条配置。
         </EmptyStateDescription>
         <EmptyStateActions>
           <button

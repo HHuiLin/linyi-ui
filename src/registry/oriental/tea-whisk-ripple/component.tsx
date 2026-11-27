@@ -30,23 +30,23 @@ const BREW_META: Record<
   foam: {
     label: "击拂沫饽",
     cupBg:
-      "radial-gradient(circle at 42% 38%, #ECE8DC 0%, #D9D5C6 46%, #888B7C 78%, #22201D 100%)",
+      "radial-gradient(circle at 42% 38%, var(--oriental-tea-whisk-foam-cup-bg-1, #ECE8DC) 0%, var(--oriental-tea-whisk-foam-cup-bg-2, #D9D5C6) 46%, var(--oriental-tea-whisk-foam-cup-bg-3, #888B7C) 78%, var(--oriental-tea-whisk-foam-cup-bg-4, #22201D) 100%)",
     rippleRgb: [255, 253, 246],
-    coreTint: "#30332A",
+    coreTint: "var(--oriental-tea-whisk-foam-core-tint, #30332A)",
   },
   clear: {
     label: "静盏茶汤",
     cupBg:
-      "radial-gradient(circle at 44% 36%, #6B7E68 0%, #3E4F3D 48%, #1E241E 80%, #111110 100%)",
+      "radial-gradient(circle at 44% 36%, var(--oriental-tea-whisk-clear-cup-bg-1, #6B7E68) 0%, var(--oriental-tea-whisk-clear-cup-bg-2, #3E4F3D) 48%, var(--oriental-tea-whisk-clear-cup-bg-3, #1E241E) 80%, var(--oriental-tea-whisk-clear-cup-bg-4, #111110) 100%)",
     rippleRgb: [222, 236, 214],
-    coreTint: "#E9EEE3",
+    coreTint: "var(--oriental-tea-whisk-clear-core-tint, #E9EEE3)",
   },
   ink: {
     label: "墨茶云纹",
     cupBg:
-      "radial-gradient(circle at 46% 36%, #3A3732 0%, #201E1C 52%, #131210 82%, #0B0A09 100%)",
+      "radial-gradient(circle at 46% 36%, var(--oriental-tea-whisk-ink-cup-bg-1, #3A3732) 0%, var(--oriental-tea-whisk-ink-cup-bg-2, #201E1C) 52%, var(--oriental-tea-whisk-ink-cup-bg-3, #131210) 82%, var(--oriental-tea-whisk-ink-cup-bg-4, #0B0A09) 100%)",
     rippleRgb: [232, 224, 206],
-    coreTint: "#EFEBE0",
+    coreTint: "var(--oriental-tea-whisk-ink-core-tint, #EFEBE0)",
   },
 };
 
@@ -220,7 +220,7 @@ export function TeaWhiskRipple({
         )}
         style={{
           background:
-            "radial-gradient(circle at 30% 22%, #3B352F 0%, #1A1816 56%, #0D0C0B 100%)",
+            "radial-gradient(circle at 30% 22%, var(--oriental-tea-whisk-bowl-bg-1, #3B352F) 0%, var(--oriental-tea-whisk-bowl-bg-2, #1A1816) 56%, var(--oriental-tea-whisk-bowl-bg-3, #0D0C0B) 100%)",
           boxShadow:
             "0 18px 34px -16px rgba(0, 0, 0, 0.52), inset 0 1.5px 2px rgba(255, 244, 224, 0.22), inset 0 -4px 10px rgba(0,0,0,0.65)",
         }}
