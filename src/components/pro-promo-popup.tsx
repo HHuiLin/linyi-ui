@@ -125,7 +125,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
           exit={{ opacity: 0, y: 12, scale: 0.98, transition: EASE_EXIT }}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className="fixed inset-x-3 bottom-3 z-50 rounded-2xl p-2 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[22rem]"
+          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 rounded-2xl p-2 sm:inset-x-auto sm:right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:w-[22rem]"
           style={{
             background: "var(--bg-surface)",
             color: "var(--fg-primary)",

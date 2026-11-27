@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, Copy, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Copy, Loader2, RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH } from "@/lib/motion";
 
-export type ToolResultStatus = "running" | "success" | "error";
+export type ToolResultStatus = "idle" | "running" | "success" | "error";
 
 export interface ToolResultProps {
   tool: string;
@@ -14,12 +14,24 @@ export interface ToolResultProps {
   duration?: string;
   input?: Record<string, unknown> | string;
   output?: string;
+  open?: boolean;
   defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onRetry?: () => void;
+  onCopy?: (payload: string) => void;
   compact?: boolean;
   className?: string;
 }
 
-const STATUS_META: Record<ToolResultStatus, { label: string; dotClass: string; badgeClass: string }> = {
+const STATUS_META: Record<
+  ToolResultStatus,
+  { label: string; dotClass: string; badgeClass: string }
+> = {
+  idle: {
+    label: "等待中",
+    dotClass: "bg-line-strong",
+    badgeClass: "bg-well text-fg-muted border-line",
+  },
   running: {
     label: "执行中",
     dotClass: "bg-accent",
@@ -43,13 +55,25 @@ export function ToolResult({
   duration,
   input,
   output,
+  open: controlledOpen,
   defaultOpen = true,
+  onOpenChange,
+  onRetry,
+  onCopy,
   compact = false,
   className,
 }: ToolResultProps) {
-  const [open, setOpen] = React.useState(defaultOpen);
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const [copied, setCopied] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
+
+  const open = controlledOpen ?? internalOpen;
+
+  const toggleOpen = () => {
+    const next = !open;
+    if (controlledOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
 
   React.useEffect(() => {
     return () => {
@@ -77,6 +101,7 @@ export function ToolResult({
     } catch {
       // Fallback gracefully when clipboard permission is unavailable
     }
+    onCopy?.(text);
     setCopied(true);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setCopied(false), 1400);
@@ -86,6 +111,7 @@ export function ToolResult({
 
   return (
     <div
+      data-status={status}
       className={cn(
         "w-full rounded-[13px] overflow-hidden bg-surface border border-line shadow-panel",
         className
@@ -94,14 +120,17 @@ export function ToolResult({
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggleOpen}
         className="w-full min-h-[38px] px-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-surface-2 transition-colors"
       >
         <span className="flex items-center gap-2 min-w-0 font-mono-num text-[11px] text-fg">
           {status === "running" ? (
             <Loader2 className="w-3.5 h-3.5 text-accent animate-spin flex-shrink-0" aria-hidden="true" />
           ) : (
-            <span className={cn("w-1.5 h-1.5 rounded-pill flex-shrink-0", meta.dotClass)} aria-hidden="true" />
+            <span
+              className={cn("w-1.5 h-1.5 rounded-pill flex-shrink-0", meta.dotClass)}
+              aria-hidden="true"
+            />
           )}
           <span className="truncate">{tool}</span>
           {!compact && (
@@ -163,8 +192,23 @@ export function ToolResult({
 
               {output && (
                 <div className="space-y-1">
-                  {!compact && <span className="font-mono-num text-[10px] text-fg-muted block">返回结果</span>}
+                  <div className="flex items-center justify-between gap-2">
+                    {!compact && (
+                      <span className="font-mono-num text-[10px] text-fg-muted block">返回结果</span>
+                    )}
+                    {!compact && status === "error" && onRetry && (
+                      <button
+                        type="button"
+                        onClick={onRetry}
+                        className="inline-flex items-center gap-1 px-2 h-6 rounded-pill text-[10px] text-danger hover:bg-danger-soft cursor-pointer transition-colors"
+                      >
+                        <RotateCw className="w-3 h-3" aria-hidden="true" />
+                        <span>重试调用</span>
+                      </button>
+                    )}
+                  </div>
                   <div
+                    role={status === "error" ? "alert" : undefined}
                     className={cn(
                       "rounded-control px-2.5 py-1.5 font-mono-num text-[10px] leading-relaxed border",
                       status === "error"

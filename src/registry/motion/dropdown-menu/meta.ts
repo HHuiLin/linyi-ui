@@ -5,7 +5,7 @@ export const meta: RegistryMeta = {
   registryName: "motion-dropdown-menu",
   section: "motion",
   code: "M.08",
-  name: "下拉菜单",
+  name: "液态玻璃下拉菜单",
   summary: "可组合液态玻璃弹出菜单，带清晰快捷键分组。",
   tier: "free",
   featuredHome: true,

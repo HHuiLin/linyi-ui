@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -9,12 +10,31 @@ export const Dialog = BaseDialog.Root;
 export const DialogTrigger = BaseDialog.Trigger;
 export const DialogClose = BaseDialog.Close;
 
-export interface DialogContentProps extends React.ComponentPropsWithRef<typeof BaseDialog.Popup> {
+export const dialogContentVariants = cva(
+  "relative w-full rounded-panel bg-surface text-fg border border-line-strong shadow-dialog p-5 outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:translate-y-1",
+  {
+    variants: {
+      size: {
+        sm: "max-w-sm",
+        md: "max-w-md",
+        lg: "max-w-lg",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
+export interface DialogContentProps
+  extends React.ComponentPropsWithRef<typeof BaseDialog.Popup>,
+    VariantProps<typeof dialogContentVariants> {
   showClose?: boolean;
 }
 
 export function DialogContent({
   className,
+  size = "md",
   children,
   showClose = true,
   ...props
@@ -24,10 +44,7 @@ export function DialogContent({
       <BaseDialog.Backdrop className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
       <BaseDialog.Viewport className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
         <BaseDialog.Popup
-          className={cn(
-            "relative w-full max-w-md rounded-panel bg-surface text-fg border border-line-strong shadow-dialog p-5 outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:translate-y-1",
-            className
-          )}
+          className={cn(dialogContentVariants({ size }), className)}
           {...props}
         >
           {children}

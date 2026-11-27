@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
 
@@ -119,12 +119,22 @@ export function RuKilnSurface({
   className,
 }: RuKilnSurfaceProps) {
   const [internalKiln, setInternalKiln] = React.useState<SongKilnPreset>(kiln ?? "ru");
-  const [pointer, setPointer] = React.useState({ x: 32, y: 24, active: false });
+  // 釉面脂光跟随属于逐帧高频数据：用 MotionValue 直驱 transform 与 opacity，
+  // 同时避免外层 layout 容器在每次指针移动时被重渲染并重新测量布局
+  const lusterX = useMotionValue(32);
+  const lusterY = useMotionValue(24);
+  const lusterOpacity = useMotionValue(sheen * 0.45);
+  const lusterTx = useTransform(lusterX, (v) => `${v - 50}%`);
+  const lusterTy = useTransform(lusterY, (v) => `${v - 50}%`);
   const filterId = React.useId().replace(/:/g, "");
 
   React.useEffect(() => {
     if (kiln) setInternalKiln(kiln);
   }, [kiln]);
+
+  React.useEffect(() => {
+    lusterOpacity.set(sheen * 0.45);
+  }, [sheen, lusterOpacity]);
 
   const activeKiln = kiln ?? internalKiln;
   const spec = KILN_SPECS[activeKiln];
@@ -137,11 +147,13 @@ export function RuKilnSurface({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    setPointer({
-      x: Math.round(((e.clientX - r.left) / r.width) * 100),
-      y: Math.round(((e.clientY - r.top) / r.height) * 100),
-      active: true,
-    });
+    lusterX.set(((e.clientX - r.left) / r.width) * 100);
+    lusterY.set(((e.clientY - r.top) / r.height) * 100);
+    lusterOpacity.set(sheen);
+  };
+
+  const handlePointerLeave = () => {
+    lusterOpacity.set(sheen * 0.45);
   };
 
   return (
@@ -150,7 +162,7 @@ export function RuKilnSurface({
         layout
         transition={SPRING_SMOOTH}
         onPointerMove={handlePointerMove}
-        onPointerLeave={() => setPointer((p) => ({ ...p, active: false }))}
+        onPointerLeave={handlePointerLeave}
         className={cn(
           "relative overflow-hidden rounded-[18px] transition-[background,box-shadow,color] duration-500 ease-out select-none",
           compact ? "p-4 min-h-[146px]" : "p-6 min-h-[208px]",
@@ -188,11 +200,14 @@ export function RuKilnSurface({
         </svg>
 
         {/* Pointer-following glazed jade-fat luster */}
-        <div
+        <motion.div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            opacity: pointer.active ? sheen : sheen * 0.45,
-            background: `radial-gradient(circle ${compact ? 110 : 170}px at ${pointer.x}% ${pointer.y}%, ${spec.sheenColor} 0%, transparent 72%)`,
+            x: lusterTx,
+            y: lusterTy,
+            opacity: lusterOpacity,
+            background: `radial-gradient(circle ${compact ? 110 : 170}px at 50% 50%, ${spec.sheenColor} 0%, transparent 72%)`,
           }}
         />
 

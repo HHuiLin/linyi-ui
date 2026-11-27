@@ -62,6 +62,22 @@ function DockSlot({
 }: DockSlotProps) {
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
+  // 触屏没有悬停：轻点时短暂显示名称标签，作为悬停提示的回退
+  const [touchPeek, setTouchPeek] = React.useState(false);
+  const peekTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(
+    () => () => {
+      if (peekTimer.current) clearTimeout(peekTimer.current);
+    },
+    []
+  );
+
+  const peekLabel = () => {
+    setTouchPeek(true);
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    peekTimer.current = setTimeout(() => setTouchPeek(false), 1400);
+  };
 
   // Stable slot center relative to the dock's horizontal center (immune to flex expansion jitter)
   const slotCenter = (index - (count - 1) / 2) * (baseSize + gap);
@@ -91,7 +107,7 @@ function DockSlot({
     return Math.min(ratio, 1.25);
   });
 
-  const showTooltip = hovered || focused;
+  const showTooltip = hovered || focused || touchPeek;
 
   return (
     <div className="relative flex flex-col items-center">
@@ -117,8 +133,15 @@ function DockSlot({
         aria-current={isActive ? "page" : undefined}
         onClick={onSelect}
         onKeyDown={onKeyDown}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") setHovered(true);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setHovered(false);
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse") peekLabel();
+        }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={{
@@ -209,12 +232,15 @@ export function RefractionDock({
     <nav
       ref={navRef}
       aria-label={ariaLabel}
-      onMouseMove={(e) => {
+      // 放大跟随仅响应鼠标；触屏轻点产生的模拟指针不会触发离开事件，
+      // 若不区分会让图标停留在放大态。
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
         const rect = navRef.current?.getBoundingClientRect();
         if (!rect) return;
         mouseRelX.set(e.clientX - (rect.left + rect.width / 2));
       }}
-      onMouseLeave={() => {
+      onPointerLeave={() => {
         mouseRelX.set(Number.POSITIVE_INFINITY);
       }}
       style={{ gap }}

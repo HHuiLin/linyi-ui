@@ -1,0 +1,475 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field",
+  "type": "registry:ui",
+  "title": "表单字段",
+  "description": "基于 Base UI Field 与 Form 原语，自动关联标签、辅助说明、错误播报与外部校验状态。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/field/component.tsx",
+      "target": "components/linyi/field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Field as BaseField } from \"@base-ui/react/field\";\nimport { Form as BaseForm } from \"@base-ui/react/form\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const formVariants = cva(\"flex w-full flex-col\", {\n  variants: {\n    density: {\n      compact: \"gap-3\",\n      default: \"gap-4\",\n      comfortable: \"gap-5\",\n    },\n  },\n  defaultVariants: {\n    density: \"default\",\n  },\n});\n\nexport const fieldVariants = cva(\"group flex w-full\", {\n  variants: {\n    orientation: {\n      vertical: \"flex-col gap-1.5\",\n      horizontal: \"flex-row items-start justify-between gap-4\",\n    },\n  },\n  defaultVariants: {\n    orientation: \"vertical\",\n  },\n});\n\nexport const fieldLabelVariants = cva(\n  \"inline-flex items-center gap-1 text-xs font-medium text-fg select-none data-[disabled]:opacity-50\",\n  {\n    variants: {\n      required: {\n        true: \"after:content-['*'] after:text-danger after:font-mono-num\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      required: false,\n    },\n  }\n);\n\nexport const fieldControlVariants = cva(\n  [\n    \"w-full min-w-0 rounded-control border text-fg placeholder:text-fg-muted outline-none transition-colors\",\n    \"focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:border-accent\",\n    \"data-[invalid]:border-danger data-[invalid]:hover:border-danger data-[invalid]:focus-visible:border-danger data-[invalid]:focus-visible:ring-danger/30\",\n    \"data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface border-line hover:border-line-strong\",\n        well: \"bg-well border-line-well hover:border-line-strong\",\n        ghost: \"bg-transparent border-transparent hover:bg-well/70\",\n      },\n      size: {\n        sm: \"h-control-sm px-2.5 text-xs\",\n        md: \"h-control-md px-3 text-xs\",\n        lg: \"h-control-lg px-3.5 text-sm\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n    },\n  }\n);\n\nexport interface FormProps<\n  FormValues extends Record<string, unknown> = Record<string, unknown>,\n> extends Omit<BaseForm.Props<FormValues>, \"className\">,\n    VariantProps<typeof formVariants> {\n  className?: string;\n  ref?: React.Ref<HTMLFormElement>;\n}\n\nexport function Form<\n  FormValues extends Record<string, unknown> = Record<string, unknown>,\n>({ className, density = \"default\", ...props }: FormProps<FormValues>) {\n  return (\n    <BaseForm<FormValues>\n      className={cn(formVariants({ density }), className)}\n      {...props}\n    />\n  );\n}\n\nexport interface FieldProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseField.Root>, \"className\">,\n    VariantProps<typeof fieldVariants> {\n  className?: string;\n}\n\nexport function Field({\n  className,\n  orientation = \"vertical\",\n  ...props\n}: FieldProps) {\n  return (\n    <BaseField.Root\n      className={cn(fieldVariants({ orientation }), className)}\n      {...props}\n    />\n  );\n}\n\nexport interface FieldLabelProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseField.Label>, \"className\">,\n    VariantProps<typeof fieldLabelVariants> {\n  className?: string;\n}\n\nexport function FieldLabel({\n  className,\n  required = false,\n  ...props\n}: FieldLabelProps) {\n  return (\n    <BaseField.Label\n      className={cn(fieldLabelVariants({ required }), className)}\n      {...props}\n    />\n  );\n}\n\nexport interface FieldControlProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseField.Control>,\n      \"size\" | \"className\"\n    >,\n    VariantProps<typeof fieldControlVariants> {\n  className?: string;\n}\n\nexport function FieldControl({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  ...props\n}: FieldControlProps) {\n  return (\n    <BaseField.Control\n      className={cn(fieldControlVariants({ variant, size }), className)}\n      {...props}\n    />\n  );\n}\n\nexport type FieldDescriptionProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseField.Description>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function FieldDescription({\n  className,\n  ...props\n}: FieldDescriptionProps) {\n  return (\n    <BaseField.Description\n      className={cn(\"text-[11px] leading-relaxed text-fg-muted\", className)}\n      {...props}\n    />\n  );\n}\n\nexport type FieldErrorProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseField.Error>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function FieldError({ className, ...props }: FieldErrorProps) {\n  return (\n    <BaseField.Error\n      className={cn(\"text-[11px] leading-snug text-danger\", className)}\n      {...props}\n    />\n  );\n}\n\nexport const FieldValidity = BaseField.Validity;\nexport const FieldItem = BaseField.Item;\n"
+    }
+  ],
+  "meta": {
+    "slug": "field",
+    "section": "ui",
+    "code": "U.14",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/field",
+    "specs": [
+      {
+        "label": "无障碍自动关联",
+        "content": "自动绑定 label、aria-describedby 与 aria-invalid，辅助技术可直接读取字段说明与校验错误。"
+      },
+      {
+        "label": "兼容主流校验方案",
+        "content": "Form 原生支持 errors 字段映射，可直接对接 Zod、Valibot 或服务端返回的字段级错误对象。"
+      },
+      {
+        "label": "多态组合",
+        "content": "FieldControl 支持 render 属性组合任意自定义控件，自动同步 touched、dirty 与 invalid 状态。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Form",
+          "kind": "component"
+        },
+        {
+          "name": "Field",
+          "kind": "component"
+        },
+        {
+          "name": "FieldLabel",
+          "kind": "component"
+        },
+        {
+          "name": "FieldControl",
+          "kind": "component"
+        },
+        {
+          "name": "FieldDescription",
+          "kind": "component"
+        },
+        {
+          "name": "FieldError",
+          "kind": "component"
+        },
+        {
+          "name": "formVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "fieldVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "fieldLabelVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "fieldControlVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "FormProps",
+          "kind": "type"
+        },
+        {
+          "name": "FieldProps",
+          "kind": "type"
+        },
+        {
+          "name": "FieldLabelProps",
+          "kind": "type"
+        },
+        {
+          "name": "FieldControlProps",
+          "kind": "type"
+        },
+        {
+          "name": "FieldDescriptionProps",
+          "kind": "type"
+        },
+        {
+          "name": "FieldErrorProps",
+          "kind": "type"
+        },
+        {
+          "name": "FieldValidity",
+          "kind": "component"
+        },
+        {
+          "name": "FieldItem",
+          "kind": "component"
+        }
+      ],
+      "components": [
+        {
+          "name": "Form",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "density",
+              "type": "\"default\" | \"compact\" | \"comfortable\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\""
+            },
+            {
+              "name": "actionsRef",
+              "type": "RefObject<FormActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "errors",
+              "type": "Errors",
+              "required": false,
+              "source": "base-ui",
+              "description": "Validation errors returned externally, typically after submission by a server or a form action."
+            },
+            {
+              "name": "onFormSubmit",
+              "type": "((formValues: FormValues, eventDetails: { reason: \"none\"; event: Event; }) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the form is submitted."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<DetailedHTMLProps<FormHTMLAttributes<HTMLFormElement>, HTMLF…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "validationMode",
+              "type": "FormValidationMode",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'onSubmit'",
+              "description": "Determines when the form should be validated."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 282
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "Field",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\""
+            },
+            {
+              "name": "actionsRef",
+              "type": "RefObject<FieldRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "dirty",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the field's value has been changed from its initial value."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the field is invalid."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the field when a form is submitted."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, FieldRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "touched",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the field has been touched."
+            },
+            {
+              "name": "validate",
+              "type": "((value: unknown, formValues: Record<string, any>) => string | void | string[] | Promise<string | void | string[] | null> | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "A function for custom validation."
+            },
+            {
+              "name": "validationDebounceTime",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "How long to wait between `validate` callbacks if `validationMode=\"onChange\"` is used."
+            },
+            {
+              "name": "validationMode",
+              "type": "FormValidationMode",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'onSubmit'",
+              "description": "Determines when the field should be validated."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "FieldLabel",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "required",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "nativeLabel",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<label>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, FieldLabelState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "FieldControl",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "输入框背景"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPro…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the `value` changes."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, FieldControlState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 304
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "FieldDescription",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, FieldDescriptionState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "FieldError",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "match",
+              "type": "boolean | keyof ValidityState",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines whether to show the error message according to the field's [ValidityState](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState)."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, FieldErrorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "FieldValidity",
+          "props": [
+            {
+              "name": "children",
+              "type": "(state: FieldValidityState) => ReactNode",
+              "required": true,
+              "source": "base-ui",
+              "description": "A function that accepts the field validity state as an argument."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "FieldItem",
+          "props": [
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the wrapped control should ignore user interaction."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, FieldItemState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Field",
+      "example": "// 组合部件：FieldLabel、FieldControl、FieldDescription、FieldError、FieldValidity、FieldItem，完整组合方式参见组件详情页演示源码。\nimport { Field } from \"@/components/linyi/field\";\n\nexport function Example() {\n  return (\n    <Field />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

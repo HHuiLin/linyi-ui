@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
 import { EASE_OUT } from "@/lib/motion";
 import { ProBadge } from "@/components/ui/pro-badge";
+import { LazyStage } from "@/components/ui/lazy-stage";
 import { TemplateRenderer } from "./template-renderer";
 
 export interface TemplatesShowcaseProps {
@@ -98,7 +99,11 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
           </div>
         </div>
 
-        <div className="inset-well max-h-[520px] overflow-y-auto no-scrollbar">
+        {/* 定价页与 Pro 页中位于首屏之下：进入视口后才下载并挂载模板 */}
+        <LazyStage
+          className="inset-well max-h-[520px] overflow-y-auto no-scrollbar"
+          fallback={<div aria-hidden="true" className="h-[460px]" />}
+        >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={current.slug}
@@ -110,7 +115,7 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
               <TemplateRenderer slug={current.slug} embedded />
             </motion.div>
           </AnimatePresence>
-        </div>
+        </LazyStage>
 
         <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">

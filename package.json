@@ -5,9 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "registry:build": "node scripts/run-registry-build.mjs",
-    "build": "rm -rf .next out && npm run registry:build && next build",
+    "build": "rm -rf .next out && npm run registry:verify && npm run registry:build && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "mcp": "node packages/mcp/src/index.mjs",
+    "mcp:smoke": "node packages/mcp/scripts/smoke.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:a11y": "vitest run tests/a11y",
+    "registry:verify": "node scripts/run-registry-build.mjs verify-registry.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -21,11 +27,24 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@tailwindcss/postcss": "^4.1.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "jsdom": "^31.0.1",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   }
 }

@@ -19,5 +19,62 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface MorphingTextProps {\n  text: string;\n  className?: string;\n}\n\nexport function MorphingText({ text, className }: MorphingTextProps) {\n  const uid = React.useId().replace(/:/g, \"\");\n\n  const characters = React.useMemo(() => {\n    const counts: Record<string, number> = {};\n    return Array.from(text).map((char) => {\n      const lower = char.toLowerCase();\n      counts[lower] = (counts[lower] ?? 0) + 1;\n      return {\n        id: `${uid}-${lower}-${counts[lower]}`,\n        label: char === \" \" ? \"\\u00A0\" : char,\n      };\n    });\n  }, [text, uid]);\n\n  return (\n    <span\n      className={cn(\"inline-flex items-baseline whitespace-pre\", className)}\n      aria-label={text}\n    >\n      <AnimatePresence mode=\"popLayout\" initial={false}>\n        {characters.map((ch) => (\n          <motion.span\n            key={ch.id}\n            layoutId={ch.id}\n            initial={{ opacity: 0, y: 6, scale: 0.85 }}\n            animate={{ opacity: 1, y: 0, scale: 1 }}\n            exit={{ opacity: 0, y: -6, scale: 0.85 }}\n            transition={SPRING_SNAPPY}\n            aria-hidden=\"true\"\n            className=\"inline-block\"\n          >\n            {ch.label}\n          </motion.span>\n        ))}\n      </AnimatePresence>\n    </span>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "morphing-text",
+    "section": "motion",
+    "code": "M.28",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/morphing-text",
+    "specs": [
+      {
+        "label": "字符级共享布局",
+        "content": "为重复字母分配递增键位（如 e-1、e-2），通过 layoutId 让共享字符平滑滑行至新位置。"
+      },
+      {
+        "label": "低质量弹簧收尾",
+        "content": "新旧字符进出使用 SPRING_SNAPPY 与 popLayout 模式，避免切换时产生整行跳动。"
+      },
+      {
+        "label": "状态词条交互",
+        "content": "支持手动点击切换或定时轮播，适用于按钮状态词、标题动态词与加载文案。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MorphingText",
+          "kind": "component"
+        },
+        {
+          "name": "MorphingTextProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MorphingText",
+          "props": [
+            {
+              "name": "text",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "MorphingText",
+      "example": "import { MorphingText } from \"@/components/linyi/morphing-text\";\n\nexport function Example() {\n  return (\n    <MorphingText text=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

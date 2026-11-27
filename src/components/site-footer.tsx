@@ -31,7 +31,7 @@ export function SiteFooter({
 
   return (
     <footer
-      className={`${maxWidthClass} mx-auto px-4 sm:px-6 pt-14 pb-12`}
+      className={`${maxWidthClass} mx-auto px-4 sm:px-6 pt-14 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))]`}
       style={{ borderTop: "1px solid var(--line-subtle)" }}
     >
       {/* 5-Column Directory */}
@@ -75,7 +75,7 @@ export function SiteFooter({
           >
             组件库
           </div>
-          <div className="flex flex-col gap-2" style={{ color: "var(--fg-secondary)" }}>
+          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
             <Link href="/components/ui" className="hover:text-[var(--fg-primary)] transition-colors">
               基础原语 ({uiCount})
             </Link>
@@ -102,7 +102,7 @@ export function SiteFooter({
           >
             整站模板
           </div>
-          <div className="flex flex-col gap-2" style={{ color: "var(--fg-secondary)" }}>
+          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
             {TEMPLATES.map((tpl) => (
               <Link
                 key={tpl.slug}
@@ -126,7 +126,7 @@ export function SiteFooter({
           >
             代理与索引
           </div>
-          <div className="flex flex-col gap-2" style={{ color: "var(--fg-secondary)" }}>
+          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
             <a href="/llms.txt" className="hover:text-[var(--fg-primary)] transition-colors">
               llms.txt
             </a>
@@ -147,7 +147,7 @@ export function SiteFooter({
           >
             授权与版本
           </div>
-          <div className="flex flex-col gap-2" style={{ color: "var(--fg-secondary)" }}>
+          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
             <Link href="/pro" className="hover:text-[var(--fg-primary)] transition-colors">
               Linyi Pro 概览
             </Link>

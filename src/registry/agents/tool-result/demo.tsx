@@ -12,6 +12,12 @@ const SAMPLES: Record<
   ToolResultStatus,
   { tool: string; duration: string; input: Record<string, unknown>; output: string }
 > = {
+  idle: {
+    tool: "list_files",
+    duration: "待执行",
+    input: { dir: "src/registry/agents" },
+    output: "等待工具调度队列触发...",
+  },
   success: {
     tool: "read_file",
     duration: "18ms",

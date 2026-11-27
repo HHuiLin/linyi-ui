@@ -1,0 +1,199 @@
+"use client";
+
+import * as React from "react";
+import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
+import { cva, type VariantProps } from "class-variance-authority";
+import { Check, Minus } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export const checkboxVariants = cva(
+  [
+    "group relative inline-flex shrink-0 items-center justify-center border cursor-pointer select-none outline-none",
+    "bg-surface border-line-strong text-accent-fg",
+    "transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+    "hover:not([data-disabled]):border-fg/40",
+    "active:not([data-disabled]):scale-[0.94]",
+    "focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+    "data-[checked]:bg-accent data-[checked]:border-accent data-[checked]:hover:not([data-disabled]):bg-accent-hover data-[checked]:hover:not([data-disabled]):border-accent-hover",
+    "data-[indeterminate]:bg-accent data-[indeterminate]:border-accent data-[indeterminate]:hover:not([data-disabled]):bg-accent-hover data-[indeterminate]:hover:not([data-disabled]):border-accent-hover",
+    "data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed",
+  ].join(" "),
+  {
+    variants: {
+      size: {
+        sm: "size-4 rounded-[5px]",
+        md: "size-[18px] rounded-[5px]",
+        lg: "size-5 rounded-[6px]",
+      },
+      invalid: {
+        true: "border-danger hover:not([data-disabled]):border-danger focus-visible:ring-danger/30 data-[checked]:bg-danger data-[checked]:border-danger data-[indeterminate]:bg-danger data-[indeterminate]:border-danger",
+        false: "",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+      invalid: false,
+    },
+  }
+);
+
+export const checkboxIndicatorVariants = cva(
+  [
+    "flex items-center justify-center text-current pointer-events-none",
+    "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+    "data-[starting-style]:opacity-0 data-[starting-style]:scale-75",
+    "data-[ending-style]:opacity-0 data-[ending-style]:scale-75",
+  ].join(" "),
+  {
+    variants: {
+      size: {
+        sm: "[&>svg]:size-3",
+        md: "[&>svg]:size-3.5",
+        lg: "[&>svg]:size-3.5",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
+export const checkboxGroupVariants = cva("flex", {
+  variants: {
+    orientation: {
+      vertical: "flex-col gap-2.5",
+      horizontal: "flex-row flex-wrap items-center gap-4",
+    },
+  },
+  defaultVariants: {
+    orientation: "vertical",
+  },
+});
+
+export const checkboxCardVariants = cva(
+  [
+    "flex items-start gap-3 rounded-well border px-3.5 py-3 cursor-pointer select-none",
+    "transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+    "has-[[data-checked]]:border-accent has-[[data-checked]]:bg-accent-soft/55",
+    "has-[[data-indeterminate]]:border-accent has-[[data-indeterminate]]:bg-accent-soft/55",
+    "has-[[data-disabled]]:opacity-50 has-[[data-disabled]]:cursor-not-allowed",
+  ].join(" "),
+  {
+    variants: {
+      variant: {
+        surface: "bg-surface border-line hover:border-line-strong",
+        well: "bg-well border-line-well hover:border-line-strong",
+      },
+      invalid: {
+        true: "border-danger hover:border-danger has-[[data-checked]]:border-danger has-[[data-checked]]:bg-danger-soft/55",
+        false: "",
+      },
+    },
+    defaultVariants: {
+      variant: "surface",
+      invalid: false,
+    },
+  }
+);
+
+export interface CheckboxProps
+  extends Omit<React.ComponentPropsWithRef<typeof BaseCheckbox.Root>, "className">,
+    VariantProps<typeof checkboxVariants> {
+  className?: string;
+}
+
+export function Checkbox({
+  className,
+  size = "md",
+  invalid = false,
+  ...props
+}: CheckboxProps) {
+  return (
+    <BaseCheckbox.Root
+      aria-invalid={invalid || undefined}
+      data-invalid={invalid ? "true" : undefined}
+      className={cn(checkboxVariants({ size, invalid }), className)}
+      {...props}
+    >
+      <BaseCheckbox.Indicator className={checkboxIndicatorVariants({ size })}>
+        <Check
+          className="stroke-[2.5] group-data-[indeterminate]:hidden"
+          aria-hidden="true"
+        />
+        <Minus
+          className="hidden stroke-[2.5] group-data-[indeterminate]:block"
+          aria-hidden="true"
+        />
+      </BaseCheckbox.Indicator>
+    </BaseCheckbox.Root>
+  );
+}
+
+export interface CheckboxGroupProps
+  extends Omit<React.ComponentPropsWithRef<typeof BaseCheckboxGroup>, "className">,
+    VariantProps<typeof checkboxGroupVariants> {
+  className?: string;
+}
+
+export function CheckboxGroup({
+  className,
+  orientation = "vertical",
+  ...props
+}: CheckboxGroupProps) {
+  return (
+    <BaseCheckboxGroup
+      className={cn(checkboxGroupVariants({ orientation }), className)}
+      {...props}
+    />
+  );
+}
+
+export interface CheckboxCardProps
+  extends CheckboxProps,
+    VariantProps<typeof checkboxCardVariants> {
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  trailing?: React.ReactNode;
+  cardClassName?: string;
+}
+
+export function CheckboxCard({
+  label,
+  description,
+  trailing,
+  variant = "surface",
+  invalid = false,
+  size = "md",
+  cardClassName,
+  className,
+  ...props
+}: CheckboxCardProps) {
+  return (
+    <label
+      className={cn(checkboxCardVariants({ variant, invalid }), cardClassName)}
+    >
+      <Checkbox
+        size={size}
+        invalid={invalid}
+        className={cn("mt-0.5", className)}
+        {...props}
+      />
+      <span className="flex-1 min-w-0">
+        <span className="block text-xs font-medium text-fg leading-snug">
+          {label}
+        </span>
+        {description && (
+          <span className="mt-0.5 block text-[11px] text-fg-secondary leading-relaxed">
+            {description}
+          </span>
+        )}
+      </span>
+      {trailing && (
+        <span className="shrink-0 text-[11px] font-mono-num text-fg-muted">
+          {trailing}
+        </span>
+      )}
+    </label>
+  );
+}

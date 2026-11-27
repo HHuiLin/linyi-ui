@@ -1,0 +1,399 @@
+# Linyi UI 分阶段演进与落地执行手册
+
+> 本文档是 Linyi UI 扩充组件品类、完善长期样式架构、同步提升体验的**唯一执行真源**。
+> 任何开发者或编码代理在接手迭代任务前，必须先读取本文档以确认当前进度与下一步任务；**每完成一个阶段或单个任务，必须立刻以中文回填过程性进展与状态，未回填视为任务未完成。**
+
+---
+
+## 一、当前执行指针（代理首读区）
+
+| 字段 | 当前值 |
+| --- | --- |
+| **当前阶段** | 阶段 6：全量终检验收与 GitHub 仓库同步 |
+| **下一待执行任务** | `P6-2`（整理提交记录并同步推送至 GitHub 仓库） |
+| **总进度** | `29 / 30` 项已完成（97%） |
+| **基线提交记录** | `3a76ac3` |
+| **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 光学与动效 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / 代理组件 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
+| **最后同步日期** | `2026-11-27` |
+
+### 状态标记说明
+- `[ ]` 未开始
+- `[-]` 进行中（开始改动代码前必须先切换为此状态）
+- `[x]` 已完成并通过验收
+- `[!]` 已阻塞（必须在底部进展日志中用中文写明阻塞原因与解除条件）
+
+---
+
+## 二、强制执行、中文过程进展与回填协议（强约束）
+
+后续所有执行本手册的开发者与编码代理必须严格遵守以下七条规则：
+
+1. **强制全中文过程性进展（禁止英文叙述）**：
+   - 本文档中的所有进度说明、任务状态、过程性进展记录、验收结论、阻塞说明，以及执行过程中向用户汇报的阶段性进展，**必须全部使用自然、平实的中文编写，严禁输出英文句子、英文进展摘要或英文状态标签**（如禁止写 `Done`、`In Progress`、`Fixed ...`、`Refactored ...`、`Blocked by ...` 等）。
+   - 仅保留必要的技术原名：文件路径、代码标识符、依赖包名、命令行指令、任务编号（如 `P0-1`）。
+   - 文案措辞同时遵守 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md) 第一章约定，使用中性动词（读取、生成、更新、筛选、切换、验证、回填等）。
+2. **执行前必读**：开始前必须先读取本文件「一、当前执行指针」及对应任务卡片，并对照 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md) 核查视觉、动效、音效、性能与文案红线。
+3. **单步推进与状态锁定**：若未指定具体任务编号，默认按顺序选取**第一个 `[ ]` 任务**执行；开始修改代码前，先将该任务标记改为 `[-]`，并在「五、过程性进展与执行回填日志」中记录中文开工说明。
+4. **新增或重构组件标准流程**：
+   - 在 `src/registry/<section>/<slug>/` 下维护 `meta.ts`、`component.tsx`、`demo.tsx`（编号顺延当前目录最新编号，不复用历史编号）。
+   - 同步在 `src/components/previews/<section>-previews.tsx` 注册实时预览。
+   - 基础原语优先基于 `@base-ui/react` 封装，统一支持 `ref` 透传（`ComponentPropsWithRef`）、`render` 多态组合与 `cva` 变体导出。
+   - 禁止在组件内写死业务不可覆盖的演示枚举或裸 `#hex` 色值（器物材质算法常量需抽离为可覆盖的 CSS 变量默认值）。
+   - 所有新增与重构组件默认兼容手机窄屏、平板与电脑宽屏（避免横向溢出、保证移动端可点击热区与安全区适配），并严守仅动画合成层属性、视口懒挂载与重绘隔离性能红线。
+   - 执行 `npm run build`（自动触发 `npm run registry:build` 与 `next build`），确认 `public/r/registry.json`、`src/generated/*` 与静态导出全部通过且无类型错误。
+5. **强制同步回填（未回填视为未完成）**：每个任务验收通过后，**必须在同一轮提交或回复前同步更新本文件以下四处（全部使用中文）**：
+   - 更新「一、当前执行指针」中的当前阶段、下一待执行任务编号、总进度、最新组件总数与最后同步日期；
+   - 将对应任务卡片的勾选框改为 `[x]`，并在任务末尾补充中文完成日期与产物摘要；
+   - 更新「三、阶段进度总览」的完成数与状态；
+   - 在「五、过程性进展与执行回填日志」末尾追加中文过程记录（写清：开工做了什么、改了哪些文件、遇到了什么问题及如何处理、验证命令结果、下一步衔接项）。
+6. **禁止假完成与静默跳步**：构建未通过、预览未接入、过程日志未用中文回填，均不得标记 `[x]`；如需拆分或调整任务，必须先更新本文件对应章节并用中文记录调整原因。
+7. **全阶段终检验收与 GitHub 同步收口**：当阶段 0 至阶段 5 全部任务标记为 `[x]` 后，**必须执行阶段 6（`P6-1` 与 `P6-2`）**——逐项核验全量验收标准并通过最终构建与测试，确认文档已全部回填同步后，整理清晰提交并推送同步至 GitHub 远程仓库（推送前需核查工作区无误提交的敏感文件或临时产物），最终在日志中记录远端同步提交号。
+
+---
+
+## 三、阶段进度总览
+
+| 阶段 | 主题 | 核心目标 | 进度 | 状态 |
+| --- | --- | --- | :---: | :---: |
+| **阶段 0** | 漂移止血与依赖对齐 | 统一文档、提示词与组件数量，补齐源码清单对主题样式的显式依赖 | `3 / 3` | `[x]` |
+| **阶段 1** | 长期可扩展样式架构 | 拆分 `globals.css`，解耦中性语义底座与东方预设，补齐密度与图表色板 | `5 / 5` | `[x]` |
+| **阶段 2** | 补齐基础交互原语 | 基于 `@base-ui/react` 将 `ui` 目录从 10 个扩充至 26 个以上生产级基础原语 | `6 / 6` | `[x]` |
+| **阶段 3** | 业务复合组件与可视化 | 补齐中后台与智能体刚需：搜索选择、日期选择、数据表格、全局通知、图表与文档渲染 | `5 / 5` | `[x]` |
+| **阶段 4** | 存量生产化、多端适配与性能加固 | 解除演示写死耦合，补齐无障碍与键盘导航，完成手机/平板/电脑宽窄屏适配与全站性能优化 | `6 / 6` | `[x]` |
+| **阶段 5** | 代理接入与工程化防线 | 落地原生 MCP 服务、增强 `llms.txt` 接口契约、建立自动化测试与无障碍校验 | `3 / 3` | `[x]` |
+| **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `1 / 2` | `[-]` |
+
+---
+
+## 四、分阶段详细执行清单
+
+### 阶段 0：漂移止血与依赖对齐
+
+> 目标：消除文档、生成提示词、源码清单依赖之间的不一致，防止代理与开发者获取到过时或残缺产物。
+
+- [x] **`P0-1` 清理文档与提示词规范漂移**（完成于 `2026-11-27`；已对齐按钮材质与组件数量口径）
+  - **执行内容**：
+    1. 更新 [README.md](./README.md) 中过时的组件数量（86 → 最新实际口径或改为动态说明）。
+    2. 更新 [src/data/catalog.ts](./src/data/catalog.ts) 中 `generateItemPrompt()` 与 `getItemSpecs()` 的旧描述（移除“常规按钮采用 5 层光学 CSS 液态玻璃”，与 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md) 对齐为“默认按钮采用 1px 细描边平面触感，薄液态玻璃仅用于主操作按钮”）。
+    3. 核查 [public/AGENTS.md](./public/AGENTS.md) 与 [src/app/llms.txt/route.ts](./src/app/llms.txt/route.ts)，确保两处规范描述完全一致，并增加指向本手册的中文入口说明。
+  - **涉及文件**：`README.md`、`src/data/catalog.ts`、`public/AGENTS.md`、`src/app/llms.txt/route.ts`
+  - **验收标准**：全仓库搜索 `5 层光学` 与过时组件数无残留冲突；`npm run build` 通过。
+
+- [x] **`P0-2` 补齐源码清单的样式与资源依赖声明**（完成于 `2026-11-27`；已自动注入 `linyi-theme` 并替换 `/paper-grain.png`）
+  - **执行内容**：
+    1. 修改 [scripts/build-registry.ts](./scripts/build-registry.ts)，自动检测组件源码是否引用 `.ui-btn`、`.lg-btn`、`.btn-beam`、`.tactile`、`.lacquer-panel`、`rounded-panel`、`bg-surface` 等主题类名或变量，在对应 `public/r/<slug>.json` 的 `registryDependencies` 中显式补充 `linyi-theme`。
+    2. 在 `linyi-theme.json` 中移除对宿主项目不存在的 `/paper-grain.png` 硬性路径依赖（改为可选变量或轻量内联矢量纹理降级，避免宿主项目产生图片 404 请求）。
+  - **涉及文件**：`scripts/build-registry.ts`、`src/app/globals.css`、`public/r/*.json`
+  - **验收标准**：执行 `npm run registry:build` 后，抽检 `button.json`、`liquid-glass-button.json`、`prompt-input.json` 均包含完整样式依赖；`npm run build` 通过。
+
+- [x] **`P0-3` 对齐减弱动效全局 CSS 降级规则**（完成于 `2026-11-27`；已统一暂停持续旋转、扫光与条纹位移）
+  - **执行内容**：
+    1. 在 [src/app/globals.css](./src/app/globals.css) 中补充统一 `@media (prefers-reduced-motion: reduce)` 规则，暂停或关闭 `.btn-beam::before`、`.github-beam-wrap`、`.linyi-diag-stripes`、`.pro-shine-btn::after`、`.lacquer-panel::after` 及 `::view-transition-*` 的持续动画与大位移过渡。
+  - **涉及文件**：`src/app/globals.css`
+  - **验收标准**：开启系统减弱动效后，页面无持续旋转、扫光或条纹位移；`npm run build` 通过。
+
+---
+
+### 阶段 1：长期可扩展样式架构重构
+
+> 目标：解耦“东方美学预设”与“通用设计系统语义底座”，建立可支撑 200 个以上组件与多行业落地的长期样式体系。
+> 参考对标：`shadcn/ui`、`Coss UI`、`Origin UI`。
+
+- [x] **`P1-1` 拆分 `globals.css`：隔离组件库样式与官网私有样式**（完成于 `2026-11-27`；已拆分为 5 个模块化样式文件并收敛 `linyi-theme.json`）
+  - **执行内容**：
+    1. 将现有 1680 行 [src/app/globals.css](./src/app/globals.css) 拆分为：
+       - `src/styles/tokens.css`：纯语义变量（`@theme inline`、颜色、圆角、控件高度、阴影、层级、密度）。
+       - `src/styles/primitives.css`：组件库共享基础类（`.ui-btn`、`.lg-btn`、`.btn-beam`、`.tactile`、键盘焦点环、减弱动效规则）。
+       - `src/styles/presets/xuan-paper.css`（浅色东方素宣）与 `src/styles/presets/inkstone-obsidian.css`（深色端砚黑漆）。
+       - `src/styles/site.css`：官网专属样式（`.linyi-keycap*`、`.github-beam-*`、`.pro-shine-btn`、`.specimen-panel`、`.crosshair`、首页滚动条等），**不打包进 `linyi-theme.json`**。
+    2. `src/app/globals.css` 仅按序 `@import` 上述文件；更新 `scripts/build-registry.ts`，使 `linyi-theme.json` 只输出组件库必需样式，避免污染宿主项目。
+  - **涉及文件**：`src/styles/**`、`src/app/globals.css`、`scripts/build-registry.ts`
+  - **验收标准**：官网视觉与交互无回退；`public/r/linyi-theme.json` 不再包含官网专属样式与全局入侵规则；`npm run build` 通过。
+
+- [x] **`P1-2` 引入中性通用主题预设（多主题热切换架构）**（完成于 `2026-11-27`；已新增中性浅深预设与状态色阶并接入预设切换）
+  - **执行内容**：
+    1. 新增 `src/styles/presets/neutral-light.css`（现代极简中性浅色）与 `src/styles/presets/neutral-dark.css`（中性深灰深色），与东方素宣、端砚黑漆共用同一套语义变量接口，支持业务方替换品牌强调色。
+    2. 补充 `--surface-hover`、`--surface-active`、`--accent-hover`、`--accent-active` 状态色阶变量，减少组件内手写透明度拼色。
+    3. 支持通过 `data-preset="xuan" | "neutral"` 切换主题预设，同时保持对现有 `paper` / `obsidian` 的完全兼容。
+  - **涉及文件**：`src/styles/presets/*.css`、`src/styles/tokens.css`、`src/components/app-provider.tsx`
+  - **验收标准**：现有双主题行为无回归；切换至中性预设时，所有基础原语与业务区块层次与对比度清晰自然；`npm run build` 通过。
+
+- [x] **`P1-3` 建立信息密度、排版尺度与图表色板变量**（完成于 `2026-11-27`；已补齐三档密度、8 色图表调色盘并完成无障碍对比度校准）
+  - **执行内容**：
+    1. 定义三档信息密度变量（`[data-density="compact" | "default" | "comfortable"]`），统一控制控件高度、容器内边距与行高，同时覆盖密集后台表格与宽松展示页场景。
+    2. 在 `tokens.css` 中建立 8 色低饱和数据可视化与分类调色盘（`--chart-1` 至 `--chart-8`，同步映射 `--color-chart-1..8`），分别校准浅色与深色可读性。
+    3. 校准 `--fg-muted` 与次要文字对比度，确保正文与次要信息在浅色与深色底面上满足无障碍对比度标准（正文不低于 4.5:1，大字不低于 3:1）。
+  - **涉及文件**：`src/styles/tokens.css`、`src/styles/presets/*.css`
+  - **验收标准**：样式工具类可直接调用 `bg-chart-1` 至 `bg-chart-8`；对比度核验通过；`npm run build` 通过。
+
+- [x] **`P1-4` 清理基础样式与高频组件中的硬编码色值**（完成于 `2026-11-27`；`primitives.css` 与 `ui/`/`agents/`/`blocks/` 零裸色值）
+  - **执行内容**：
+    1. 修复 `.inset-well`、`.lacquer-panel`、`.metal-card` 等共享样式中的固定 `#hex`，改为消费语义或材质变量。
+    2. 排查 `ui/`、`agents/`、`blocks/` 与 `motion/` 中硬编码的 `#hex`，替换为语义变量，确保多主题切换不出现色差错乱。
+    3. 对 `oriental/` 器物组件中必需的矿物颜料常量，抽离为可覆盖的 CSS 变量默认值（例如 `var(--oriental-jade, #...)`）。
+  - **涉及文件**：`src/styles/primitives.css`、`src/registry/{ui,motion,agents,blocks,oriental}/**/component.tsx`
+  - **验收标准**：`ui/`、`agents/`、`blocks/` 无非必要裸色值；在东方与中性、浅色与深色四组组合下均无破色；`npm run build` 通过。
+
+- [x] **`P1-5` 升级按钮与存量基础原语工程契约（多态渲染、`ref` 透传与变体导出）**（完成于 `2026-11-27`；全部 10 个基础原语已统一 `ref`、`cn` 与 `cva` 变体导出，按钮已支持 `render` 多态）
+  - **执行内容**：
+    1. 为 [src/registry/ui/button/component.tsx](./src/registry/ui/button/component.tsx) 接入 Base UI `useRender`（或 `render` 属性），支持无缝渲染为链接元素，同时保留 `buttonVariants`、`loading` 与按压 `scale(0.975)`。
+    2. 巡检现有 `ui/` 其余 9 个组件（`badge / dialog / dropdown-menu / input / select / slider / switch / tabs / tooltip`），统一补齐 `ComponentPropsWithRef` 透传与必要的 `cva` 变体导出。
+  - **涉及文件**：`src/registry/ui/**/component.tsx`、`src/registry/ui/**/demo.tsx`
+  - **验收标准**：`Button` 支持通过 `render` 属性渲染为链接；现有 10 个基础原语全部支持 `ref` 透传与 `className` 合并；`npm run build` 通过。
+
+---
+
+### 阶段 2：补齐基础交互原语（`ui`: 10 → 26+）
+
+> 目标：参考 `Coss UI` 与 `Origin UI`，基于 `@base-ui/react` 补齐常规业务开发必用的基础原语，使组件库能够独立承接完整产品界面。
+
+- [x] **`P2-1` 表单基础组：`Checkbox`、`RadioGroup`、`Textarea`（`U.11`–`U.13`）**（完成于 `2026-11-27`；已新增 `Checkbox`/`CheckboxGroup`/`CheckboxCard`、`RadioGroup`/`RadioGroupItem`/`RadioGroupCard` 与 `Textarea` 原语并接入实时预览与源码清单）
+  - **执行内容**：
+    1. `U.11` `checkbox`：基于 `@base-ui/react/checkbox`（含半选态、卡片式勾选变体与克制勾选动效）。
+    2. `U.12` `radio-group`：基于 `@base-ui/react/radio-group` 与 `@base-ui/react/radio`（含列表态与卡片单选态）。
+    3. `U.13` `textarea`：支持自动增高、字数统计、错误态与多表面变体。
+  - **涉及文件**：`src/registry/ui/{checkbox,radio-group,textarea}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：键盘方向键与空格切换完整、错误态与禁用态完整、`npm run build` 通过。
+
+- [x] **`P2-2` 表单字段与数字输入：`Field / Form`、`NumberField`（`U.14`–`U.15`）**（完成于 `2026-11-27`；已新增 `Field`/`Form` 与 `NumberField` 原语并支持外部错误映射与横向拖拽微调）
+  - **执行内容**：
+    1. `U.14` `field`：基于 `@base-ui/react/field` 与 `@base-ui/react/form` 封装标签、辅助说明、校验错误提示与表单容器，自动绑定无障碍关联属性，并提供与主流表单校验方案兼容的示例。
+    2. `U.15` `number-field`：基于 `@base-ui/react/number-field`，支持步进增减按钮、拖拽微调、等宽数字与最小/最大边界限制。
+  - **涉及文件**：`src/registry/ui/{field,number-field}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：表单校验错误可被辅助技术自动关联读取；数字输入支持键盘上下微调与边界钳制；`npm run build` 通过。
+
+- [x] **`P2-3` 浮层与确认对话框：`Popover`、`AlertDialog`、`HoverCard`（`U.16`–`U.18`）**（完成于 `2026-11-27`；已新增 `Popover`、`AlertDialog` 与基于 `PreviewCard` 的 `HoverCard`）
+  - **执行内容**：
+    1. `U.16` `popover`：基于 `@base-ui/react/popover`，支持锚点定位、可选箭头与平滑缩放过渡。
+    2. `U.17` `alert-dialog`：基于 `@base-ui/react/alert-dialog`，专用于不可逆危险操作二次确认（点击遮罩不误关、焦点落在安全选项）。
+    3. `U.18` `hover-card`：基于 `@base-ui/react/preview-card`（或悬停浮层模式），支持延迟展开与指针移入安全区。
+  - **涉及文件**：`src/registry/ui/{popover,alert-dialog,hover-card}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：按 `Escape` 可关闭、焦点正确回退、浮层与弹窗层级无冲突；`npm run build` 通过。
+
+- [x] **`P2-4` 抽屉与右键菜单：`Sheet`、`ContextMenu`（`U.19`–`U.20`）**（完成于 `2026-11-27`；已新增四向滑出 `Sheet` 与支持子菜单/勾选/单选的 `ContextMenu`）
+  - **执行内容**：
+    1. `U.19` `sheet`：基于 `@base-ui/react/dialog` 实现四方向滑出抽屉（右、左、下、上），移动端底部抽屉支持平滑退出与安全区适配。
+    2. `U.20` `context-menu`：基于 `@base-ui/react/context-menu`，支持分组、快捷键标注、子菜单与勾选/单选项，视觉与下拉菜单统一。
+  - **涉及文件**：`src/registry/ui/{sheet,context-menu}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：多方向抽屉仅动画合成层属性；右键菜单支持键盘导航与视口边界自动翻转；`npm run build` 通过。
+
+- [x] **`P2-5` 折叠面板、切换按钮组与滚动容器：`Accordion`、`ToggleGroup`、`ScrollArea`（`U.21`–`U.23`）**（完成于 `2026-11-27`；已新增精确高度过渡 `Accordion`、多/单选 `ToggleGroup` 与细滑块 `ScrollArea`）
+  - **执行内容**：
+    1. `U.21` `accordion`：基于 `@base-ui/react/accordion`，支持单选与多选展开，平滑展开收起不产生布局抖动。
+    2. `U.22` `toggle-group`：基于 `@base-ui/react/toggle` 与 `@base-ui/react/toggle-group`，覆盖工具栏单选与多选切换场景。
+    3. `U.23` `scroll-area`：基于 `@base-ui/react/scroll-area`，提供统一克制的细滚动条与纵横滚动支持。
+  - **涉及文件**：`src/registry/ui/{accordion,toggle-group,scroll-area}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：键盘导航符合无障碍标准；展开收起流畅无卡顿；`npm run build` 通过。
+
+- [x] **`P2-6` 容器与反馈基础件：`Card`、`Avatar`、`Progress`、`Separator`、`Skeleton`、`EmptyState`（`U.24`–`U.29`）**（完成于 `2026-11-27`；已补齐 6 个容器与反馈原语，进度条采用 `scaleX` 零重排驱动）
+  - **执行内容**：
+    1. `U.24` `card`：语义化复合卡片（头部、标题、描述、主体、底部），支持默认、内嵌槽与可交互变体及同心圆角。
+    2. `U.25` `avatar`：基于 `@base-ui/react/avatar`，支持加载失败回退、姓名缩写、状态点与多尺寸，并兼容现有 `avatar-group`。
+    3. `U.26` `progress`：基于 `@base-ui/react/progress`（强制使用 `scaleX` + `origin-left` 驱动填充，严禁动画 `width` 触发重排）。
+    4. `U.27`–`U.29`：同步补齐轻量原语 `separator`（`@base-ui/react/separator`）、`skeleton`、`empty-state`。
+  - **涉及文件**：`src/registry/ui/{card,avatar,progress,separator,skeleton,empty-state}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：进度条无布局重排；全部新原语已接入预览与源码清单；`npm run build` 通过。
+
+---
+
+### 阶段 3：补齐业务复合组件与数据可视化
+
+> 目标：参考 `Kibo UI`、`Dice UI`、`Bklit UI` 与 `Vercel AI Elements`，补齐中后台与智能体产品的核心高价值组件。
+
+- [x] **`P3-1` 可搜索选择与标签输入：`Combobox` 与 `TagInput`**（完成于 `2026-11-27`；已新增基于 `@base-ui/react/combobox` 的 `Combobox`（`U.30`）与 `TagInput`（`U.31`），内置中文输入法组合态回车防护）
+  - **执行内容**：
+    1. 基于 `@base-ui/react/combobox` 实现 `combobox`（支持单选、多选、分组、清空、异步过滤与空态提示）。
+    2. 实现 `tag-input`（支持回车/逗号分词、退格删除末项、去重、数量上限与键盘切换）。
+  - **涉及文件**：`src/registry/ui/{combobox,tag-input}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：中文输入法组合输入态按回车不误提交；键盘上下选择与当前激活项无障碍声明完整；`npm run build` 通过。
+
+- [x] **`P3-2` 日历与日期范围选择器：`Calendar` 与 `DatePicker`**（完成于 `2026-11-27`；已新增零第三方日期库依赖的 `Calendar`（`U.32`）与 `DatePicker`（`U.33`），支持单日/范围、中文周一首列、年月快切与快捷区间）
+  - **执行内容**：
+    1. 实现 `calendar` 与 `date-picker`（支持单日、日期范围、常用快捷区间如近 7 天/近 30 天、中文周首与年月快速切换），保证日期键盘网格导航严谨可靠。
+  - **涉及文件**：`src/registry/ui/{calendar,date-picker}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：支持键盘方向键跨周/跨月选择、禁用区间与受控/非受控模式；`npm run build` 通过。
+
+- [x] **`P3-3` 全局命令式通知系统：`Toast` 管理器**（完成于 `2026-11-27`；已新增基于 `@base-ui/react/toast` 的 `toast()` 命令式接口与 `<Toaster />`（`U.34`），并在 `motion/toast-stack` 中补充适用边界说明）
+  - **执行内容**：
+    1. 基于 `@base-ui/react/toast` 提供命令式调用接口（`toast()`、`toast.success()`、`toast.error()`、`toast.promise()`）与 `<Toaster />` 容器，支持堆叠展开、悬停暂停倒计时、滑动关闭、无障碍实时播报及可选轻触音效。
+    2. 保留现有 `motion/toast-stack` 向后兼容，并在文档中说明二者适用场景。
+  - **涉及文件**：`src/registry/ui/toast/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`
+  - **验收标准**：连续触发多条通知可自动堆叠且互不遮挡；鼠标悬停时自动关闭计时器暂停；`npm run build` 通过。
+
+- [x] **`P3-4` 生产级数据表格：`DataTable`**（完成于 `2026-11-27`；已新增强类型 `DataTable`（`B.20`），内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架/空态与双密度切换）
+  - **执行内容**：
+    1. 新增生产级 `data-table`（评估接入 `@tanstack/react-table` 或同等强类型列定义能力）。
+    2. 内置列排序、搜索过滤、分面筛选、行多选批量操作栏、列显隐开关、分页器、骨架加载态与空态，支持紧凑与默认两档密度切换。
+  - **涉及文件**：`package.json`（如需新增依赖）、`src/registry/blocks/data-table/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/block-previews.tsx`
+  - **验收标准**：全部样式消费语义变量与等宽数字对齐；窄屏支持安全横向滚动；`npm run build` 通过。
+
+- [x] **`P3-5` 数据可视化图表套件与智能体文档渲染器**（完成于 `2026-11-27`；已新增 `BarChart`（`M.30`）、`AreaChart`（`M.31`）、`DonutChart`（`M.32`）与流式 `MarkdownRenderer`（`A.19`），零硬编码色值且全面接入预览与清单）
+  - **执行内容**：
+    1. 依托 `P1-3` 的 `--chart-1..8` 调色盘，补充轻量交互图表：`bar-chart`、`area-chart`、`donut-chart`（含发丝网格、动态悬浮提示、等宽数值、深浅与多预设主题自动适配）。
+    2. 在 `agents/` 下新增 `markdown-renderer`（支持流式输出不闪烁的标题、列表、表格、行内代码与安全链接，复用现有 `code-block` 渲染带复制与语言标注的代码块）。
+  - **涉及文件**：`src/registry/motion/{bar-chart,area-chart,donut-chart}/**`、`src/registry/agents/markdown-renderer/**`、对应 `*-previews.tsx`
+  - **验收标准**：图表零硬编码色值且自适应容器宽度；流式文档渲染追加内容时无明显闪烁；`npm run build` 通过。
+
+---
+
+### 阶段 4：存量组件生产化重构与体验、无障碍加固
+
+> 目标：消除“仅适合演示、难以直接接入业务”的耦合问题，补齐无障碍访问与触屏/浮层边缘体验。
+
+- [x] **`P4-1` 解除 `blocks` 高耦合演示写死问题**（完成于 `2026-11-27`；已重构 `auth-card`、`command-palette-block` 及 `settings-panel`/`pricing-matrix`/`dual-pricing`/`file-upload`/`hero-split` 全量受控与回调接口）
+  - **执行内容**：
+    1. 重构 [src/registry/blocks/auth-card/component.tsx](./src/registry/blocks/auth-card/component.tsx)：暴露模式切换受控属性、提交回调、第三方登录配置、加载态、错误与成功反馈等业务接口，并用 `ui/tabs`、`ui/input`、`ui/button` 组合替代内部手写元素。
+    2. 重构 [src/registry/blocks/command-palette-block/component.tsx](./src/registry/blocks/command-palette-block/component.tsx)：解除分组与图标写死枚举限制，支持自定义分组名、任意图标节点、受控弹窗模式与 `⌘K` 全局快捷键开关。
+    3. 巡检 `settings-panel`、`pricing-matrix`、`dual-pricing`、`file-upload`、`hero-split`，补齐缺失的受控数据与回调接口。
+  - **涉及文件**：`src/registry/blocks/**/component.tsx`、`src/registry/blocks/**/demo.tsx`
+  - **验收标准**：接入真实业务无需改动组件内部源码即可替换数据、图标与回调；原有预览保持正常；`npm run build` 通过。
+
+- [x] **`P4-2` 解除 `agents` 演示数据耦合，对齐主流智能体消息流结构**（完成于 `2026-11-27`；已统一 `prompt-input`、`message-bubble`、`streaming-response`、`reasoning-tree`、`tool-result`、`approval-card`、`citations`、`rag-panel`、`file-diff` 等全量代理组件的四态受控契约与回调）
+  - **执行内容**：
+    1. 巡检 `agents/` 全部组件（重点：`prompt-input`、`message-bubble`、`streaming-response`、`reasoning-tree`、`tool-result`、`approval-card`、`citations`、`rag-panel`、`file-diff`）。
+    2. 统一支持完整受控状态（空闲、流式输出、完成、出错）、停止生成与重试回调、审批操作回调与附件插槽，降低接入主流大模型流式消息协议的适配成本。
+  - **涉及文件**：`src/registry/agents/**/component.tsx`、`src/registry/agents/**/demo.tsx`
+  - **验收标准**：`PromptInput` 支持受控上下文、停止生成态与附件插槽；核心代理组件导出清晰完整的类型定义；`npm run build` 通过。
+
+- [x] **`P4-3` 全量无障碍审计与修复**（完成于 `2026-11-27`；已解耦 `toast-stack` 嵌套交互、补齐 18 处 ARIA/键盘导航与进度语义，并修正内嵌容器焦点环裁切）
+  - **执行内容**：
+    1. 逐项排查无障碍属性缺失的 21 个存量组件及自定义手势/滑块类组件（`toast-stack`、`swipe-card-stack`、`segmented-control`、`color-selector`、`arc-picker`、`before-after-slider`、`hold-to-confirm` 等）。
+    2. 修复可交互元素嵌套问题（如 `toast-stack` 外层点击容器与内层关闭按钮解耦），补齐实时播报区域、数值进度范围声明、无障碍标签、键盘方向键与 `Escape` 关闭行为。
+    3. 核查全站深浅主题下的键盘焦点环可见性，确保不被 `overflow: hidden` 裁切。
+  - **涉及文件**：对应 `src/registry/**/component.tsx`、`src/styles/primitives.css`
+  - **验收标准**：核心交互组件支持纯键盘完整操作；控制台无嵌套按钮警告；`npm run build` 通过。
+
+- [x] **`P4-4` 触屏设备交互回退与多层级浮层联调**（完成于 `2026-11-27`；已将浮层层级调到模态层之上并新增独立提示层级，修复 6 个组件在触屏上的悬停死角与误收起问题）
+  - **执行内容**：
+    1. 排查依赖悬停触发的交互（如卡片名称胶囊、悬停展开通知、追光与倾角效果），为触屏设备提供清晰的点击展开或静态可见回退方案。
+    2. 联调多层浮层嵌套场景（对话框内打开下拉选择、右键菜单、气泡浮层与文字提示），验证层级顺序、外部点击关闭与滚动锁定不互相冲突。
+  - **涉及文件**：`src/styles/primitives.css`、相关 `src/registry/**/component.tsx`、`src/components/**`
+  - **验收标准**：触屏端无必须悬停才能看见或触发的功能死角；嵌套浮层不遮挡、不误关底层弹窗；`npm run build` 通过。
+
+- [x] **`P4-5` 多端与宽窄屏页面响应式适配（手机 / 平板 / 电脑 / 超宽屏）**（完成于 `2026-11-27`；脚本扫描九档视口无页面级横向溢出，修复 3 个组件窄屏裁切、3 处触控热区、站点浮层层级冲突与安全区适配，页头版心随页面对齐）
+  - **执行内容**：
+    1. 按标准视口矩阵逐页排查官网（首页、组件目录与详情页、区块页、4 套完整模板、定价与 Pro 页）及高风险容器组件（数据表格、侧边栏、顶栏、抽屉、对话框、分栏、表单、Bento 网格）：窄屏手机（`360px` / `375px` / `390px`）、大屏手机（`430px`）、平板竖横屏（`768px` / `1024px`）、常规桌面（`1280px` / `1440px`）、超宽屏（`1920px+` / `2560px`）。
+    2. 修复窄屏下横向溢出（`scrollWidth > innerWidth`）、长文案/代码行撑破布局、按钮换行错位与触控热区偏小问题，补齐移动端刘海屏与底部手势条安全区适配（`env(safe-area-inset-*)`）。
+    3. 校准平板过渡断点下的栅格列数、侧边栏折叠与抽屉切换，以及超宽屏下的最大版心约束与阅读行宽，避免容器被过度拉伸或留白失衡。
+  - **涉及文件**：`src/app/**`、`src/components/**`、`src/styles/**`、相关 `src/registry/**/component.tsx`
+  - **验收标准**：上述五档宽度视口下全部核心页面无横向溢出、无元素遮挡裁切、移动端触控热区合理、超宽屏版心比例协调；`npm run build` 通过。
+
+- [x] **`P4-6` 全站与组件性能专项审计与优化（首屏、帧率、内存与包体）**（完成于 `2026-11-27`；已消除 7 个组件的逐帧重渲染与 3 处宽高进度动画，补齐 WebGL 上下文释放与定时器清理，组件目录、Pro 展示墙与模板页接入视口懒挂载，演示与模板逐个按需拆分，组件详情页首屏 JS 压缩后由约 406KB 降至约 235KB，实测累计布局偏移为 0）
+  - **执行内容**：
+    1. 严格对照 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md) 第四章红线逐项排查存量与新增组件：消除高频手势（`pointermove`/`requestAnimationFrame`）中的 React 重渲染、消除 `width`/`height` 布局重排动画、确保定时器与 WebGL 上下文卸载时正确清理。
+    2. 复核首页展示墙、组件总览页与 4 套模板页的视口懒挂载（`useInView`）与重绘隔离（`contain: paint`），避免单页同时激活过多重型动效、滤镜或着色器导致掉帧与发热。
+    3. 核查构建产物包体分布与核心加载体验（LCP、CLS、INP）：对重型预览、模板与 WebGL 组件按需动态拆分，避免首屏阻塞与布局跳动，确保中低端移动端与桌面高分屏滚动及交互流畅稳定。
+  - **涉及文件**：`src/app/**`、`src/components/**`、`src/registry/**`、`next.config.ts`
+  - **验收标准**：无违反性能红线的反模式残留；首屏加载无明显布局跳动（CLS 趋近 0）；重型展示页滚动与交互流畅、构建产物包体结构合理；`npm run build` 通过。
+
+---
+
+### 阶段 5：代理接入与工程质量防线升级
+
+> 目标：在编码代理自动发现、接口契约准确度与自动化回归防线上追平并超越一线组件清单生态。
+
+- [x] **`P5-1` 自动提取属性契约并升级 `/llms.txt` 与组件详情接口表**
+  - **执行内容**：
+    1. 扩展 [scripts/build-registry.ts](./scripts/build-registry.ts)，基于 TypeScript 编译器接口自动解析每个组件导出的属性类型、默认值与简要说明，生成 `src/generated/registry-api.ts` 并写入单组件清单元信息。
+    2. 升级 `/llms.txt`（或补充 `/llms-full.txt`），使编码代理可直接读取导出符号、核心属性清单与最小可编译示例。
+    3. 在组件详情页展示自动生成的属性接口表，补足仅有简短规格卡片的文档短板。
+  - **涉及文件**：`scripts/build-registry.ts`、`src/app/llms.txt/route.ts`、组件详情页相关文件
+  - **验收标准**：执行 `npm run build` 自动生成全量属性契约；抽检 5 个组件详情页与代理索引文件字段准确无误。
+  - **完成情况（`2026-11-27`）**：新增 `scripts/extract-api.ts` 与 `src/registry/api-types.ts`，构建时自动生成 `src/generated/registry-api.ts`、`public/r/registry-api.json` 并写入单组件清单 `meta.api`；新增 `/llms-full.txt`，`/llms.txt` 补充导出符号；组件详情页新增「接口」标签页（最小示例、属性表、导出符号）。全部 128 个最小示例均通过构建期类型检查。
+
+- [x] **`P5-2` 建设 Linyi UI 原生 MCP 服务（对标 `beui.dev`）**
+  - **执行内容**：
+    1. 在独立目录（如 `packages/mcp` 或 `mcp/`）实现基于 `@modelcontextprotocol/sdk` 的轻量化 MCP 服务，直接读取 `public/r/registry.json`、`public/r/<slug>.json` 与自动提取的属性契约。
+    2. 提供四个核心工具：`search_components`（按场景与分类检索）、`get_component`（返回源码、属性契约、依赖与安装命令）、`get_design_rules`（返回设计规范与样式变量约束）、`list_presets`（列出可用主题预设）。
+    3. 在 `AGENTS.md`、官网与 `llms.txt` 中提供主流编码代理的一键配置指引。
+  - **涉及文件**：`packages/mcp/**`（或 `mcp/**`）、`public/AGENTS.md`、`src/app/llms.txt/route.ts`
+  - **验收标准**：本地启动 MCP 服务并完成 4 个工具调用验证，返回结构化数据无报错；主站 `npm run build` 通过。
+  - **完成情况（`2026-11-27`）**：新增 `packages/mcp/`（`@linyi-ui/mcp`，stdio 入口 `src/index.mjs`、可嵌入的 `createServer()`、本地/线上双数据源与 `scripts/smoke.mjs` 端到端校验），构建时新增输出 `public/r/presets.json` 与 `public/r/design-rules.json`；`public/AGENTS.md`、`/llms.txt`、首页代理接入区与常见问题补充 Claude Code、Codex、Gemini CLI、Cursor、VS Code 配置指引。
+
+- [x] **`P5-3` 建立自动化测试与无障碍回归防线**
+  - **执行内容**：
+    1. 配置 `vitest`、`@testing-library/react`、`@testing-library/user-event` 与无障碍校验插件，在 `package.json` 新增 `npm test` 与 `npm run test:a11y`。
+    2. 为全部 `ui/` 基础原语及核心业务与代理组件编写渲染、键盘交互、受控与非受控状态及无障碍零严重违规用例。
+    3. 新增源码清单完整性校验脚本（检查元数据、组件源码、演示文件、预览注册、名称唯一性与裸色值回归），接入构建前校验流程。
+  - **涉及文件**：`package.json`、`vitest.config.ts`、`tests/**`、`scripts/verify-registry.ts`
+  - **验收标准**：`npm test` 与 `npm run build` 全部通过；后续新增组件均可直接复用统一测试与校验模板。
+  - **完成情况（`2026-11-27`）**：新增 `vitest.config.mts`、`tests/setup.ts`、`tests/support/{demos,axe}.ts`、`tests/README.md` 与 7 组用例（全部 128 个演示冒烟与无障碍、34 个基础原语交互、核心代理与区块、MCP 工具），新增 `scripts/verify-registry.ts` 与 `scripts/hex-baseline.json` 并接入 `npm run build`；`npm test` 共 327 条通过，`npm run test:a11y` 128 条零严重违规。
+
+---
+
+### 阶段 6：全量终检验收与 GitHub 仓库同步
+
+> 目标：在阶段 0 至阶段 5 全部完成后，完成全链路验收标准逐项复核，并将最终代码、构建产物与已同步的文档安全推送至 GitHub 远程仓库。
+
+- [x] **`P6-1` 全阶段验收标准逐项复核与全链路回归**（完成于 `2026-11-27`；补齐 ESLint 配置使 `npm run lint` 可用，修复 3 处代码问题，全部工程校验退出码为 0，四套外观、五档视口与代理接口抽检通过）
+  - **执行内容**：
+    1. 逐条对照阶段 0 至阶段 5 所有 28 项任务的「验收标准」与 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md) 第五章反模式清单，确认无遗漏、无回退。
+    2. 按顺序执行完整工程校验：`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build`（含 `npm run registry:build` 与静态导出）以及源码清单完整性校验脚本。
+    3. 抽检并核验关键体验指标：
+       - 多主题外观：浅色东方素宣 / 深色端砚黑漆 / 中性浅色 / 中性深色四套外观切换正常；
+       - 多端与宽窄屏：手机（`375px`）、平板（`768px` / `1024px`）、常规桌面（`1440px`）、超宽屏（`1920px+`）下核心页面与组件无横向溢出、无错位裁切；
+       - 性能与可访问性：首屏与展示墙懒挂载、重绘隔离与交互流畅度达标，减弱动效与纯键盘操作无死角；
+       - 代理与源码清单：`/r/registry.json`、`/llms.txt` 与 MCP 服务工具返回准确。
+    4. 将完整中文终检验收报告摘要回填至底部进展日志。
+  - **涉及文件**：全仓库验收核查、`ROADMAP.md`
+  - **验收标准**：全部命令退出码为 0、无类型或无障碍严重违规、多端宽窄屏与性能核验通过、阶段 0 至阶段 5 全部任务均已标记 `[x]` 并完成中文回填。
+
+- [ ] **`P6-2` 整理提交记录并同步推送至 GitHub 仓库**
+  - **执行内容**：
+    1. 执行 `git status` 与 `git diff --stat` 核查变更清单，确认不含临时文件、无效压缩包、凭据或误改文件。
+    2. 核对本手册 `ROADMAP.md` 已完成最终回填（`P6-1` 标为 `[x]`、日志完整），按语义整理清晰的提交记录并执行 `git commit`。
+    3. 确认远端分支状态（`git remote -v` / `git fetch origin`），将最新提交推送同步至 GitHub 远程仓库（`git push origin main`，或当前主开发分支）。
+    4. 推送完成后将 `P6-2` 标记为 `[x]`，回填最终远端提交号并追加同步提交，确保本地与 GitHub 仓库状态完全一致。
+  - **涉及文件**：Git 仓库提交历史、`ROADMAP.md`
+  - **验收标准**：`git status` 工作区干净，本地分支与 GitHub `origin` 远端最新提交完全同步，所有 30 项任务状态为 `[x]`。
+
+---
+
+## 五、过程性进展与执行回填日志（强制全中文）
+
+> **强约束**：每次开工、阶段推进、遇到阻塞或任务验收完成，**必须在本表底部追加全中文记录**，严禁使用英文叙述，严禁覆盖或删除历史记录。
+
+| 日期 | 任务编号 | 当前状态 | 过程性进展与实际改动（必须全中文） | 验证结果 | 下一步衔接 |
+| --- | --- | :---: | --- | --- | --- |
+| `2026-11-27` | `初始化` | `[x]` | 完成全库 99 个存量组件与 `globals.css` 架构审计，对标同类组件库梳理出 7 个阶段共 28 项任务（含终检验收与 GitHub 仓库同步），并确立全中文过程进展与强制回填协议 | 基线核查完成（对应提交 `3a76ac3`） | 启动 `P0-1`：清理文档与提示词规范漂移 |
+| `2026-11-27` | `P0-1` | `[x]` | 更新 `README.md`、`src/data/catalog.ts`、`public/AGENTS.md`、`src/app/llms.txt/route.ts` 及 6 处演示与常见问题残留文案，统一对齐默认平面按钮与薄液态玻璃主按钮规范，补充本手册入口说明 | `npm run build` 通过（99 个组件、120 个静态页面）；全仓检索 `5 层光学` 与旧组件数量无残留冲突 | 衔接 `P0-2`：补齐源码清单的样式与资源依赖声明 |
+| `2026-11-27` | `P0-2` | `[x]` | 在 `scripts/build-registry.ts` 新增主题样式自动检测逻辑，为 98/99 个组件显式注入 `linyi-theme` 依赖；抽离 `--paper-grain-image` 变量并在 `linyi-theme.json` 中自动替换为轻量内联矢量纹理降级 | `npm run build` 通过；抽检 `button.json`、`liquid-glass-button.json`、`prompt-input.json` 依赖完整，`linyi-theme.json` 无 `/paper-grain.png` 请求 | 衔接 `P0-3`：对齐减弱动效全局 CSS 降级规则 |
+| `2026-11-27` | `P0-3` | `[x]` | 在全局样式中完善 `@media (prefers-reduced-motion: reduce)` 降级规则，暂停 `.btn-beam::before`、`.github-beam-wrap*`、`.linyi-diag-stripes`、`.pro-shine-btn::after`、`.lacquer-panel::after`、`::view-transition-*` 及悬停位移过渡 | `npm run build` 通过（99 个组件、120 个静态页面，无类型与语法错误） | 阶段 0 完成，衔接 `P1-1`：拆分 `globals.css` |
+| `2026-11-27` | `P1-1` | `[x]` | 将 `src/app/globals.css` 拆分为 `src/styles/tokens.css`、`primitives.css`、`site.css` 与 `presets/{xuan-paper,inkstone-obsidian}.css`；将 `roi-calculator` 与 `pricing-matrix` 中的站点专属容器类名替换为可移植的 `.lacquer-panel`；收紧 `scripts/build-registry.ts` 仅打包组件库必需样式 | `npm run build` 通过；校验 `public/r/linyi-theme.json` 不含 `.linyi-keycap`、`.github-beam-wrap`、`.pro-shine-btn`、`.specimen-panel`、`body::before` 与 `/paper-grain.png` | 衔接 `P1-2`：引入中性通用主题预设 |
+| `2026-11-27` | `P1-2` | `[x]` | 新增 `src/styles/presets/neutral-light.css` 与 `neutral-dark.css`；在 `tokens.css` 与全部 4 套预设补齐 `--surface-hover/active` 与 `--accent-hover/active` 状态色阶；在 `AppProvider`、`layout.tsx` 与 `CommandPalette` 接入 `data-preset="xuan" \| "neutral"` 及 `light`/`dark` 兼容映射 | `npm run build` 通过；校验 `linyi-theme.json` 完整包含中性预设与全部状态变量且无站点样式污染 | 衔接 `P1-3`：建立信息密度与图表色板变量 |
+| `2026-11-27` | `P1-3` | `[x]` | 在 `src/styles/tokens.css` 建立 `compact`/`default`/`comfortable` 三档信息密度变量、排版尺度与 8 色低饱和图表调色盘（`--chart-1` 至 `--chart-8` 及 `--color-chart-1..8`）；在 4 套预设中重新校准 `--fg-secondary` 与 `--fg-muted` 对比度 | `npm run build` 通过；脚本核验 7 组浅色与深色底面文本对比度均达到 4.54:1 以上，满足无障碍标准 | 衔接 `P1-4`：清理硬编码色值 |
+| `2026-11-27` | `P1-4` | `[x]` | 将 `.inset-well`、`.lacquer-panel`、`.metal-*`、`.spec-slider`、`.lg-switch-thumb` 与代码容器切换为材质与语义变量；清理 `primitives.css` 及 `ui/`、`agents/`、`blocks/`、`motion/` 裸 `#hex`；在 `tokens.css` 与 `oriental/` 器物组件抽离可覆盖 `--oriental-*` 矿物颜料默认变量 | `npm run build` 通过；检索 `primitives.css` 与 `ui/`、`agents/`、`blocks/` 组件源码无残留裸 `#hex` | 衔接 `P1-5`：升级按钮与存量基础原语工程契约 |
+| `2026-11-27` | `P1-5` | `[x]` | 为 `src/registry/ui/button/component.tsx` 接入 `@base-ui/react/use-render` 与 `merge-props` 多态渲染并补充链接多态示例；为 `switch`、`tabs`、`select`、`slider`、`dialog`、`dropdown-menu`、`tooltip` 统一导出 `cva` 变体函数并同步补齐 `meta.ts` 依赖声明 | `npm run build` 通过（99 个组件、120 个静态页面）；核验全部 10 个 `ui/` 原语均支持 `ref` 透传、`className` 合并与 `cva` 变体导出 | 阶段 1 全部完成，衔接 `P2-1`：新增表单基础原语 `Checkbox`、`RadioGroup`、`Textarea` |
+| `2026-11-27` | `P2-1` | `[-]` | 启动阶段 2 首个任务，准备基于 `@base-ui/react` 新增表单基础原语 `Checkbox`（`U.11`）、`RadioGroup`（`U.12`）与 `Textarea`（`U.13`），同步接入预览与源码清单 | 开工登记完成，待实现与构建验证 | 编写 3 组原语源码、演示、元数据并接入预览 |
+| `2026-11-27` | `P2-1` | `[x]` | 新增 `src/registry/ui/checkbox/{meta.ts,component.tsx,demo.tsx}`（`U.11`，基于 `@base-ui/react/checkbox` 与 `checkbox-group`，支持父子联动半选态、卡片勾选变体与克制缩放动效）、`src/registry/ui/radio-group/{meta.ts,component.tsx,demo.tsx}`（`U.12`，基于 `@base-ui/react/radio-group` 与 `radio`，支持列表态、卡片单选态、纵横排列与方向键导航）及 `src/registry/ui/textarea/{meta.ts,component.tsx,demo.tsx}`（`U.13`，支持 `minRows`/`maxRows` 自动增高、等宽字数统计、底部插槽与多表面变体）；全部导出 `cva` 变体与 `ref` 透传且零裸 `#hex` 色值；同步注册 `src/components/previews/ui-previews.tsx` 实时预览并更新 `README.md` 组件总数 | `npm run build` 通过（102 个组件、123 个静态页面，类型与语法校验零错误）；核验 `public/r/{checkbox,radio-group,textarea}.json` 均自动声明 `cn` 与 `linyi-theme` 依赖且无裸色值 | 衔接 `P2-2`：新增 `Field / Form`（`U.14`）与 `NumberField`（`U.15`） |
+| `2026-11-27` | `P2-2` | `[x]` | 新增 `src/registry/ui/field/{meta.ts,component.tsx,demo.tsx}`（`U.14`，基于 `@base-ui/react/field` 与 `form`，封装 `Form`、`Field`、`FieldLabel`、`FieldControl`、`FieldDescription`、`FieldError` 等，兼容外部字段级 `errors` 校验与自动无障碍绑定）与 `src/registry/ui/number-field/{meta.ts,component.tsx,demo.tsx}`（`U.15`，基于 `@base-ui/react/number-field`，支持步进增减、标签横向拖拽微调、等宽数字与上下限钳制）；处理了 `@base-ui/react@1.9.0` 中 `Form` 移除 `onClearErrors` 的类型差异并改用 `onChange` 清理外部错误 | 纳入阶段 2 全量构建与清单核验通过，零类型错误、零裸色值 | 衔接 `P2-3`：浮层与确认对话框 |
+| `2026-11-27` | `P2-3` | `[x]` | 新增 `src/registry/ui/popover/{meta.ts,component.tsx,demo.tsx}`（`U.16`，基于 `@base-ui/react/popover`，支持四向锚点、可选矢量箭头与缩放过渡）、`src/registry/ui/alert-dialog/{meta.ts,component.tsx,demo.tsx}`（`U.17`，基于 `@base-ui/react/alert-dialog`，点击遮罩不误关、焦点默认落于安全取消按钮）与 `src/registry/ui/hover-card/{meta.ts,component.tsx,demo.tsx}`（`U.18`，基于 `@base-ui/react/preview-card`，内置展开与关闭缓冲延迟及指针移入安全区） | 纳入阶段 2 全量构建与清单核验通过，层级令牌与焦点回退完整 | 衔接 `P2-4`：抽屉与右键菜单 |
+| `2026-11-27` | `P2-4` | `[x]` | 新增 `src/registry/ui/sheet/{meta.ts,component.tsx,demo.tsx}`（`U.19`，基于 `@base-ui/react/dialog`，支持右/左/下/上四向滑出、仅动画 `transform` 与 `opacity`、移动端底部指示条及安全区留白）与 `src/registry/ui/context-menu/{meta.ts,component.tsx,demo.tsx}`（`U.20`，基于 `@base-ui/react/context-menu`，支持分组、快捷键标注、子菜单、复选与单选项，视觉与 `DropdownMenu` 统一） | 纳入阶段 2 全量构建与清单核验通过，视口翻转与键盘导航完整 | 衔接 `P2-5`：折叠面板、切换按钮组与滚动容器 |
+| `2026-11-27` | `P2-5` | `[x]` | 新增 `src/registry/ui/accordion/{meta.ts,component.tsx,demo.tsx}`（`U.21`，基于 `@base-ui/react/accordion`，消费 `--accordion-panel-height` 实现单选与多选平滑展开）、`src/registry/ui/toggle-group/{meta.ts,component.tsx,demo.tsx}`（`U.22`，基于 `@base-ui/react/toggle` 与 `toggle-group`，覆盖单选与多选工具栏，并修复 `orientation` 与 `cva` 交叉类型冲突）与 `src/registry/ui/scroll-area/{meta.ts,component.tsx,demo.tsx}`（`U.23`，基于 `@base-ui/react/scroll-area`，提供悬停显现细滑块与纵/横/双向滚动） | 纳入阶段 2 全量构建与清单核验通过，零类型冲突、零布局抖动 | 衔接 `P2-6`：容器与反馈基础件 |
+| `2026-11-27` | `P2-6` | `[x]` | 新增 `card`（`U.24`，接入 `useRender` 多态与同心圆角六段式结构）、`avatar`（`U.25`，基于 `@base-ui/react/avatar`，含回退缩写与四态状态点）、`progress`（`U.26`，基于 `@base-ui/react/progress`，强制固定宽并以 `scaleX` + `origin-left` 驱动零重排填充）、`separator`（`U.27`，基于 `@base-ui/react/separator`，含居中标注）、`skeleton`（`U.28`）与 `empty-state`（`U.29`）；在 `src/components/previews/ui-previews.tsx` 完整注册全部 29 个基础原语实时预览并同步 `README.md` 组件总数至 `118` | `npm run build` 全部通过（`118` 个源码组件、`ui: 29`、`139` 个静态页面，类型与语法校验零错误）；脚本核验全部 19 个阶段 2 新原语均自动声明 `cn` 与 `linyi-theme` 依赖、无裸 `#hex` 色值且均已接入预览 | 阶段 2 全部完成，衔接 `P3-1`：新增 `Combobox` 与 `TagInput` |
+| `2026-11-27` | `P3-1` | `[-]` | 启动阶段 3（业务复合组件与数据可视化），准备依次落地 `P3-1` 至 `P3-5` 共 10 个核心组件，首先基于 `@base-ui/react/combobox` 实现 `Combobox`（`U.30`）与 `TagInput`（`U.31`） | 开工登记完成，已核验 `@base-ui/react@1.9.0` 的 `combobox` 与 `toast` 接口定义 | 编写 `Combobox` 与 `TagInput` 源码、演示与元数据并接入预览 |
+| `2026-11-27` | `P3-1` | `[x]` | 新增 `src/registry/ui/combobox/{meta.ts,component.tsx,demo.tsx}`（`U.30`，基于 `@base-ui/react/combobox`，覆盖单选搜索、多选标签 Chips、分组列表、异步筛选状态与一键清空，并修复 Base UI `BaseUIEvent` 类型兼容，通过 `e.preventBaseUIHandler()` 在中文输入法组合态按回车时防止误选中）与 `src/registry/ui/tag-input/{meta.ts,component.tsx,demo.tsx}`（`U.31`，支持回车与中英文逗号分词、批量粘贴拆分、去重高亮、上限控制、左右方向键与退格移除及无障碍实时播报）；同步接入 `src/components/previews/ui-previews.tsx` | 纳入阶段 3 全量 `npm run build` 与清单核验通过，零类型错误、零裸色值 | 衔接 `P3-2`：新增 `Calendar` 与 `DatePicker` |
+| `2026-11-27` | `P3-2` | `[x]` | 新增 `src/registry/ui/calendar/{meta.ts,component.tsx,demo.tsx}`（`U.32`，零第三方日期库依赖，支持单日与日期范围模式、中文周一/周日首列、年月快捷下拉、禁用边界与方向键/PageUp/PageDown/Home/End 跨周跨月网格导航）与 `src/registry/ui/date-picker/{meta.ts,component.tsx,demo.tsx}`（`U.33`，基于 `@base-ui/react/popover` 组合 `Calendar`，内置今天/近 7 天/近 30 天/本月快捷区间、一键清空与窄屏上下排布适配）；修复了 `ui-previews.tsx` 中 `weekStartsOn` 联合类型收窄 | 纳入阶段 3 全量构建与清单核验通过，`date-picker.json` 自动声明 `calendar` 跨组件依赖 | 衔接 `P3-3`：新增 `Toast` 全局命令式通知系统 |
+| `2026-11-27` | `P3-3` | `[x]` | 新增 `src/registry/ui/toast/{meta.ts,component.tsx,demo.tsx}`（`U.34`，基于 `@base-ui/react/toast` 实现 `createToastController()`、`toast()`、`toast.success/error/warning/info/loading/promise/dismiss()` 命令式接口与 `<Toaster />` 视口容器，支持堆叠景深与悬停展开暂停倒计时、滑动关闭、安全区留白、优先级无障碍实时播报及可选 Web Audio 轻触音效）；保留 `motion/toast-stack` 向后兼容并在其 `meta.ts` 中补充二者适用边界说明 | 纳入阶段 3 全量构建与清单核验通过，`toast.json` 自动声明 `cn`、`sound` 与 `linyi-theme` 依赖 | 衔接 `P3-4`：新增 `DataTable` 生产级数据表格 |
+| `2026-11-27` | `P3-4` | `[x]` | 新增 `src/registry/blocks/data-table/{meta.ts,component.tsx,demo.tsx}`（`B.20`，零额外外部表格依赖的强类型泛型 `DataTable<TData>`，内置列排序与 `aria-sort`、关键词检索、多维分面筛选计数、全选/半选行多选批量操作栏、基于 Base UI Popover 的列显隐开关、分页器、骨架加载态、空态与 `data-density` 紧凑/标准双密度切换，窄屏支持安全横向滚动），同步接入 `src/components/previews/block-previews.tsx` | 纳入阶段 3 全量构建与清单核验通过，全部数字列消费 `font-mono-num` 等宽对齐且零裸色值 | 衔接 `P3-5`：新增图表套件与智能体文档渲染器 |
+| `2026-11-27` | `P3-5` | `[x]` | 新增 `src/registry/motion/bar-chart/**`（`M.30`，分组与堆叠双模式、`scaleY` 合成层动画与点击图例开关系列）、`area-chart/**`（`M.31`，多系列平滑/折线面积图与弹簧追踪准星）、`donut-chart/**`（`M.32`，环形占比与中心总览联动），全量消费 `--chart-1..8` 语义色板与 `ResizeObserver` 容器自适应；新增 `src/registry/agents/markdown-renderer/**`（`A.19`，块级 `React.memo` 稳定渲染标题/列表/任务列表/引用/GFM 表格/安全协议链接，复用 `CodeBlock` 渲染围栏代码块并在流式追加时避免历史块重挂载闪烁）；同步接入 `motion-previews.tsx`、`agent-previews.tsx` 并更新 `README.md` 组件总数至 `128` | `npm run build` 全部通过（`128` 个源码组件：`ui: 34 / motion: 33 / oriental: 22 / agents: 19 / blocks: 20`，`149` 个静态页面，类型与语法校验零错误）；脚本核验全部 10 个阶段 3 新增组件均零裸 `#hex` 色值、完整声明依赖并已注册实时预览 | 阶段 3 全部完成，衔接 `P4-1`：解除 `blocks` 高耦合演示写死问题 |
+| `2026-11-27` | `P4-1` | `[-]` | 启动阶段 4（存量组件生产化重构与体验、无障碍加固），按序推进 `P4-1` 至 `P4-6`；首先排查 `src/registry/blocks/**` 中的演示写死耦合与缺失受控回调接口 | 开工登记完成，待盘点并重构核心业务区块 | 重构 `auth-card`、`command-palette-block` 并巡检其余业务区块 |
+| `2026-11-27` | `P4-1` | `[x]` | 重构 `auth-card`（改用 `ui/tabs`、`ui/input`、`ui/button` 组合，新增受控模式、异步提交载荷、外部加载/错误/成功反馈、可配置第三方登录与页脚插槽，并更新 `meta.ts` 依赖）；重构 `command-palette-block`（解除分组与图标枚举写死，支持任意分组、自定义 ReactNode 图标、受控搜索、`inline`/`dialog` 双模式与 `⌘K` 全局快捷键及 combobox 无障碍声明）；巡检并补齐 `settings-panel`、`pricing-matrix`、`dual-pricing`、`file-upload`（新增 `onUpload` 真实上传钩子、体积校验与 `scaleX` 零重排进度条）与 `hero-split` 的受控数据与回调接口，清理过时 `92`/`18` 硬编码数字与定时器泄漏 | `npx tsc --noEmit` 零错误通过，现有页面与模板调用全部向后兼容 | 衔接 `P4-2`：统一 `agents` 组件受控状态与流式消息接口 |
+| `2026-11-27` | `P4-2` | `[-]` | 启动 `P4-2`，排查全部代理组件状态契约，统一补齐空闲/流式/完成/出错四态、停止生成与重试回调、受控上下文、附件插槽与自定义渲染接口 | 开工登记完成，已盘点 `agents/` 全目录组件源码 | 重构 `prompt-input`、`message-bubble`、`streaming-response`、`reasoning-tree`、`tool-result` 等核心代理组件 |
+| `2026-11-27` | `P4-2` | `[x]` | 全面升级 14 个代理组件生产接口：`PromptInput` 支持受控 `contexts`、`status` 四态、`onStop` 停止生成、`attachments` 标签与 `attachmentSlot`/`leadingActions` 插槽；`MessageBubble` 支持 `system` 角色、`children` 渲染插槽（可直接嵌套 `MarkdownRenderer`）、四态与 `onRetry`/`onStop`；`StreamingResponse` 支持外部受控真实流式直出与错误/停止/重试回调；`ReasoningTree`、`ToolResult`、`ApprovalCard`、`Citations`、`RagPanel`、`FileDiff`、`AgentKanban`、`ModelSelector`、`ArtifactSplit`、`PromptLibrary`、`AgentTodoList` 均补齐受控状态、错误态、回调钩子与 `scaleX` 零重排进度条 | `npx tsc --noEmit` 零错误通过，全量既有演示与预览向后兼容 | 衔接 `P4-3`：全量无障碍审计与修复 |
+| `2026-11-27` | `P4-3` | `[-]` | 启动 `P4-3`，通过静态脚本全量扫描 128 个组件源码的无障碍缺口、嵌套可交互元素、键盘导航与焦点环可见性 | 已完成全库静态扫描，定位 `toast-stack`、`swipe-card-stack`、`dynamic-island`、`brush-reveal` 等多处缺口 | 逐项修复嵌套交互、补齐 ARIA 语义、键盘操作与焦点环规则 |
+| `2026-11-27` | `P4-3` | `[x]` | 修复 `toast-stack` 外层点击容器与内层关闭按钮嵌套问题并补齐 `aria-live="polite"` 与 `Escape` 收起；为 `swipe-card-stack` 增加焦点、左右方向键/空格切卡与屏幕阅读器播报；将 `before-after-slider` 拖拽态 `aria-valuenow` 改为 Ref 直写 DOM（同步消除 `pointermove` 重渲染）；为 `hold-to-confirm` 补充 `onBlur` 取消与 `aria-pressed`/`aria-busy`；为 `bar-chart`、`donut-chart`、`timeline`、`dynamic-island`、`changelog-feed`、`feature-bento`、`testimonials-wall` 及 7 个东方雅集组件补齐 `tablist`/`tab`/`progressbar`/`button` 键盘与 ARIA 语义；在 `primitives.css` 中对 `.inset-well` 等裁切容器内焦点环应用 `outline-offset: -2px` 防止裁切 | 静态审计脚本复检无嵌套交互与缺失进度语义；`npx tsc --noEmit` 零错误通过 | 衔接 `P4-4`：触屏设备交互回退与多层级浮层联调 |
+| `2026-11-27` | `P4-4` | `[-]` | 启动 `P4-4`，排查依赖悬停触发的交互组件与多层浮层嵌套场景（已定位 `--z-popover: 60` 低于 `--z-modal: 80` 导致弹窗内下拉/选择/浮层被遮挡的问题） | 开工登记完成，待修正层级顺序与触屏端回退逻辑 | 调整浮层层级令牌并巡检悬停触发类组件 |
+| `2026-11-27` | `P4-4` | `[x]` | 层级：将 `src/styles/tokens.css` 层级顺序调整为 `--z-modal: 60` < `--z-popover: 80` < `--z-tooltip: 90` < `--z-toast: 100`，使对话框与抽屉内打开的选择、下拉、右键菜单、气泡与日期浮层不再被模态层遮挡，`ui/tooltip` 改用独立的 `--z-tooltip`；在 `ui/dialog/demo.tsx` 中加入嵌套「可见范围」选择作为联调样例，并同步更新 `meta.ts` 依赖与规格说明。触屏回退：`toast-stack` 与 `project-folder` 改为仅鼠标指针触发悬停展开（原先触屏轻点会先模拟悬停展开、再被点击立即收起，或展开后无法收起）；`refraction-dock` 放大跟随仅响应鼠标，触屏轻点时短暂显示名称标签；`bento-metrics` 柱条补充轻点选中；`area-chart` 与 `sparkline-chart` 支持轻点定位读数并由 `touch-none` 改为 `touch-pan-y`，不再拦截页面纵向滚动；`jade-translucency-pad` 同样改为 `touch-pan-y` 并补齐 `pointercancel` 结束按压态。样式层悬停规则此前已全部包裹在 `(hover: hover) and (pointer: fine)` 中，无需改动 | `npx tsc --noEmit` 零错误；`npm run build` 通过（`128` 个组件、`149` 个静态页面）；`public/r/linyi-theme.json` 已包含新层级令牌；浏览器联调对话框内嵌套选择：列表位于对话框之上、选中后对话框保持打开、第一次 `Escape` 仅收起列表、第二次关闭对话框且焦点回到触发按钮、背景滚动锁定保持，控制台无报错 | 衔接 `P4-5`：多端与宽窄屏页面响应式适配 |
+| `2026-11-27` | `P4-5` | `[-]` | 启动 `P4-5`，按 `360`/`375`/`390`/`430`/`768`/`1024`/`1280`/`1440`/`1920`/`2560` 视口矩阵逐页扫描首页、组件目录与详情页、区块页、模板页、定价与 Pro 页的横向溢出、遮挡裁切与触控热区 | 开工登记完成 | 编写浏览器内溢出扫描脚本并逐档排查 |
+| `2026-11-27` | `P4-5` | `[x]` | 检测方法：编写浏览器内扫描脚本，以内嵌框架按指定宽度加载页面并逐段滚动触发懒挂载，统计页面级横向溢出（含被 `body` 的 `overflow-x: clip` 隐藏的越界元素）、组件内按钮与文字被裁切容器截断的情况，以及小于 24px 的触控热区；覆盖首页、组件总览、5 个分类页、全部 128 个组件详情页、定价、Pro、模板总览与 4 套模板页，宽度含 `360`/`390`/`430`/`768`/`1024`/`1280`/`1440`/`1920`/`2560`。修复内容：`caisson-compass` 改为按容器宽度自动换行为上下布局（原先手机上节气列表被截断约 71px）；`pagination` 的 md 尺寸在窄屏收敛为 32px 并缩小省略号与间距（原先两端翻页按钮被裁掉）；`liquid-glass-lens` 画布宽度下限由 240 降为 168，不再超出真实容器；`command-palette-block` 修正无效类名 `z-modal`（此前弹窗模式实际没有层级）；站点目录抽屉、命令面板、演播态全屏层统一改用 `--z-modal`，修复手机端 Pro 推广弹窗遮挡目录抽屉；页脚链接、首页适配按钮、`pricing-matrix` 周期切换的触控热区放大到 28–32px；`body` 左右补齐 `env(safe-area-inset-*)`，推广弹窗、目录抽屉、页脚与 `ui/sheet` 左右抽屉补齐刘海与底部手势条安全区；页头版心改为跟随页面主体（组件目录 `1440px` / 模板详情 `1360px` / 其余 `1160px`），超宽屏下品牌标识与正文边缘对齐；复核 `768`/`1024` 平板断点下侧栏折叠、数据表格横向滚动与模板栅格均正常 | 修复后复扫：上述页面与宽度均无页面级溢出，3 个问题组件在 `360`/`390` 下无裁切；`npx tsc --noEmit` 零错误；`npm run build` 通过（`128` 个组件、`149` 个静态页面）；组件详情页源码区命中的截断为 Pro 锁定态的模糊预告，属于有意设计 | 衔接 `P4-6`：全站与组件性能专项审计与优化 |
+| `2026-11-27` | `P4-6` | `[-]` | 启动 `P4-6`，按设计规范第四章红线静态扫描全部组件的高频手势重渲染、宽高布局动画、定时器与 WebGL 上下文清理，并复核展示页懒挂载、重绘隔离与构建包体分布 | 开工登记完成 | 编写静态扫描脚本并逐项修复 |
+| `2026-11-27` | `P4-6` | `[x]` | 检测方法：编写静态扫描脚本，逐文件检查指针移动与帧回调中的 `setState`、`width`/`height`/`left`/`top` 动画与过渡、`transition-all`、未清理的定时器与帧回调、未释放的 WebGL 上下文与观察器，再逐项人工复核。逐帧重渲染：`carved-lacquer-card`、`inlay-stele`、`ru-kiln-surface`（外层带 `layout`，原先每次指针移动都会重渲染并重新测量布局）、`nacre-mirror-stage`、`jade-translucency-pad` 的高光与探针坐标改为 `useMotionValue` + `useTransform` 直驱 `transform`/`opacity`（螺钿镜 SVG 渐变中心改为直接写属性），`anodized-metal-card` 倾角与扫光改为直写 CSS 变量，`download-button` 百分比读数改为 MotionValue 文本，`jade-translucency-pad` 数值仅在跨整数刻度时提交并触发回调。布局动画：`jade-translucency-pad` 填充改为 `scaleX`，`bento-metrics` 两处柱高与 `roi-calculator` 进度条改为 `clipPath: inset(... round)`（保留圆角不被拉伸），`ui/tabs` 指示条位移由 `left`/`top` 改为 `translate`；10 个文件中的 `transition-all` 收敛为不含布局属性的 `transition`。资源清理：`ink-paper` 离屏或标签页隐藏时彻底停止帧循环并补删着色程序与顶点缓冲，`ink-paper` 与 `liquid-glass-lens` 卸载时延迟一拍调用 `loseContext()` 释放上下文（同一画布重新挂载时撤销，兼容严格模式）；`copy-button`、模板导航提示、`sound-pad`、`dynasty-palette-studio`、`ink-tones`、`song-mist-hero` 的提示复位定时器改为保存句柄、重复触发先清除、卸载时清理。懒挂载与重绘隔离：新增站点组件 `src/components/ui/lazy-stage.tsx`（`useInView` 外扩 200px 一次性挂载 + `contain: paint`），接入组件分类目录（原先一次性挂载整类最多 34 个实时组件）、Pro 展示墙、模板总览（原先同时挂载 4 套模板约 25 个实时组件）与定价页/Pro 页的模板轮播；首页展示墙已符合规范，无需改动。包体拆分：`template-renderer.tsx` 拆为 4 个独立模板模块（`*-template.tsx` 与 `template-utils.ts`）并经 `next/dynamic` 按需加载；5 个分区预览文件中的 127 个演示全部改为逐个 `next/dynamic` 引入，分区分发器保持按需加载，加载占位抽离为 `preview-fallback.tsx`。同步在 `DESIGN_PRINCIPLES.md` 第四章补充 `LazyStage`、按需拆分与资源释放三条防回退规则。评估后保留：`height: auto` 折叠展开（单次点击触发，推开下方内容必然重排）、开关滑块按压拉伸与模板/详情页视口宽度切换的 `max-width` 过渡均为离散单次交互；图表与拓印的 `setState` 仅在索引变化或节流后触发，属于离散更新 | `npx tsc --noEmit` 零错误；`npm run build` 通过（`128` 个组件、`149` 个静态页面）。构建报告首屏 JS：`/pricing` 301→241KB、`/pro` 302→242KB、`/templates` 280→221KB、`/templates/[slug]` 236→164KB，全站共享包 103→105KB（新增代码块映射表）；按静态页面实际脚本统计（压缩后、不含 `polyfills`）：`/components/ui/button/` 约 406→235KB。浏览器以构建产物实测（1440×900）：首页、组件目录、组件详情、定价、Pro、模板总览与模板详情的累计布局偏移均为 `0`；动效目录首屏仅挂载可见卡片、滚动后按需挂载，模板总览首屏仅挂载第一套模板；改造后的高光组件在指针移动时 `transform`/`opacity` 正确跟随，玉盘拖拽数值 64→75，下载按钮百分比逐帧更新至完成，标签页指示条与目标标签精确对齐，柱条与进度条裁切值正确；控制台无报错 | 阶段 4 全部完成，衔接 `P5-1`：自动提取属性契约并升级 `/llms.txt` 与组件详情接口表 |
+| `2026-11-27` | `P5-1` | `[-]` | 启动阶段 5（代理接入与工程质量防线升级），按序推进 `P5-1` 至 `P5-3`；首先扩展 `scripts/build-registry.ts`，基于 TypeScript 编译器接口自动提取全部组件的导出符号、属性类型、默认值与说明 | 开工登记完成 | 编写属性契约提取脚本并接入组件详情页与 `/llms.txt` |
+| `2026-11-27` | `P5-1` | `[x]` | 新增 `scripts/extract-api.ts`：基于 TypeScript 编译器接口读取每个组件源码的导出符号，区分组件、函数、变体、常量与类型；逐个解析组件属性的类型、是否必填、默认值（优先取参数解构默认值，其次取 `cva` 的 `defaultVariants` 与 `@default` 注释）与注释说明，区分自有属性与 `@base-ui/react` 原语属性，原生 DOM 与 Motion 属性只统计数量；为主组件生成最小示例（弹层类自动生成「触发器 + 内容」骨架、标签页生成「列表 + 面板」骨架、折叠面板生成「条目」骨架），并在内存中挂载全部候选示例统一类型检查，选出第一个可编译版本。`scripts/build-registry.ts` 接入提取结果：生成 `src/generated/registry-api.ts`、`public/r/registry-api.json`，单组件 JSON 写入 `meta`（分类、编号、授权、文档链接、规格卡片与完整契约），`registry.json` 条目写入 `meta.exports`；无注释的自有属性回退使用演播参数中文标签。新增 `src/registry/api-types.ts` 作为契约类型唯一来源，`tsconfig.json` 开启 `allowImportingTsExtensions` 以便脚本互相引用。新增 `src/app/llms-full.txt/route.ts`（每个组件的安装命令、导出、最小示例与属性表），`/llms.txt` 每行补充导出符号并加入新入口。新增 `src/components/api-reference.tsx`，在组件详情页加入「接口」标签页（最小示例一键复制、多导出切换、属性表、继承说明与导出符号），宽屏为四列表格，窄屏自动堆叠并隐藏空单元格。处理问题：`motion/dropdown-menu` 与 `ui/dropdown-menu` 目录同名，示例文件改用 `registryName` 命名避免冲突；返回字符串的回调占位值改为字符串，修复 `data-table` 示例类型错误 | `npm run build` 通过（属性契约提取约 1.4 秒，最小示例通过类型检查 128/128，生成 `out/llms-full.txt` 约 275KB）；`npx tsc --noEmit` 无错误；浏览器抽检 `ui/dialog`、`ui/tabs`、`blocks/data-table`、`agents/prompt-input`、`motion/bar-chart`、`oriental/cinnabar-seal` 详情页契约字段与源码一致，`375px` 宽度下接口表无横向溢出 | 衔接 `P5-2`：建设原生 MCP 服务 |
+| `2026-11-27` | `P5-2` | `[-]` | 启动 `P5-2`，准备在 `packages/mcp/` 基于 `@modelcontextprotocol/sdk` 实现读取本地或线上清单的 MCP 服务，并在构建时补充输出设计规范与主题预设清单 | 开工登记完成，已安装 `@modelcontextprotocol/sdk` 与 `zod` | 编写 MCP 服务与 4 个工具并完成调用验证 |
+| `2026-11-27` | `P5-2` | `[x]` | 新增 `packages/mcp/`：`package.json`（包名 `@linyi-ui/mcp`，命令 `linyi-ui-mcp`）、`src/data-source.mjs`（仓库内自动离线读取 `public/r/`，可用 `LINYI_UI_REGISTRY_DIR` 指定目录，其余情况读取 `https://linyiui.cn/r/`，`LINYI_UI_SOURCE=remote` 强制线上，按文件缓存）、`src/server.mjs`（基于 `@modelcontextprotocol/sdk` 的 `McpServer` 注册 4 个只读工具：`search_components` 支持中文场景同义词扩展与双字切分打分、按分类与授权筛选；`get_component` 支持注册名、slug、中文名与编号查找，返回源码、属性契约、已校验最小示例、依赖与 4 种包管理器安装命令，未命中时给出相近组件；`get_design_rules` 按主题返回设计规范；`list_presets` 返回 4 套主题与 3 档密度的启用方式、关键色与可选完整变量；全部同时返回文本与 `structuredContent`）、`src/index.mjs`（stdio 入口，运行信息只写标准错误）、`scripts/smoke.mjs`（真实启动服务进程并逐一校验 4 个工具）与 `README.md`。新增 `scripts/agent-manifests.ts`，构建时解析 4 套预设样式与 `tokens.css` 密度变量生成 `public/r/presets.json`，拆分 `DESIGN_PRINCIPLES.md` 章节并汇总语义工具类、圆角、密度与层级约束及 `AGENTS.md` 生成 `public/r/design-rules.json`。根 `package.json` 新增 `npm run mcp` 与 `npm run mcp:smoke`；`public/AGENTS.md`、`src/app/llms.txt/route.ts`、首页 `agent-bento.tsx` 配置片段与 `page.tsx` 常见问题补充 MCP 接入指引。处理问题：首次构建与运行中的开发服务器争用 `.next` 目录导致失败，重新构建后通过；由于 `@linyi-ui/mcp` 尚未发布至 npm，接入指引统一使用克隆仓库后的本地路径，并注明发布后可改用 `npx -y @linyi-ui/mcp` | `npm run mcp:smoke` 通过（本地模式：4 个工具全部返回结构化数据，「数据表格」检索首位为 `data-table`，`Switch` 契约 15 个属性，4 套主题与 3 档密度）；`LINYI_UI_SOURCE=remote LINYI_UI_BASE_URL=http://localhost:3000 npm run mcp:smoke` 远程模式同样通过；抽检「弹窗确认」「上传文件」「聊天输入框」「日期范围选择」「搜索下拉」「代码对比」「登录」等检索首位分别为 `alert-dialog`、`file-upload`、`prompt-input`、`date-picker`、`combobox`、`file-diff`、`auth-card`；`npm run build` 通过并输出 `out/r/presets.json`、`out/r/design-rules.json`、`out/r/registry-api.json` | 衔接 `P5-3`：建立自动化测试与无障碍回归防线 |
+| `2026-11-27` | `P5-3` | `[-]` | 启动 `P5-3`，已安装 `vitest`、`jsdom`、`@testing-library/react`、`@testing-library/user-event`、`@testing-library/jest-dom` 与 `axe-core`，准备配置测试环境并编写基础原语、核心代理与业务区块用例及源码清单完整性校验脚本 | 开工登记完成 | 配置 `vitest.config.ts` 与浏览器接口补丁并编写测试 |
+| `2026-11-27` | `P5-3` | `[x]` | 测试环境：新增 `vitest.config.mts`（jsdom 环境、`@` 路径别名）与 `tests/setup.ts`（补齐 `ResizeObserver`、立即进入视口的 `IntersectionObserver`、`matchMedia`、指针捕获、`getAnimations`，画布 `getContext` 返回 `null` 走降级路径）；`package.json` 新增 `npm test`、`npm run test:watch`、`npm run test:a11y` 与 `npm run registry:verify`，`tsconfig.json` 排除 `tests`、`packages` 与测试配置，避免影响站点类型检查。用例：`tests/registry/demos.smoke.test.tsx` 自动收集全部 128 个演示逐一渲染；`tests/a11y/demos.a11y.test.tsx` 对全部演示运行 `axe-core`（严重与致命级违规必须为 0，颜色对比度与页面地标规则因 jsdom 无真实布局而跳过）；`tests/ui/{form-controls,overlays,navigation-display}.test.tsx` 覆盖全部 34 个基础原语的渲染、键盘操作、受控与非受控、禁用与错误态；`tests/agents-blocks/core.test.tsx` 覆盖 `PromptInput`、`MessageBubble`、`ApprovalCard`、`StreamingResponse`、`DataTable`、`AuthCard`、`CommandPalette`；`tests/mcp/server.test.ts` 通过内存传输验证 MCP 4 个工具。无障碍校验首轮发现并修复 7 处真实问题：`bar-chart` 与 `donut-chart` 的 `role="img"` 内嵌可聚焦柱块（改为 `role="group"`）、`number-ticker` 无角色元素使用 `aria-label`（改为屏幕阅读器专用文本）、`avatar` 状态点缺少角色（补 `role="img"`）、`skeleton` 演示容器缺少角色（补 `role="status"`）、`timeline` 的 `tablist` 内含 `progressbar`（改为同级结构，几何位置不变）、`slider` 标签未关联滑块（改用 `Slider.Label` 自动关联）；交互用例另发现 `DataTable` 加载态缺少 `aria-busy` 并已补齐。清单校验：新增 `scripts/verify-registry.ts`，检查三件套文件、元数据与目录一致、编号前缀与唯一性、注册名与中文名唯一、演示导出、预览注册、npm 依赖声明完整与裸色值回归，`scripts/run-registry-build.mjs` 改为可指定脚本并在 `npm run build` 生成清单前执行。校验首轮发现并处理：`motion/download-button` 与 `motion/theme-toggle` 同为 `M.24`，按不复用编号原则将后加入的 `download-button` 改为 `M.33` 并同步首页文案；`motion/dropdown-menu` 与 `motion/collapsible` 和基础原语中文名重复，分别改名为「液态玻璃下拉菜单」「平滑折叠面板」；`motion/liquid-glass-lens` 散落的画布色值集中为 `LENS_PALETTE` 具名常量，`color-selector` 默认色板与 `anodized-metal-card` 规格文案用 `verify-registry: allow-hex` 标注理由；`oriental/` 中 15 个组件的器物材质算法常量（共 229 处）写入 `scripts/hex-baseline.json`，只允许减少不允许新增 | `npm test` 通过（7 个文件 327 条）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run build` 通过（清单校验 128 个组件全部满足、属性契约 128/128、150 个静态页面）；`npx tsc --noEmit` 无错误；`npm run mcp:smoke` 通过；反向验证：临时注入裸色值与缺文件目录后校验脚本均正确报错；浏览器复核 `timeline` 进度线仍垂直居中、`slider` 已通过 `aria-labelledby` 关联标签且外观不变 | 阶段 5 全部完成，衔接 `P6-1`：全阶段验收复核与全链路回归；遗留技术债：`oriental/` 存量材质常量按基线逐步改为可覆盖的 `--oriental-*` 变量 |
+| `2026-11-27` | `P6-1` | `[-]` | 启动阶段 6（全量终检验收与 GitHub 仓库同步），按序执行 `npm run lint`、`npm test`、`npm run test:a11y`、`npm run build`、`npm run mcp:smoke`，并逐条对照阶段 0 至阶段 5 共 28 项验收标准与 `DESIGN_PRINCIPLES.md` 第五章反模式清单复核 | 开工登记完成，已确认阶段 0 至阶段 5 共 28 项均为 `[x]` | 执行全链路工程校验 |
+| `2026-11-27` | `P6-1` | `[x]` | 验收标准复核：逐条核对阶段 0 至阶段 5 共 28 项任务，均已标记 `[x]` 且日志完整；按 `DESIGN_PRINCIPLES.md` 第五章静态扫描 `src/`，宽高动画、弹簧 `mass >= 0.8`、指针移动内直接 `setState`、`body` 全屏混合模式、卡片 `ArrowUpRight` 与 `transition-all` 均零命中。发现问题：`npm run lint` 原为 `next lint`，仓库从未配置 ESLint，运行即进入交互式初始化并以退出码 1 结束。处理方式：经用户授权安装 `eslint@9`、`eslint-config-next@15.5.29` 与 `@eslint/eslintrc`，新增 `eslint.config.mjs`（沿用 `next/core-web-vitals` 与 `next/typescript` 规则，忽略 `out`、`public`、`src/generated` 等产物目录），`lint` 脚本改为 `eslint .`（`next lint` 已被官方标记弃用）。首轮检查出 2 个错误与 7 个警告并全部修复：`ui/calendar` 受控模式下每次渲染都新建日期对象，导致 5 个回调与缓存逐次失效，改为以时间戳为依赖的 `useMemo` 生成 `selectedRange` 与 `viewMonth`；`ui/tag-input` 中未重新赋值的 `let` 改为 `const`；`tests/mcp/server.test.ts` 中的 `any` 补充注释说明。构建方式：检测到本机已有运行中的开发服务器占用 `.next`，为避免 `npm run build` 删除其目录造成互相干扰，在仓库内执行清单校验与生成后，将仓库复制到临时目录执行完整 `npm run build`。浏览器抽检（以构建产物静态服务）：四套外观（东方素宣、端砚黑漆、中性浅色、中性深色）切换生效，正文对比度 14.37～18.15:1、次要文字 5.07～6.58:1；首页、组件总览、3 个分类页、3 个组件详情页、定价、Pro、模板总览与 2 套模板共 13 个页面在 `375`/`768`/`1024`/`1440`/`1920` 五档宽度下逐段滚动触发懒挂载后，均无页面级横向溢出与越界元素；手机宽度下数据表格演示按需加载后正常渲染；日历范围选择、跨月切换与方向键导航正常，控制台无报错。减弱动效与主题包：`linyi-theme.json` 含减弱动效降级规则且无站点专属样式泄漏。代理与清单：`registry.json` 共 132 条（128 个组件与 4 个公共依赖）且名称唯一、单组件文件无缺失，`registry-api.json` 含 128 份属性契约，`/llms.txt` 含 MCP 与 `/llms-full.txt` 入口 | `npm run lint` 退出码 0（零错误零警告）；`npx tsc --noEmit` 退出码 0；`npm test` 通过（7 个文件 327 条）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run registry:verify` 通过（128 个组件）；`npm run build` 通过（清单校验、属性契约 128/128、构建期代码检查与类型检查零错误、150 个静态页面）；`npm run mcp:smoke` 通过（4 个工具，检索首位 `data-table`，`Switch` 契约 15 个属性，主题 4 套） | 衔接 `P6-2`：核查变更清单、整理提交并推送至 GitHub |

@@ -10,14 +10,119 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/agents/reasoning-tree/component.tsx",
       "target": "components/linyi/reasoning-tree.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, AnimatePresence } from \"motion/react\";\nimport { ChevronRight, CheckCircle2, Loader2, Circle } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH } from \"@/lib/motion\";\n\nexport interface ReasoningStep {\n  id: string;\n  title: string;\n  duration: string;\n  status: \"done\" | \"running\" | \"pending\";\n  details: string[];\n}\n\nexport interface ReasoningTreeProps {\n  steps?: ReasoningStep[];\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_STEPS: ReasoningStep[] = [\n  {\n    id: \"s1\",\n    title: \"读取工作区目录与组件索引\",\n    duration: \"0.4s\",\n    status: \"done\",\n    details: [\n      \"扫描 src/registry 下 70 个组件元数据\",\n      \"匹配 @base-ui/react 与 Tailwind v4 变量定义\",\n    ],\n  },\n  {\n    id: \"s2\",\n    title: \"核对设计规范与文案约束\",\n    duration: \"0.6s\",\n    status: \"done\",\n    details: [\n      \"确认暖宣纸白 / 暖曜石黑双主题对比度\",\n      \"移除非必要英文眉标与重复说明段落\",\n    ],\n  },\n  {\n    id: \"s3\",\n    title: \"生成独立源码与 Registry JSON\",\n    duration: \"1.1s\",\n    status: \"running\",\n    details: [\n      \"重写消费端导入路径为 @/components/linyi/*\",\n      \"同步写入 public/r/registry.json\",\n    ],\n  },\n];\n\nexport function ReasoningTree({\n  steps = DEFAULT_STEPS,\n  compact = false,\n  className,\n}: ReasoningTreeProps) {\n  const [expanded, setExpanded] = React.useState<Record<string, boolean>>({\n    [steps[0]?.id ?? \"s1\"]: true,\n    [steps[2]?.id ?? \"s3\"]: true,\n  });\n\n  const allOpen = steps.every((s) => expanded[s.id]);\n\n  const toggleAll = () => {\n    const next: Record<string, boolean> = {};\n    for (const s of steps) next[s.id] = !allOpen;\n    setExpanded(next);\n  };\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\", className)}>\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg\">推理步骤</span>\n          <span className=\"font-mono-num text-fg-muted\">{steps.length} 步 · 2.1s</span>\n        </div>\n        <div className=\"space-y-1.5\">\n          {steps.map((s) => (\n            <div key={s.id} className=\"flex items-center justify-between gap-2 text-[10px]\">\n              <span className=\"flex items-center gap-1.5 truncate text-fg-secondary\">\n                {s.status === \"done\" ? (\n                  <CheckCircle2 className=\"h-3 w-3 flex-shrink-0 text-success\" />\n                ) : s.status === \"running\" ? (\n                  <Loader2 className=\"h-3 w-3 flex-shrink-0 text-accent animate-spin\" />\n                ) : (\n                  <Circle className=\"h-3 w-3 flex-shrink-0 text-fg-muted\" />\n                )}\n                <span className=\"truncate\">{s.title}</span>\n              </span>\n              <span className=\"font-mono-num text-fg-muted flex-shrink-0\">{s.duration}</span>\n            </div>\n          ))}\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-3\", className)}>\n      <div className=\"flex items-center justify-between pb-2.5 border-b border-line\">\n        <div className=\"flex items-center gap-2 text-xs font-semibold text-fg\">\n          <span>推理过程</span>\n          <span className=\"font-mono-num text-[11px] font-normal text-fg-muted\">\n            {steps.length} 步\n          </span>\n        </div>\n        <button\n          type=\"button\"\n          onClick={toggleAll}\n          className=\"text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors\"\n        >\n          {allOpen ? \"全部收起\" : \"全部展开\"}\n        </button>\n      </div>\n\n      <div className=\"space-y-1.5\">\n        {steps.map((step) => {\n          const open = Boolean(expanded[step.id]);\n          return (\n            <div key={step.id} className=\"rounded-[12px] border border-line-well bg-surface-2 overflow-hidden\">\n              <button\n                type=\"button\"\n                aria-expanded={open}\n                onClick={() => setExpanded((prev) => ({ ...prev, [step.id]: !open }))}\n                className=\"w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left text-xs cursor-pointer hover:bg-well/50 transition-colors\"\n              >\n                <span className=\"flex items-center gap-2 min-w-0\">\n                  <ChevronRight\n                    className={cn(\n                      \"h-3.5 w-3.5 text-fg-muted transition-transform flex-shrink-0\",\n                      open && \"rotate-90\"\n                    )}\n                  />\n                  {step.status === \"done\" ? (\n                    <CheckCircle2 className=\"h-3.5 w-3.5 text-success flex-shrink-0\" />\n                  ) : step.status === \"running\" ? (\n                    <Loader2 className=\"h-3.5 w-3.5 text-accent animate-spin flex-shrink-0\" />\n                  ) : (\n                    <Circle className=\"h-3.5 w-3.5 text-fg-muted flex-shrink-0\" />\n                  )}\n                  <span className=\"font-medium text-fg truncate\">{step.title}</span>\n                </span>\n                <span className=\"font-mono-num text-[11px] text-fg-muted flex-shrink-0\">\n                  {step.duration}\n                </span>\n              </button>\n\n              <AnimatePresence initial={false}>\n                {open && (\n                  <motion.div\n                    initial={{ height: 0, opacity: 0 }}\n                    animate={{ height: \"auto\", opacity: 1 }}\n                    exit={{ height: 0, opacity: 0 }}\n                    transition={SPRING_SMOOTH}\n                    className=\"overflow-hidden\"\n                  >\n                    <ul className=\"ml-6 mr-3 mb-3 pl-3 border-l border-line space-y-1.5 text-[11px] text-fg-secondary\">\n                      {step.details.map((d) => (\n                        <li key={d} className=\"leading-relaxed\">\n                          {d}\n                        </li>\n                      ))}\n                    </ul>\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </div>\n          );\n        })}\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, AnimatePresence } from \"motion/react\";\nimport { ChevronRight, CheckCircle2, Loader2, Circle, AlertCircle } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH } from \"@/lib/motion\";\n\nexport type ReasoningStepStatus = \"done\" | \"running\" | \"pending\" | \"error\";\n\nexport interface ReasoningStep {\n  id: string;\n  title: string;\n  duration?: string;\n  status: ReasoningStepStatus;\n  details: string[];\n}\n\nexport interface ReasoningTreeProps {\n  steps?: ReasoningStep[];\n  title?: string;\n  totalDuration?: string;\n  expandedIds?: string[];\n  defaultExpandedIds?: string[];\n  onExpandedIdsChange?: (ids: string[]) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_STEPS: ReasoningStep[] = [\n  {\n    id: \"s1\",\n    title: \"读取工作区目录与组件索引\",\n    duration: \"0.4s\",\n    status: \"done\",\n    details: [\n      \"扫描 src/registry 下全部组件元数据\",\n      \"匹配 @base-ui/react 与 Tailwind v4 变量定义\",\n    ],\n  },\n  {\n    id: \"s2\",\n    title: \"核对设计规范与文案约束\",\n    duration: \"0.6s\",\n    status: \"done\",\n    details: [\n      \"确认暖宣纸白 / 暖曜石黑双主题对比度\",\n      \"移除非必要英文眉标与重复说明段落\",\n    ],\n  },\n  {\n    id: \"s3\",\n    title: \"生成独立源码与 Registry JSON\",\n    duration: \"1.1s\",\n    status: \"running\",\n    details: [\n      \"重写消费端导入路径为 @/components/linyi/*\",\n      \"同步写入 public/r/registry.json\",\n    ],\n  },\n];\n\nfunction computeDurationSummary(steps: ReasoningStep[]): string | null {\n  let sum = 0;\n  let count = 0;\n  for (const s of steps) {\n    const match = s.duration?.match(/(\\d+(?:\\.\\d+)?)\\s*s/i);\n    if (match) {\n      sum += parseFloat(match[1]);\n      count += 1;\n    }\n  }\n  return count > 0 ? `${sum.toFixed(1)}s` : null;\n}\n\nexport function ReasoningTree({\n  steps = DEFAULT_STEPS,\n  title = \"推理过程\",\n  totalDuration,\n  expandedIds: controlledExpandedIds,\n  defaultExpandedIds,\n  onExpandedIdsChange,\n  compact = false,\n  className,\n}: ReasoningTreeProps) {\n  const [internalExpandedIds, setInternalExpandedIds] = React.useState<string[]>(() => {\n    if (defaultExpandedIds !== undefined) return defaultExpandedIds;\n    return [steps[0]?.id, steps[2]?.id].filter((id): id is string => Boolean(id));\n  });\n\n  const expandedIds = controlledExpandedIds ?? internalExpandedIds;\n  const expandedSet = React.useMemo(() => new Set(expandedIds), [expandedIds]);\n\n  const updateExpanded = (next: string[]) => {\n    if (controlledExpandedIds === undefined) setInternalExpandedIds(next);\n    onExpandedIdsChange?.(next);\n  };\n\n  const allOpen = steps.length > 0 && steps.every((s) => expandedSet.has(s.id));\n\n  const toggleAll = () => {\n    updateExpanded(allOpen ? [] : steps.map((s) => s.id));\n  };\n\n  const toggleStep = (id: string) => {\n    const next = expandedSet.has(id)\n      ? expandedIds.filter((item) => item !== id)\n      : [...expandedIds, id];\n    updateExpanded(next);\n  };\n\n  const durationSummary = totalDuration ?? computeDurationSummary(steps);\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg\">推理步骤</span>\n          <span className=\"font-mono-num text-fg-muted\">\n            {steps.length} 步{durationSummary ? ` · ${durationSummary}` : \"\"}\n          </span>\n        </div>\n        <div className=\"space-y-1.5\">\n          {steps.map((s) => (\n            <div key={s.id} className=\"flex items-center justify-between gap-2 text-[10px]\">\n              <span className=\"flex items-center gap-1.5 truncate text-fg-secondary\">\n                {s.status === \"done\" ? (\n                  <CheckCircle2 className=\"h-3 w-3 flex-shrink-0 text-success\" aria-hidden=\"true\" />\n                ) : s.status === \"running\" ? (\n                  <Loader2\n                    className=\"h-3 w-3 flex-shrink-0 text-accent animate-spin\"\n                    aria-hidden=\"true\"\n                  />\n                ) : s.status === \"error\" ? (\n                  <AlertCircle className=\"h-3 w-3 flex-shrink-0 text-danger\" aria-hidden=\"true\" />\n                ) : (\n                  <Circle className=\"h-3 w-3 flex-shrink-0 text-fg-muted\" aria-hidden=\"true\" />\n                )}\n                <span className=\"truncate\">{s.title}</span>\n              </span>\n              {s.duration && (\n                <span className=\"font-mono-num text-fg-muted flex-shrink-0\">{s.duration}</span>\n              )}\n            </div>\n          ))}\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div\n      className={cn(\n        \"w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-3\",\n        className\n      )}\n    >\n      <div className=\"flex items-center justify-between pb-2.5 border-b border-line\">\n        <div className=\"flex items-center gap-2 text-xs font-semibold text-fg\">\n          <span>{title}</span>\n          <span className=\"font-mono-num text-[11px] font-normal text-fg-muted\">\n            {steps.length} 步{durationSummary ? ` · ${durationSummary}` : \"\"}\n          </span>\n        </div>\n        <button\n          type=\"button\"\n          onClick={toggleAll}\n          className=\"text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors\"\n        >\n          {allOpen ? \"全部收起\" : \"全部展开\"}\n        </button>\n      </div>\n\n      <div className=\"space-y-1.5\">\n        {steps.map((step) => {\n          const open = expandedSet.has(step.id);\n          return (\n            <div\n              key={step.id}\n              className=\"rounded-[12px] border border-line-well bg-surface-2 overflow-hidden\"\n            >\n              <button\n                type=\"button\"\n                aria-expanded={open}\n                onClick={() => toggleStep(step.id)}\n                className=\"w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left text-xs cursor-pointer hover:bg-well/50 transition-colors\"\n              >\n                <span className=\"flex items-center gap-2 min-w-0\">\n                  <ChevronRight\n                    className={cn(\n                      \"h-3.5 w-3.5 text-fg-muted transition-transform flex-shrink-0\",\n                      open && \"rotate-90\"\n                    )}\n                    aria-hidden=\"true\"\n                  />\n                  {step.status === \"done\" ? (\n                    <CheckCircle2\n                      className=\"h-3.5 w-3.5 text-success flex-shrink-0\"\n                      aria-hidden=\"true\"\n                    />\n                  ) : step.status === \"running\" ? (\n                    <Loader2\n                      className=\"h-3.5 w-3.5 text-accent animate-spin flex-shrink-0\"\n                      aria-hidden=\"true\"\n                    />\n                  ) : step.status === \"error\" ? (\n                    <AlertCircle\n                      className=\"h-3.5 w-3.5 text-danger flex-shrink-0\"\n                      aria-hidden=\"true\"\n                    />\n                  ) : (\n                    <Circle\n                      className=\"h-3.5 w-3.5 text-fg-muted flex-shrink-0\"\n                      aria-hidden=\"true\"\n                    />\n                  )}\n                  <span className=\"font-medium text-fg truncate\">{step.title}</span>\n                </span>\n                {step.duration && (\n                  <span className=\"font-mono-num text-[11px] text-fg-muted flex-shrink-0\">\n                    {step.duration}\n                  </span>\n                )}\n              </button>\n\n              <AnimatePresence initial={false}>\n                {open && (\n                  <motion.div\n                    initial={{ height: 0, opacity: 0 }}\n                    animate={{ height: \"auto\", opacity: 1 }}\n                    exit={{ height: 0, opacity: 0 }}\n                    transition={SPRING_SMOOTH}\n                    className=\"overflow-hidden\"\n                  >\n                    <ul className=\"ml-6 mr-3 mb-3 pl-3 border-l border-line space-y-1.5 text-[11px] text-fg-secondary\">\n                      {step.details.map((d) => (\n                        <li key={d} className=\"leading-relaxed\">\n                          {d}\n                        </li>\n                      ))}\n                    </ul>\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </div>\n          );\n        })}\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "reasoning-tree",
+    "section": "agents",
+    "code": "A.13",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/agents/reasoning-tree",
+    "specs": [
+      {
+        "label": "树状折叠",
+        "content": "每一步推理支持独立展开子项详情，顶部提供一键全部展开或收起。"
+      },
+      {
+        "label": "三态执行指示",
+        "content": "清晰区分已完成、进行中与等待状态，右侧等宽字体展示分步耗时。"
+      },
+      {
+        "label": "平滑弹簧展开",
+        "content": "基于 Motion 高度插值展开细节列表，避免内容跳动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ReasoningTree",
+          "kind": "component"
+        },
+        {
+          "name": "ReasoningStepStatus",
+          "kind": "type"
+        },
+        {
+          "name": "ReasoningStep",
+          "kind": "type"
+        },
+        {
+          "name": "ReasoningTreeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ReasoningTree",
+          "props": [
+            {
+              "name": "steps",
+              "type": "ReasoningStep[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_STEPS"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"推理过程\""
+            },
+            {
+              "name": "totalDuration",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "expandedIds",
+              "type": "string[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultExpandedIds",
+              "type": "string[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onExpandedIdsChange",
+              "type": "((ids: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ReasoningTree",
+      "example": "import { ReasoningTree } from \"@/components/linyi/reasoning-tree\";\n\nexport function Example() {\n  return (\n    <ReasoningTree />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -63,8 +63,8 @@ export function NumberTicker({
   return (
     <span
       className={cn("inline-flex items-baseline font-mono-num", className)}
-      aria-label={formattedTarget}
     >
+      <span className="sr-only">{formattedTarget}</span>
       {prefix ? <span aria-hidden="true">{prefix}</span> : null}
       <span aria-hidden="true">{formattedDisplay}</span>
       {suffix ? <span aria-hidden="true">{suffix}</span> : null}

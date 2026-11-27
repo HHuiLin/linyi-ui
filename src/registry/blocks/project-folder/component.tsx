@@ -81,8 +81,14 @@ export function ProjectFolder({
 
   return (
     <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      // 悬停预览只对鼠标生效；触屏通过轻点文件夹切换固定展开，
+      // 否则模拟悬停态在触屏上永远不会被清除，导致无法收起。
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setHovered(false);
+      }}
       className={cn(
         "relative flex flex-col items-center justify-end select-none",
         compact ? "h-32 w-44 pt-8" : "h-44 w-64 pt-12",

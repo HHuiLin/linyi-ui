@@ -1,0 +1,487 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-field",
+  "type": "registry:ui",
+  "title": "数字步进器",
+  "description": "基于 Base UI NumberField 原语，支持步进增减、标签横向拖拽微调、等宽数字与边界钳制。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/number-field/component.tsx",
+      "target": "components/linyi/number-field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { NumberField as BaseNumberField } from \"@base-ui/react/number-field\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Minus, MoveHorizontal, Plus } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const numberFieldGroupVariants = cva(\n  [\n    \"inline-flex w-full items-stretch overflow-hidden rounded-control border transition-colors text-fg\",\n    \"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35 has-[:focus-visible]:border-accent\",\n    \"data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface border-line hover:border-line-strong\",\n        well: \"bg-well border-line-well hover:border-line-strong\",\n      },\n      size: {\n        sm: \"h-control-sm text-xs\",\n        md: \"h-control-md text-xs\",\n        lg: \"h-control-lg text-sm\",\n      },\n      invalid: {\n        true: \"border-danger hover:border-danger has-[:focus-visible]:border-danger has-[:focus-visible]:ring-danger/30\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nexport const numberFieldStepButtonVariants = cva(\n  [\n    \"inline-flex shrink-0 items-center justify-center text-fg-secondary cursor-pointer select-none outline-none\",\n    \"transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"hover:not([data-disabled]):bg-surface-hover hover:not([data-disabled]):text-fg\",\n    \"active:not([data-disabled]):bg-surface-active active:not([data-disabled]):scale-[0.94]\",\n    \"data-[disabled]:opacity-35 data-[disabled]:cursor-not-allowed\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"w-8\",\n        md: \"w-9\",\n        lg: \"w-10\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nconst NumberFieldSizeContext = React.createContext<\"sm\" | \"md\" | \"lg\">(\"md\");\n\nexport type NumberFieldProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseNumberField.Root>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function NumberField({ className, ...props }: NumberFieldProps) {\n  return (\n    <BaseNumberField.Root\n      className={cn(\"flex w-full flex-col gap-1.5\", className)}\n      {...props}\n    />\n  );\n}\n\nexport type NumberFieldScrubAreaProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseNumberField.ScrubArea>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function NumberFieldScrubArea({\n  className,\n  children,\n  ...props\n}: NumberFieldScrubAreaProps) {\n  return (\n    <BaseNumberField.ScrubArea\n      className={cn(\n        \"inline-flex w-fit items-center gap-1.5 cursor-ew-resize select-none text-xs font-medium text-fg\",\n        className\n      )}\n      {...props}\n    >\n      {children}\n      <BaseNumberField.ScrubAreaCursor className=\"drop-shadow-sm\">\n        <span className=\"inline-flex items-center justify-center rounded-pill bg-inverse px-1.5 py-0.5 text-fg-inverse\">\n          <MoveHorizontal className=\"size-3\" aria-hidden=\"true\" />\n        </span>\n      </BaseNumberField.ScrubAreaCursor>\n    </BaseNumberField.ScrubArea>\n  );\n}\n\nexport interface NumberFieldGroupProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseNumberField.Group>,\n      \"className\"\n    >,\n    VariantProps<typeof numberFieldGroupVariants> {\n  className?: string;\n}\n\nexport function NumberFieldGroup({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  invalid = false,\n  ...props\n}: NumberFieldGroupProps) {\n  const resolvedSize = size ?? \"md\";\n  return (\n    <NumberFieldSizeContext.Provider value={resolvedSize}>\n      <BaseNumberField.Group\n        data-invalid={invalid ? \"true\" : undefined}\n        className={cn(\n          numberFieldGroupVariants({ variant, size: resolvedSize, invalid }),\n          className\n        )}\n        {...props}\n      />\n    </NumberFieldSizeContext.Provider>\n  );\n}\n\nexport type NumberFieldDecrementProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseNumberField.Decrement>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function NumberFieldDecrement({\n  className,\n  children,\n  ...props\n}: NumberFieldDecrementProps) {\n  const size = React.useContext(NumberFieldSizeContext);\n  return (\n    <BaseNumberField.Decrement\n      aria-label=\"减少数值\"\n      className={cn(\n        numberFieldStepButtonVariants({ size }),\n        \"border-r border-line\",\n        className\n      )}\n      {...props}\n    >\n      {children ?? <Minus className=\"size-3.5\" aria-hidden=\"true\" />}\n    </BaseNumberField.Decrement>\n  );\n}\n\nexport type NumberFieldIncrementProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseNumberField.Increment>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function NumberFieldIncrement({\n  className,\n  children,\n  ...props\n}: NumberFieldIncrementProps) {\n  const size = React.useContext(NumberFieldSizeContext);\n  return (\n    <BaseNumberField.Increment\n      aria-label=\"增加数值\"\n      className={cn(\n        numberFieldStepButtonVariants({ size }),\n        \"border-l border-line\",\n        className\n      )}\n      {...props}\n    >\n      {children ?? <Plus className=\"size-3.5\" aria-hidden=\"true\" />}\n    </BaseNumberField.Increment>\n  );\n}\n\nexport type NumberFieldInputProps = Omit<\n  React.ComponentPropsWithRef<typeof BaseNumberField.Input>,\n  \"className\"\n> & {\n  className?: string;\n};\n\nexport function NumberFieldInput({\n  className,\n  ...props\n}: NumberFieldInputProps) {\n  return (\n    <BaseNumberField.Input\n      className={cn(\n        \"w-full min-w-0 flex-1 bg-transparent px-2.5 text-center font-mono-num text-inherit outline-none focus-visible:outline-none disabled:cursor-not-allowed\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "number-field",
+    "section": "ui",
+    "code": "U.15",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/number-field",
+    "specs": [
+      {
+        "label": "多方式微调",
+        "content": "支持步进按钮、键盘上下方向键（配合 Shift/Alt 大小步长）及按住标签横向拖拽微调数值。"
+      },
+      {
+        "label": "边界钳制",
+        "content": "严格遵守 min、max 与 step 约束，触达边界时自动禁用对应步进按钮并降低透明度。"
+      },
+      {
+        "label": "等宽对齐",
+        "content": "输入区域默认启用 tabular-nums 等宽数字，连续增减时字宽零抖动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NumberField",
+          "kind": "component"
+        },
+        {
+          "name": "NumberFieldScrubArea",
+          "kind": "component"
+        },
+        {
+          "name": "NumberFieldGroup",
+          "kind": "component"
+        },
+        {
+          "name": "NumberFieldDecrement",
+          "kind": "component"
+        },
+        {
+          "name": "NumberFieldIncrement",
+          "kind": "component"
+        },
+        {
+          "name": "NumberFieldInput",
+          "kind": "component"
+        },
+        {
+          "name": "numberFieldGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "numberFieldStepButtonVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "NumberFieldProps",
+          "kind": "type"
+        },
+        {
+          "name": "NumberFieldScrubAreaProps",
+          "kind": "type"
+        },
+        {
+          "name": "NumberFieldGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "NumberFieldDecrementProps",
+          "kind": "type"
+        },
+        {
+          "name": "NumberFieldIncrementProps",
+          "kind": "type"
+        },
+        {
+          "name": "NumberFieldInputProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NumberField",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "allowOutOfRange",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "When true, direct text entry may be outside the `min`/`max` range without clamping, so native range underflow/overflow validation can occur."
+            },
+            {
+              "name": "allowWheelScrub",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to allow the user to scrub the input value with the mouse wheel while focused and hovering over the input."
+            },
+            {
+              "name": "defaultValue",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "description": "The uncontrolled value of the field when it's initially rendered."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the form that owns the hidden input."
+            },
+            {
+              "name": "format",
+              "type": "NumberFormatOptions",
+              "required": false,
+              "source": "base-ui",
+              "description": "Options to format the input value."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "The id of the input element."
+            },
+            {
+              "name": "inputRef",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to access the hidden input element."
+            },
+            {
+              "name": "largeStep",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "10",
+              "description": "The large step value of the input element when incrementing while the shift key is held."
+            },
+            {
+              "name": "locale",
+              "type": "LocalesArgument",
+              "required": false,
+              "source": "base-ui",
+              "description": "The locale of the input element."
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "description": "The maximum value of the input element."
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "description": "The minimum value of the input element."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the field when a form is submitted."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: number | null, eventDetails: NumberFieldRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the number value changes."
+            },
+            {
+              "name": "onValueCommitted",
+              "type": "((value: number | null, eventDetails: NumberFieldRootCommitEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback function that is fired when the value is committed."
+            },
+            {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user should be unable to change the field value."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NumberFieldRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user must enter a value before submitting a form."
+            },
+            {
+              "name": "smallStep",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0.1",
+              "description": "The small step value of the input element when incrementing while the alt key is held."
+            },
+            {
+              "name": "snapOnStep",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the value should snap to the nearest step when incrementing or decrementing."
+            },
+            {
+              "name": "step",
+              "type": "number | \"any\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "1",
+              "description": "Amount to increment and decrement with the buttons and arrow keys, or to scrub with pointer movement in the scrub area."
+            },
+            {
+              "name": "value",
+              "type": "number | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "The raw numeric value of the field."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 272
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NumberFieldScrubArea",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "direction",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'horizontal'",
+              "description": "Cursor movement direction in the scrub area."
+            },
+            {
+              "name": "pixelSensitivity",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "2",
+              "description": "Determines how many pixels the cursor must move before the value changes."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NumberFieldScrubAreaState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "teleportDistance",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "description": "If specified, determines the distance that the cursor may move from the center of the scrub area before it will loop back around."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NumberFieldGroup",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "背景"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验错误"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NumberFieldGroupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NumberFieldDecrement",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NumberFieldDecrementState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NumberFieldIncrement",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NumberFieldIncrementState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NumberFieldInput",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-roledescription",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'Number field'",
+              "description": "A user-friendly description of the input's role for assistive tech."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTM…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 304
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "NumberField",
+      "example": "// 组合部件：NumberFieldScrubArea、NumberFieldGroup、NumberFieldDecrement、NumberFieldIncrement、NumberFieldInput，完整组合方式参见组件详情页演示源码。\nimport { NumberField } from \"@/components/linyi/number-field\";\n\nexport function Example() {\n  return (\n    <NumberField />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

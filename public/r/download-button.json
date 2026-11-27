@@ -11,14 +11,113 @@
   "registryDependencies": [
     "cn",
     "motion",
-    "sound"
+    "sound",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/motion/download-button/component.tsx",
       "target": "components/linyi/download-button.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AnimatePresence,\n  motion,\n  useMotionValue,\n  useSpring,\n  useTransform,\n} from \"motion/react\";\nimport { ArrowDownToLine, Check, Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_PROGRESS, SPRING_SNAPPY } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\n\nexport type DownloadState = \"idle\" | \"downloading\" | \"done\";\n\nexport interface DownloadButtonProps {\n  label?: string;\n  downloadingLabel?: string;\n  doneLabel?: string;\n  durationMs?: number;\n  sound?: boolean;\n  onComplete?: () => void;\n  className?: string;\n}\n\nexport function DownloadButton({\n  label = \"下载组件包\",\n  downloadingLabel = \"下载中\",\n  doneLabel = \"已完成\",\n  durationMs = 2000,\n  sound = true,\n  onComplete,\n  className,\n}: DownloadButtonProps) {\n  const [state, setState] = React.useState<DownloadState>(\"idle\");\n  const [percent, setPercent] = React.useState(0);\n  const progress = useMotionValue(0);\n  const smoothProgress = useSpring(progress, SPRING_PROGRESS);\n  const clipPath = useTransform(\n    smoothProgress,\n    (v) => `inset(0 ${Math.max(0, (1 - v) * 100).toFixed(2)}% 0 0)`\n  );\n\n  const rafRef = React.useRef<number | null>(null);\n  const resetRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  React.useEffect(() => {\n    return () => {\n      if (rafRef.current) cancelAnimationFrame(rafRef.current);\n      if (resetRef.current) clearTimeout(resetRef.current);\n    };\n  }, []);\n\n  const handleClick = () => {\n    if (state === \"downloading\") return;\n    if (resetRef.current) clearTimeout(resetRef.current);\n    if (rafRef.current) cancelAnimationFrame(rafRef.current);\n\n    if (sound) playSound(\"downloadStart\");\n\n    setState(\"downloading\");\n    setPercent(0);\n    progress.jump(0);\n\n    const start = performance.now();\n    const tick = (now: number) => {\n      const elapsed = now - start;\n      const raw = Math.min(1, elapsed / Math.max(400, durationMs));\n      // Smooth ease-in-out curve for realistic transfer feel\n      const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;\n      progress.set(eased);\n      setPercent(Math.round(eased * 100));\n\n      if (raw < 1) {\n        rafRef.current = requestAnimationFrame(tick);\n      } else {\n        setState(\"done\");\n        if (sound) playSound(\"success\");\n        onComplete?.();\n        resetRef.current = setTimeout(() => {\n          setState(\"idle\");\n          progress.jump(0);\n          setPercent(0);\n        }, 1800);\n      }\n    };\n\n    rafRef.current = requestAnimationFrame(tick);\n  };\n\n  return (\n    <motion.button\n      type=\"button\"\n      onClick={handleClick}\n      whileTap={state === \"downloading\" ? undefined : { scale: 0.965 }}\n      transition={SPRING_SNAPPY}\n      aria-live=\"polite\"\n      className={cn(\n        \"relative isolate inline-flex h-10 min-w-[148px] items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-medium select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n        \"border border-line-strong bg-surface text-fg shadow-panel transition-colors duration-150 hover:border-fg/30\",\n        className\n      )}\n    >\n      {/* Spring-driven clipPath fill layer */}\n      <motion.span\n        aria-hidden=\"true\"\n        style={{ clipPath }}\n        className={cn(\n          \"pointer-events-none absolute inset-0 z-0 transition-colors duration-200\",\n          state === \"done\" ? \"bg-success\" : \"bg-inverse\"\n        )}\n      >\n        {state === \"downloading\" && (\n          <span\n            className=\"absolute inset-0 opacity-25 linyi-diag-stripes\"\n            aria-hidden=\"true\"\n          />\n        )}\n      </motion.span>\n\n      {/* Base label (visible on uncovered surface) */}\n      <span className=\"relative z-10 inline-flex items-center gap-2\">\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          {state === \"idle\" && (\n            <motion.span\n              key=\"icon-idle\"\n              initial={{ opacity: 0, scale: 0.75, y: -3 }}\n              animate={{ opacity: 1, scale: 1, y: 0 }}\n              exit={{ opacity: 0, scale: 0.75, y: 3 }}\n              transition={SPRING_SNAPPY}\n              className=\"inline-flex\"\n            >\n              <ArrowDownToLine className=\"h-3.5 w-3.5\" />\n            </motion.span>\n          )}\n          {state === \"downloading\" && (\n            <motion.span\n              key=\"icon-loading\"\n              initial={{ opacity: 0, scale: 0.75 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={{ opacity: 0, scale: 0.75 }}\n              transition={SPRING_SNAPPY}\n              className=\"inline-flex\"\n            >\n              <Loader2 className=\"h-3.5 w-3.5 animate-spin\" />\n            </motion.span>\n          )}\n          {state === \"done\" && (\n            <motion.span\n              key=\"icon-done\"\n              initial={{ opacity: 0, scale: 0.65 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={{ opacity: 0, scale: 0.75 }}\n              transition={SPRING_SNAPPY}\n              className=\"inline-flex text-white\"\n            >\n              <Check className=\"h-3.5 w-3.5\" />\n            </motion.span>\n          )}\n        </AnimatePresence>\n\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          <motion.span\n            key={state}\n            initial={{ opacity: 0, y: 5 }}\n            animate={{ opacity: 1, y: 0 }}\n            exit={{ opacity: 0, y: -5 }}\n            transition={SPRING_SNAPPY}\n            className={cn(\n              \"inline-flex items-center gap-1.5 whitespace-nowrap\",\n              state === \"done\" && \"text-white\"\n            )}\n          >\n            <span>\n              {state === \"idle\"\n                ? label\n                : state === \"downloading\"\n                  ? downloadingLabel\n                  : doneLabel}\n            </span>\n            {state === \"downloading\" && (\n              <span className=\"font-mono-num text-[11px] opacity-80\">{percent}%</span>\n            )}\n          </motion.span>\n        </AnimatePresence>\n      </span>\n\n      {/* Inverted text layer clipped to exact same progress mask for razor-sharp contrast */}\n      {state === \"downloading\" && (\n        <motion.span\n          aria-hidden=\"true\"\n          style={{ clipPath }}\n          className=\"pointer-events-none absolute inset-0 z-20 inline-flex items-center justify-center gap-2 px-4 text-xs font-medium text-fg-inverse\"\n        >\n          <Loader2 className=\"h-3.5 w-3.5 animate-spin\" />\n          <span className=\"inline-flex items-center gap-1.5 whitespace-nowrap\">\n            <span>{downloadingLabel}</span>\n            <span className=\"font-mono-num text-[11px] opacity-80\">{percent}%</span>\n          </span>\n        </motion.span>\n      )}\n    </motion.button>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AnimatePresence,\n  motion,\n  useMotionValue,\n  useSpring,\n  useTransform,\n} from \"motion/react\";\nimport { ArrowDownToLine, Check, Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_PROGRESS, SPRING_SNAPPY } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\n\nexport type DownloadState = \"idle\" | \"downloading\" | \"done\";\n\nexport interface DownloadButtonProps {\n  label?: string;\n  downloadingLabel?: string;\n  doneLabel?: string;\n  durationMs?: number;\n  sound?: boolean;\n  onComplete?: () => void;\n  className?: string;\n}\n\nexport function DownloadButton({\n  label = \"下载组件包\",\n  downloadingLabel = \"下载中\",\n  doneLabel = \"已完成\",\n  durationMs = 2000,\n  sound = true,\n  onComplete,\n  className,\n}: DownloadButtonProps) {\n  const [state, setState] = React.useState<DownloadState>(\"idle\");\n  const progress = useMotionValue(0);\n  const smoothProgress = useSpring(progress, SPRING_PROGRESS);\n  const clipPath = useTransform(\n    smoothProgress,\n    (v) => `inset(0 ${Math.max(0, (1 - v) * 100).toFixed(2)}% 0 0)`\n  );\n  // 百分比读数直接由 MotionValue 写入文本节点，避免逐帧 setState 重渲染整个按钮\n  const percentText = useTransform(progress, (v) => `${Math.round(v * 100)}%`);\n\n  const rafRef = React.useRef<number | null>(null);\n  const resetRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  React.useEffect(() => {\n    return () => {\n      if (rafRef.current) cancelAnimationFrame(rafRef.current);\n      if (resetRef.current) clearTimeout(resetRef.current);\n    };\n  }, []);\n\n  const handleClick = () => {\n    if (state === \"downloading\") return;\n    if (resetRef.current) clearTimeout(resetRef.current);\n    if (rafRef.current) cancelAnimationFrame(rafRef.current);\n\n    if (sound) playSound(\"downloadStart\");\n\n    setState(\"downloading\");\n    progress.jump(0);\n\n    const start = performance.now();\n    const tick = (now: number) => {\n      const elapsed = now - start;\n      const raw = Math.min(1, elapsed / Math.max(400, durationMs));\n      // Smooth ease-in-out curve for realistic transfer feel\n      const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;\n      progress.set(eased);\n\n      if (raw < 1) {\n        rafRef.current = requestAnimationFrame(tick);\n      } else {\n        setState(\"done\");\n        if (sound) playSound(\"success\");\n        onComplete?.();\n        resetRef.current = setTimeout(() => {\n          setState(\"idle\");\n          progress.jump(0);\n              }, 1800);\n      }\n    };\n\n    rafRef.current = requestAnimationFrame(tick);\n  };\n\n  return (\n    <motion.button\n      type=\"button\"\n      onClick={handleClick}\n      whileTap={state === \"downloading\" ? undefined : { scale: 0.965 }}\n      transition={SPRING_SNAPPY}\n      aria-live=\"polite\"\n      className={cn(\n        \"relative isolate inline-flex h-10 min-w-[148px] items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-medium select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n        \"border border-line-strong bg-surface text-fg shadow-panel transition-colors duration-150 hover:border-fg/30\",\n        className\n      )}\n    >\n      {/* Spring-driven clipPath fill layer */}\n      <motion.span\n        aria-hidden=\"true\"\n        style={{ clipPath }}\n        className={cn(\n          \"pointer-events-none absolute inset-0 z-0 transition-colors duration-200\",\n          state === \"done\" ? \"bg-success\" : \"bg-inverse\"\n        )}\n      >\n        {state === \"downloading\" && (\n          <span\n            className=\"absolute inset-0 opacity-25 linyi-diag-stripes\"\n            aria-hidden=\"true\"\n          />\n        )}\n      </motion.span>\n\n      {/* Base label (visible on uncovered surface) */}\n      <span className=\"relative z-10 inline-flex items-center gap-2\">\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          {state === \"idle\" && (\n            <motion.span\n              key=\"icon-idle\"\n              initial={{ opacity: 0, scale: 0.75, y: -3 }}\n              animate={{ opacity: 1, scale: 1, y: 0 }}\n              exit={{ opacity: 0, scale: 0.75, y: 3 }}\n              transition={SPRING_SNAPPY}\n              className=\"inline-flex\"\n            >\n              <ArrowDownToLine className=\"h-3.5 w-3.5\" />\n            </motion.span>\n          )}\n          {state === \"downloading\" && (\n            <motion.span\n              key=\"icon-loading\"\n              initial={{ opacity: 0, scale: 0.75 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={{ opacity: 0, scale: 0.75 }}\n              transition={SPRING_SNAPPY}\n              className=\"inline-flex\"\n            >\n              <Loader2 className=\"h-3.5 w-3.5 animate-spin\" />\n            </motion.span>\n          )}\n          {state === \"done\" && (\n            <motion.span\n              key=\"icon-done\"\n              initial={{ opacity: 0, scale: 0.65 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={{ opacity: 0, scale: 0.75 }}\n              transition={SPRING_SNAPPY}\n              className=\"inline-flex text-white\"\n            >\n              <Check className=\"h-3.5 w-3.5\" />\n            </motion.span>\n          )}\n        </AnimatePresence>\n\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          <motion.span\n            key={state}\n            initial={{ opacity: 0, y: 5 }}\n            animate={{ opacity: 1, y: 0 }}\n            exit={{ opacity: 0, y: -5 }}\n            transition={SPRING_SNAPPY}\n            className={cn(\n              \"inline-flex items-center gap-1.5 whitespace-nowrap\",\n              state === \"done\" && \"text-white\"\n            )}\n          >\n            <span>\n              {state === \"idle\"\n                ? label\n                : state === \"downloading\"\n                  ? downloadingLabel\n                  : doneLabel}\n            </span>\n            {state === \"downloading\" && (\n              <motion.span className=\"font-mono-num text-[11px] opacity-80\">{percentText}</motion.span>\n            )}\n          </motion.span>\n        </AnimatePresence>\n      </span>\n\n      {/* Inverted text layer clipped to exact same progress mask for razor-sharp contrast */}\n      {state === \"downloading\" && (\n        <motion.span\n          aria-hidden=\"true\"\n          style={{ clipPath }}\n          className=\"pointer-events-none absolute inset-0 z-20 inline-flex items-center justify-center gap-2 px-4 text-xs font-medium text-fg-inverse\"\n        >\n          <Loader2 className=\"h-3.5 w-3.5 animate-spin\" />\n          <span className=\"inline-flex items-center gap-1.5 whitespace-nowrap\">\n            <span>{downloadingLabel}</span>\n            <motion.span className=\"font-mono-num text-[11px] opacity-80\">{percentText}</motion.span>\n          </span>\n        </motion.span>\n      )}\n    </motion.button>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "download-button",
+    "section": "motion",
+    "code": "M.33",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/download-button",
+    "specs": [
+      {
+        "label": "弹簧进度驱动",
+        "content": "通过 useMotionValue 与高刚度低质量弹簧（stiffness 700, damping 50, mass 0.5）直接驱动 clipPath，零布局重排。"
+      },
+      {
+        "label": "实时合成音效",
+        "content": "零外部音频文件，基于 Web Audio API 在点击启动与完成瞬间实时合成触发音与双音玻璃和弦。"
+      },
+      {
+        "label": "状态过渡",
+        "content": "空闲、下载中、完成三态图标与文案使用对称弹性微位移与缩放衔接，支持减少动态偏好。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DownloadButton",
+          "kind": "component"
+        },
+        {
+          "name": "DownloadState",
+          "kind": "type"
+        },
+        {
+          "name": "DownloadButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DownloadButton",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"下载组件包\""
+            },
+            {
+              "name": "downloadingLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"下载中\""
+            },
+            {
+              "name": "doneLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已完成\""
+            },
+            {
+              "name": "durationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2000",
+              "description": "下载时长"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效"
+            },
+            {
+              "name": "onComplete",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "DownloadButton",
+      "example": "import { DownloadButton } from \"@/components/linyi/download-button\";\n\nexport function Example() {\n  return (\n    <DownloadButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

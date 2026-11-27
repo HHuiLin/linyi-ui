@@ -1,38 +1,140 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { PreviewFallback } from "./preview-fallback";
 import type { ThemeMode } from "@/components/app-provider";
 import type { LiquidGlassButtonVariant } from "@/registry/motion/liquid-glass-button/component";
-import { LiquidGlassButtonDemo } from "@/registry/motion/liquid-glass-button/demo";
-import { BookshelfDemo } from "@/registry/motion/bookshelf/demo";
-import { BeforeAfterSliderDemo } from "@/registry/motion/before-after-slider/demo";
-import { AnodizedMetalCardDemo } from "@/registry/motion/anodized-metal-card/demo";
-import { RefractionDockDemo } from "@/registry/motion/refraction-dock/demo";
-import { SegmentedControlDemo } from "@/registry/motion/segmented-control/demo";
-import { DropdownMenuDemo } from "@/registry/motion/dropdown-menu/demo";
-import { TimelineDemo } from "@/registry/motion/timeline/demo";
-import { AnimatedAlertDemo } from "@/registry/motion/animated-alert/demo";
-import { CollapsibleDemo } from "@/registry/motion/collapsible/demo";
-import { ArcPickerDemo } from "@/registry/motion/arc-picker/demo";
-import { TiltCardDemo } from "@/registry/motion/tilt-card/demo";
-import { ColorSelectorDemo } from "@/registry/motion/color-selector/demo";
-import { PaginationDemo } from "@/registry/motion/pagination/demo";
-import { AvatarGroupDemo } from "@/registry/motion/avatar-group/demo";
-import { BreadcrumbDemo } from "@/registry/motion/breadcrumb/demo";
-import { StepperDemo } from "@/registry/motion/stepper/demo";
-import { NumberTickerDemo } from "@/registry/motion/number-ticker/demo";
-import { ToastStackDemo } from "@/registry/motion/toast-stack/demo";
-import { RangeSliderDemo } from "@/registry/motion/range-slider/demo";
-import { AnimatedBadgeDemo } from "@/registry/motion/animated-badge/demo";
-import { LiquidSwitchDemo } from "@/registry/motion/liquid-switch/demo";
-import { ThemeToggleDemo } from "@/registry/motion/theme-toggle/demo";
-import { DownloadButtonDemo } from "@/registry/motion/download-button/demo";
-import { SoundPadDemo } from "@/registry/motion/sound-pad/demo";
-import { HoldToConfirmDemo } from "@/registry/motion/hold-to-confirm/demo";
-import { SparklineChartDemo } from "@/registry/motion/sparkline-chart/demo";
 import type { ChartPeriod } from "@/registry/motion/sparkline-chart/component";
-import { MorphingTextDemo } from "@/registry/motion/morphing-text/demo";
-import { SwipeCardStackDemo } from "@/registry/motion/swipe-card-stack/demo";
+
+// 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
+const LiquidGlassButtonDemo = dynamic(
+  () => import("@/registry/motion/liquid-glass-button/demo").then((m) => ({ default: m.LiquidGlassButtonDemo })),
+  { loading: PreviewFallback }
+);
+const BookshelfDemo = dynamic(
+  () => import("@/registry/motion/bookshelf/demo").then((m) => ({ default: m.BookshelfDemo })),
+  { loading: PreviewFallback }
+);
+const BeforeAfterSliderDemo = dynamic(
+  () => import("@/registry/motion/before-after-slider/demo").then((m) => ({ default: m.BeforeAfterSliderDemo })),
+  { loading: PreviewFallback }
+);
+const AnodizedMetalCardDemo = dynamic(
+  () => import("@/registry/motion/anodized-metal-card/demo").then((m) => ({ default: m.AnodizedMetalCardDemo })),
+  { loading: PreviewFallback }
+);
+const RefractionDockDemo = dynamic(
+  () => import("@/registry/motion/refraction-dock/demo").then((m) => ({ default: m.RefractionDockDemo })),
+  { loading: PreviewFallback }
+);
+const SegmentedControlDemo = dynamic(
+  () => import("@/registry/motion/segmented-control/demo").then((m) => ({ default: m.SegmentedControlDemo })),
+  { loading: PreviewFallback }
+);
+const DropdownMenuDemo = dynamic(
+  () => import("@/registry/motion/dropdown-menu/demo").then((m) => ({ default: m.DropdownMenuDemo })),
+  { loading: PreviewFallback }
+);
+const TimelineDemo = dynamic(
+  () => import("@/registry/motion/timeline/demo").then((m) => ({ default: m.TimelineDemo })),
+  { loading: PreviewFallback }
+);
+const AnimatedAlertDemo = dynamic(
+  () => import("@/registry/motion/animated-alert/demo").then((m) => ({ default: m.AnimatedAlertDemo })),
+  { loading: PreviewFallback }
+);
+const CollapsibleDemo = dynamic(
+  () => import("@/registry/motion/collapsible/demo").then((m) => ({ default: m.CollapsibleDemo })),
+  { loading: PreviewFallback }
+);
+const ArcPickerDemo = dynamic(
+  () => import("@/registry/motion/arc-picker/demo").then((m) => ({ default: m.ArcPickerDemo })),
+  { loading: PreviewFallback }
+);
+const TiltCardDemo = dynamic(
+  () => import("@/registry/motion/tilt-card/demo").then((m) => ({ default: m.TiltCardDemo })),
+  { loading: PreviewFallback }
+);
+const ColorSelectorDemo = dynamic(
+  () => import("@/registry/motion/color-selector/demo").then((m) => ({ default: m.ColorSelectorDemo })),
+  { loading: PreviewFallback }
+);
+const PaginationDemo = dynamic(
+  () => import("@/registry/motion/pagination/demo").then((m) => ({ default: m.PaginationDemo })),
+  { loading: PreviewFallback }
+);
+const AvatarGroupDemo = dynamic(
+  () => import("@/registry/motion/avatar-group/demo").then((m) => ({ default: m.AvatarGroupDemo })),
+  { loading: PreviewFallback }
+);
+const BreadcrumbDemo = dynamic(
+  () => import("@/registry/motion/breadcrumb/demo").then((m) => ({ default: m.BreadcrumbDemo })),
+  { loading: PreviewFallback }
+);
+const StepperDemo = dynamic(
+  () => import("@/registry/motion/stepper/demo").then((m) => ({ default: m.StepperDemo })),
+  { loading: PreviewFallback }
+);
+const NumberTickerDemo = dynamic(
+  () => import("@/registry/motion/number-ticker/demo").then((m) => ({ default: m.NumberTickerDemo })),
+  { loading: PreviewFallback }
+);
+const ToastStackDemo = dynamic(
+  () => import("@/registry/motion/toast-stack/demo").then((m) => ({ default: m.ToastStackDemo })),
+  { loading: PreviewFallback }
+);
+const RangeSliderDemo = dynamic(
+  () => import("@/registry/motion/range-slider/demo").then((m) => ({ default: m.RangeSliderDemo })),
+  { loading: PreviewFallback }
+);
+const AnimatedBadgeDemo = dynamic(
+  () => import("@/registry/motion/animated-badge/demo").then((m) => ({ default: m.AnimatedBadgeDemo })),
+  { loading: PreviewFallback }
+);
+const LiquidSwitchDemo = dynamic(
+  () => import("@/registry/motion/liquid-switch/demo").then((m) => ({ default: m.LiquidSwitchDemo })),
+  { loading: PreviewFallback }
+);
+const ThemeToggleDemo = dynamic(
+  () => import("@/registry/motion/theme-toggle/demo").then((m) => ({ default: m.ThemeToggleDemo })),
+  { loading: PreviewFallback }
+);
+const DownloadButtonDemo = dynamic(
+  () => import("@/registry/motion/download-button/demo").then((m) => ({ default: m.DownloadButtonDemo })),
+  { loading: PreviewFallback }
+);
+const SoundPadDemo = dynamic(
+  () => import("@/registry/motion/sound-pad/demo").then((m) => ({ default: m.SoundPadDemo })),
+  { loading: PreviewFallback }
+);
+const HoldToConfirmDemo = dynamic(
+  () => import("@/registry/motion/hold-to-confirm/demo").then((m) => ({ default: m.HoldToConfirmDemo })),
+  { loading: PreviewFallback }
+);
+const SparklineChartDemo = dynamic(
+  () => import("@/registry/motion/sparkline-chart/demo").then((m) => ({ default: m.SparklineChartDemo })),
+  { loading: PreviewFallback }
+);
+const MorphingTextDemo = dynamic(
+  () => import("@/registry/motion/morphing-text/demo").then((m) => ({ default: m.MorphingTextDemo })),
+  { loading: PreviewFallback }
+);
+const SwipeCardStackDemo = dynamic(
+  () => import("@/registry/motion/swipe-card-stack/demo").then((m) => ({ default: m.SwipeCardStackDemo })),
+  { loading: PreviewFallback }
+);
+const BarChartDemo = dynamic(
+  () => import("@/registry/motion/bar-chart/demo").then((m) => ({ default: m.BarChartDemo })),
+  { loading: PreviewFallback }
+);
+const AreaChartDemo = dynamic(
+  () => import("@/registry/motion/area-chart/demo").then((m) => ({ default: m.AreaChartDemo })),
+  { loading: PreviewFallback }
+);
+const DonutChartDemo = dynamic(
+  () => import("@/registry/motion/donut-chart/demo").then((m) => ({ default: m.DonutChartDemo })),
+  { loading: PreviewFallback }
+);
 
 const LiquidGlassLensDemo = dynamic(
   () =>
@@ -193,6 +295,30 @@ export function MotionPreview({
       return (
         <SwipeCardStackDemo
           threshold={values.threshold !== undefined ? Number(values.threshold) : 75}
+          compact={compact}
+        />
+      );
+    case "bar-chart":
+      return (
+        <BarChartDemo
+          layout={(values.layout as "grouped" | "stacked") ?? "grouped"}
+          showGrid={values.showGrid !== false}
+          compact={compact}
+        />
+      );
+    case "area-chart":
+      return (
+        <AreaChartDemo
+          smooth={values.smooth !== false}
+          showGrid={values.showGrid !== false}
+          compact={compact}
+        />
+      );
+    case "donut-chart":
+      return (
+        <DonutChartDemo
+          thickness={values.thickness !== undefined ? Number(values.thickness) : 20}
+          showLegend={values.showLegend !== false}
           compact={compact}
         />
       );

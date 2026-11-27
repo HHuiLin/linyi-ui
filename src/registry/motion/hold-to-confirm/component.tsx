@@ -110,10 +110,13 @@ export function HoldToConfirm({
       onPointerUp={cancelHold}
       onPointerLeave={cancelHold}
       onPointerCancel={cancelHold}
+      onBlur={cancelHold}
       onKeyDown={(e) => {
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
           e.preventDefault();
           startHold();
+        } else if (e.key === "Escape") {
+          cancelHold();
         }
       }}
       onKeyUp={(e) => {
@@ -123,6 +126,8 @@ export function HoldToConfirm({
       }}
       animate={{ scale: holding ? 0.97 : 1 }}
       transition={SPRING_SNAPPY}
+      aria-pressed={holding}
+      aria-busy={holding}
       aria-live="polite"
       className={cn(
         "relative isolate inline-flex h-10 min-w-[164px] items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-medium select-none touch-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",

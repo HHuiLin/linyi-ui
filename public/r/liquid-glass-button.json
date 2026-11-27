@@ -8,7 +8,8 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -17,5 +18,108 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type LiquidGlassButtonVariant = \"clear\" | \"dark\" | \"accent\";\nexport type LiquidGlassButtonSize = \"sm\" | \"md\" | \"lg\";\n\nexport interface LiquidGlassButtonProps\n  extends React.ButtonHTMLAttributes<HTMLButtonElement> {\n  variant?: LiquidGlassButtonVariant;\n  size?: LiquidGlassButtonSize;\n  radius?: number;\n  blur?: number;\n  sheen?: boolean;\n  beam?: boolean;\n}\n\nconst SIZE_CLASSES: Record<LiquidGlassButtonSize, string> = {\n  sm: \"h-8 px-3.5 text-xs\",\n  md: \"h-9 px-4 text-xs\",\n  lg: \"h-11 px-6 text-sm\",\n};\n\nconst VARIANT_CLASSES: Record<LiquidGlassButtonVariant, string> = {\n  clear: \"lg-clear\",\n  dark: \"lg-dark\",\n  accent: \"lg-accent\",\n};\n\nexport function LiquidGlassButton({\n  variant = \"accent\",\n  size = \"md\",\n  radius,\n  blur,\n  sheen = true,\n  beam = false,\n  disabled,\n  className,\n  style,\n  onPointerMove,\n  onPointerLeave,\n  children,\n  type = \"button\",\n  ...props\n}: LiquidGlassButtonProps) {\n  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {\n    if (sheen && !disabled) {\n      const rect = e.currentTarget.getBoundingClientRect();\n      if (rect.width > 0 && rect.height > 0) {\n        const mx = ((e.clientX - rect.left) / rect.width) * 100;\n        const my = ((e.clientY - rect.top) / rect.height) * 100;\n        e.currentTarget.style.setProperty(\"--mx\", `${mx.toFixed(1)}%`);\n        e.currentTarget.style.setProperty(\"--my\", `${my.toFixed(1)}%`);\n      }\n    }\n    onPointerMove?.(e);\n  };\n\n  const handlePointerLeave = (e: React.PointerEvent<HTMLButtonElement>) => {\n    if (sheen) {\n      e.currentTarget.style.setProperty(\"--mx\", \"50%\");\n      e.currentTarget.style.setProperty(\"--my\", \"0%\");\n    }\n    onPointerLeave?.(e);\n  };\n\n  const opticalStyle: React.CSSProperties = {\n    ...(radius !== undefined\n      ? { borderRadius: radius >= 30 ? \"9999px\" : `${radius}px` }\n      : {}),\n    ...(blur !== undefined\n      ? {\n          backdropFilter: `blur(${blur}px) saturate(145%)`,\n          WebkitBackdropFilter: `blur(${blur}px) saturate(145%)`,\n        }\n      : {}),\n    ...style,\n  };\n\n  return (\n    <button\n      type={type}\n      disabled={disabled}\n      onPointerMove={handlePointerMove}\n      onPointerLeave={handlePointerLeave}\n      style={opticalStyle}\n      className={cn(\n        \"lg-btn\",\n        VARIANT_CLASSES[variant],\n        SIZE_CLASSES[size],\n        beam && \"btn-beam\",\n        !sheen && \"[&::after]:opacity-0\",\n        className\n      )}\n      {...props}\n    >\n      {children}\n    </button>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "liquid-glass-button",
+    "section": "motion",
+    "code": "M.02",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/liquid-glass-button",
+    "specs": [
+      {
+        "label": "使用克制",
+        "content": "每页仅用于 1–2 处核心主按钮；静止贴合画布，无厚重投影与渐变鼓包。"
+      },
+      {
+        "label": "1px 边框流光",
+        "content": "通过 @property 与 conic-gradient 裁切至 1px 描边环，浅深双主题下保持单色系克制流转。"
+      },
+      {
+        "label": "零形变交互",
+        "content": "外框不缩放不压扁，悬停显露跟手微光与箭头平移，按压 40ms 收暗触底。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "LiquidGlassButton",
+          "kind": "component"
+        },
+        {
+          "name": "LiquidGlassButtonVariant",
+          "kind": "type"
+        },
+        {
+          "name": "LiquidGlassButtonSize",
+          "kind": "type"
+        },
+        {
+          "name": "LiquidGlassButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "LiquidGlassButton",
+          "props": [
+            {
+              "name": "variant",
+              "type": "LiquidGlassButtonVariant",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"accent\"",
+              "description": "材质"
+            },
+            {
+              "name": "size",
+              "type": "LiquidGlassButtonSize",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "radius",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "圆角"
+            },
+            {
+              "name": "blur",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "模糊"
+            },
+            {
+              "name": "sheen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "悬停微光"
+            },
+            {
+              "name": "beam",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "边框流光"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "LiquidGlassButton",
+      "example": "import { LiquidGlassButton } from \"@/components/linyi/liquid-glass-button\";\n\nexport function Example() {\n  return (\n    <LiquidGlassButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -9,7 +9,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -18,5 +19,85 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_BOUNCY, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface AvatarItem {\n  initials: string;\n  name: string;\n  role?: string;\n  accent?: boolean;\n}\n\nexport interface AvatarGroupProps {\n  items: AvatarItem[];\n  max?: number;\n  size?: \"sm\" | \"md\";\n  onSelect?: (item: AvatarItem, index: number) => void;\n  className?: string;\n}\n\nexport function AvatarGroup({\n  items,\n  max,\n  size = \"md\",\n  onSelect,\n  className,\n}: AvatarGroupProps) {\n  const [activeKey, setActiveKey] = React.useState<string | null>(null);\n\n  const visibleItems = max && max > 0 ? items.slice(0, max) : items;\n  const overflowItems = max && max > 0 && items.length > max ? items.slice(max) : [];\n  const isSpread = activeKey !== null;\n\n  const sizeClass = size === \"sm\" ? \"h-8 w-8 text-[10px]\" : \"h-10 w-10 text-[11px]\";\n  const collapsedMargin = size === \"sm\" ? -8 : -10;\n  const expandedMargin = size === \"sm\" ? 4 : 6;\n  const tooltipY = size === \"sm\" ? -24 : -28;\n\n  return (\n    <div\n      className={cn(\"inline-flex items-center pt-5\", className)}\n      onMouseLeave={() => setActiveKey(null)}\n      onBlur={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {\n          setActiveKey(null);\n        }\n      }}\n    >\n      {visibleItems.map((item, idx) => {\n        const key = `${item.initials}-${item.name}-${idx}`;\n        const isActive = activeKey === key;\n\n        return (\n          <motion.button\n            key={key}\n            type=\"button\"\n            aria-label={item.role ? `${item.name}，${item.role}` : item.name}\n            onMouseEnter={() => setActiveKey(key)}\n            onFocus={() => setActiveKey(key)}\n            onClick={() => {\n              setActiveKey(isActive ? null : key);\n              onSelect?.(item, idx);\n            }}\n            animate={{\n              marginLeft: idx === 0 ? 0 : isSpread ? expandedMargin : collapsedMargin,\n              y: isActive ? -5 : 0,\n              scale: isActive ? 1.08 : 1,\n            }}\n            transition={SPRING_BOUNCY}\n            className={cn(\n              \"relative flex items-center justify-center rounded-pill border-2 border-well font-mono-num font-medium cursor-pointer select-none\",\n              sizeClass,\n              item.accent\n                ? \"bg-accent text-white\"\n                : \"bg-surface text-fg\"\n            )}\n            style={{ zIndex: isActive ? 20 : visibleItems.length - idx + 2 }}\n          >\n            <span>{item.initials}</span>\n\n            <AnimatePresence>\n              {isActive && (\n                <motion.span\n                  initial={{ opacity: 0, y: 4, scale: 0.92 }}\n                  animate={{ opacity: 1, y: tooltipY, scale: 1 }}\n                  exit={{ opacity: 0, y: 2, scale: 0.92 }}\n                  transition={SPRING_SNAPPY}\n                  role=\"tooltip\"\n                  className=\"pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-inverse px-2.5 py-0.5 text-[10px] font-sans font-medium text-fg-inverse shadow-popover\"\n                >\n                  {item.name}\n                  {item.role ? (\n                    <span className=\"ml-1 opacity-70\">· {item.role}</span>\n                  ) : null}\n                </motion.span>\n              )}\n            </AnimatePresence>\n          </motion.button>\n        );\n      })}\n\n      {overflowItems.length > 0 && (\n        <motion.button\n          type=\"button\"\n          aria-label={`其余 ${overflowItems.length} 位成员：${overflowItems.map((m) => m.name).join(\"、\")}`}\n          onMouseEnter={() => setActiveKey(\"overflow\")}\n          onFocus={() => setActiveKey(\"overflow\")}\n          onClick={() =>\n            setActiveKey((prev) => (prev === \"overflow\" ? null : \"overflow\"))\n          }\n          animate={{\n            marginLeft: isSpread ? expandedMargin : collapsedMargin,\n            y: activeKey === \"overflow\" ? -4 : 0,\n            scale: activeKey === \"overflow\" ? 1.06 : 1,\n          }}\n          transition={SPRING_BOUNCY}\n          className={cn(\n            \"relative flex items-center justify-center rounded-pill border-2 border-well bg-surface-2 font-mono-num font-medium text-fg-secondary cursor-pointer select-none\",\n            sizeClass\n          )}\n          style={{ zIndex: activeKey === \"overflow\" ? 20 : 1 }}\n        >\n          <span>+{overflowItems.length}</span>\n\n          <AnimatePresence>\n            {activeKey === \"overflow\" && (\n              <motion.span\n                initial={{ opacity: 0, y: 4, scale: 0.92 }}\n                animate={{ opacity: 1, y: tooltipY, scale: 1 }}\n                exit={{ opacity: 0, y: 2, scale: 0.92 }}\n                transition={SPRING_SNAPPY}\n                role=\"tooltip\"\n                className=\"pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-inverse px-2.5 py-0.5 text-[10px] font-sans font-medium text-fg-inverse shadow-popover\"\n              >\n                {overflowItems.map((m) => m.name).join(\" · \")}\n              </motion.span>\n            )}\n          </AnimatePresence>\n        </motion.button>\n      )}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "avatar-group",
+    "section": "motion",
+    "code": "M.16",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/avatar-group",
+    "specs": [
+      {
+        "label": "弹性散开",
+        "content": "指针悬停或键盘聚焦任意头像时，相邻间距以弹性曲线平滑展开并抬升当前节点。"
+      },
+      {
+        "label": "溢出折叠",
+        "content": "通过 max 控制最大显示数量，超出成员自动聚合为 +N 胶囊并展示剩余名单。"
+      },
+      {
+        "label": "双端可达",
+        "content": "同时响应 hover 与 focus/blur，键盘 Tab 遍历即可逐项浮现成员标识。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AvatarGroup",
+          "kind": "component"
+        },
+        {
+          "name": "AvatarItem",
+          "kind": "type"
+        },
+        {
+          "name": "AvatarGroupProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AvatarGroup",
+          "props": [
+            {
+              "name": "items",
+              "type": "AvatarItem[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "onSelect",
+              "type": "((item: AvatarItem, index: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "AvatarGroup",
+      "example": "import { AvatarGroup } from \"@/components/linyi/avatar-group\";\n\nexport function Example() {\n  return (\n    <AvatarGroup items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

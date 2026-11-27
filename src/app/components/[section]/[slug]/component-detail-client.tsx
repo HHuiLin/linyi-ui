@@ -28,6 +28,8 @@ import {
   type CatalogSection,
 } from "@/data/catalog";
 import type { GeneratedRegistrySource } from "@/generated/registry-sources";
+import type { ComponentApi } from "@/registry/api-types";
+import { ApiReference } from "@/components/api-reference";
 import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -38,13 +40,14 @@ import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { StudioOverlay } from "@/components/studio-overlay";
 import { useApp } from "@/components/app-provider";
 
-type DeliveryTab = "code" | "cli" | "prompt" | "specs";
+type DeliveryTab = "code" | "api" | "cli" | "prompt" | "specs";
 type CodeView = "component" | "demo";
 type StageViewport = "desktop" | "tablet" | "mobile";
 type PM = "bun" | "npm" | "pnpm" | "yarn";
 
 const DELIVERY_TABS = [
   { id: "code" as DeliveryTab, label: "源码" },
+  { id: "api" as DeliveryTab, label: "接口" },
   { id: "cli" as DeliveryTab, label: "CLI" },
   { id: "prompt" as DeliveryTab, label: "Prompt" },
   { id: "specs" as DeliveryTab, label: "参数" },
@@ -78,10 +81,12 @@ export function ComponentDetailClient({
   section,
   slug,
   registrySource,
+  api,
 }: {
   section: string;
   slug: string;
   registrySource?: GeneratedRegistrySource;
+  api?: ComponentApi;
 }) {
   const item = getCatalogItem(section, slug);
   const { theme, proUnlocked, proTier, unlockPro, cmdOpen } = useApp();
@@ -232,7 +237,7 @@ export function ComponentDetailClient({
           <div
             className={`${
               hasParams && inspectorOpen ? "lg:col-span-8" : "lg:col-span-12"
-            } inset-well min-h-[360px] flex flex-col justify-between transition-all`}
+            } inset-well min-h-[360px] flex flex-col justify-between transition`}
             style={{ color: "var(--fg-primary)" }}
           >
             <div className="flex flex-wrap items-center justify-end gap-2 p-3 relative z-10">
@@ -505,6 +510,13 @@ export function ComponentDetailClient({
                 )}
               </div>
             )}
+
+            {tab === "api" &&
+              (api ? (
+                <ApiReference api={api} />
+              ) : (
+                <div className="inset-well p-4 text-xs text-fg-secondary">暂无自动生成的属性契约。</div>
+              ))}
 
             {tab === "cli" && (
               <div className="space-y-2.5">

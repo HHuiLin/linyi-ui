@@ -6,14 +6,111 @@
   "description": "3D 光泽跟手倾斜，点击 180° 翻转查看背面参数。",
   "dependencies": [],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/motion/anodized-metal-card/component.tsx",
       "target": "components/linyi/anodized-metal-card.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface AnodizedMetalCardProps {\n  maxTilt?: number;\n  sheenOpacity?: number;\n  front?: React.ReactNode;\n  back?: React.ReactNode;\n  flipped?: boolean;\n  defaultFlipped?: boolean;\n  onFlippedChange?: (flipped: boolean) => void;\n  className?: string;\n}\n\nexport function AnodizedMetalCard({\n  maxTilt = 10,\n  sheenOpacity = 0.8,\n  front,\n  back,\n  flipped,\n  defaultFlipped = false,\n  onFlippedChange,\n  className,\n}: AnodizedMetalCardProps) {\n  const [internalFlipped, setInternalFlipped] = React.useState(defaultFlipped);\n  const [tilt, setTilt] = React.useState({ rx: 0, ry: 0, sx: 50, sy: 50 });\n\n  const isControlled = flipped !== undefined;\n  const isFlipped = isControlled ? flipped : internalFlipped;\n\n  const toggleFlip = () => {\n    const next = !isFlipped;\n    if (!isControlled) {\n      setInternalFlipped(next);\n    }\n    onFlippedChange?.(next);\n  };\n\n  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    if (r.width <= 0 || r.height <= 0) return;\n    const px = (e.clientX - r.left) / r.width;\n    const py = (e.clientY - r.top) / r.height;\n    setTilt({\n      rx: (0.5 - py) * maxTilt * 2,\n      ry: (px - 0.5) * maxTilt * 2,\n      sx: Math.round(px * 100),\n      sy: Math.round(py * 100),\n    });\n  };\n\n  const resetTilt = () => setTilt({ rx: 0, ry: 0, sx: 50, sy: 50 });\n\n  return (\n    <div\n      className={cn(\"metal-scene w-[280px] sm:w-[300px] max-w-full py-2 mx-auto\", className)}\n      onPointerMove={handlePointerMove}\n      onPointerLeave={resetTilt}\n    >\n      <div\n        role=\"button\"\n        tabIndex={0}\n        aria-pressed={isFlipped}\n        aria-label={isFlipped ? \"翻转回金属卡正面\" : \"翻转查看金属卡背面参数\"}\n        className={cn(\n          \"metal-card-inner rounded-[16px] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          isFlipped && \"is-flipped\"\n        )}\n        onClick={toggleFlip}\n        onKeyDown={(e) => {\n          if (e.key === \"Enter\" || e.key === \" \") {\n            e.preventDefault();\n            toggleFlip();\n          }\n        }}\n        style={{\n          transform: isFlipped\n            ? `rotateY(180deg) rotateX(${(-tilt.rx * 0.4).toFixed(1)}deg)`\n            : `rotateX(${tilt.rx.toFixed(1)}deg) rotateY(${tilt.ry.toFixed(1)}deg)`,\n        }}\n      >\n        <div className=\"metal-face metal-front p-5 flex flex-col justify-between\">\n          <div\n            className=\"metal-sheen\"\n            style={\n              {\n                opacity: sheenOpacity,\n                \"--sx\": `${tilt.sx}%`,\n                \"--sy\": `${tilt.sy}%`,\n              } as React.CSSProperties\n            }\n          />\n          {front ?? (\n            <>\n              <div className=\"relative z-10 flex items-center justify-between\">\n                <span className=\"font-mono-num text-[10px] tracking-widest opacity-60\">\n                  LINYI · 001\n                </span>\n                <span className=\"w-2 h-2 rounded-pill bg-accent\" />\n              </div>\n              <div className=\"relative z-10\">\n                <div className=\"text-lg font-semibold tracking-tight\">Linyi UI Pass</div>\n                <div className=\"font-serif-ed text-sm opacity-70\">Anodized Edition</div>\n              </div>\n              <div className=\"relative z-10 flex items-center justify-between text-[11px] opacity-60 font-mono-num\">\n                <span>点击翻转</span>\n                <span>180°</span>\n              </div>\n            </>\n          )}\n        </div>\n\n        <div className=\"metal-face metal-back p-5 flex flex-col justify-between\">\n          {back ?? (\n            <>\n              <div className=\"flex items-center justify-between pb-2 border-b border-black/12\">\n                <span className=\"font-mono-num text-[10px] font-semibold\">SPECIFICATION</span>\n                <span className=\"font-mono-num text-[10px] opacity-55\">2026</span>\n              </div>\n              <div className=\"grid grid-cols-2 gap-3 font-mono-num text-xs\">\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">RADIUS</span>20 / 12 px\n                </div>\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">BORDER</span>1px 8%\n                </div>\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">ACCENT</span>#C23B26\n                </div>\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">TIER</span>Pro\n                </div>\n              </div>\n              <div className=\"text-[10px] font-mono-num opacity-55 text-right\">点击翻回</div>\n            </>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface AnodizedMetalCardProps {\n  maxTilt?: number;\n  sheenOpacity?: number;\n  front?: React.ReactNode;\n  back?: React.ReactNode;\n  flipped?: boolean;\n  defaultFlipped?: boolean;\n  onFlippedChange?: (flipped: boolean) => void;\n  className?: string;\n}\n\nexport function AnodizedMetalCard({\n  maxTilt = 10,\n  sheenOpacity = 0.8,\n  front,\n  back,\n  flipped,\n  defaultFlipped = false,\n  onFlippedChange,\n  className,\n}: AnodizedMetalCardProps) {\n  const [internalFlipped, setInternalFlipped] = React.useState(defaultFlipped);\n  // 倾角与高光坐标属于逐帧高频数据：直接写入 CSS 变量，绕过 React 重渲染\n  const innerRef = React.useRef<HTMLDivElement>(null);\n  const sheenRef = React.useRef<HTMLDivElement>(null);\n\n  const isControlled = flipped !== undefined;\n  const isFlipped = isControlled ? flipped : internalFlipped;\n\n  const toggleFlip = () => {\n    const next = !isFlipped;\n    if (!isControlled) {\n      setInternalFlipped(next);\n    }\n    onFlippedChange?.(next);\n  };\n\n  const writeTilt = (rx: number, ry: number, sx: number, sy: number) => {\n    const inner = innerRef.current;\n    const sheen = sheenRef.current;\n    if (inner) {\n      inner.style.setProperty(\"--rx\", `${rx.toFixed(1)}deg`);\n      inner.style.setProperty(\"--ry\", `${ry.toFixed(1)}deg`);\n    }\n    if (sheen) {\n      sheen.style.setProperty(\"--sx\", `${sx.toFixed(1)}%`);\n      sheen.style.setProperty(\"--sy\", `${sy.toFixed(1)}%`);\n    }\n  };\n\n  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    if (r.width <= 0 || r.height <= 0) return;\n    const px = (e.clientX - r.left) / r.width;\n    const py = (e.clientY - r.top) / r.height;\n    writeTilt((0.5 - py) * maxTilt * 2, (px - 0.5) * maxTilt * 2, px * 100, py * 100);\n  };\n\n  const resetTilt = () => writeTilt(0, 0, 50, 50);\n\n  return (\n    <div\n      className={cn(\"metal-scene w-[280px] sm:w-[300px] max-w-full py-2 mx-auto\", className)}\n      onPointerMove={handlePointerMove}\n      onPointerLeave={resetTilt}\n    >\n      <div\n        role=\"button\"\n        tabIndex={0}\n        aria-pressed={isFlipped}\n        aria-label={isFlipped ? \"翻转回金属卡正面\" : \"翻转查看金属卡背面参数\"}\n        className={cn(\n          \"metal-card-inner rounded-[16px] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          isFlipped && \"is-flipped\"\n        )}\n        onClick={toggleFlip}\n        onKeyDown={(e) => {\n          if (e.key === \"Enter\" || e.key === \" \") {\n            e.preventDefault();\n            toggleFlip();\n          }\n        }}\n        ref={innerRef}\n        style={{\n          transform: isFlipped\n            ? \"rotateY(180deg) rotateX(calc(var(--rx, 0deg) * -0.4))\"\n            : \"rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))\",\n        }}\n      >\n        <div className=\"metal-face metal-front p-5 flex flex-col justify-between\">\n          <div ref={sheenRef} className=\"metal-sheen\" style={{ opacity: sheenOpacity }} />\n          {front ?? (\n            <>\n              <div className=\"relative z-10 flex items-center justify-between\">\n                <span className=\"font-mono-num text-[10px] tracking-widest opacity-60\">\n                  LINYI · 001\n                </span>\n                <span className=\"w-2 h-2 rounded-pill bg-accent\" />\n              </div>\n              <div className=\"relative z-10\">\n                <div className=\"text-lg font-semibold tracking-tight\">Linyi UI Pass</div>\n                <div className=\"font-serif-ed text-sm opacity-70\">Anodized Edition</div>\n              </div>\n              <div className=\"relative z-10 flex items-center justify-between text-[11px] opacity-60 font-mono-num\">\n                <span>点击翻转</span>\n                <span>180°</span>\n              </div>\n            </>\n          )}\n        </div>\n\n        <div className=\"metal-face metal-back p-5 flex flex-col justify-between\">\n          {back ?? (\n            <>\n              <div className=\"flex items-center justify-between pb-2 border-b border-black/12\">\n                <span className=\"font-mono-num text-[10px] font-semibold\">SPECIFICATION</span>\n                <span className=\"font-mono-num text-[10px] opacity-55\">2026</span>\n              </div>\n              <div className=\"grid grid-cols-2 gap-3 font-mono-num text-xs\">\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">RADIUS</span>20 / 12 px\n                </div>\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">BORDER</span>1px 8%\n                </div>\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">ACCENT</span>\n                  {/* verify-registry: allow-hex（规格展示文案） */}#C23B26\n                </div>\n                <div>\n                  <span className=\"opacity-45 block text-[10px]\">TIER</span>Pro\n                </div>\n              </div>\n              <div className=\"text-[10px] font-mono-num opacity-55 text-right\">点击翻回</div>\n            </>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "anodized-metal-card",
+    "section": "motion",
+    "code": "M.05",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/motion/anodized-metal-card",
+    "specs": [
+      {
+        "label": "立体翻转",
+        "content": "双面 preserve-3d 与 backface-visibility 配合，指针微倾与 180° 翻转平滑衔接。"
+      },
+      {
+        "label": "金属光泽",
+        "content": "通过 CSS 变量实时驱动对角拉丝高光位移，支持自定义倾角上限与光泽不透明度。"
+      },
+      {
+        "label": "无障碍交互",
+        "content": "支持点击及键盘 Enter / Space 翻转，并可通过 front / back 插槽定制卡片双面内容。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AnodizedMetalCard",
+          "kind": "component"
+        },
+        {
+          "name": "AnodizedMetalCardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AnodizedMetalCard",
+          "props": [
+            {
+              "name": "maxTilt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "10"
+            },
+            {
+              "name": "sheenOpacity",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.8"
+            },
+            {
+              "name": "front",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "back",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "flipped",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultFlipped",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onFlippedChange",
+              "type": "((flipped: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "AnodizedMetalCard",
+      "example": "import { AnodizedMetalCard } from \"@/components/linyi/anodized-metal-card\";\n\nexport function Example() {\n  return (\n    <AnodizedMetalCard />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

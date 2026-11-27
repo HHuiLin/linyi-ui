@@ -152,17 +152,26 @@ export function BentoMetrics({
                 <button
                   key={bar.label}
                   type="button"
-                  onMouseEnter={() => setHoveredIdx(idx)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(idx);
+                  }}
+                  onClick={() => setHoveredIdx(idx)}
                   onFocus={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(null);
+                  }}
                   aria-label={`${bar.label} 活跃度 ${bar.value}`}
                   className="flex h-full flex-1 cursor-pointer items-end"
                 >
+                  {/* 柱高用 clipPath 裁切而非 height 动画，切换数据时不触发布局重排 */}
                   <motion.span
-                    animate={{ height: `${Math.max(18, Math.round((bar.value / maxVal) * 100))}%` }}
+                    initial={false}
+                    animate={{
+                      clipPath: `inset(${100 - Math.max(18, Math.round((bar.value / maxVal) * 100))}% 0% 0% 0% round 4px 4px 0px 0px)`,
+                    }}
                     transition={SPRING_SMOOTH}
                     className={cn(
-                      "block w-full rounded-t-[4px] transition-colors",
+                      "block h-full w-full transition-colors",
                       isHighlighted ? "bg-accent" : "bg-well hover:bg-line-strong"
                     )}
                   />
@@ -287,18 +296,24 @@ export function BentoMetrics({
               <button
                 key={`${timeframe}-${bar.label}`}
                 type="button"
-                onMouseEnter={() => setHoveredIdx(idx)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setHoveredIdx(idx);
+                }}
+                onClick={() => setHoveredIdx(idx)}
                 onFocus={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === "mouse") setHoveredIdx(null);
+                }}
                 aria-label={`${bar.label}：${bar.value}`}
                 className="group flex h-full cursor-pointer flex-col items-center justify-end gap-1.5 outline-none"
               >
                 <div className="flex h-full w-full items-end rounded-t-control bg-well/60 p-0.5">
                   <motion.div
-                    animate={{ height: `${pct}%` }}
+                    initial={false}
+                    animate={{ clipPath: `inset(${100 - pct}% 0% 0% 0% round 6px)` }}
                     transition={SPRING_SMOOTH}
                     className={cn(
-                      "w-full rounded-[6px] transition-colors",
+                      "h-full w-full transition-colors",
                       isSelected
                         ? "bg-accent"
                         : "bg-fg/20 group-hover:bg-fg/40 group-focus-visible:bg-accent"

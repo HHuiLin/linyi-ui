@@ -10,14 +10,139 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/agents/artifact-split/component.tsx",
       "target": "components/linyi/artifact-split.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Code2, Eye, Check } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface ArtifactVersion {\n  id: string;\n  label: string;\n  summary: string;\n  code: string;\n  metric: string;\n}\n\nconst DEFAULT_VERSIONS: ArtifactVersion[] = [\n  {\n    id: \"v1\",\n    label: \"v1\",\n    summary: \"基础结构\",\n    metric: \"42 行\",\n    code: `export function MetricPill() {\n  return (\n    <div className=\"rounded-pill border px-3 py-1\">\n      <span>延迟 118ms</span>\n    </div>\n  );\n}`,\n  },\n  {\n    id: \"v2\",\n    label: \"v2\",\n    summary: \"加入状态色\",\n    metric: \"56 行\",\n    code: `export function MetricPill({ ok = true }) {\n  return (\n    <div className=\"inline-flex items-center gap-2 rounded-pill border px-3 py-1\">\n      <span className=\"h-2 w-2 rounded-full bg-success\" />\n      <span>延迟 118ms · 正常</span>\n    </div>\n  );\n}`,\n  },\n];\n\nexport interface ArtifactSplitProps {\n  versions?: ArtifactVersion[];\n  compact?: boolean;\n  className?: string;\n}\n\nexport function ArtifactSplit({\n  versions = DEFAULT_VERSIONS,\n  compact = false,\n  className,\n}: ArtifactSplitProps) {\n  const uid = React.useId();\n  const [view, setView] = React.useState<\"preview\" | \"code\">(\"preview\");\n  const [versionIdx, setVersionIdx] = React.useState(versions.length - 1);\n  const current = versions[versionIdx] ?? versions[0];\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] rounded-well border border-line bg-surface p-2.5 space-y-2\", className)}>\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg\">Artifact · {current.label}</span>\n          <span className=\"font-mono-num text-accent\">{view === \"preview\" ? \"预览\" : \"源码\"}</span>\n        </div>\n        <div className=\"grid grid-cols-2 gap-1.5 h-16\">\n          <div className=\"rounded-[8px] border border-line-well bg-well/60 p-2 text-[9px] text-fg-secondary\">\n            已更新状态点样式\n          </div>\n          <div className=\"rounded-[8px] border border-line-well bg-surface-2 flex items-center justify-center\">\n            <span className=\"inline-flex items-center gap-1 rounded-pill border border-line bg-surface px-2 py-0.5 text-[9px]\">\n              <span className=\"h-1.5 w-1.5 rounded-full bg-success\" />\n              <span>118ms</span>\n            </span>\n          </div>\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-2xl rounded-panel border border-line bg-surface overflow-hidden\", className)}>\n      <div className=\"px-4 py-2.5 border-b border-line flex flex-wrap items-center justify-between gap-2\">\n        <div className=\"flex items-center gap-2\">\n          <span className=\"text-xs font-semibold text-fg\">MetricPill.tsx</span>\n          <div className=\"inline-flex items-center gap-1\">\n            {versions.map((v, idx) => (\n              <button\n                key={v.id}\n                type=\"button\"\n                onClick={() => setVersionIdx(idx)}\n                className={cn(\n                  \"rounded-pill px-2 py-0.5 font-mono-num text-[10px] cursor-pointer transition-colors border\",\n                  idx === versionIdx\n                    ? \"border-accent-border bg-accent-soft text-accent\"\n                    : \"border-line bg-surface-2 text-fg-muted hover:text-fg\"\n                )}\n              >\n                {v.label}\n              </button>\n            ))}\n          </div>\n        </div>\n\n        <div className=\"inline-flex items-center rounded-pill border border-line bg-well p-0.5 text-[11px]\">\n          {(\n            [\n              { id: \"preview\", label: \"预览\", icon: Eye },\n              { id: \"code\", label: \"源码\", icon: Code2 },\n            ] as const\n          ).map((tab) => {\n            const active = view === tab.id;\n            const Icon = tab.icon;\n            return (\n              <button\n                key={tab.id}\n                type=\"button\"\n                onClick={() => setView(tab.id)}\n                className={cn(\n                  \"relative inline-flex items-center gap-1 rounded-pill px-2.5 py-1 cursor-pointer transition-colors\",\n                  active ? \"text-fg font-medium\" : \"text-fg-secondary\"\n                )}\n              >\n                {active && (\n                  <motion.span\n                    layoutId={`artifact-split-view-${uid}`}\n                    transition={SPRING_SNAPPY}\n                    className=\"absolute inset-0 rounded-pill border border-line bg-surface shadow-panel\"\n                  />\n                )}\n                <Icon className=\"relative z-10 h-3 w-3\" />\n                <span className=\"relative z-10\">{tab.label}</span>\n              </button>\n            );\n          })}\n        </div>\n      </div>\n\n      <div className=\"grid grid-cols-1 sm:grid-cols-12\">\n        <div className=\"sm:col-span-5 p-4 border-b sm:border-b-0 sm:border-r border-line space-y-3 text-xs\">\n          <div className=\"rounded-[10px] bg-well p-3 text-fg-secondary leading-relaxed\">\n            为状态胶囊增加实时健康指示点，并保持 1px 描边。\n          </div>\n          <div className=\"flex items-center gap-1.5 text-[11px] text-success\">\n            <Check className=\"h-3.5 w-3.5\" />\n            <span>已输出 {current.label} · {current.summary}（{current.metric}）</span>\n          </div>\n        </div>\n\n        <div className=\"sm:col-span-7 p-4 flex items-center justify-center min-h-[180px] bg-canvas\">\n          {view === \"preview\" ? (\n            <div className=\"inline-flex items-center gap-2 rounded-pill border border-line-strong bg-surface px-4 py-2 text-xs shadow-panel\">\n              {versionIdx > 0 && <span className=\"h-2 w-2 rounded-full bg-success\" />}\n              <span className=\"font-mono-num text-fg\">\n                {versionIdx > 0 ? \"延迟 118ms · 正常\" : \"延迟 118ms\"}\n              </span>\n            </div>\n          ) : (\n            <pre\n              className=\"w-full rounded-well p-3.5 font-mono-num text-[11px] leading-relaxed overflow-x-auto\"\n              style={{ background: \"#141412\", color: \"#E6E4DC\" }}\n            >\n              <code>{current.code}</code>\n            </pre>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Code2, Eye, Check } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface ArtifactVersion {\n  id: string;\n  label: string;\n  summary: string;\n  code: string;\n  metric: string;\n}\n\nconst DEFAULT_VERSIONS: ArtifactVersion[] = [\n  {\n    id: \"v1\",\n    label: \"v1\",\n    summary: \"基础结构\",\n    metric: \"42 行\",\n    code: `export function MetricPill() {\n  return (\n    <div className=\"rounded-pill border px-3 py-1\">\n      <span>延迟 118ms</span>\n    </div>\n  );\n}`,\n  },\n  {\n    id: \"v2\",\n    label: \"v2\",\n    summary: \"加入状态色\",\n    metric: \"56 行\",\n    code: `export function MetricPill({ ok = true }) {\n  return (\n    <div className=\"inline-flex items-center gap-2 rounded-pill border px-3 py-1\">\n      <span className=\"h-2 w-2 rounded-full bg-success\" />\n      <span>延迟 118ms · 正常</span>\n    </div>\n  );\n}`,\n  },\n];\n\nexport type ArtifactSplitView = \"preview\" | \"code\";\n\nexport interface ArtifactSplitProps {\n  title?: string;\n  prompt?: string;\n  versions?: ArtifactVersion[];\n  activeVersionId?: string;\n  onVersionChange?: (version: ArtifactVersion) => void;\n  view?: ArtifactSplitView;\n  defaultView?: ArtifactSplitView;\n  onViewChange?: (view: ArtifactSplitView) => void;\n  renderPreview?: (version: ArtifactVersion) => React.ReactNode;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function ArtifactSplit({\n  title = \"MetricPill.tsx\",\n  prompt = \"为状态胶囊增加实时健康指示点，并保持 1px 描边。\",\n  versions = DEFAULT_VERSIONS,\n  activeVersionId,\n  onVersionChange,\n  view: controlledView,\n  defaultView = \"preview\",\n  onViewChange,\n  renderPreview,\n  compact = false,\n  className,\n}: ArtifactSplitProps) {\n  const uid = React.useId();\n  const [internalView, setInternalView] = React.useState<ArtifactSplitView>(defaultView);\n  const [internalVersionId, setInternalVersionId] = React.useState<string>(\n    versions[versions.length - 1]?.id ?? \"\"\n  );\n\n  const view = controlledView ?? internalView;\n  const currentId = activeVersionId ?? internalVersionId;\n  const versionIdx = Math.max(\n    0,\n    versions.findIndex((v) => v.id === currentId)\n  );\n  const current = versions[versionIdx] ?? versions[0];\n\n  const handleSelectVersion = (v: ArtifactVersion) => {\n    if (activeVersionId === undefined) setInternalVersionId(v.id);\n    onVersionChange?.(v);\n  };\n\n  const handleViewChange = (next: ArtifactSplitView) => {\n    if (controlledView === undefined) setInternalView(next);\n    onViewChange?.(next);\n  };\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[260px] rounded-well border border-line bg-surface p-2.5 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg\">Artifact · {current.label}</span>\n          <span className=\"font-mono-num text-accent\">{view === \"preview\" ? \"预览\" : \"源码\"}</span>\n        </div>\n        <div className=\"grid grid-cols-2 gap-1.5 h-16\">\n          <div className=\"rounded-[8px] border border-line-well bg-well/60 p-2 text-[9px] text-fg-secondary\">\n            已更新状态点样式\n          </div>\n          <div className=\"rounded-[8px] border border-line-well bg-surface-2 flex items-center justify-center\">\n            <span className=\"inline-flex items-center gap-1 rounded-pill border border-line bg-surface px-2 py-0.5 text-[9px]\">\n              <span className=\"h-1.5 w-1.5 rounded-full bg-success\" />\n              <span>118ms</span>\n            </span>\n          </div>\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div\n      className={cn(\n        \"w-full max-w-2xl rounded-panel border border-line bg-surface overflow-hidden\",\n        className\n      )}\n    >\n      <div className=\"px-4 py-2.5 border-b border-line flex flex-wrap items-center justify-between gap-2\">\n        <div className=\"flex items-center gap-2 min-w-0\">\n          <span className=\"text-xs font-semibold text-fg truncate\">{title}</span>\n          <div className=\"inline-flex items-center gap-1\" role=\"tablist\" aria-label=\"产物版本\">\n            {versions.map((v) => (\n              <button\n                key={v.id}\n                type=\"button\"\n                role=\"tab\"\n                aria-selected={v.id === current.id}\n                onClick={() => handleSelectVersion(v)}\n                className={cn(\n                  \"rounded-pill px-2 py-0.5 font-mono-num text-[10px] cursor-pointer transition-colors border\",\n                  v.id === current.id\n                    ? \"border-accent-border bg-accent-soft text-accent\"\n                    : \"border-line bg-surface-2 text-fg-muted hover:text-fg\"\n                )}\n              >\n                {v.label}\n              </button>\n            ))}\n          </div>\n        </div>\n\n        <div\n          role=\"tablist\"\n          aria-label=\"视图模式\"\n          className=\"inline-flex items-center rounded-pill border border-line bg-well p-0.5 text-[11px]\"\n        >\n          {(\n            [\n              { id: \"preview\", label: \"预览\", icon: Eye },\n              { id: \"code\", label: \"源码\", icon: Code2 },\n            ] as const\n          ).map((tab) => {\n            const active = view === tab.id;\n            const Icon = tab.icon;\n            return (\n              <button\n                key={tab.id}\n                type=\"button\"\n                role=\"tab\"\n                aria-selected={active}\n                onClick={() => handleViewChange(tab.id)}\n                className={cn(\n                  \"relative inline-flex items-center gap-1 rounded-pill px-2.5 py-1 cursor-pointer transition-colors\",\n                  active ? \"text-fg font-medium\" : \"text-fg-secondary\"\n                )}\n              >\n                {active && (\n                  <motion.span\n                    layoutId={`artifact-split-view-${uid}`}\n                    transition={SPRING_SNAPPY}\n                    className=\"absolute inset-0 rounded-pill border border-line bg-surface shadow-panel\"\n                  />\n                )}\n                <Icon className=\"relative z-10 h-3 w-3\" aria-hidden=\"true\" />\n                <span className=\"relative z-10\">{tab.label}</span>\n              </button>\n            );\n          })}\n        </div>\n      </div>\n\n      <div className=\"grid grid-cols-1 sm:grid-cols-12\">\n        <div className=\"sm:col-span-5 p-4 border-b sm:border-b-0 sm:border-r border-line space-y-3 text-xs\">\n          <div className=\"rounded-[10px] bg-well p-3 text-fg-secondary leading-relaxed\">\n            {prompt}\n          </div>\n          <div className=\"flex items-center gap-1.5 text-[11px] text-success\">\n            <Check className=\"h-3.5 w-3.5 flex-shrink-0\" aria-hidden=\"true\" />\n            <span>\n              已输出 {current.label} · {current.summary}（{current.metric}）\n            </span>\n          </div>\n        </div>\n\n        <div className=\"sm:col-span-7 p-4 flex items-center justify-center min-h-[180px] bg-canvas\">\n          {view === \"preview\" ? (\n            renderPreview ? (\n              renderPreview(current)\n            ) : (\n              <div className=\"inline-flex items-center gap-2 rounded-pill border border-line-strong bg-surface px-4 py-2 text-xs shadow-panel\">\n                {versionIdx > 0 && <span className=\"h-2 w-2 rounded-full bg-success\" />}\n                <span className=\"font-mono-num text-fg\">\n                  {versionIdx > 0 ? \"延迟 118ms · 正常\" : \"延迟 118ms\"}\n                </span>\n              </div>\n            )\n          ) : (\n            <pre\n              className=\"w-full rounded-well p-3.5 font-mono-num text-[11px] leading-relaxed overflow-x-auto\"\n              style={{ background: \"var(--code-surface-bg)\", color: \"var(--code-surface-fg)\" }}\n            >\n              <code>{current.code}</code>\n            </pre>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "artifact-split",
+    "section": "agents",
+    "code": "A.15",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/agents/artifact-split",
+    "specs": [
+      {
+        "label": "版本切换",
+        "content": "顶部提供 v1 / v2 胶囊切换，同步更新右侧组件渲染状态与对应源码。"
+      },
+      {
+        "label": "预览与源码双视图",
+        "content": "右侧通过弹簧胶囊在实时渲染画布与暖曜石代码块之间平滑切换。"
+      },
+      {
+        "label": "响应式分栏",
+        "content": "桌面端左右 5:7 分栏，窄屏自动改为上下堆叠。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ArtifactSplit",
+          "kind": "component"
+        },
+        {
+          "name": "ArtifactVersion",
+          "kind": "type"
+        },
+        {
+          "name": "ArtifactSplitView",
+          "kind": "type"
+        },
+        {
+          "name": "ArtifactSplitProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ArtifactSplit",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"MetricPill.tsx\""
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"为状态胶囊增加实时健康指示点，并保持 1px 描边。\""
+            },
+            {
+              "name": "versions",
+              "type": "ArtifactVersion[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_VERSIONS"
+            },
+            {
+              "name": "activeVersionId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onVersionChange",
+              "type": "((version: ArtifactVersion) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "view",
+              "type": "ArtifactSplitView",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultView",
+              "type": "ArtifactSplitView",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"preview\""
+            },
+            {
+              "name": "onViewChange",
+              "type": "((view: ArtifactSplitView) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "renderPreview",
+              "type": "((version: ArtifactVersion) => ReactNode)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ArtifactSplit",
+      "example": "import { ArtifactSplit } from \"@/components/linyi/artifact-split\";\n\nexport function Example() {\n  return (\n    <ArtifactSplit />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

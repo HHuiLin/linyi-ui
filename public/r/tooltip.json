@@ -5,17 +5,309 @@
   "title": "文字提示",
   "description": "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react",
+    "class-variance-authority"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/ui/tooltip/component.tsx",
       "target": "components/linyi/tooltip.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tooltip as BaseTooltip } from \"@base-ui/react/tooltip\";\nimport { cn } from \"@/lib/cn\";\n\nexport const TooltipProvider = BaseTooltip.Provider;\nexport const Tooltip = BaseTooltip.Root;\nexport const TooltipTrigger = BaseTooltip.Trigger;\n\nexport interface TooltipContentProps\n  extends React.ComponentPropsWithRef<typeof BaseTooltip.Popup> {\n  side?: React.ComponentProps<typeof BaseTooltip.Positioner>[\"side\"];\n  sideOffset?: number;\n}\n\nexport function TooltipContent({\n  className,\n  side = \"top\",\n  sideOffset = 8,\n  children,\n  ...props\n}: TooltipContentProps) {\n  return (\n    <BaseTooltip.Portal>\n      <BaseTooltip.Positioner\n        side={side}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BaseTooltip.Popup\n          className={cn(\n            \"rounded-[9px] border border-line-strong bg-inverse px-2.5 py-1.5 text-[11px] leading-snug text-fg-inverse shadow-popover outline-none\",\n            \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]\",\n            \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n            className\n          )}\n          {...props}\n        >\n          {children}\n        </BaseTooltip.Popup>\n      </BaseTooltip.Positioner>\n    </BaseTooltip.Portal>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tooltip as BaseTooltip } from \"@base-ui/react/tooltip\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const TooltipProvider = BaseTooltip.Provider;\nexport const Tooltip = BaseTooltip.Root;\nexport const TooltipTrigger = BaseTooltip.Trigger;\n\nexport const tooltipContentVariants = cva(\n  \"rounded-[9px] border px-2.5 py-1.5 text-[11px] leading-snug shadow-popover outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n  {\n    variants: {\n      tone: {\n        inverse: \"border-line-strong bg-inverse text-fg-inverse\",\n        surface: \"border-line-strong bg-surface text-fg\",\n      },\n    },\n    defaultVariants: {\n      tone: \"inverse\",\n    },\n  }\n);\n\nexport interface TooltipContentProps\n  extends React.ComponentPropsWithRef<typeof BaseTooltip.Popup>,\n    VariantProps<typeof tooltipContentVariants> {\n  side?: React.ComponentProps<typeof BaseTooltip.Positioner>[\"side\"];\n  sideOffset?: number;\n}\n\nexport function TooltipContent({\n  className,\n  tone = \"inverse\",\n  side = \"top\",\n  sideOffset = 8,\n  children,\n  ...props\n}: TooltipContentProps) {\n  return (\n    <BaseTooltip.Portal>\n      <BaseTooltip.Positioner\n        side={side}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-tooltip)] outline-none\"\n      >\n        <BaseTooltip.Popup\n          className={cn(tooltipContentVariants({ tone }), className)}\n          {...props}\n        >\n          {children}\n        </BaseTooltip.Popup>\n      </BaseTooltip.Positioner>\n    </BaseTooltip.Portal>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "tooltip",
+    "section": "ui",
+    "code": "U.10",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/tooltip",
+    "specs": [
+      {
+        "label": "共享延迟组",
+        "content": "TooltipProvider 协调相邻触发器，首次悬停平滑延迟，连续移动即刻切换。"
+      },
+      {
+        "label": "反色高对比",
+        "content": "提示框使用暖曜石反色胶囊与 1px 描边，浅/深双主题下均保持清晰可读。"
+      },
+      {
+        "label": "无障碍触发",
+        "content": "同时响应指针悬停与键盘 Tab 聚焦，不遮挡原生点击事件。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TooltipContent",
+          "kind": "component"
+        },
+        {
+          "name": "TooltipProvider",
+          "kind": "component"
+        },
+        {
+          "name": "Tooltip",
+          "kind": "component"
+        },
+        {
+          "name": "TooltipTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "tooltipContentVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "TooltipContentProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TooltipContent",
+          "props": [
+            {
+              "name": "side",
+              "type": "Side",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"top\"",
+              "description": "弹出方向"
+            },
+            {
+              "name": "sideOffset",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8"
+            },
+            {
+              "name": "tone",
+              "type": "\"surface\" | \"inverse\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"inverse\""
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, TooltipPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "TooltipProvider",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "closeDelay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "description": "How long to wait before closing a tooltip."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "description": "How long to wait before opening the tooltip on hover."
+            },
+            {
+              "name": "timeout",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "400",
+              "description": "Another tooltip will open instantly if the previous tooltip is closed within this timeout."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "Tooltip",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<TooltipRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the tooltip."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the tooltip is initially open."
+            },
+            {
+              "name": "defaultTriggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the tooltip is associated with."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the tooltip is disabled."
+            },
+            {
+              "name": "disableHoverablePopup",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the tooltip contents can be hovered without closing the tooltip."
+            },
+            {
+              "name": "handle",
+              "type": "TooltipHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the tooltip with a trigger."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: TooltipRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the tooltip is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the tooltip is opened or closed."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the tooltip is currently open."
+            },
+            {
+              "name": "trackCursorAxis",
+              "type": "\"none\" | \"both\" | \"x\" | \"y\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'none'",
+              "description": "Determines which axis the tooltip should track the cursor on."
+            },
+            {
+              "name": "triggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the tooltip is associated with."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "TooltipTrigger",
+          "props": [
+            {
+              "name": "closeDelay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "How long to wait before closing the tooltip."
+            },
+            {
+              "name": "closeOnClick",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the tooltip should close when this trigger is clicked."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "600",
+              "description": "How long to wait before opening the tooltip on hover."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "If `true`, the tooltip will not open when interacting with this trigger."
+            },
+            {
+              "name": "handle",
+              "type": "TooltipHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the trigger with a tooltip."
+            },
+            {
+              "name": "payload",
+              "type": "Payload",
+              "required": false,
+              "source": "base-ui",
+              "description": "A payload to pass to the tooltip when it is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, TooltipTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Tooltip",
+      "example": "import { Tooltip, TooltipTrigger, TooltipContent } from \"@/components/linyi/tooltip\";\n\nexport function Example() {\n  return (\n    <Tooltip>\n      <TooltipTrigger>打开</TooltipTrigger>\n      <TooltipContent>内容</TooltipContent>\n    </Tooltip>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

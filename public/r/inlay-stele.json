@@ -9,14 +9,123 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/oriental/inlay-stele/component.tsx",
       "target": "components/linyi/inlay-stele.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, AnimatePresence } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY, EASE_OUT } from \"@/lib/motion\";\n\nexport type SteleFinish = \"bronze\" | \"stone\" | \"silver\";\n\nexport interface SteleMetric {\n  label: string;\n  value: string;\n}\n\nexport interface InlaySteleProps {\n  finish?: SteleFinish;\n  onFinishChange?: (next: SteleFinish) => void;\n  luster?: number;\n  eraCode?: string;\n  title?: string;\n  metrics?: SteleMetric[];\n  compact?: boolean;\n  className?: string;\n}\n\nconst FINISH_STYLES: Record<\n  SteleFinish,\n  {\n    name: string;\n    bg: string;\n    patina: string;\n    fg: string;\n    accent: string;\n    border: string;\n    sheen: string;\n    blend: React.CSSProperties[\"mixBlendMode\"];\n  }\n> = {\n  bronze: {\n    name: \"青铜错金\",\n    bg: \"radial-gradient(125% 100% at 22% 16%, #2A3833 0%, #19221F 54%, #111715 100%)\",\n    patina: \"radial-gradient(circle 140px at 84% 78%, rgba(74, 134, 118, 0.22), transparent 70%)\",\n    fg: \"#F0EAE0\",\n    accent: \"#D6B778\",\n    border: \"rgba(214, 183, 120, 0.34)\",\n    sheen: \"rgba(232, 206, 146, 0.28)\",\n    blend: \"screen\",\n  },\n  stone: {\n    name: \"素宣碑石\",\n    bg: \"radial-gradient(125% 100% at 20% 12%, #FAF8F2 0%, #EFEBE0 58%, #E4DFD2 100%)\",\n    patina: \"radial-gradient(circle 140px at 80% 84%, rgba(126, 114, 96, 0.14), transparent 72%)\",\n    fg: \"#211E1A\",\n    accent: \"#9C7637\",\n    border: \"rgba(156, 118, 55, 0.32)\",\n    sheen: \"rgba(255, 252, 240, 0.65)\",\n    blend: \"multiply\",\n  },\n  silver: {\n    name: \"乌银墨碑\",\n    bg: \"radial-gradient(125% 100% at 25% 14%, #252424 0%, #161515 56%, #0D0C0C 100%)\",\n    patina: \"radial-gradient(circle 140px at 82% 24%, rgba(196, 206, 218, 0.12), transparent 72%)\",\n    fg: \"#F3F2EE\",\n    accent: \"#C8CFD8\",\n    border: \"rgba(200, 207, 216, 0.28)\",\n    sheen: \"rgba(226, 234, 244, 0.24)\",\n    blend: \"screen\",\n  },\n};\n\nconst FINISH_ORDER: SteleFinish[] = [\"bronze\", \"stone\", \"silver\"];\n\nconst DEFAULT_METRICS: SteleMetric[] = [\n  { label: \"纯度\", value: \"99.4%\" },\n  { label: \"器重\", value: \"4.82kg\" },\n  { label: \"铭文\", value: \"三十字\" },\n];\n\nexport function InlayStele({\n  finish,\n  onFinishChange,\n  luster = 0.75,\n  eraCode = \"SHANG · ZHOU\",\n  title = \"错金云雷铭\",\n  metrics = DEFAULT_METRICS,\n  compact = false,\n  className,\n}: InlaySteleProps) {\n  const [internalFinish, setInternalFinish] = React.useState<SteleFinish>(finish ?? \"bronze\");\n  const [pos, setPos] = React.useState({ x: 38, y: 30, active: false });\n  const uid = React.useId().replace(/:/g, \"\");\n\n  React.useEffect(() => {\n    if (finish) setInternalFinish(finish);\n  }, [finish]);\n\n  const activeFinish = finish ?? internalFinish;\n  const st = FINISH_STYLES[activeFinish];\n\n  const cycleFinish = () => {\n    const idx = FINISH_ORDER.indexOf(activeFinish);\n    const next = FINISH_ORDER[(idx + 1) % FINISH_ORDER.length];\n    setInternalFinish(next);\n    onFinishChange?.(next);\n  };\n\n  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    if (!r.width || !r.height) return;\n    setPos({\n      x: Math.round(((e.clientX - r.left) / r.width) * 100),\n      y: Math.round(((e.clientY - r.top) / r.height) * 100),\n      active: true,\n    });\n  };\n\n  return (\n    <motion.div\n      role=\"button\"\n      tabIndex={0}\n      whileHover={{ y: -2 }}\n      whileTap={{ scale: 0.985 }}\n      transition={SPRING_SNAPPY}\n      onClick={cycleFinish}\n      onKeyDown={(e) => {\n        if (e.key === \"Enter\" || e.key === \" \") {\n          e.preventDefault();\n          cycleFinish();\n        }\n      }}\n      onPointerMove={handleMove}\n      onPointerLeave={() => setPos((p) => ({ ...p, active: false }))}\n      aria-label={`错金银规格碑，当前材质：${st.name}，点击切换材质`}\n      className={cn(\n        \"relative w-full overflow-hidden rounded-[16px] cursor-pointer select-none transition-[background,border-color,color] duration-500 outline-none focus-visible:ring-2 focus-visible:ring-accent\",\n        compact ? \"max-w-[272px] p-4 min-h-[164px]\" : \"max-w-[420px] p-5 min-h-[196px]\",\n        \"flex flex-col justify-between\",\n        className\n      )}\n      style={{\n        background: st.bg,\n        color: st.fg,\n        border: `1px solid ${st.border}`,\n        boxShadow: \"0 16px 34px -18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 250, 238, 0.14)\",\n      }}\n    >\n      {/* Patina oxidation bloom */}\n      <div className=\"pointer-events-none absolute inset-0\" style={{ background: st.patina }} />\n\n      {/* Mineral stoneware / cast-bronze micro-grain */}\n      <svg\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]\"\n        style={{ mixBlendMode: st.blend }}\n      >\n        <filter id={`stele-tex-${uid}`}>\n          <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.86\" numOctaves=\"3\" seed=\"14\" />\n          <feColorMatrix type=\"saturate\" values=\"0.2\" />\n        </filter>\n        <rect width=\"100%\" height=\"100%\" filter={`url(#stele-tex-${uid})`} />\n      </svg>\n\n      {/* Directional gold/silver inlay sheen */}\n      <div\n        className=\"pointer-events-none absolute inset-0 transition-opacity duration-300\"\n        style={{\n          opacity: pos.active ? luster : luster * 0.35,\n          background: `radial-gradient(circle 160px at ${pos.x}% ${pos.y}%, ${st.sheen} 0%, transparent 70%)`,\n        }}\n      />\n\n      {/* Corner recessed inlay pins */}\n      <span className=\"pointer-events-none absolute top-2.5 left-2.5 h-2.5 w-2.5 border-t border-l\" style={{ borderColor: st.accent }} />\n      <span className=\"pointer-events-none absolute top-2.5 right-2.5 h-2.5 w-2.5 border-t border-r\" style={{ borderColor: st.accent }} />\n      <span className=\"pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l\" style={{ borderColor: st.accent }} />\n      <span className=\"pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r\" style={{ borderColor: st.accent }} />\n\n      <div className=\"relative z-10 flex items-center justify-between gap-2\">\n        <span className=\"font-mono-num text-[10px] tracking-[0.16em]\" style={{ color: st.accent }}>\n          {eraCode}\n        </span>\n        <span className=\"font-serif text-xs opacity-80\">{title}</span>\n      </div>\n\n      <div\n        className=\"relative z-10 my-3 grid grid-cols-3 gap-2 py-3\"\n        style={{\n          borderTop: `1px solid ${st.border}`,\n          borderBottom: `1px solid ${st.border}`,\n        }}\n      >\n        {metrics.map((m) => (\n          <div key={m.label}>\n            <div className=\"text-[10px] opacity-60\">{m.label}</div>\n            <div\n              className={cn(\"mt-0.5 font-mono-num font-semibold\", compact ? \"text-xs\" : \"text-base\")}\n              style={{ color: st.accent }}\n            >\n              {m.value}\n            </div>\n          </div>\n        ))}\n      </div>\n\n      <div className=\"relative z-10 flex items-center justify-between text-[10px] font-mono-num opacity-70\">\n        <AnimatePresence mode=\"wait\" initial={false}>\n          <motion.span\n            key={activeFinish}\n            initial={{ opacity: 0, y: 3 }}\n            animate={{ opacity: 1, y: 0 }}\n            exit={{ opacity: 0, y: -3 }}\n            transition={EASE_OUT}\n          >\n            {st.name}\n          </motion.span>\n        </AnimatePresence>\n        <span>点击切换材质</span>\n      </div>\n    </motion.div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, AnimatePresence, useMotionValue, useTransform } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY, EASE_OUT } from \"@/lib/motion\";\n\nexport type SteleFinish = \"bronze\" | \"stone\" | \"silver\";\n\nexport interface SteleMetric {\n  label: string;\n  value: string;\n}\n\nexport interface InlaySteleProps {\n  finish?: SteleFinish;\n  onFinishChange?: (next: SteleFinish) => void;\n  luster?: number;\n  eraCode?: string;\n  title?: string;\n  metrics?: SteleMetric[];\n  compact?: boolean;\n  className?: string;\n}\n\nconst FINISH_STYLES: Record<\n  SteleFinish,\n  {\n    name: string;\n    bg: string;\n    patina: string;\n    fg: string;\n    accent: string;\n    border: string;\n    sheen: string;\n    blend: React.CSSProperties[\"mixBlendMode\"];\n  }\n> = {\n  bronze: {\n    name: \"青铜错金\",\n    bg: \"radial-gradient(125% 100% at 22% 16%, #2A3833 0%, #19221F 54%, #111715 100%)\",\n    patina: \"radial-gradient(circle 140px at 84% 78%, rgba(74, 134, 118, 0.22), transparent 70%)\",\n    fg: \"#F0EAE0\",\n    accent: \"#D6B778\",\n    border: \"rgba(214, 183, 120, 0.34)\",\n    sheen: \"rgba(232, 206, 146, 0.28)\",\n    blend: \"screen\",\n  },\n  stone: {\n    name: \"素宣碑石\",\n    bg: \"radial-gradient(125% 100% at 20% 12%, #FAF8F2 0%, #EFEBE0 58%, #E4DFD2 100%)\",\n    patina: \"radial-gradient(circle 140px at 80% 84%, rgba(126, 114, 96, 0.14), transparent 72%)\",\n    fg: \"#211E1A\",\n    accent: \"#9C7637\",\n    border: \"rgba(156, 118, 55, 0.32)\",\n    sheen: \"rgba(255, 252, 240, 0.65)\",\n    blend: \"multiply\",\n  },\n  silver: {\n    name: \"乌银墨碑\",\n    bg: \"radial-gradient(125% 100% at 25% 14%, #252424 0%, #161515 56%, #0D0C0C 100%)\",\n    patina: \"radial-gradient(circle 140px at 82% 24%, rgba(196, 206, 218, 0.12), transparent 72%)\",\n    fg: \"#F3F2EE\",\n    accent: \"#C8CFD8\",\n    border: \"rgba(200, 207, 216, 0.28)\",\n    sheen: \"rgba(226, 234, 244, 0.24)\",\n    blend: \"screen\",\n  },\n};\n\nconst FINISH_ORDER: SteleFinish[] = [\"bronze\", \"stone\", \"silver\"];\n\nconst DEFAULT_METRICS: SteleMetric[] = [\n  { label: \"纯度\", value: \"99.4%\" },\n  { label: \"器重\", value: \"4.82kg\" },\n  { label: \"铭文\", value: \"三十字\" },\n];\n\nexport function InlayStele({\n  finish,\n  onFinishChange,\n  luster = 0.75,\n  eraCode = \"SHANG · ZHOU\",\n  title = \"错金云雷铭\",\n  metrics = DEFAULT_METRICS,\n  compact = false,\n  className,\n}: InlaySteleProps) {\n  const [internalFinish, setInternalFinish] = React.useState<SteleFinish>(finish ?? \"bronze\");\n  // 光泽跟随属于逐帧高频数据：用 MotionValue 直驱 transform 与 opacity，绕过 React 重渲染\n  const sheenX = useMotionValue(38);\n  const sheenY = useMotionValue(30);\n  const sheenOpacity = useMotionValue(luster * 0.35);\n  const sheenTx = useTransform(sheenX, (v) => `${v - 50}%`);\n  const sheenTy = useTransform(sheenY, (v) => `${v - 50}%`);\n  const uid = React.useId().replace(/:/g, \"\");\n\n  React.useEffect(() => {\n    if (finish) setInternalFinish(finish);\n  }, [finish]);\n\n  React.useEffect(() => {\n    sheenOpacity.set(luster * 0.35);\n  }, [luster, sheenOpacity]);\n\n  const activeFinish = finish ?? internalFinish;\n  const st = FINISH_STYLES[activeFinish];\n\n  const cycleFinish = () => {\n    const idx = FINISH_ORDER.indexOf(activeFinish);\n    const next = FINISH_ORDER[(idx + 1) % FINISH_ORDER.length];\n    setInternalFinish(next);\n    onFinishChange?.(next);\n  };\n\n  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    if (!r.width || !r.height) return;\n    sheenX.set(((e.clientX - r.left) / r.width) * 100);\n    sheenY.set(((e.clientY - r.top) / r.height) * 100);\n    sheenOpacity.set(luster);\n  };\n\n  const handleLeave = () => {\n    sheenOpacity.set(luster * 0.35);\n  };\n\n  return (\n    <motion.div\n      role=\"button\"\n      tabIndex={0}\n      whileHover={{ y: -2 }}\n      whileTap={{ scale: 0.985 }}\n      transition={SPRING_SNAPPY}\n      onClick={cycleFinish}\n      onKeyDown={(e) => {\n        if (e.key === \"Enter\" || e.key === \" \") {\n          e.preventDefault();\n          cycleFinish();\n        }\n      }}\n      onPointerMove={handleMove}\n      onPointerLeave={handleLeave}\n      aria-label={`错金银规格碑，当前材质：${st.name}，点击切换材质`}\n      className={cn(\n        \"relative w-full overflow-hidden rounded-[16px] cursor-pointer select-none transition-[background,border-color,color] duration-500 outline-none focus-visible:ring-2 focus-visible:ring-accent\",\n        compact ? \"max-w-[272px] p-4 min-h-[164px]\" : \"max-w-[420px] p-5 min-h-[196px]\",\n        \"flex flex-col justify-between\",\n        className\n      )}\n      style={{\n        background: st.bg,\n        color: st.fg,\n        border: `1px solid ${st.border}`,\n        boxShadow: \"0 16px 34px -18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 250, 238, 0.14)\",\n      }}\n    >\n      {/* Patina oxidation bloom */}\n      <div className=\"pointer-events-none absolute inset-0\" style={{ background: st.patina }} />\n\n      {/* Mineral stoneware / cast-bronze micro-grain */}\n      <svg\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]\"\n        style={{ mixBlendMode: st.blend }}\n      >\n        <filter id={`stele-tex-${uid}`}>\n          <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.86\" numOctaves=\"3\" seed=\"14\" />\n          <feColorMatrix type=\"saturate\" values=\"0.2\" />\n        </filter>\n        <rect width=\"100%\" height=\"100%\" filter={`url(#stele-tex-${uid})`} />\n      </svg>\n\n      {/* Directional gold/silver inlay sheen */}\n      <motion.div\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute inset-0 transition-opacity duration-300\"\n        style={{\n          x: sheenTx,\n          y: sheenTy,\n          opacity: sheenOpacity,\n          background: `radial-gradient(circle 160px at 50% 50%, ${st.sheen} 0%, transparent 70%)`,\n        }}\n      />\n\n      {/* Corner recessed inlay pins */}\n      <span className=\"pointer-events-none absolute top-2.5 left-2.5 h-2.5 w-2.5 border-t border-l\" style={{ borderColor: st.accent }} />\n      <span className=\"pointer-events-none absolute top-2.5 right-2.5 h-2.5 w-2.5 border-t border-r\" style={{ borderColor: st.accent }} />\n      <span className=\"pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l\" style={{ borderColor: st.accent }} />\n      <span className=\"pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r\" style={{ borderColor: st.accent }} />\n\n      <div className=\"relative z-10 flex items-center justify-between gap-2\">\n        <span className=\"font-mono-num text-[10px] tracking-[0.16em]\" style={{ color: st.accent }}>\n          {eraCode}\n        </span>\n        <span className=\"font-serif text-xs opacity-80\">{title}</span>\n      </div>\n\n      <div\n        className=\"relative z-10 my-3 grid grid-cols-3 gap-2 py-3\"\n        style={{\n          borderTop: `1px solid ${st.border}`,\n          borderBottom: `1px solid ${st.border}`,\n        }}\n      >\n        {metrics.map((m) => (\n          <div key={m.label}>\n            <div className=\"text-[10px] opacity-60\">{m.label}</div>\n            <div\n              className={cn(\"mt-0.5 font-mono-num font-semibold\", compact ? \"text-xs\" : \"text-base\")}\n              style={{ color: st.accent }}\n            >\n              {m.value}\n            </div>\n          </div>\n        ))}\n      </div>\n\n      <div className=\"relative z-10 flex items-center justify-between text-[10px] font-mono-num opacity-70\">\n        <AnimatePresence mode=\"wait\" initial={false}>\n          <motion.span\n            key={activeFinish}\n            initial={{ opacity: 0, y: 3 }}\n            animate={{ opacity: 1, y: 0 }}\n            exit={{ opacity: 0, y: -3 }}\n            transition={EASE_OUT}\n          >\n            {st.name}\n          </motion.span>\n        </AnimatePresence>\n        <span>点击切换材质</span>\n      </div>\n    </motion.div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "inlay-stele",
+    "section": "oriental",
+    "code": "E.03",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/inlay-stele",
+    "specs": [
+      {
+        "label": "青铜包浆",
+        "content": "以细腻氧化铜绿微粒层叠深沉青铜底色，点击可实时切换碑石与乌银质感。"
+      },
+      {
+        "label": "错金掠光",
+        "content": "指针掠过时，暖金/冷银金属高光沿对角柔顺滑过等宽指标与题铭。"
+      },
+      {
+        "label": "应用场景",
+        "content": "硬件与器物核心规格卡、版本发行碑铭、高端商品核心参数展牌。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "InlayStele",
+          "kind": "component"
+        },
+        {
+          "name": "SteleFinish",
+          "kind": "type"
+        },
+        {
+          "name": "SteleMetric",
+          "kind": "type"
+        },
+        {
+          "name": "InlaySteleProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "InlayStele",
+          "props": [
+            {
+              "name": "finish",
+              "type": "SteleFinish",
+              "required": false,
+              "source": "own",
+              "description": "铭牌材质"
+            },
+            {
+              "name": "onFinishChange",
+              "type": "((next: SteleFinish) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "luster",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.75",
+              "description": "掠金强度"
+            },
+            {
+              "name": "eraCode",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"SHANG · ZHOU\""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"错金云雷铭\""
+            },
+            {
+              "name": "metrics",
+              "type": "SteleMetric[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_METRICS"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "InlayStele",
+      "example": "import { InlayStele } from \"@/components/linyi/inlay-stele\";\n\nexport function Example() {\n  return (\n    <InlayStele />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

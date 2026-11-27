@@ -1,0 +1,349 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { createDataSource } from "./data-source.mjs";
+
+export const SERVER_NAME = "linyi-ui";
+export const SERVER_VERSION = "0.1.0";
+
+const SECTION_LABEL = {
+  ui: "基础原语",
+  motion: "光学与动效",
+  oriental: "东方雅集",
+  agents: "AI 代理",
+  blocks: "业务区块",
+};
+
+/** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
+const SYNONYMS = {
+  弹窗: ["dialog", "sheet", "alert-dialog", "popover"],
+  弹框: ["dialog", "alert-dialog"],
+  对话框: ["dialog", "alert-dialog"],
+  抽屉: ["sheet"],
+  下拉: ["dropdown", "select", "menu", "combobox"],
+  菜单: ["menu", "dropdown", "context-menu", "command"],
+  表单: ["field", "form", "input", "textarea", "checkbox", "radio"],
+  输入: ["input", "textarea", "otp", "prompt", "tag-input", "number-field"],
+  通知: ["toast", "notification", "alert"],
+  提示: ["tooltip", "toast", "alert", "hover-card"],
+  图表: ["chart", "bar-chart", "area-chart", "donut-chart"],
+  表格: ["table", "data-table"],
+  上传: ["upload", "file-upload"],
+  日期: ["date", "calendar", "date-picker"],
+  日历: ["calendar", "date-picker"],
+  聊天: ["message", "prompt", "chat", "streaming"],
+  对话: ["message", "prompt", "chat"],
+  登录: ["auth"],
+  注册: ["auth"],
+  定价: ["pricing"],
+  价格: ["pricing"],
+  加载: ["loader", "skeleton", "progress", "spinner"],
+  进度: ["progress", "timeline"],
+  搜索: ["search", "combobox", "command"],
+  命令: ["command"],
+  代理: ["agent", "agents"],
+  智能体: ["agent", "agents"],
+  代码: ["code", "diff", "code-block", "file-diff"],
+  标签: ["tabs", "tag", "badge"],
+  开关: ["switch", "toggle"],
+  按钮: ["button"],
+  头像: ["avatar"],
+  分页: ["pagination"],
+  面包屑: ["breadcrumb"],
+  折叠: ["accordion", "collapsible"],
+  滑块: ["slider"],
+  玻璃: ["glass", "liquid"],
+  水墨: ["ink", "brush"],
+  东方: ["oriental"],
+  空状态: ["empty-state"],
+  审批: ["approval"],
+  看板: ["kanban"],
+  印章: ["seal"],
+  印鉴: ["seal"],
+};
+
+function normalize(text) {
+  return String(text ?? "").toLowerCase();
+}
+
+function tokenize(query) {
+  return normalize(query)
+    .split(/[\s,，。、;；:：/|]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
+
+function cjkBigrams(token) {
+  const chars = Array.from(token).filter((ch) => /[㐀-鿿]/.test(ch));
+  const grams = [];
+  for (let i = 0; i < chars.length - 1; i++) grams.push(chars[i] + chars[i + 1]);
+  return grams;
+}
+
+function toSummary(item, baseUrl) {
+  const meta = item.meta ?? {};
+  return {
+    name: item.name,
+    slug: meta.slug ?? item.name,
+    title: item.title,
+    description: item.description,
+    section: meta.section,
+    sectionLabel: SECTION_LABEL[meta.section] ?? meta.section,
+    code: meta.code,
+    tier: meta.tier,
+    exports: meta.exports ?? [],
+    docs: meta.section ? `${baseUrl}/components/${meta.section}/${meta.slug}` : undefined,
+    install: `npx shadcn@latest add ${baseUrl}/r/${item.name}.json`,
+  };
+}
+
+/** 对单个组件计算检索得分 */
+export function scoreItem(summary, query) {
+  const tokens = tokenize(query);
+  if (tokens.length === 0) return 1;
+  const fields = {
+    name: normalize(`${summary.name} ${summary.slug}`),
+    title: normalize(summary.title),
+    exports: normalize(summary.exports.join(" ")),
+    description: normalize(summary.description),
+    section: normalize(`${summary.section} ${summary.sectionLabel} ${summary.code}`),
+  };
+  let score = 0;
+  const scoreTerm = (term, weight) => {
+    if (!term) return;
+    if (fields.name === term || summary.slug === term) score += 20 * weight;
+    else if (fields.name.includes(term)) score += 10 * weight;
+    if (fields.title.includes(term)) score += 8 * weight;
+    if (fields.exports.includes(term)) score += 6 * weight;
+    if (fields.section.includes(term)) score += 4 * weight;
+    if (fields.description.includes(term)) score += 3 * weight;
+  };
+  for (const token of tokens) {
+    scoreTerm(token, 1);
+    for (const [key, synonyms] of Object.entries(SYNONYMS)) {
+      if (token.includes(key)) synonyms.forEach((s) => scoreTerm(s, 0.6));
+    }
+    if (/[㐀-鿿]/.test(token) && Array.from(token).length > 2) {
+      for (const gram of cjkBigrams(token)) {
+        if (fields.title.includes(gram)) score += 1.5;
+        if (fields.description.includes(gram)) score += 1;
+      }
+    }
+  }
+  return Math.round(score * 10) / 10;
+}
+
+function jsonResult(data) {
+  return {
+    content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+    structuredContent: data,
+  };
+}
+
+function errorResult(message) {
+  return { isError: true, content: [{ type: "text", text: message }] };
+}
+
+/**
+ * 创建 Linyi UI MCP 服务实例（未连接传输层）。
+ * @param {{ dataSource?: ReturnType<typeof createDataSource>, registryDir?: string, baseUrl?: string }} [options]
+ */
+export function createServer(options = {}) {
+  const source = options.dataSource ?? createDataSource(options);
+  const baseUrl = source.baseUrl;
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    {
+      instructions:
+        "Linyi UI 组件库的官方 MCP 服务。先用 search_components 按场景或名称检索组件，再用 get_component 获取源码、属性契约与安装命令；生成界面前调用 get_design_rules 遵守设计与文案规范，需要切换主题或密度时调用 list_presets。",
+    }
+  );
+
+  async function loadSummaries() {
+    const registry = await source.readJson("registry.json");
+    return registry.items.filter((item) => item.meta?.section).map((item) => toSummary(item, baseUrl));
+  }
+
+  server.registerTool(
+    "search_components",
+    {
+      title: "检索组件",
+      description:
+        "按使用场景、中文或英文名称、导出符号检索 Linyi UI 组件，可按分类与授权筛选。返回组件名、说明、分类、导出符号、文档与安装命令。",
+      inputSchema: {
+        query: z.string().optional().describe("检索词，如「数据表格」「弹窗确认」「chart」「prompt input」；留空时列出全部"),
+        section: z
+          .enum(["ui", "motion", "oriental", "agents", "blocks"])
+          .optional()
+          .describe("分类：ui 基础原语 / motion 光学与动效 / oriental 东方雅集 / agents AI 代理 / blocks 业务区块"),
+        tier: z.enum(["free", "pro"]).optional().describe("授权：free 免费开源 / pro 付费"),
+        limit: z.number().int().min(1).max(50).optional().describe("返回数量上限，默认 10"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ query, section, tier, limit }) => {
+      try {
+        const summaries = await loadSummaries();
+        const filtered = summaries.filter(
+          (s) => (!section || s.section === section) && (!tier || s.tier === tier)
+        );
+        const ranked = filtered
+          .map((s) => ({ ...s, score: scoreItem(s, query ?? "") }))
+          .filter((s) => s.score > 0)
+          .sort((a, b) => b.score - a.score || a.code.localeCompare(b.code, "en", { numeric: true }));
+        const max = limit ?? 10;
+        return jsonResult({
+          query: query ?? "",
+          total: ranked.length,
+          results: ranked.slice(0, max),
+        });
+      } catch (err) {
+        return errorResult(`检索失败：${err.message}`);
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_component",
+    {
+      title: "获取组件详情",
+      description:
+        "按注册名、slug、中文名或编号（如 U.04）获取单个组件的完整源码、属性契约（导出符号、属性类型与默认值）、最小可编译示例、依赖与安装命令。",
+      inputSchema: {
+        name: z.string().min(1).describe("组件注册名或 slug（如 data-table），也可传中文名或编号"),
+        includeSource: z.boolean().optional().describe("是否返回完整源码，默认 true"),
+        includeBaseUiProps: z.boolean().optional().describe("属性表是否包含 @base-ui/react 原语属性，默认 true"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ name, includeSource, includeBaseUiProps }) => {
+      try {
+        const summaries = await loadSummaries();
+        const key = normalize(name).trim();
+        const match =
+          summaries.find((s) => s.name === key || s.slug === key) ??
+          summaries.find((s) => normalize(s.code) === key || normalize(s.title) === key) ??
+          summaries.find((s) => normalize(s.title).includes(key));
+        if (!match) {
+          const suggestions = summaries
+            .map((s) => ({ name: s.name, title: s.title, score: scoreItem(s, name) }))
+            .filter((s) => s.score >= 5)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 5);
+          return errorResult(
+            `未找到组件「${name}」。${
+              suggestions.length
+                ? `相近组件：${suggestions.map((s) => `${s.name}（${s.title}）`).join("、")}`
+                : "可先调用 search_components 检索。"
+            }`
+          );
+        }
+        const item = await source.readJson(`${match.name}.json`);
+        const api = item.meta?.api;
+        const keepBaseUi = includeBaseUiProps ?? true;
+        const components = (api?.components ?? []).map((c) => ({
+          ...c,
+          props: keepBaseUi ? c.props : c.props.filter((p) => p.source !== "base-ui"),
+        }));
+        const file = item.files?.[0];
+        const data = {
+          ...match,
+          specs: item.meta?.specs ?? [],
+          dependencies: item.dependencies ?? [],
+          registryDependencies: item.registryDependencies ?? [],
+          target: file?.target,
+          install: {
+            npm: `npx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+            pnpm: `pnpm dlx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+            bun: `bunx --bun shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+            yarn: `yarn dlx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+            theme: `npx shadcn@latest add ${baseUrl}/r/linyi-theme.json`,
+            importPath: `@/components/linyi/${match.name}`,
+          },
+          api: api
+            ? {
+                primary: api.primary,
+                exports: api.exports,
+                example: api.example,
+                exampleVerified: api.exampleVerified,
+                components,
+              }
+            : null,
+          source: includeSource === false ? undefined : file?.content,
+        };
+        return jsonResult(data);
+      } catch (err) {
+        return errorResult(`读取组件失败：${err.message}`);
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_design_rules",
+    {
+      title: "获取设计规范",
+      description:
+        "返回 Linyi UI 的设计与工程规范：文案、产品原则、视觉材质、动效与性能红线、反模式清单、样式变量与语义工具类约束及代理接入说明。",
+      inputSchema: {
+        topic: z
+          .enum(["all", "copy", "principles", "visual", "motion", "anti-patterns", "tokens", "agents"])
+          .optional()
+          .describe("规范主题，默认 all（不含 agents 接入说明）"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ topic }) => {
+      try {
+        const rules = await source.readJson("design-rules.json");
+        const wanted = topic ?? "all";
+        const topics =
+          wanted === "all"
+            ? rules.topics.filter((t) => t.id !== "agents")
+            : rules.topics.filter((t) => t.id === wanted);
+        return jsonResult({
+          source: rules.source,
+          availableTopics: rules.topics.map((t) => ({ id: t.id, title: t.title })),
+          topics,
+        });
+      } catch (err) {
+        return errorResult(`读取设计规范失败：${err.message}`);
+      }
+    }
+  );
+
+  server.registerTool(
+    "list_presets",
+    {
+      title: "列出主题预设",
+      description:
+        "列出可用的主题预设（东方素宣、端砚黑漆、中性浅色、中性深色）与信息密度档位，含启用方式、关键色与可选的完整样式变量。",
+      inputSchema: {
+        mode: z.enum(["light", "dark"]).optional().describe("按明暗筛选"),
+        family: z.enum(["xuan", "neutral"]).optional().describe("按风格筛选：xuan 东方 / neutral 中性"),
+        includeVariables: z.boolean().optional().describe("是否返回全部样式变量，默认 false"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ mode, family, includeVariables }) => {
+      try {
+        const presets = await source.readJson("presets.json");
+        const themes = presets.themes
+          .filter((t) => (!mode || t.mode === mode) && (!family || t.family === family))
+          .map(({ variables, ...rest }) => ({
+            ...rest,
+            variableCount: Object.keys(variables).length,
+            ...(includeVariables ? { variables } : {}),
+          }));
+        return jsonResult({
+          install: presets.install,
+          usage: presets.usage,
+          themes,
+          densities: presets.densities,
+        });
+      } catch (err) {
+        return errorResult(`读取主题预设失败：${err.message}`);
+      }
+    }
+  );
+
+  return server;
+}

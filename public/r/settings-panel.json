@@ -8,14 +8,173 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/blocks/settings-panel/component.tsx",
       "target": "components/linyi/settings-panel.tsx",
       "type": "registry:block",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Copy, KeyRound, Settings, Users } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\ntype SettingsTab = \"general\" | \"keys\" | \"members\";\n\nexport interface SettingsPanelProps {\n  compact?: boolean;\n  className?: string;\n}\n\nexport function SettingsPanel({ compact = false, className }: SettingsPanelProps) {\n  const [tab, setTab] = React.useState<SettingsTab>(\"general\");\n  const [workspaceName, setWorkspaceName] = React.useState(\"Linyi Studio\");\n  const [autoDeploy, setAutoDeploy] = React.useState(true);\n  const [auditLog, setAuditLog] = React.useState(true);\n  const [copiedKey, setCopiedKey] = React.useState(false);\n\n  const apiKey = \"ly_live_98a4f2c1e0b7d39f\";\n\n  const copyKey = async () => {\n    try {\n      await navigator.clipboard.writeText(apiKey);\n    } catch {\n      // ignore\n    }\n    setCopiedKey(true);\n    setTimeout(() => setCopiedKey(false), 1400);\n  };\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\", className)}>\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-semibold text-fg\">工作区设置</span>\n          <span className=\"font-mono-num text-fg-muted\">3 分类</span>\n        </div>\n        <div className=\"flex items-center justify-between rounded-[8px] border border-line-well bg-surface-2 px-2.5 py-1.5 text-[10px]\">\n          <span className=\"text-fg-secondary\">自动构建</span>\n          <span className=\"h-2.5 w-5 rounded-full bg-accent inline-block\" />\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-2xl rounded-panel border border-line bg-surface overflow-hidden grid grid-cols-1 sm:grid-cols-12\", className)}>\n      <aside className=\"sm:col-span-4 border-b sm:border-b-0 sm:border-r border-line p-3 space-y-1 bg-surface-2\">\n        {(\n          [\n            { id: \"general\", label: \"常规\", icon: Settings },\n            { id: \"keys\", label: \"访问密钥\", icon: KeyRound },\n            { id: \"members\", label: \"成员席位\", icon: Users },\n          ] as const\n        ).map((item) => {\n          const Icon = item.icon;\n          const active = tab === item.id;\n          return (\n            <button\n              key={item.id}\n              type=\"button\"\n              onClick={() => setTab(item.id)}\n              className={cn(\n                \"w-full min-h-[36px] px-3 rounded-[10px] flex items-center gap-2 text-xs cursor-pointer transition-colors\",\n                active\n                  ? \"bg-surface border border-line font-medium text-fg shadow-panel\"\n                  : \"text-fg-secondary hover:text-fg\"\n              )}\n            >\n              <Icon className=\"h-3.5 w-3.5\" />\n              <span>{item.label}</span>\n            </button>\n          );\n        })}\n      </aside>\n\n      <div className=\"sm:col-span-8 p-5 space-y-4\">\n        {tab === \"general\" && (\n          <>\n            <label className=\"block space-y-1.5 text-xs\">\n              <span className=\"font-medium text-fg\">工作区名称</span>\n              <input\n                type=\"text\"\n                value={workspaceName}\n                onChange={(e) => setWorkspaceName(e.target.value)}\n                className=\"w-full h-9 rounded-control border border-line-strong bg-well px-3 text-xs text-fg outline-none focus:border-accent\"\n              />\n            </label>\n\n            <div className=\"space-y-2.5 pt-2 border-t border-line\">\n              <button\n                type=\"button\"\n                role=\"switch\"\n                aria-checked={autoDeploy}\n                onClick={() => setAutoDeploy((v) => !v)}\n                className=\"w-full flex items-center justify-between text-xs cursor-pointer\"\n              >\n                <span className=\"text-fg\">提交后自动重建 Registry</span>\n                <span className=\"lg-switch pointer-events-none\" data-on={String(autoDeploy)}>\n                  <span className=\"lg-switch-thumb\" />\n                </span>\n              </button>\n\n              <button\n                type=\"button\"\n                role=\"switch\"\n                aria-checked={auditLog}\n                onClick={() => setAuditLog((v) => !v)}\n                className=\"w-full flex items-center justify-between text-xs cursor-pointer\"\n              >\n                <span className=\"text-fg\">记录 CLI 安装审计日志</span>\n                <span className=\"lg-switch pointer-events-none\" data-on={String(auditLog)}>\n                  <span className=\"lg-switch-thumb\" />\n                </span>\n              </button>\n            </div>\n          </>\n        )}\n\n        {tab === \"keys\" && (\n          <div className=\"space-y-3\">\n            <div className=\"text-xs font-medium text-fg\">私有 Registry Token</div>\n            <div className=\"rounded-well border border-line-well bg-well p-3 flex items-center justify-between gap-2\">\n              <code className=\"font-mono-num text-xs text-fg truncate\">\n                ly_live_••••••••e0b7d39f\n              </code>\n              <button\n                type=\"button\"\n                onClick={copyKey}\n                className=\"ui-btn ui-btn-solid h-8 px-3 text-[11px] flex-shrink-0\"\n              >\n                {copiedKey ? <Check className=\"h-3 w-3\" /> : <Copy className=\"h-3 w-3\" />}\n                <span>{copiedKey ? \"已复制\" : \"复制\"}</span>\n              </button>\n            </div>\n          </div>\n        )}\n\n        {tab === \"members\" && (\n          <div className=\"space-y-2\">\n            {[\n              { name: \"林一\", role: \"所有者\", seat: \"已分配\" },\n              { name: \"陈澈\", role: \"前端研发\", seat: \"已分配\" },\n              { name: \"周明\", role: \"设计系统\", seat: \"已分配\" },\n            ].map((m) => (\n              <div\n                key={m.name}\n                className=\"rounded-[10px] border border-line-well bg-surface-2 px-3 py-2.5 flex items-center justify-between text-xs\"\n              >\n                <div>\n                  <span className=\"font-medium text-fg\">{m.name}</span>\n                  <span className=\"ml-2 text-[11px] text-fg-muted\">{m.role}</span>\n                </div>\n                <span className=\"font-mono-num text-[10px] text-success\">{m.seat}</span>\n              </div>\n            ))}\n          </div>\n        )}\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Copy, KeyRound, RefreshCw, Settings, Users } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type SettingsTab = \"general\" | \"keys\" | \"members\";\n\nexport interface SettingsToggleItem {\n  id: string;\n  label: string;\n  description?: string;\n  checked: boolean;\n}\n\nexport interface SettingsMember {\n  id?: string;\n  name: string;\n  role: string;\n  seat: string;\n}\n\nexport interface SettingsPanelProps {\n  tab?: SettingsTab;\n  defaultTab?: SettingsTab;\n  onTabChange?: (tab: SettingsTab) => void;\n  workspaceName?: string;\n  defaultWorkspaceName?: string;\n  onWorkspaceNameChange?: (name: string) => void;\n  toggles?: SettingsToggleItem[];\n  onToggleChange?: (id: string, checked: boolean) => void;\n  apiKey?: string;\n  maskedApiKey?: string;\n  onCopyKey?: (key: string) => void;\n  onRotateKey?: () => void;\n  members?: SettingsMember[];\n  onSave?: (payload: { workspaceName: string; toggles: Record<string, boolean> }) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_TOGGLES: SettingsToggleItem[] = [\n  { id: \"autoDeploy\", label: \"提交后自动重建 Registry\", checked: true },\n  { id: \"auditLog\", label: \"记录 CLI 安装审计日志\", checked: true },\n];\n\nconst DEFAULT_MEMBERS: SettingsMember[] = [\n  { id: \"m-1\", name: \"林一\", role: \"所有者\", seat: \"已分配\" },\n  { id: \"m-2\", name: \"陈澈\", role: \"前端研发\", seat: \"已分配\" },\n  { id: \"m-3\", name: \"周明\", role: \"设计系统\", seat: \"已分配\" },\n];\n\nfunction maskSecret(key: string): string {\n  if (key.length <= 12) return \"••••••••\";\n  return `${key.slice(0, 8)}••••••••${key.slice(-8)}`;\n}\n\nexport function SettingsPanel({\n  tab: controlledTab,\n  defaultTab = \"general\",\n  onTabChange,\n  workspaceName: controlledName,\n  defaultWorkspaceName = \"Linyi Studio\",\n  onWorkspaceNameChange,\n  toggles: controlledToggles,\n  onToggleChange,\n  apiKey = \"ly_live_98a4f2c1e0b7d39f\",\n  maskedApiKey,\n  onCopyKey,\n  onRotateKey,\n  members = DEFAULT_MEMBERS,\n  onSave,\n  compact = false,\n  className,\n}: SettingsPanelProps) {\n  const [internalTab, setInternalTab] = React.useState<SettingsTab>(defaultTab);\n  const [internalName, setInternalName] = React.useState(defaultWorkspaceName);\n  const [internalToggles, setInternalToggles] = React.useState<SettingsToggleItem[]>(DEFAULT_TOGGLES);\n  const [copiedKey, setCopiedKey] = React.useState(false);\n  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  React.useEffect(() => {\n    return () => {\n      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);\n    };\n  }, []);\n\n  const tab = controlledTab ?? internalTab;\n  const workspaceName = controlledName ?? internalName;\n  const toggles = controlledToggles ?? internalToggles;\n\n  const handleTabChange = (next: SettingsTab) => {\n    if (controlledTab === undefined) setInternalTab(next);\n    onTabChange?.(next);\n  };\n\n  const handleNameChange = (next: string) => {\n    if (controlledName === undefined) setInternalName(next);\n    onWorkspaceNameChange?.(next);\n  };\n\n  const handleToggle = (id: string) => {\n    const target = toggles.find((item) => item.id === id);\n    if (!target) return;\n    const nextChecked = !target.checked;\n    if (controlledToggles === undefined) {\n      setInternalToggles((prev) =>\n        prev.map((item) => (item.id === id ? { ...item, checked: nextChecked } : item))\n      );\n    }\n    onToggleChange?.(id, nextChecked);\n  };\n\n  const copyKey = async () => {\n    try {\n      await navigator.clipboard.writeText(apiKey);\n    } catch {\n      // ignore clipboard errors in restricted environments\n    }\n    onCopyKey?.(apiKey);\n    setCopiedKey(true);\n    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);\n    copyTimerRef.current = setTimeout(() => setCopiedKey(false), 1400);\n  };\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-semibold text-fg\">工作区设置</span>\n          <span className=\"font-mono-num text-fg-muted\">3 分类</span>\n        </div>\n        <div className=\"flex items-center justify-between rounded-[8px] border border-line-well bg-surface-2 px-2.5 py-1.5 text-[10px]\">\n          <span className=\"text-fg-secondary\">自动构建</span>\n          <span className=\"h-2.5 w-5 rounded-full bg-accent inline-block\" />\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div\n      className={cn(\n        \"w-full max-w-2xl rounded-panel border border-line bg-surface overflow-hidden grid grid-cols-1 sm:grid-cols-12\",\n        className\n      )}\n    >\n      <aside\n        role=\"tablist\"\n        aria-label=\"设置分类\"\n        className=\"sm:col-span-4 border-b sm:border-b-0 sm:border-r border-line p-3 flex sm:flex-col gap-1 overflow-x-auto bg-surface-2\"\n      >\n        {(\n          [\n            { id: \"general\", label: \"常规\", icon: Settings },\n            { id: \"keys\", label: \"访问密钥\", icon: KeyRound },\n            { id: \"members\", label: \"成员席位\", icon: Users },\n          ] as const\n        ).map((item) => {\n          const Icon = item.icon;\n          const active = tab === item.id;\n          return (\n            <button\n              key={item.id}\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={active}\n              onClick={() => handleTabChange(item.id)}\n              className={cn(\n                \"sm:w-full flex-shrink-0 min-h-[36px] px-3 rounded-[10px] flex items-center gap-2 text-xs cursor-pointer transition-colors\",\n                active\n                  ? \"bg-surface border border-line font-medium text-fg shadow-panel\"\n                  : \"text-fg-secondary hover:text-fg\"\n              )}\n            >\n              <Icon className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n              <span>{item.label}</span>\n            </button>\n          );\n        })}\n      </aside>\n\n      <div className=\"sm:col-span-8 p-5 space-y-4\" role=\"tabpanel\">\n        {tab === \"general\" && (\n          <>\n            <label className=\"block space-y-1.5 text-xs\">\n              <span className=\"font-medium text-fg\">工作区名称</span>\n              <input\n                type=\"text\"\n                value={workspaceName}\n                onChange={(e) => handleNameChange(e.target.value)}\n                className=\"w-full h-9 rounded-control border border-line-strong bg-well px-3 text-xs text-fg outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30\"\n              />\n            </label>\n\n            <div className=\"space-y-2.5 pt-2 border-t border-line\">\n              {toggles.map((item) => (\n                <button\n                  key={item.id}\n                  type=\"button\"\n                  role=\"switch\"\n                  aria-checked={item.checked}\n                  onClick={() => handleToggle(item.id)}\n                  className=\"w-full min-h-[36px] flex items-center justify-between gap-3 text-left text-xs cursor-pointer rounded-[8px] px-1 -mx-1 transition-colors hover:bg-surface-hover\"\n                >\n                  <span className=\"min-w-0\">\n                    <span className=\"block text-fg\">{item.label}</span>\n                    {item.description && (\n                      <span className=\"block text-[11px] text-fg-muted\">{item.description}</span>\n                    )}\n                  </span>\n                  <span\n                    className=\"lg-switch pointer-events-none flex-shrink-0\"\n                    data-on={String(item.checked)}\n                  >\n                    <span className=\"lg-switch-thumb\" />\n                  </span>\n                </button>\n              ))}\n            </div>\n\n            {onSave && (\n              <div className=\"pt-2 border-t border-line flex justify-end\">\n                <button\n                  type=\"button\"\n                  onClick={() =>\n                    onSave({\n                      workspaceName,\n                      toggles: Object.fromEntries(toggles.map((t) => [t.id, t.checked])),\n                    })\n                  }\n                  className=\"ui-btn ui-btn-solid h-control-sm px-4 text-xs\"\n                >\n                  保存更改\n                </button>\n              </div>\n            )}\n          </>\n        )}\n\n        {tab === \"keys\" && (\n          <div className=\"space-y-3\">\n            <div className=\"flex items-center justify-between gap-2\">\n              <div className=\"text-xs font-medium text-fg\">私有 Registry Token</div>\n              {onRotateKey && (\n                <button\n                  type=\"button\"\n                  onClick={onRotateKey}\n                  className=\"ui-btn ui-btn-ghost h-7 px-2.5 text-[11px]\"\n                >\n                  <RefreshCw className=\"h-3 w-3\" aria-hidden=\"true\" />\n                  <span>轮换密钥</span>\n                </button>\n              )}\n            </div>\n            <div className=\"rounded-well border border-line-well bg-well p-3 flex items-center justify-between gap-2\">\n              <code className=\"font-mono-num text-xs text-fg truncate\">\n                {maskedApiKey ?? maskSecret(apiKey)}\n              </code>\n              <button\n                type=\"button\"\n                onClick={copyKey}\n                className=\"ui-btn ui-btn-solid h-8 px-3 text-[11px] flex-shrink-0\"\n              >\n                {copiedKey ? (\n                  <Check className=\"h-3 w-3\" aria-hidden=\"true\" />\n                ) : (\n                  <Copy className=\"h-3 w-3\" aria-hidden=\"true\" />\n                )}\n                <span>{copiedKey ? \"已复制\" : \"复制\"}</span>\n              </button>\n            </div>\n          </div>\n        )}\n\n        {tab === \"members\" && (\n          <div className=\"space-y-2\">\n            {members.map((m) => (\n              <div\n                key={m.id ?? m.name}\n                className=\"rounded-[10px] border border-line-well bg-surface-2 px-3 py-2.5 flex items-center justify-between gap-2 text-xs\"\n              >\n                <div className=\"min-w-0 truncate\">\n                  <span className=\"font-medium text-fg\">{m.name}</span>\n                  <span className=\"ml-2 text-[11px] text-fg-muted\">{m.role}</span>\n                </div>\n                <span className=\"font-mono-num text-[10px] text-success flex-shrink-0\">\n                  {m.seat}\n                </span>\n              </div>\n            ))}\n          </div>\n        )}\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "settings-panel",
+    "section": "blocks",
+    "code": "B.16",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/settings-panel",
+    "specs": [
+      {
+        "label": "三类设置面板",
+        "content": "涵盖常规配置、私有访问密钥与团队成员席位三组高频后台场景。"
+      },
+      {
+        "label": "脱敏密钥复制",
+        "content": "访问密钥界面采用遮蔽显示，点击复制按钮输出完整 Token 并提示状态。"
+      },
+      {
+        "label": "无障碍开关行",
+        "content": "常规面板使用整行 button[role=switch] 与弹性液态开关配合。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SettingsPanel",
+          "kind": "component"
+        },
+        {
+          "name": "SettingsTab",
+          "kind": "type"
+        },
+        {
+          "name": "SettingsToggleItem",
+          "kind": "type"
+        },
+        {
+          "name": "SettingsMember",
+          "kind": "type"
+        },
+        {
+          "name": "SettingsPanelProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SettingsPanel",
+          "props": [
+            {
+              "name": "tab",
+              "type": "SettingsTab",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultTab",
+              "type": "SettingsTab",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"general\""
+            },
+            {
+              "name": "onTabChange",
+              "type": "((tab: SettingsTab) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "workspaceName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultWorkspaceName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"Linyi Studio\""
+            },
+            {
+              "name": "onWorkspaceNameChange",
+              "type": "((name: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "toggles",
+              "type": "SettingsToggleItem[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onToggleChange",
+              "type": "((id: string, checked: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "apiKey",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ly_live_98a4f2c1e0b7d39f\""
+            },
+            {
+              "name": "maskedApiKey",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCopyKey",
+              "type": "((key: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRotateKey",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "members",
+              "type": "SettingsMember[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_MEMBERS"
+            },
+            {
+              "name": "onSave",
+              "type": "((payload: { workspaceName: string; toggles: Record<string, boolean>; }) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "SettingsPanel",
+      "example": "import { SettingsPanel } from \"@/components/linyi/settings-panel\";\n\nexport function Example() {\n  return (\n    <SettingsPanel />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

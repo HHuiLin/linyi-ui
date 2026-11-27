@@ -45,12 +45,21 @@ export function SoundPad({
 }: SoundPadProps) {
   const [pulseMap, setPulseMap] = React.useState<Record<string, number>>({});
   const [pressedId, setPressedId] = React.useState<string | null>(null);
+  // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
+  const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
 
   const trigger = (pad: SoundPadItem) => {
     playSound(pad.sound, { pitch: (pad.pitch ?? 1) * pitch });
     setPressedId(pad.id);
     setPulseMap((prev) => ({ ...prev, [pad.id]: (prev[pad.id] ?? 0) + 1 }));
-    setTimeout(() => {
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => {
       setPressedId((cur) => (cur === pad.id ? null : cur));
     }, 120);
   };

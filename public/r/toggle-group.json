@@ -1,0 +1,350 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "type": "registry:ui",
+  "title": "切换按钮组",
+  "description": "基于 Base UI Toggle 与 ToggleGroup 原语，覆盖工具栏单选、多选与图标组切换场景。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/toggle-group/component.tsx",
+      "target": "components/linyi/toggle-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Toggle as BaseToggle } from \"@base-ui/react/toggle\";\nimport { ToggleGroup as BaseToggleGroup } from \"@base-ui/react/toggle-group\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\ntype ToggleVariant = \"surface\" | \"ghost\" | \"outline\";\ntype ToggleSize = \"sm\" | \"md\" | \"lg\";\n\ninterface ToggleGroupContextValue {\n  variant: ToggleVariant;\n  size: ToggleSize;\n}\n\nconst ToggleGroupContext = React.createContext<ToggleGroupContextValue>({\n  variant: \"surface\",\n  size: \"md\",\n});\n\nexport const toggleGroupVariants = cva(\n  \"inline-flex items-center select-none\",\n  {\n    variants: {\n      variant: {\n        surface: \"rounded-control border border-line bg-well p-0.5 gap-0.5\",\n        outline: \"rounded-control border border-line-strong bg-surface p-0.5 gap-0.5\",\n        ghost: \"gap-1 bg-transparent\",\n      },\n      orientation: {\n        horizontal: \"flex-row\",\n        vertical: \"flex-col items-stretch\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      orientation: \"horizontal\",\n    },\n  }\n);\n\nexport const toggleVariants = cva(\n  [\n    \"inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium cursor-pointer select-none outline-none\",\n    \"transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"active:not([data-disabled]):scale-[0.97]\",\n    \"focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-1\",\n    \"data-[disabled]:opacity-40 data-[disabled]:pointer-events-none\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        surface: [\n          \"text-fg-secondary hover:text-fg hover:bg-surface/60\",\n          \"data-[pressed]:bg-surface data-[pressed]:text-fg data-[pressed]:shadow-[var(--tab-pill-shadow)]\",\n        ].join(\" \"),\n        outline: [\n          \"border border-transparent text-fg-secondary hover:text-fg hover:bg-well/70\",\n          \"data-[pressed]:border-accent/40 data-[pressed]:bg-accent-soft data-[pressed]:text-accent\",\n        ].join(\" \"),\n        ghost: [\n          \"text-fg-secondary hover:text-fg hover:bg-well/80\",\n          \"data-[pressed]:bg-inverse data-[pressed]:text-fg-inverse\",\n        ].join(\" \"),\n      },\n      size: {\n        sm: \"h-7 min-w-7 px-2 text-[11px]\",\n        md: \"h-8 min-w-8 px-2.5 text-xs\",\n        lg: \"h-9 min-w-9 px-3 text-xs\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n    },\n  }\n);\n\nexport interface ToggleProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseToggle>, \"className\">,\n    VariantProps<typeof toggleVariants> {\n  className?: string;\n}\n\nexport function Toggle({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  ...props\n}: ToggleProps) {\n  return (\n    <BaseToggle\n      className={cn(toggleVariants({ variant, size }), className)}\n      {...props}\n    />\n  );\n}\n\nexport interface ToggleGroupProps<Value extends string = string>\n  extends Omit<BaseToggleGroup.Props<Value>, \"className\">,\n    Omit<VariantProps<typeof toggleGroupVariants>, \"orientation\"> {\n  className?: string;\n  size?: ToggleSize;\n  ref?: React.Ref<HTMLDivElement>;\n}\n\nexport function ToggleGroup<Value extends string = string>({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  orientation = \"horizontal\",\n  ...props\n}: ToggleGroupProps<Value>) {\n  const resolvedVariant = variant ?? \"surface\";\n  const resolvedSize = size ?? \"md\";\n\n  return (\n    <ToggleGroupContext.Provider\n      value={{ variant: resolvedVariant, size: resolvedSize }}\n    >\n      <BaseToggleGroup<Value>\n        orientation={orientation}\n        className={cn(\n          toggleGroupVariants({ variant: resolvedVariant, orientation }),\n          className\n        )}\n        {...props}\n      />\n    </ToggleGroupContext.Provider>\n  );\n}\n\nexport interface ToggleGroupItemProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseToggle>, \"className\">,\n    Partial<VariantProps<typeof toggleVariants>> {\n  className?: string;\n}\n\nexport function ToggleGroupItem({\n  className,\n  variant,\n  size,\n  ...props\n}: ToggleGroupItemProps) {\n  const ctx = React.useContext(ToggleGroupContext);\n  return (\n    <BaseToggle\n      className={cn(\n        toggleVariants({\n          variant: variant ?? ctx.variant,\n          size: size ?? ctx.size,\n        }),\n        className\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "toggle-group",
+    "section": "ui",
+    "code": "U.22",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/toggle-group",
+    "specs": [
+      {
+        "label": "单选与多选",
+        "content": "通过 multiple 属性在互斥视图切换与多态工具栏（如加粗/斜体/下划线）间自由切换。"
+      },
+      {
+        "label": "方向键循环",
+        "content": "内置 roving tabindex 与方向键循环焦点控制，完整暴露 aria-pressed 状态供辅助技术读取。"
+      },
+      {
+        "label": "按压微缩反馈",
+        "content": "同步提供独立 Toggle 按钮与 ToggleGroup 组合容器，点击呈现克制物理微缩触感。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Toggle",
+          "kind": "component"
+        },
+        {
+          "name": "ToggleGroup",
+          "kind": "component"
+        },
+        {
+          "name": "ToggleGroupItem",
+          "kind": "component"
+        },
+        {
+          "name": "toggleGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "toggleVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ToggleProps",
+          "kind": "type"
+        },
+        {
+          "name": "ToggleGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "ToggleGroupItemProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Toggle",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "样式"
+            },
+            {
+              "name": "defaultPressed",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the toggle button is currently pressed."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "onPressedChange",
+              "type": "((pressed: boolean, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; is…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the pressed state is changed."
+            },
+            {
+              "name": "pressed",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the toggle button is currently pressed."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ToggleState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "A unique string that identifies the toggle when used inside a toggle group."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 282
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ToggleGroup",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "ToggleSize",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "样式"
+            },
+            {
+              "name": "defaultValue",
+              "type": "readonly Value[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The pressed state of the toggle group represented by an array of the values of all pressed toggle buttons."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the toggle group should ignore user interaction."
+            },
+            {
+              "name": "loopFocus",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether to loop keyboard focus back to the first item when the end of the list is reached while using the arrow keys."
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "When `false` only one item in the group can be pressed."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((groupValue: Value[], eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean;…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the pressed states of the toggle group changes."
+            },
+            {
+              "name": "orientation",
+              "type": "Orientation",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "\"horizontal\""
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ToggleGroupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "readonly Value[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The pressed state of the toggle group represented by an array of the values of all pressed toggle buttons."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ToggleGroupItem",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "样式"
+            },
+            {
+              "name": "defaultPressed",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the toggle button is currently pressed."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "onPressedChange",
+              "type": "((pressed: boolean, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; is…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the pressed state is changed."
+            },
+            {
+              "name": "pressed",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the toggle button is currently pressed."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ToggleState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "A unique string that identifies the toggle when used inside a toggle group."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 282
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "ToggleGroup",
+      "example": "// 组合部件：ToggleGroupItem，完整组合方式参见组件详情页演示源码。\nimport { ToggleGroup } from \"@/components/linyi/toggle-group\";\n\nexport function Example() {\n  return (\n    <ToggleGroup />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -3,21 +3,190 @@
   "name": "auth-card",
   "type": "registry:block",
   "title": "登录与注册面板",
-  "description": "集成登录/注册弹簧切换、表单校验反馈与第三方 OAuth 入口的认证区块。",
+  "description": "基于基础原语组合的受控登录/注册面板，支持异步提交、错误成功反馈与可配置 OAuth 入口。",
   "dependencies": [
-    "lucide-react",
-    "motion"
+    "lucide-react"
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "linyi-theme",
+    "tabs",
+    "input",
+    "button"
   ],
   "files": [
     {
       "path": "src/registry/blocks/auth-card/component.tsx",
       "target": "components/linyi/auth-card.tsx",
       "type": "registry:block",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Check, ArrowRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface AuthCardProps {\n  compact?: boolean;\n  className?: string;\n}\n\nexport function AuthCard({ compact = false, className }: AuthCardProps) {\n  const uid = React.useId();\n  const [mode, setMode] = React.useState<\"login\" | \"register\">(\"login\");\n  const [email, setEmail] = React.useState(\"\");\n  const [password, setPassword] = React.useState(\"\");\n  const [status, setStatus] = React.useState<string | null>(null);\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (!email.includes(\"@\") || password.length < 6) {\n      setStatus(\"请输入有效邮箱及至少 6 位密码\");\n      return;\n    }\n    setStatus(mode === \"login\" ? \"已提交登录请求\" : \"已创建账号并发送验证邮件\");\n  };\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[230px] rounded-well border border-line bg-surface p-3 space-y-2\", className)}>\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-semibold text-fg\">账号登录</span>\n          <span className=\"text-fg-muted\">SSO</span>\n        </div>\n        <div className=\"h-5 rounded-[6px] border border-line bg-well\" />\n        <div className=\"h-5 rounded-pill bg-accent text-accent-fg text-[9px] flex items-center justify-center\">\n          继续\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-sm rounded-panel border border-line bg-surface p-5 sm:p-6 space-y-5\", className)}>\n      <div\n        role=\"tablist\"\n        aria-label=\"认证模式\"\n        className=\"grid grid-cols-2 rounded-pill border border-line bg-well p-1\"\n      >\n        {(\n          [\n            { id: \"login\", label: \"登录\" },\n            { id: \"register\", label: \"注册\" },\n          ] as const\n        ).map((tab) => {\n          const active = mode === tab.id;\n          return (\n            <button\n              key={tab.id}\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={active}\n              onClick={() => {\n                setMode(tab.id);\n                setStatus(null);\n              }}\n              className={cn(\n                \"relative rounded-pill py-1.5 text-xs font-medium cursor-pointer transition-colors\",\n                active ? \"text-fg\" : \"text-fg-secondary\"\n              )}\n            >\n              {active && (\n                <motion.span\n                  layoutId={`auth-card-mode-${uid}`}\n                  transition={SPRING_SNAPPY}\n                  className=\"absolute inset-0 rounded-pill border border-line bg-surface shadow-panel\"\n                />\n              )}\n              <span className=\"relative z-10\">{tab.label}</span>\n            </button>\n          );\n        })}\n      </div>\n\n      <form onSubmit={handleSubmit} className=\"space-y-3\">\n        <label className=\"block space-y-1 text-xs\">\n          <span className=\"text-fg-secondary\">工作邮箱</span>\n          <input\n            type=\"email\"\n            value={email}\n            onChange={(e) => setEmail(e.target.value)}\n            placeholder=\"name@company.com\"\n            className=\"w-full h-control-md rounded-control border border-line-strong bg-well px-3 text-xs text-fg outline-none focus:border-accent\"\n          />\n        </label>\n\n        <label className=\"block space-y-1 text-xs\">\n          <span className=\"text-fg-secondary\">密码</span>\n          <input\n            type=\"password\"\n            value={password}\n            onChange={(e) => setPassword(e.target.value)}\n            placeholder=\"至少 6 位字符\"\n            className=\"w-full h-control-md rounded-control border border-line-strong bg-well px-3 text-xs text-fg outline-none focus:border-accent\"\n          />\n        </label>\n\n        <button type=\"submit\" className=\"lg-btn lg-accent btn-beam h-control-md w-full text-xs mt-1\">\n          <span>{mode === \"login\" ? \"登录工作区\" : \"创建账号\"}</span>\n          <ArrowRight className=\"h-3.5 w-3.5\" />\n        </button>\n      </form>\n\n      {status && (\n        <div className=\"rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[11px] flex items-center gap-1.5 text-fg-secondary\">\n          <Check className=\"h-3.5 w-3.5 text-accent flex-shrink-0\" />\n          <span>{status}</span>\n        </div>\n      )}\n\n      <div className=\"grid grid-cols-2 gap-2 pt-3 border-t border-line\">\n        <button\n          type=\"button\"\n          onClick={() => setStatus(\"已触发 GitHub OAuth 登录\")}\n          className=\"ui-btn ui-btn-default h-9 text-xs\"\n        >\n          <span>GitHub</span>\n        </button>\n        <button\n          type=\"button\"\n          onClick={() => setStatus(\"已触发 Google OAuth 登录\")}\n          className=\"ui-btn ui-btn-default h-9 text-xs\"\n        >\n          <span>Google</span>\n        </button>\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, AlertCircle, ArrowRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { Tabs, TabsList, TabsTrigger } from \"@/components/linyi/tabs\";\nimport { Input } from \"@/components/linyi/input\";\nimport { Button } from \"@/components/linyi/button\";\n\nexport type AuthMode = \"login\" | \"register\";\n\nexport interface AuthProviderOption {\n  id: string;\n  label: string;\n  icon?: React.ReactNode;\n}\n\nexport interface AuthSubmitPayload {\n  mode: AuthMode;\n  email: string;\n  password: string;\n}\n\nexport interface AuthFeedback {\n  tone: \"success\" | \"error\" | \"info\";\n  message: string;\n}\n\nexport interface AuthCardLabels {\n  loginTab?: string;\n  registerTab?: string;\n  emailLabel?: string;\n  emailPlaceholder?: string;\n  passwordLabel?: string;\n  passwordPlaceholder?: string;\n  loginSubmit?: string;\n  registerSubmit?: string;\n}\n\nexport interface AuthCardProps {\n  mode?: AuthMode;\n  defaultMode?: AuthMode;\n  onModeChange?: (mode: AuthMode) => void;\n  defaultEmail?: string;\n  onSubmit?: (payload: AuthSubmitPayload) => void | Promise<void>;\n  providers?: AuthProviderOption[];\n  onProviderClick?: (providerId: string) => void;\n  loading?: boolean;\n  error?: string | null;\n  success?: string | null;\n  feedback?: AuthFeedback | null;\n  minPasswordLength?: number;\n  labels?: AuthCardLabels;\n  footerSlot?: React.ReactNode;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_PROVIDERS: AuthProviderOption[] = [\n  { id: \"github\", label: \"GitHub\" },\n  { id: \"google\", label: \"Google\" },\n];\n\nexport function AuthCard({\n  mode: controlledMode,\n  defaultMode = \"login\",\n  onModeChange,\n  defaultEmail = \"\",\n  onSubmit,\n  providers = DEFAULT_PROVIDERS,\n  onProviderClick,\n  loading = false,\n  error,\n  success,\n  feedback,\n  minPasswordLength = 6,\n  labels,\n  footerSlot,\n  compact = false,\n  className,\n}: AuthCardProps) {\n  const uid = React.useId();\n  const [internalMode, setInternalMode] = React.useState<AuthMode>(defaultMode);\n  const [email, setEmail] = React.useState(defaultEmail);\n  const [password, setPassword] = React.useState(\"\");\n  const [internalLoading, setInternalLoading] = React.useState(false);\n  const [internalFeedback, setInternalFeedback] = React.useState<AuthFeedback | null>(null);\n\n  const mode = controlledMode ?? internalMode;\n  const isSubmitting = loading || internalLoading;\n\n  const activeFeedback: AuthFeedback | null = React.useMemo(() => {\n    if (feedback) return feedback;\n    if (error) return { tone: \"error\", message: error };\n    if (success) return { tone: \"success\", message: success };\n    return internalFeedback;\n  }, [feedback, error, success, internalFeedback]);\n\n  const resolvedLabels = {\n    loginTab: labels?.loginTab ?? \"登录\",\n    registerTab: labels?.registerTab ?? \"注册\",\n    emailLabel: labels?.emailLabel ?? \"工作邮箱\",\n    emailPlaceholder: labels?.emailPlaceholder ?? \"name@company.com\",\n    passwordLabel: labels?.passwordLabel ?? \"密码\",\n    passwordPlaceholder: labels?.passwordPlaceholder ?? `至少 ${minPasswordLength} 位字符`,\n    loginSubmit: labels?.loginSubmit ?? \"登录工作区\",\n    registerSubmit: labels?.registerSubmit ?? \"创建账号\",\n  };\n\n  const handleModeChange = (next: string | number | null) => {\n    if (next !== \"login\" && next !== \"register\") return;\n    if (controlledMode === undefined) setInternalMode(next);\n    setInternalFeedback(null);\n    onModeChange?.(next);\n  };\n\n  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {\n    e.preventDefault();\n    const trimmedEmail = email.trim();\n    if (!trimmedEmail.includes(\"@\") || password.length < minPasswordLength) {\n      setInternalFeedback({\n        tone: \"error\",\n        message: `请输入有效邮箱及至少 ${minPasswordLength} 位密码`,\n      });\n      return;\n    }\n\n    if (onSubmit) {\n      try {\n        setInternalLoading(true);\n        setInternalFeedback(null);\n        await onSubmit({ mode, email: trimmedEmail, password });\n      } catch (err) {\n        const message = err instanceof Error ? err.message : \"提交失败，请稍后重试\";\n        setInternalFeedback({ tone: \"error\", message });\n      } finally {\n        setInternalLoading(false);\n      }\n      return;\n    }\n\n    setInternalFeedback({\n      tone: \"success\",\n      message: mode === \"login\" ? \"已提交登录请求\" : \"已创建账号并发送验证邮件\",\n    });\n  };\n\n  const handleProvider = (provider: AuthProviderOption) => {\n    if (onProviderClick) {\n      onProviderClick(provider.id);\n      return;\n    }\n    setInternalFeedback({\n      tone: \"info\",\n      message: `已触发 ${provider.label} OAuth 登录`,\n    });\n  };\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[230px] rounded-well border border-line bg-surface p-3 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-semibold text-fg\">账号登录</span>\n          <span className=\"text-fg-muted\">SSO</span>\n        </div>\n        <div className=\"h-5 rounded-[6px] border border-line bg-well\" />\n        <div className=\"h-5 rounded-pill bg-accent text-accent-fg text-[9px] flex items-center justify-center\">\n          继续\n        </div>\n      </div>\n    );\n  }\n\n  const emailId = `${uid}-email`;\n  const passwordId = `${uid}-password`;\n  const hasError = activeFeedback?.tone === \"error\";\n\n  return (\n    <div\n      className={cn(\n        \"w-full max-w-sm rounded-panel border border-line bg-surface p-5 sm:p-6 space-y-5\",\n        className\n      )}\n    >\n      <Tabs value={mode} onValueChange={handleModeChange}>\n        <TabsList variant=\"pill\" fullWidth aria-label=\"认证模式\">\n          <TabsTrigger value=\"login\">{resolvedLabels.loginTab}</TabsTrigger>\n          <TabsTrigger value=\"register\">{resolvedLabels.registerTab}</TabsTrigger>\n        </TabsList>\n      </Tabs>\n\n      <form onSubmit={handleSubmit} className=\"space-y-3\" noValidate>\n        <div className=\"space-y-1 text-xs\">\n          <label htmlFor={emailId} className=\"block text-fg-secondary\">\n            {resolvedLabels.emailLabel}\n          </label>\n          <Input\n            id={emailId}\n            type=\"email\"\n            variant=\"well\"\n            size=\"md\"\n            autoComplete=\"email\"\n            value={email}\n            onChange={(e) => setEmail(e.target.value)}\n            placeholder={resolvedLabels.emailPlaceholder}\n            disabled={isSubmitting}\n            invalid={hasError && !email.includes(\"@\")}\n          />\n        </div>\n\n        <div className=\"space-y-1 text-xs\">\n          <label htmlFor={passwordId} className=\"block text-fg-secondary\">\n            {resolvedLabels.passwordLabel}\n          </label>\n          <Input\n            id={passwordId}\n            type=\"password\"\n            variant=\"well\"\n            size=\"md\"\n            autoComplete={mode === \"login\" ? \"current-password\" : \"new-password\"}\n            value={password}\n            onChange={(e) => setPassword(e.target.value)}\n            placeholder={resolvedLabels.passwordPlaceholder}\n            disabled={isSubmitting}\n            invalid={hasError && password.length < minPasswordLength}\n          />\n        </div>\n\n        <Button\n          type=\"submit\"\n          variant=\"accent\"\n          radius=\"pill\"\n          loading={isSubmitting}\n          className=\"lg-btn lg-accent btn-beam h-control-md w-full text-xs mt-1\"\n        >\n          <span>{mode === \"login\" ? resolvedLabels.loginSubmit : resolvedLabels.registerSubmit}</span>\n          {!isSubmitting && <ArrowRight className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />}\n        </Button>\n      </form>\n\n      {activeFeedback && (\n        <div\n          role={activeFeedback.tone === \"error\" ? \"alert\" : \"status\"}\n          aria-live={activeFeedback.tone === \"error\" ? \"assertive\" : \"polite\"}\n          className={cn(\n            \"rounded-[10px] border px-3 py-2 text-[11px] flex items-center gap-1.5\",\n            activeFeedback.tone === \"error\"\n              ? \"border-danger-border bg-danger-soft text-danger\"\n              : activeFeedback.tone === \"success\"\n              ? \"border-success-border bg-success-soft text-success\"\n              : \"border-line bg-surface-2 text-fg-secondary\"\n          )}\n        >\n          {activeFeedback.tone === \"error\" ? (\n            <AlertCircle className=\"h-3.5 w-3.5 flex-shrink-0\" aria-hidden=\"true\" />\n          ) : (\n            <Check className=\"h-3.5 w-3.5 flex-shrink-0\" aria-hidden=\"true\" />\n          )}\n          <span>{activeFeedback.message}</span>\n        </div>\n      )}\n\n      {providers.length > 0 && (\n        <div\n          className={cn(\n            \"grid gap-2 pt-3 border-t border-line\",\n            providers.length === 1 ? \"grid-cols-1\" : \"grid-cols-2\"\n          )}\n        >\n          {providers.map((provider) => (\n            <Button\n              key={provider.id}\n              type=\"button\"\n              variant=\"surface\"\n              size=\"md\"\n              disabled={isSubmitting}\n              onClick={() => handleProvider(provider)}\n              className=\"h-9 text-xs\"\n            >\n              {provider.icon}\n              <span>{provider.label}</span>\n            </Button>\n          ))}\n        </div>\n      )}\n\n      {footerSlot && <div className=\"pt-1 text-xs text-fg-muted\">{footerSlot}</div>}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "auth-card",
+    "section": "blocks",
+    "code": "B.15",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/auth-card",
+    "specs": [
+      {
+        "label": "原语组合与受控模式",
+        "content": "复用 Tabs、Input 与 Button 基础原语，支持外部受控切换登录/注册并透传提交载荷。"
+      },
+      {
+        "label": "异步加载与状态反馈",
+        "content": "支持外部 loading、error、success 与自定义 feedback，按语义播报校验与请求结果。"
+      },
+      {
+        "label": "可配置第三方登录",
+        "content": "通过 providers 数组与 onProviderClick 自定义 OAuth 按钮及图标，传空数组可隐藏。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AuthCard",
+          "kind": "component"
+        },
+        {
+          "name": "AuthMode",
+          "kind": "type"
+        },
+        {
+          "name": "AuthProviderOption",
+          "kind": "type"
+        },
+        {
+          "name": "AuthSubmitPayload",
+          "kind": "type"
+        },
+        {
+          "name": "AuthFeedback",
+          "kind": "type"
+        },
+        {
+          "name": "AuthCardLabels",
+          "kind": "type"
+        },
+        {
+          "name": "AuthCardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AuthCard",
+          "props": [
+            {
+              "name": "mode",
+              "type": "AuthMode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultMode",
+              "type": "AuthMode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"login\""
+            },
+            {
+              "name": "onModeChange",
+              "type": "((mode: AuthMode) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultEmail",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "onSubmit",
+              "type": "((payload: AuthSubmitPayload) => void | Promise<void>)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "providers",
+              "type": "AuthProviderOption[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_PROVIDERS"
+            },
+            {
+              "name": "onProviderClick",
+              "type": "((providerId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "error",
+              "type": "string | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "success",
+              "type": "string | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "feedback",
+              "type": "AuthFeedback | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "minPasswordLength",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "6"
+            },
+            {
+              "name": "labels",
+              "type": "AuthCardLabels",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "footerSlot",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "AuthCard",
+      "example": "import { AuthCard } from \"@/components/linyi/auth-card\";\n\nexport function Example() {\n  return (\n    <AuthCard />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

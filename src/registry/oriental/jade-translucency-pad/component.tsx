@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 
@@ -24,17 +24,17 @@ const JADE_STYLES: Record<
   mutton: {
     label: "羊脂白玉",
     bodyBg:
-      "radial-gradient(125% 100% at 30% 18%, #FFFDF8 0%, #F2EFE6 54%, #E3DFD3 100%)",
+      "radial-gradient(125% 100% at 30% 18%, #FFFDF8 0%, var(--oriental-jade-mutton, #F2EFE6) 54%, #E3DFD3 100%)",
     subGlow: "rgba(255, 224, 168, 0.56)",
     pressGlow: "rgba(246, 198, 120, 0.72)",
-    fg: "#28241E",
+    fg: "var(--ink-1, #28241E)",
     fgSub: "rgba(40, 36, 30, 0.62)",
     rim: "inset 0 0 0 1px rgba(120, 112, 96, 0.2), inset 0 4px 10px rgba(255, 255, 255, 0.92), inset 0 -10px 22px rgba(132, 122, 100, 0.14)",
   },
   spinach: {
     label: "和田碧玉",
     bodyBg:
-      "radial-gradient(125% 100% at 28% 18%, #4F7D6A 0%, #2D5346 56%, #1B362D 100%)",
+      "radial-gradient(125% 100% at 28% 18%, #4F7D6A 0%, var(--oriental-jade-spinach, #2D5346) 56%, #1B362D 100%)",
     subGlow: "rgba(136, 224, 186, 0.44)",
     pressGlow: "rgba(164, 244, 206, 0.62)",
     fg: "#EEF5F1",
@@ -67,7 +67,13 @@ export function JadeTranslucencyPad({
   const uid = React.useId();
   const [internalJade, setInternalJade] = React.useState<JadeVariety>(jade ?? "mutton");
   const [internalVal, setInternalVal] = React.useState<number>(value ?? 64);
-  const [probe, setProbe] = React.useState({ x: 64, y: 50, pressed: false, hovered: false });
+  // 按压与悬停只在离散时刻切换；探针坐标属于逐帧高频数据，用 MotionValue 直驱 transform
+  const [pressed, setPressed] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+  const probeX = useMotionValue(64);
+  const probeY = useMotionValue(50);
+  const probeTx = useTransform(probeX, (v) => `${v - 50}%`);
+  const probeTy = useTransform(probeY, (v) => `${v - 50}%`);
 
   React.useEffect(() => {
     if (jade) setInternalJade(jade);
@@ -77,17 +83,22 @@ export function JadeTranslucencyPad({
   const currentVal = value ?? internalVal;
   const st = JADE_STYLES[activeJade];
 
-  const updateFromPointer = (e: React.PointerEvent<HTMLDivElement>, pressed: boolean) => {
+  const commitValue = (next: number) => {
+    if (next === currentVal) return;
+    setInternalVal(next);
+    onValueChange?.(next);
+  };
+
+  const updateFromPointer = (e: React.PointerEvent<HTMLDivElement>, isPressed: boolean) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-    const nextVal = Math.round(px * 100);
-    setProbe({ x: Math.round(px * 100), y: Math.round(py * 100), pressed, hovered: true });
-    if (pressed) {
-      setInternalVal(nextVal);
-      onValueChange?.(nextVal);
-    }
+    probeX.set(px * 100);
+    probeY.set(py * 100);
+    if (!hovered) setHovered(true);
+    // 数值按整数刻度提交，未跨刻度时不触发重渲染与外部回调
+    if (isPressed) commitValue(Math.round(px * 100));
   };
 
   const selectJade = (next: JadeVariety) => {
@@ -104,28 +115,33 @@ export function JadeTranslucencyPad({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={currentVal}
-        animate={{ scale: probe.pressed ? 0.986 : 1 }}
+        animate={{ scale: pressed ? 0.986 : 1 }}
         transition={SPRING_SNAPPY}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") {
-            const next = Math.min(100, currentVal + 5);
-            setInternalVal(next);
-            onValueChange?.(next);
+            commitValue(Math.min(100, currentVal + 5));
           } else if (e.key === "ArrowLeft") {
-            const next = Math.max(0, currentVal - 5);
-            setInternalVal(next);
-            onValueChange?.(next);
+            commitValue(Math.max(0, currentVal - 5));
           }
         }}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
+          setPressed(true);
           updateFromPointer(e, true);
         }}
-        onPointerMove={(e) => updateFromPointer(e, probe.pressed)}
-        onPointerUp={() => setProbe((p) => ({ ...p, pressed: false }))}
-        onPointerLeave={() => setProbe((p) => ({ ...p, pressed: false, hovered: false }))}
+        onPointerMove={(e) => updateFromPointer(e, pressed)}
+        onPointerUp={() => setPressed(false)}
+        // 触屏纵向滑动交给页面滚动时浏览器会派发 pointercancel，需同步结束按压态
+        onPointerCancel={() => {
+          setPressed(false);
+          setHovered(false);
+        }}
+        onPointerLeave={() => {
+          setPressed(false);
+          setHovered(false);
+        }}
         className={cn(
-          "relative overflow-hidden rounded-[26px] cursor-ew-resize touch-none transition-[background,box-shadow,color] duration-500 outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          "relative overflow-hidden rounded-[26px] cursor-ew-resize touch-pan-y transition-[background,box-shadow,color] duration-500 outline-none focus-visible:ring-2 focus-visible:ring-accent",
           compact ? "h-[146px] p-4" : "h-[188px] p-5",
           "flex flex-col justify-between"
         )}
@@ -136,21 +152,26 @@ export function JadeTranslucencyPad({
         }}
       >
         {/* Internal backlit subsurface glow (expands on press like shining light into jade) */}
-        <div
+        <motion.div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            opacity: (probe.pressed ? 1 : probe.hovered ? 0.68 : 0.42) * translucency,
-            background: `radial-gradient(circle ${probe.pressed ? 165 : 120}px at ${probe.x}% ${probe.y}%, ${
-              probe.pressed ? st.pressGlow : st.subGlow
+            x: probeTx,
+            y: probeTy,
+            opacity: (pressed ? 1 : hovered ? 0.68 : 0.42) * translucency,
+            background: `radial-gradient(circle ${pressed ? 165 : 120}px at 50% 50%, ${
+              pressed ? st.pressGlow : st.subGlow
             } 0%, transparent 72%)`,
           }}
         />
 
         {/* Continuous internal luminance fill proportional to value */}
         <motion.div
-          animate={{ width: `${currentVal}%` }}
+          aria-hidden="true"
+          initial={false}
+          animate={{ scaleX: currentVal / 100 }}
           transition={SPRING_SMOOTH}
-          className="pointer-events-none absolute inset-y-0 left-0"
+          className="pointer-events-none absolute inset-0 origin-left"
           style={{
             background: `linear-gradient(90deg, transparent 0%, ${st.subGlow} 100%)`,
             opacity: 0.38 * translucency,
@@ -160,7 +181,7 @@ export function JadeTranslucencyPad({
         <div className="relative z-10 flex items-center justify-between">
           <span className="font-serif text-xs font-medium tracking-wider">{st.label}</span>
           <span className="font-mono-num text-[10px]" style={{ color: st.fgSub }}>
-            {probe.pressed ? "透光润泽" : "按压拖滑"}
+            {pressed ? "透光润泽" : "按压拖滑"}
           </span>
         </div>
 

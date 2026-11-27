@@ -215,7 +215,7 @@ export function TeaWhiskRipple({
     <div className={cn("flex flex-col items-center gap-3 select-none", className)}>
       <div
         className={cn(
-          "relative rounded-full p-2 transition-all duration-500",
+          "relative rounded-full p-2 transition duration-500",
           compact ? "h-[146px] w-[146px]" : "h-[196px] w-[196px]"
         )}
         style={{
@@ -226,7 +226,7 @@ export function TeaWhiskRipple({
         }}
       >
         <div
-          className="relative h-full w-full overflow-hidden rounded-full transition-all duration-500"
+          className="relative h-full w-full overflow-hidden rounded-full transition duration-500"
           style={{
             background: spec.cupBg,
             boxShadow: "inset 0 8px 18px rgba(0, 0, 0, 0.34)",
@@ -234,9 +234,18 @@ export function TeaWhiskRipple({
         >
           <canvas
             ref={canvasRef}
+            role="button"
+            tabIndex={0}
+            aria-label={`${spec.label}茶汤涟漪，点击或按空格击拂茶面`}
             onPointerDown={(e) => handlePointer(e, true)}
             onPointerMove={(e) => handlePointer(e, false)}
-            className="h-full w-full cursor-pointer touch-none"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                spawnRipple(120, 120, 1.15);
+              }
+            }}
+            className="h-full w-full cursor-pointer touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent rounded-full"
           />
           <div
             className="pointer-events-none absolute inset-0 flex items-center justify-center font-serif text-xs tracking-[0.26em] pl-[0.26em] opacity-75"
@@ -247,13 +256,19 @@ export function TeaWhiskRipple({
         </div>
       </div>
 
-      <div className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface p-1 text-[11px]">
+      <div
+        role="tablist"
+        aria-label="茶汤形态"
+        className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface p-1 text-[11px]"
+      >
         {BREW_KEYS.map((key) => {
           const active = activeBrew === key;
           return (
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => selectBrew(key)}
               className={cn(
                 "rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-colors",

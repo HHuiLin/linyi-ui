@@ -4,7 +4,7 @@ import * as React from "react";
 import { motion } from "motion/react";
 import { Check, Circle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_BOUNCY, SPRING_SMOOTH } from "@/lib/motion";
+import { SPRING_BOUNCY, SPRING_PROGRESS } from "@/lib/motion";
 
 export type AgentTodoStatus = "done" | "in_progress" | "pending";
 
@@ -80,12 +80,19 @@ export function AgentTodoList({
             {doneCount}/{items.length}
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-pill bg-well overflow-hidden">
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(ratio * 100)}
+          aria-label={`${title}完成进度`}
+          className="h-1.5 w-full rounded-pill bg-well overflow-hidden"
+        >
           <motion.div
             initial={false}
-            animate={{ width: `${Math.round(ratio * 100)}%` }}
-            transition={SPRING_SMOOTH}
-            className="h-full rounded-pill bg-accent"
+            animate={{ scaleX: ratio }}
+            transition={SPRING_PROGRESS}
+            className="h-full w-full origin-left rounded-pill bg-accent"
           />
         </div>
       </div>

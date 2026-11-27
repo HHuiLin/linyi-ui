@@ -11,7 +11,8 @@
   "registryDependencies": [
     "cn",
     "motion",
-    "sound"
+    "sound",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -20,5 +21,71 @@
       "type": "registry:block",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Bot, Layers, Terminal, Sparkles, Code2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\n\nexport interface BeamFlowProps {\n  speed?: number;\n  compact?: boolean;\n  className?: string;\n}\n\nconst LEFT_NODES = [\n  { id: \"claude\", label: \"Claude\", y: 24, icon: Sparkles },\n  { id: \"codex\", label: \"Codex\", y: 74, icon: Terminal },\n  { id: \"gemini\", label: \"Gemini\", y: 124, icon: Bot },\n] as const;\n\nconst RIGHT_NODES = [\n  { id: \"ui\", label: \"React TSX\", y: 44, icon: Code2 },\n  { id: \"tokens\", label: \"Tokens\", y: 104, icon: Layers },\n] as const;\n\nexport function BeamFlow({\n  speed = 2.4,\n  compact = false,\n  className,\n}: BeamFlowProps) {\n  const [focused, setFocused] = React.useState<string | null>(null);\n\n  const toggleNode = (id: string) => {\n    playSound(\"tap\", { volume: 0.45 });\n    setFocused((prev) => (prev === id ? null : id));\n  };\n\n  return (\n    <div\n      className={cn(\n        \"relative w-full rounded-[14px] border border-line bg-surface p-3.5 select-none\",\n        compact ? \"max-w-[264px]\" : \"max-w-[420px] p-5\",\n        className\n      )}\n    >\n      <div className=\"relative h-[148px] w-full\">\n        {/* SVG Cubic Bezier Tracks + Animated Light Beams */}\n        <svg\n          viewBox=\"0 0 320 148\"\n          preserveAspectRatio=\"none\"\n          className=\"pointer-events-none absolute inset-0 h-full w-full\"\n          aria-hidden=\"true\"\n        >\n          {LEFT_NODES.map((node, i) => {\n            const d = `M 56 ${node.y} C 108 ${node.y}, 112 74, 160 74`;\n            const active = !focused || focused === node.id;\n            return (\n              <g key={node.id}>\n                <path\n                  d={d}\n                  fill=\"none\"\n                  stroke=\"var(--line-strong)\"\n                  strokeWidth=\"1.25\"\n                  opacity={active ? 0.65 : 0.2}\n                />\n                {active && (\n                  <motion.path\n                    d={d}\n                    fill=\"none\"\n                    stroke=\"var(--accent)\"\n                    strokeWidth=\"2\"\n                    strokeLinecap=\"round\"\n                    strokeDasharray=\"24 140\"\n                    initial={{ strokeDashoffset: 164 }}\n                    animate={{ strokeDashoffset: 0 }}\n                    transition={{\n                      duration: speed,\n                      delay: i * 0.45,\n                      repeat: Infinity,\n                      ease: \"linear\",\n                    }}\n                  />\n                )}\n              </g>\n            );\n          })}\n\n          {RIGHT_NODES.map((node, i) => {\n            const d = `M 160 74 C 208 74, 212 ${node.y}, 264 ${node.y}`;\n            return (\n              <g key={node.id}>\n                <path\n                  d={d}\n                  fill=\"none\"\n                  stroke=\"var(--line-strong)\"\n                  strokeWidth=\"1.25\"\n                  opacity=\"0.65\"\n                />\n                <motion.path\n                  d={d}\n                  fill=\"none\"\n                  stroke=\"var(--status-success)\"\n                  strokeWidth=\"2\"\n                  strokeLinecap=\"round\"\n                  strokeDasharray=\"22 140\"\n                  initial={{ strokeDashoffset: 162 }}\n                  animate={{ strokeDashoffset: 0 }}\n                  transition={{\n                    duration: speed,\n                    delay: 0.35 + i * 0.55,\n                    repeat: Infinity,\n                    ease: \"linear\",\n                  }}\n                />\n              </g>\n            );\n          })}\n        </svg>\n\n        {/* Left Input Nodes */}\n        <div className=\"absolute inset-y-0 left-0 flex flex-col justify-between py-1\">\n          {LEFT_NODES.map((node) => {\n            const Icon = node.icon;\n            const selected = focused === node.id;\n            return (\n              <motion.button\n                key={node.id}\n                type=\"button\"\n                onClick={() => toggleNode(node.id)}\n                whileTap={{ scale: 0.94 }}\n                transition={SPRING_SNAPPY}\n                className=\"relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium cursor-pointer transition-colors\"\n                style={{\n                  background: selected ? \"var(--accent-soft)\" : \"var(--bg-canvas)\",\n                  color: selected ? \"var(--accent)\" : \"var(--fg-primary)\",\n                  border: selected\n                    ? \"1px solid var(--accent-border)\"\n                    : \"1px solid var(--line-strong)\",\n                }}\n              >\n                <Icon className=\"h-3 w-3\" />\n                {!compact && <span>{node.label}</span>}\n              </motion.button>\n            );\n          })}\n        </div>\n\n        {/* Center Core Node */}\n        <div className=\"absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2\">\n          <div\n            className=\"flex h-11 w-11 items-center justify-center rounded-2xl shadow-panel\"\n            style={{\n              background: \"var(--bg-inverse)\",\n              color: \"var(--fg-inverse)\",\n              border: \"1px solid rgba(255,255,255,0.14)\",\n            }}\n          >\n            <svg width=\"15\" height=\"15\" viewBox=\"0 0 14 14\" fill=\"none\" aria-hidden=\"true\">\n              <path d=\"M3 2.5V11.5H11\" stroke=\"currentColor\" strokeWidth=\"1.9\" strokeLinecap=\"square\" />\n              <circle cx=\"10.2\" cy=\"3.8\" r=\"1.85\" style={{ fill: \"var(--accent)\" }} />\n            </svg>\n          </div>\n        </div>\n\n        {/* Right Output Nodes */}\n        <div className=\"absolute inset-y-0 right-0 flex flex-col justify-around py-2\">\n          {RIGHT_NODES.map((node) => {\n            const Icon = node.icon;\n            return (\n              <div\n                key={node.id}\n                className=\"relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium\"\n                style={{\n                  background: \"var(--bg-canvas)\",\n                  color: \"var(--fg-primary)\",\n                  border: \"1px solid var(--line-strong)\",\n                }}\n              >\n                <Icon className=\"h-3 w-3\" style={{ color: \"var(--status-success)\" }} />\n                {!compact && <span>{node.label}</span>}\n              </div>\n            );\n          })}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "beam-flow",
+    "section": "blocks",
+    "code": "B.19",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/beam-flow",
+    "specs": [
+      {
+        "label": "零重排 SVG 光束",
+        "content": "采用 strokeDashoffset GPU 动画沿三次贝塞尔路径输送脉冲光束，支持减少动态偏好自动降级。"
+      },
+      {
+        "label": "多代理拓扑交互",
+        "content": "点击左侧输入源（Claude / Codex / Gemini）可单独高亮对应数据链路，清晰表达架构流向。"
+      },
+      {
+        "label": "同心圆角容器",
+        "content": "所有节点采用统一发丝描边与温暖底色，在浅色宣纸与深色端砚主题下均保持清晰对比。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BeamFlow",
+          "kind": "component"
+        },
+        {
+          "name": "BeamFlowProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BeamFlow",
+          "props": [
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2.4",
+              "description": "流光周期"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "BeamFlow",
+      "example": "import { BeamFlow } from \"@/components/linyi/beam-flow\";\n\nexport function Example() {\n  return (\n    <BeamFlow />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

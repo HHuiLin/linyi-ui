@@ -7,6 +7,7 @@ import { ProBadge } from "@/components/ui/pro-badge";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/ui/reveal";
+import { LazyStage } from "@/components/ui/lazy-stage";
 
 export default function TemplatesPage() {
   return (
@@ -49,9 +50,13 @@ export default function TemplatesPage() {
                 </Link>
               </div>
 
-              <div className="inset-well max-h-[460px] overflow-y-auto no-scrollbar">
+              {/* 四套模板共含约 25 个实时组件：进入视口才挂载对应模板，并隔离重绘 */}
+              <LazyStage
+                className="inset-well max-h-[460px] overflow-y-auto no-scrollbar"
+                fallback={<div aria-hidden="true" className="h-[460px]" />}
+              >
                 <TemplateRenderer slug={tpl.slug} embedded />
-              </div>
+              </LazyStage>
 
               <div className="px-2 pb-1 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <span className="text-fg-secondary">{tpl.summary}</span>

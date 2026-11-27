@@ -77,6 +77,14 @@ export function ButtonDemo({
         <Button variant="danger" size="sm" radius={radius}>
           <span>删除</span>
         </Button>
+        <Button
+          variant="clear"
+          size="sm"
+          radius={radius}
+          render={<a href="#button-link-demo" onClick={(e) => e.preventDefault()} />}
+        >
+          <span>链接多态</span>
+        </Button>
         <Button variant="ghost" size="icon-sm" radius={radius} aria-label="新增">
           <Plus className="w-3.5 h-3.5" />
         </Button>

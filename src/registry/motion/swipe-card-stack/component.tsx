@@ -46,6 +46,7 @@ const DEFAULT_CARDS: SwipeCardItem[] = [
 export interface SwipeCardStackProps {
   cards?: SwipeCardItem[];
   threshold?: number;
+  onCardChange?: (card: SwipeCardItem) => void;
   compact?: boolean;
   className?: string;
 }
@@ -55,11 +56,13 @@ function DraggableTopCard({
   threshold,
   compact,
   onSwipe,
+  onKeyDown,
 }: {
   card: SwipeCardItem;
   threshold: number;
   compact: boolean;
   onSwipe: () => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
 }) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-160, 0, 160], [-11, 0, 11]);
@@ -77,6 +80,11 @@ function DraggableTopCard({
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.85}
       onDragEnd={handleDragEnd}
+      tabIndex={0}
+      role="group"
+      aria-roledescription="卡片"
+      aria-label={`${card.title}：${card.detail}。按左右方向键或空格切换下一张`}
+      onKeyDown={onKeyDown}
       style={{ x, rotate, opacity, zIndex: 30 }}
       initial={{ scale: 0.94, y: 12, opacity: 0 }}
       animate={{ scale: 1, y: 0, opacity: 1 }}
@@ -84,7 +92,7 @@ function DraggableTopCard({
       transition={SPRING_SMOOTH}
       whileTap={{ cursor: "grabbing" }}
       className={cn(
-        "absolute inset-0 flex cursor-grab flex-col justify-between rounded-[16px] border p-4 select-none touch-none",
+        "absolute inset-0 flex cursor-grab flex-col justify-between rounded-[16px] border p-4 select-none touch-none outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
         compact ? "p-3.5" : "p-4"
       )}
       data-card-id={card.id}
@@ -125,6 +133,7 @@ function DraggableTopCard({
 export function SwipeCardStack({
   cards = DEFAULT_CARDS,
   threshold = 75,
+  onCardChange,
   compact = false,
   className,
 }: SwipeCardStackProps) {
@@ -132,14 +141,48 @@ export function SwipeCardStack({
 
   const cycle = React.useCallback(() => {
     playSound("pop", { pitch: 1.05, volume: 0.7 });
-    setOrder((prev) => (prev.length > 1 ? [...prev.slice(1), prev[0]] : prev));
-  }, []);
+    setOrder((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = [...prev.slice(1), prev[0]];
+      if (next[0]) onCardChange?.(next[0]);
+      return next;
+    });
+  }, [onCardChange]);
+
+  const cyclePrev = React.useCallback(() => {
+    playSound("pop", { pitch: 0.96, volume: 0.7 });
+    setOrder((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = [prev[prev.length - 1], ...prev.slice(0, -1)];
+      if (next[0]) onCardChange?.(next[0]);
+      return next;
+    });
+  }, [onCardChange]);
+
+  const handleCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      cycle();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      cyclePrev();
+    }
+  };
 
   const top = order[0];
   const rest = order.slice(1, 3);
 
   return (
-    <div className={cn("flex flex-col items-center gap-3", className)}>
+    <section
+      role="region"
+      aria-roledescription="卡片轮播"
+      aria-label="可滑动卡片堆叠"
+      className={cn("flex flex-col items-center gap-3", className)}
+    >
+      <span className="sr-only" aria-live="polite">
+        {top ? `当前卡片：${top.title}` : ""}
+      </span>
+
       <div className={cn("relative", compact ? "h-[124px] w-[224px]" : "h-[146px] w-[268px]")}>
         {rest
           .slice()
@@ -149,6 +192,7 @@ export function SwipeCardStack({
             return (
               <motion.div
                 key={card.id}
+                aria-hidden="true"
                 animate={{
                   scale: 1 - depth * 0.055,
                   y: depth * 9,
@@ -173,6 +217,7 @@ export function SwipeCardStack({
               threshold={threshold}
               compact={compact}
               onSwipe={cycle}
+              onKeyDown={handleCardKeyDown}
             />
           )}
         </AnimatePresence>
@@ -185,9 +230,9 @@ export function SwipeCardStack({
         transition={SPRING_SNAPPY}
         className="ui-btn ui-btn-default h-7 px-3 text-[11px]"
       >
-        <RotateCw className="h-3 w-3 opacity-70" />
+        <RotateCw className="h-3 w-3 opacity-70" aria-hidden="true" />
         <span>切换下一张</span>
       </motion.button>
-    </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 
@@ -87,12 +87,21 @@ export function InlayStele({
   className,
 }: InlaySteleProps) {
   const [internalFinish, setInternalFinish] = React.useState<SteleFinish>(finish ?? "bronze");
-  const [pos, setPos] = React.useState({ x: 38, y: 30, active: false });
+  // 光泽跟随属于逐帧高频数据：用 MotionValue 直驱 transform 与 opacity，绕过 React 重渲染
+  const sheenX = useMotionValue(38);
+  const sheenY = useMotionValue(30);
+  const sheenOpacity = useMotionValue(luster * 0.35);
+  const sheenTx = useTransform(sheenX, (v) => `${v - 50}%`);
+  const sheenTy = useTransform(sheenY, (v) => `${v - 50}%`);
   const uid = React.useId().replace(/:/g, "");
 
   React.useEffect(() => {
     if (finish) setInternalFinish(finish);
   }, [finish]);
+
+  React.useEffect(() => {
+    sheenOpacity.set(luster * 0.35);
+  }, [luster, sheenOpacity]);
 
   const activeFinish = finish ?? internalFinish;
   const st = FINISH_STYLES[activeFinish];
@@ -107,11 +116,13 @@ export function InlayStele({
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    setPos({
-      x: Math.round(((e.clientX - r.left) / r.width) * 100),
-      y: Math.round(((e.clientY - r.top) / r.height) * 100),
-      active: true,
-    });
+    sheenX.set(((e.clientX - r.left) / r.width) * 100);
+    sheenY.set(((e.clientY - r.top) / r.height) * 100);
+    sheenOpacity.set(luster);
+  };
+
+  const handleLeave = () => {
+    sheenOpacity.set(luster * 0.35);
   };
 
   return (
@@ -129,7 +140,7 @@ export function InlayStele({
         }
       }}
       onPointerMove={handleMove}
-      onPointerLeave={() => setPos((p) => ({ ...p, active: false }))}
+      onPointerLeave={handleLeave}
       aria-label={`错金银规格碑，当前材质：${st.name}，点击切换材质`}
       className={cn(
         "relative w-full overflow-hidden rounded-[16px] cursor-pointer select-none transition-[background,border-color,color] duration-500 outline-none focus-visible:ring-2 focus-visible:ring-accent",
@@ -161,11 +172,14 @@ export function InlayStele({
       </svg>
 
       {/* Directional gold/silver inlay sheen */}
-      <div
+      <motion.div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
-          opacity: pos.active ? luster : luster * 0.35,
-          background: `radial-gradient(circle 160px at ${pos.x}% ${pos.y}%, ${st.sheen} 0%, transparent 70%)`,
+          x: sheenTx,
+          y: sheenTy,
+          opacity: sheenOpacity,
+          background: `radial-gradient(circle 160px at 50% 50%, ${st.sheen} 0%, transparent 70%)`,
         }}
       />
 

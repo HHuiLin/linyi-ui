@@ -120,11 +120,21 @@ export function BrushReveal({
   return (
     <div
       ref={ref}
+      role={replayOnClick ? "button" : undefined}
+      tabIndex={replayOnClick ? 0 : undefined}
+      aria-label={replayOnClick ? "点击重绘墨迹" : undefined}
       className={cn(replayOnClick && "cursor-pointer", className)}
       style={{ ...maskStyle, ...style }}
       onClick={(e) => {
         if (replayOnClick) paint();
         onClick?.(e);
+      }}
+      onKeyDown={(e) => {
+        if (replayOnClick && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          paint();
+        }
+        props.onKeyDown?.(e);
       }}
       {...props}
     >

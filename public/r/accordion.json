@@ -1,0 +1,328 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "折叠面板",
+  "description": "基于 Base UI Accordion 原语，支持单选与多选展开，测量精确高度平滑过渡无抖动。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/accordion/component.tsx",
+      "target": "components/linyi/accordion.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Accordion as BaseAccordion } from \"@base-ui/react/accordion\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\ntype AccordionVariant = \"surface\" | \"line\" | \"separated\";\n\nconst AccordionVariantContext =\n  React.createContext<AccordionVariant>(\"surface\");\n\nexport const accordionVariants = cva(\"w-full\", {\n  variants: {\n    variant: {\n      surface:\n        \"rounded-well border border-line bg-surface divide-y divide-line overflow-hidden\",\n      line: \"divide-y divide-line border-y border-line\",\n      separated: \"flex flex-col gap-2\",\n    },\n  },\n  defaultVariants: {\n    variant: \"surface\",\n  },\n});\n\nexport const accordionItemVariants = cva(\"w-full\", {\n  variants: {\n    variant: {\n      surface: \"\",\n      line: \"\",\n      separated:\n        \"rounded-well border border-line bg-surface overflow-hidden transition-colors data-[open]:border-line-strong\",\n    },\n  },\n  defaultVariants: {\n    variant: \"surface\",\n  },\n});\n\nexport interface AccordionProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseAccordion.Root>,\n      \"className\"\n    >,\n    VariantProps<typeof accordionVariants> {\n  className?: string;\n}\n\nexport function Accordion({\n  className,\n  variant = \"surface\",\n  ...props\n}: AccordionProps) {\n  const resolvedVariant = variant ?? \"surface\";\n  return (\n    <AccordionVariantContext.Provider value={resolvedVariant}>\n      <BaseAccordion.Root\n        className={cn(accordionVariants({ variant: resolvedVariant }), className)}\n        {...props}\n      />\n    </AccordionVariantContext.Provider>\n  );\n}\n\nexport interface AccordionItemProps\n  extends Omit<\n    React.ComponentPropsWithRef<typeof BaseAccordion.Item>,\n    \"className\"\n  > {\n  className?: string;\n}\n\nexport function AccordionItem({ className, ...props }: AccordionItemProps) {\n  const variant = React.useContext(AccordionVariantContext);\n  return (\n    <BaseAccordion.Item\n      className={cn(accordionItemVariants({ variant }), className)}\n      {...props}\n    />\n  );\n}\n\nexport interface AccordionTriggerProps\n  extends Omit<\n    React.ComponentPropsWithRef<typeof BaseAccordion.Trigger>,\n    \"className\"\n  > {\n  className?: string;\n  headerClassName?: string;\n}\n\nexport function AccordionTrigger({\n  className,\n  headerClassName,\n  children,\n  ...props\n}: AccordionTriggerProps) {\n  const variant = React.useContext(AccordionVariantContext);\n  return (\n    <BaseAccordion.Header className={cn(\"flex\", headerClassName)}>\n      <BaseAccordion.Trigger\n        className={cn(\n          \"group flex flex-1 items-center justify-between gap-3 py-3 text-left text-xs font-medium text-fg cursor-pointer select-none outline-none transition-colors\",\n          variant === \"line\" ? \"px-1\" : \"px-4\",\n          \"hover:text-fg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35\",\n          \"data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n          className\n        )}\n        {...props}\n      >\n        <span className=\"min-w-0 flex-1\">{children}</span>\n        <ChevronDown\n          className=\"size-3.5 shrink-0 text-fg-muted transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none group-data-[panel-open]:rotate-180 group-data-[panel-open]:text-fg\"\n          aria-hidden=\"true\"\n        />\n      </BaseAccordion.Trigger>\n    </BaseAccordion.Header>\n  );\n}\n\nexport interface AccordionContentProps\n  extends Omit<\n    React.ComponentPropsWithRef<typeof BaseAccordion.Panel>,\n    \"className\"\n  > {\n  className?: string;\n  innerClassName?: string;\n}\n\nexport function AccordionContent({\n  className,\n  innerClassName,\n  children,\n  ...props\n}: AccordionContentProps) {\n  const variant = React.useContext(AccordionVariantContext);\n  return (\n    <BaseAccordion.Panel\n      className={cn(\n        \"h-[var(--accordion-panel-height)] overflow-hidden text-xs leading-relaxed text-fg-secondary\",\n        \"transition-[height,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n        \"data-[starting-style]:h-0 data-[starting-style]:opacity-0\",\n        \"data-[ending-style]:h-0 data-[ending-style]:opacity-0\",\n        className\n      )}\n      {...props}\n    >\n      <div\n        className={cn(\n          \"pb-3.5 pt-0.5\",\n          variant === \"line\" ? \"px-1\" : \"px-4\",\n          innerClassName\n        )}\n      >\n        {children}\n      </div>\n    </BaseAccordion.Panel>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "accordion",
+    "section": "ui",
+    "code": "U.21",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/accordion",
+    "specs": [
+      {
+        "label": "平滑无抖动",
+        "content": "直接消费 Base UI 自动测量的 --accordion-panel-height 变量完成展开与收起，杜绝内容裁切与高度跳变。"
+      },
+      {
+        "label": "单选与多选",
+        "content": "通过 multiple 属性即可在手风琴单展与多展模式间切换，兼容受控与非受控状态。"
+      },
+      {
+        "label": "三种视觉容器",
+        "content": "提供宣纸整体面、分卡式与极简发丝线三种变体，适配常见问题、侧栏配置与属性折叠。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Accordion",
+          "kind": "component"
+        },
+        {
+          "name": "AccordionItem",
+          "kind": "component"
+        },
+        {
+          "name": "AccordionTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "AccordionContent",
+          "kind": "component"
+        },
+        {
+          "name": "accordionVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "accordionItemVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "AccordionProps",
+          "kind": "type"
+        },
+        {
+          "name": "AccordionItemProps",
+          "kind": "type"
+        },
+        {
+          "name": "AccordionTriggerProps",
+          "kind": "type"
+        },
+        {
+          "name": "AccordionContentProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Accordion",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "variant",
+              "type": "\"line\" | \"surface\" | \"separated\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "样式"
+            },
+            {
+              "name": "defaultValue",
+              "type": "AccordionValue<unknown>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The uncontrolled value of the item(s) that should be initially expanded."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "hiddenUntilFound",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Allows the browser's built-in page search to find and expand the panel contents."
+            },
+            {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to keep the element in the DOM while the panel is closed."
+            },
+            {
+              "name": "loopFocus",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Deprecated following the [APG guidance update](https://github.com/w3c/aria-practices/pull/3434) to remove roving focus."
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether multiple items can be open at the same time."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: AccordionValue<unknown>, eventDetails: AccordionRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when an accordion item is expanded or collapsed."
+            },
+            {
+              "name": "orientation",
+              "type": "Orientation",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'vertical'",
+              "description": "Deprecated following the [APG guidance update](https://github.com/w3c/aria-practices/pull/3434) to remove roving focus."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, State<unknown>>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "AccordionValue<unknown>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The controlled value of the item(s) that should be expanded."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AccordionItem",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: AccordionItemChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the panel is opened or closed."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, AccordionItemState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "any",
+              "required": false,
+              "source": "base-ui",
+              "description": "A unique value that identifies this accordion item."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AccordionTrigger",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headerClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, AccordionTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AccordionContent",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "innerClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "hiddenUntilFound",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Allows the browser's built-in page search to find and expand the panel contents."
+            },
+            {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to keep the element in the DOM while the panel is closed."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, AccordionPanelState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Accordion",
+      "example": "import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from \"@/components/linyi/accordion\";\n\nexport function Example() {\n  return (\n    <Accordion>\n      <AccordionItem>\n        <AccordionTrigger>常见问题</AccordionTrigger>\n        <AccordionContent>回答内容</AccordionContent>\n      </AccordionItem>\n    </Accordion>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

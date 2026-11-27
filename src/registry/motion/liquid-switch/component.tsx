@@ -62,7 +62,7 @@ export function LiquidSwitch({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute top-[2px] left-[2px] block rounded-pill bg-white/95 shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_#ffffff] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+          "pointer-events-none absolute top-[2px] left-[2px] block rounded-pill bg-white/95 shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_rgba(255,255,255,0.98)] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
           isSmall
             ? cn(
                 "h-[16px] w-[18px]",

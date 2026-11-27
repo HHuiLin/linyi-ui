@@ -1,0 +1,145 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "全局通知",
+  "description": "基于 Base UI Toast 的命令式通知系统，支持堆叠展开、悬停暂停倒计时、滑动关闭与异步任务状态流转。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/toast/component.tsx",
+      "target": "components/linyi/toast.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Toast as BaseToast } from \"@base-ui/react/toast\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport {\n  AlertCircle,\n  AlertTriangle,\n  CheckCircle2,\n  Info,\n  Loader2,\n  X,\n} from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { playSound } from \"@/lib/sound\";\n\nexport type ToastTone =\n  | \"default\"\n  | \"success\"\n  | \"error\"\n  | \"warning\"\n  | \"info\"\n  | \"loading\";\n\nexport type ToastPosition =\n  | \"bottom-right\"\n  | \"bottom-center\"\n  | \"top-right\"\n  | \"top-center\";\n\nexport interface ToastCustomData {\n  sound?: boolean;\n}\n\nexport interface ToastOptions {\n  id?: string;\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n  type?: ToastTone;\n  timeout?: number;\n  priority?: \"low\" | \"high\";\n  sound?: boolean;\n  action?: {\n    label: string;\n    onClick: () => void;\n  };\n  onClose?: () => void;\n  onRemove?: () => void;\n}\n\nexport interface ToastPromiseMessages<Value> {\n  loading: React.ReactNode | ToastOptions;\n  success:\n    | React.ReactNode\n    | ToastOptions\n    | ((value: Value) => React.ReactNode | ToastOptions);\n  error:\n    | React.ReactNode\n    | ToastOptions\n    | ((err: unknown) => React.ReactNode | ToastOptions);\n}\n\nexport const toastItemVariants = cva(\n  [\n    \"group pointer-events-auto relative w-full select-none rounded-[14px] border bg-surface/96 px-3.5 py-3 text-fg shadow-popover backdrop-blur-md outline-none\",\n    \"focus-visible:ring-2 focus-visible:ring-accent/35\",\n  ].join(\" \"),\n  {\n    variants: {\n      tone: {\n        default: \"border-line-strong\",\n        success: \"border-success-border\",\n        error: \"border-danger-border\",\n        warning: \"border-warning-border\",\n        info: \"border-info-border\",\n        loading: \"border-line-strong\",\n      },\n    },\n    defaultVariants: {\n      tone: \"default\",\n    },\n  }\n);\n\nexport const toasterViewportVariants = cva(\n  \"fixed z-[var(--z-toast)] pointer-events-none flex w-[min(calc(100vw-24px),360px)] outline-none\",\n  {\n    variants: {\n      position: {\n        \"bottom-right\":\n          \"right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] flex-col\",\n        \"bottom-center\":\n          \"left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] flex-col\",\n        \"top-right\":\n          \"right-4 top-[max(1rem,env(safe-area-inset-top))] flex-col\",\n        \"top-center\":\n          \"left-1/2 -translate-x-1/2 top-[max(1rem,env(safe-area-inset-top))] flex-col\",\n      },\n    },\n    defaultVariants: {\n      position: \"bottom-right\",\n    },\n  }\n);\n\nfunction normalizeToastInput(\n  input: React.ReactNode | ToastOptions,\n  extra?: Partial<ToastOptions>\n): ToastOptions {\n  if (\n    input !== null &&\n    typeof input === \"object\" &&\n    !React.isValidElement(input) &&\n    (\"title\" in input || \"description\" in input || \"type\" in input)\n  ) {\n    return { ...(input as ToastOptions), ...extra };\n  }\n  return { title: input as React.ReactNode, ...extra };\n}\n\nfunction triggerToneSound(tone: ToastTone | undefined, enabled?: boolean) {\n  if (enabled === false) return;\n  if (tone === \"success\") {\n    playSound(\"success\", { volume: 0.4 });\n  } else if (tone === \"error\" || tone === \"warning\") {\n    playSound(\"tap\", { pitch: 0.85, volume: 0.45 });\n  } else if (tone !== \"loading\") {\n    playSound(\"bubble\", { volume: 0.35 });\n  }\n}\n\nexport function createToastController() {\n  const manager = BaseToast.createToastManager<ToastCustomData>();\n\n  const dispatch = (\n    input: React.ReactNode | ToastOptions,\n    extra?: Partial<ToastOptions>\n  ) => {\n    const opts = normalizeToastInput(input, extra);\n    const tone: ToastTone = opts.type ?? \"default\";\n    triggerToneSound(tone, opts.sound);\n    return manager.add({\n      id: opts.id,\n      title: opts.title,\n      description: opts.description,\n      type: tone,\n      timeout: opts.timeout,\n      priority: opts.priority ?? (tone === \"error\" ? \"high\" : \"low\"),\n      onClose: opts.onClose,\n      onRemove: opts.onRemove,\n      data: { sound: opts.sound },\n      actionProps: opts.action\n        ? {\n            children: opts.action.label,\n            onClick: opts.action.onClick,\n          }\n        : undefined,\n    });\n  };\n\n  const api = Object.assign(dispatch, {\n    manager,\n    success: (title: React.ReactNode, opts?: Omit<ToastOptions, \"title\" | \"type\">) =>\n      dispatch(title, { ...opts, type: \"success\" }),\n    error: (title: React.ReactNode, opts?: Omit<ToastOptions, \"title\" | \"type\">) =>\n      dispatch(title, { ...opts, type: \"error\", priority: opts?.priority ?? \"high\" }),\n    warning: (title: React.ReactNode, opts?: Omit<ToastOptions, \"title\" | \"type\">) =>\n      dispatch(title, { ...opts, type: \"warning\" }),\n    info: (title: React.ReactNode, opts?: Omit<ToastOptions, \"title\" | \"type\">) =>\n      dispatch(title, { ...opts, type: \"info\" }),\n    loading: (title: React.ReactNode, opts?: Omit<ToastOptions, \"title\" | \"type\">) =>\n      dispatch(title, { ...opts, type: \"loading\", timeout: opts?.timeout ?? 0 }),\n    dismiss: (id?: string) => manager.close(id),\n    update: (id: string, opts: ToastOptions) =>\n      manager.update(id, {\n        title: opts.title,\n        description: opts.description,\n        type: opts.type,\n        timeout: opts.timeout,\n        priority: opts.priority,\n        actionProps: opts.action\n          ? {\n              children: opts.action.label,\n              onClick: opts.action.onClick,\n            }\n          : undefined,\n      }),\n    promise: <Value,>(\n      promiseValue: Promise<Value>,\n      messages: ToastPromiseMessages<Value>\n    ): Promise<Value> => {\n      const loadingOpts = normalizeToastInput(messages.loading, {\n        type: \"loading\",\n        timeout: 0,\n      });\n\n      return manager.promise<Value, ToastCustomData>(promiseValue, {\n        loading: {\n          title: loadingOpts.title,\n          description: loadingOpts.description,\n          type: \"loading\",\n          timeout: 0,\n        },\n        success: (result) => {\n          const raw =\n            typeof messages.success === \"function\"\n              ? messages.success(result)\n              : messages.success;\n          const opts = normalizeToastInput(raw, { type: \"success\" });\n          triggerToneSound(\"success\", opts.sound);\n          return {\n            title: opts.title,\n            description: opts.description,\n            type: \"success\",\n            timeout: opts.timeout ?? 4200,\n          };\n        },\n        error: (err) => {\n          const raw =\n            typeof messages.error === \"function\"\n              ? messages.error(err)\n              : messages.error;\n          const opts = normalizeToastInput(raw, { type: \"error\" });\n          triggerToneSound(\"error\", opts.sound);\n          return {\n            title: opts.title,\n            description: opts.description,\n            type: \"error\",\n            priority: \"high\",\n            timeout: opts.timeout ?? 5200,\n          };\n        },\n      });\n    },\n  });\n\n  return api;\n}\n\nexport const toast = createToastController();\nexport const globalToastManager = toast.manager;\n\nfunction ToastToneIcon({ tone }: { tone: ToastTone }) {\n  switch (tone) {\n    case \"success\":\n      return (\n        <CheckCircle2\n          className=\"mt-0.5 h-4 w-4 flex-shrink-0 text-success\"\n          aria-hidden=\"true\"\n        />\n      );\n    case \"error\":\n      return (\n        <AlertCircle\n          className=\"mt-0.5 h-4 w-4 flex-shrink-0 text-danger\"\n          aria-hidden=\"true\"\n        />\n      );\n    case \"warning\":\n      return (\n        <AlertTriangle\n          className=\"mt-0.5 h-4 w-4 flex-shrink-0 text-warning\"\n          aria-hidden=\"true\"\n        />\n      );\n    case \"info\":\n      return (\n        <Info\n          className=\"mt-0.5 h-4 w-4 flex-shrink-0 text-info\"\n          aria-hidden=\"true\"\n        />\n      );\n    case \"loading\":\n      return (\n        <Loader2\n          className=\"mt-0.5 h-4 w-4 flex-shrink-0 animate-spin text-accent\"\n          aria-hidden=\"true\"\n        />\n      );\n    default:\n      return (\n        <span\n          className=\"mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-accent\"\n          aria-hidden=\"true\"\n        />\n      );\n  }\n}\n\nfunction ToastList({ position }: { position: ToastPosition }) {\n  const { toasts } = BaseToast.useToastManager<ToastCustomData>();\n  const isTop = position.startsWith(\"top\");\n  const swipeDirections: (\"up\" | \"down\" | \"right\")[] = isTop\n    ? [\"up\", \"right\"]\n    : [\"down\", \"right\"];\n\n  return (\n    <>\n      {toasts.map((item) => {\n        const tone = (item.type as ToastTone) ?? \"default\";\n        return (\n          <BaseToast.Root\n            key={item.id}\n            toast={item}\n            swipeDirection={swipeDirections}\n            style={\n              {\n                \"--gap\": \"10px\",\n                \"--peek\": \"10px\",\n                \"--scale\": \"calc(max(0, 1 - (var(--toast-index) * 0.05)))\",\n                \"--shrink\": \"calc(1 - var(--scale))\",\n                \"--height\": \"var(--toast-frontmost-height, var(--toast-height))\",\n                \"--offset-y\": isTop\n                  ? \"calc(var(--toast-offset-y) + (var(--toast-index) * var(--gap)) + var(--toast-swipe-movement-y))\"\n                  : \"calc(var(--toast-offset-y) * -1 + (var(--toast-index) * var(--gap) * -1) + var(--toast-swipe-movement-y))\",\n              } as React.CSSProperties\n            }\n            className={cn(\n              toastItemVariants({ tone }),\n              \"absolute left-0 right-0 z-[calc(1000-var(--toast-index))]\",\n              isTop ? \"top-0 origin-top\" : \"bottom-0 origin-bottom\",\n              \"transition-[transform,opacity,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n              // Collapsed stack transforms\n              isTop\n                ? \"[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))]\"\n                : \"[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]\",\n              // Expanded transforms on hover/focus\n              \"data-[expanded]:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]\",\n              // Starting / ending / limited transitions\n              isTop\n                ? \"data-[starting-style]:opacity-0 data-[starting-style]:[transform:translateY(-120%)]\"\n                : \"data-[starting-style]:opacity-0 data-[starting-style]:[transform:translateY(120%)]\",\n              \"data-[ending-style]:opacity-0 data-[ending-style]:[transform:translateX(calc(var(--toast-swipe-movement-x)+48px))_translateY(var(--offset-y))]\",\n              \"data-[limited]:opacity-0 data-[limited]:pointer-events-none\",\n              \"data-[swiping]:transition-none\"\n            )}\n          >\n            <BaseToast.Content className=\"flex items-start gap-2.5 transition-opacity duration-200 data-[behind]:opacity-0 data-[expanded]:opacity-100\">\n              <ToastToneIcon tone={tone} />\n              <div className=\"min-w-0 flex-1\">\n                {item.title && (\n                  <BaseToast.Title className=\"text-xs font-medium leading-snug text-fg\">\n                    {item.title}\n                  </BaseToast.Title>\n                )}\n                {item.description && (\n                  <BaseToast.Description className=\"mt-0.5 text-[11px] leading-relaxed text-fg-secondary\">\n                    {item.description}\n                  </BaseToast.Description>\n                )}\n                {item.actionProps && (\n                  <BaseToast.Action className=\"mt-2 inline-flex h-6 items-center rounded-[7px] border border-line-strong bg-surface-2 px-2 text-[11px] font-medium text-fg transition-colors cursor-pointer hover:bg-surface-hover\" />\n                )}\n              </div>\n              <BaseToast.Close\n                aria-label=\"关闭通知\"\n                className=\"inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[6px] text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30\"\n              >\n                <X className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n              </BaseToast.Close>\n            </BaseToast.Content>\n          </BaseToast.Root>\n        );\n      })}\n    </>\n  );\n}\n\nexport interface ToasterProps\n  extends VariantProps<typeof toasterViewportVariants> {\n  position?: ToastPosition;\n  timeout?: number;\n  limit?: number;\n  toastManager?: ReturnType<typeof BaseToast.createToastManager<ToastCustomData>>;\n  className?: string;\n}\n\nexport function Toaster({\n  position = \"bottom-right\",\n  timeout = 4500,\n  limit = 4,\n  toastManager = globalToastManager,\n  className,\n}: ToasterProps) {\n  return (\n    <BaseToast.Provider\n      toastManager={toastManager}\n      timeout={timeout}\n      limit={limit}\n    >\n      <BaseToast.Portal>\n        <BaseToast.Viewport\n          aria-label=\"全局通知列表\"\n          className={cn(toasterViewportVariants({ position }), className)}\n        >\n          <ToastList position={position} />\n        </BaseToast.Viewport>\n      </BaseToast.Portal>\n    </BaseToast.Provider>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "toast",
+    "section": "ui",
+    "code": "U.34",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/toast",
+    "specs": [
+      {
+        "label": "命令式调用接口",
+        "content": "提供 toast()、toast.success()、toast.error()、toast.warning()、toast.promise() 与 toast.dismiss()，可在组件外部任意处触发。"
+      },
+      {
+        "label": "堆叠与悬停暂停",
+        "content": "连续触发多条通知自动以景深层叠，悬停或聚焦视口时展开全部条目并自动暂停倒计时，支持滑动关闭。"
+      },
+      {
+        "label": "适用边界说明",
+        "content": "本原语用于全局应用级命令式通知与无障碍实时播报；若需页面局部嵌入的静态卡片式消息叠层演示，可使用 motion/toast-stack。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "createToastController",
+          "kind": "function"
+        },
+        {
+          "name": "Toaster",
+          "kind": "component"
+        },
+        {
+          "name": "ToastTone",
+          "kind": "type"
+        },
+        {
+          "name": "ToastPosition",
+          "kind": "type"
+        },
+        {
+          "name": "ToastCustomData",
+          "kind": "type"
+        },
+        {
+          "name": "ToastOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ToastPromiseMessages",
+          "kind": "type"
+        },
+        {
+          "name": "toastItemVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "toasterViewportVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "toast",
+          "kind": "function"
+        },
+        {
+          "name": "globalToastManager",
+          "kind": "constant"
+        },
+        {
+          "name": "ToasterProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Toaster",
+          "props": [
+            {
+              "name": "position",
+              "type": "ToastPosition",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bottom-right\"",
+              "description": "停靠位置"
+            },
+            {
+              "name": "timeout",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "4500"
+            },
+            {
+              "name": "limit",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "4"
+            },
+            {
+              "name": "toastManager",
+              "type": "ToastManager<ToastCustomData>",
+              "required": false,
+              "source": "own",
+              "defaultValue": "globalToastManager"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "Toaster",
+      "example": "import { Toaster } from \"@/components/linyi/toast\";\n\nexport function Example() {\n  return (\n    <Toaster />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

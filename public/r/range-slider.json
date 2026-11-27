@@ -8,7 +8,8 @@
     "@base-ui/react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -17,5 +18,126 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Slider as BaseSlider } from \"@base-ui/react/slider\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface RangeSliderProps {\n  value?: number;\n  defaultValue?: number;\n  onValueChange?: (value: number) => void;\n  min?: number;\n  max?: number;\n  step?: number;\n  label?: string;\n  unit?: string;\n  showLabels?: boolean;\n  disabled?: boolean;\n  className?: string;\n}\n\nexport function RangeSlider({\n  value,\n  defaultValue = 60,\n  onValueChange,\n  min = 0,\n  max = 100,\n  step = 10,\n  label = \"折射强度\",\n  unit = \"%\",\n  showLabels = true,\n  disabled = false,\n  className,\n}: RangeSliderProps) {\n  const safeStep = Math.max(1, step);\n  const [internalVal, setInternalVal] = React.useState(defaultValue);\n  const currentVal = value ?? internalVal;\n\n  const setVal = (next: number) => {\n    const clamped = Math.min(max, Math.max(min, next));\n    if (value === undefined) {\n      setInternalVal(clamped);\n    }\n    onValueChange?.(clamped);\n  };\n\n  // Build graduated major & minor ticks cleanly across [min, max]\n  const ticks = React.useMemo(() => {\n    const span = Math.max(1, max - min);\n    const rawCount = Math.floor(span / safeStep);\n    const totalIntervals = Math.min(20, Math.max(2, rawCount));\n    const interval = span / totalIntervals;\n    const majorEvery = totalIntervals > 10 ? 4 : totalIntervals > 6 ? 2 : 1;\n\n    return Array.from({ length: totalIntervals + 1 }, (_, idx) => {\n      const tickValue = Math.round(min + idx * interval);\n      const isMajor =\n        idx === 0 || idx === totalIntervals || idx % majorEvery === 0;\n      return {\n        value: tickValue,\n        isMajor,\n        pct: ((tickValue - min) / span) * 100,\n      };\n    });\n  }, [min, max, safeStep]);\n\n  return (\n    <BaseSlider.Root\n      value={currentVal}\n      min={min}\n      max={max}\n      step={safeStep}\n      disabled={disabled}\n      onValueChange={(next) => {\n        const numeric = Array.isArray(next) ? next[0] : next;\n        setVal(numeric);\n      }}\n      className={cn(\"w-full select-none space-y-2\", className)}\n    >\n      <div className=\"flex items-center justify-between gap-2 text-xs\">\n        <span className=\"font-medium text-fg\">{label}</span>\n        <span className=\"font-mono-num font-semibold text-accent\">\n          {currentVal}\n          {unit}\n        </span>\n      </div>\n\n      <BaseSlider.Control className=\"relative flex w-full touch-none items-center py-2 cursor-pointer data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\">\n        <BaseSlider.Track className=\"relative h-1.5 w-full rounded-pill bg-well border border-line-well overflow-visible\">\n          <BaseSlider.Indicator className=\"h-full rounded-pill bg-accent\" />\n          <BaseSlider.Thumb\n            aria-label={label}\n            className=\"block h-4 w-4 rounded-pill bg-white border-[1.5px] border-accent shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 hover:scale-110 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\"\n          />\n        </BaseSlider.Track>\n      </BaseSlider.Control>\n\n      {/* Graduated tick ruler */}\n      <div className={cn(\"relative w-full\", showLabels ? \"h-7\" : \"h-3\")}>\n        {ticks.map((tick) => {\n          const reached = tick.value <= currentVal;\n          const isFirst = tick.pct === 0;\n          const isLast = tick.pct === 100;\n          const alignClass = isFirst\n            ? \"translate-x-0 items-start\"\n            : isLast\n              ? \"-translate-x-full items-end\"\n              : \"-translate-x-1/2 items-center\";\n\n          if (tick.isMajor) {\n            return (\n              <button\n                key={tick.value}\n                type=\"button\"\n                disabled={disabled}\n                onClick={() => setVal(tick.value)}\n                aria-label={`设为 ${tick.value}${unit}`}\n                style={{ left: `${tick.pct}%` }}\n                className={cn(\n                  \"group absolute top-0 flex flex-col gap-1 cursor-pointer disabled:cursor-not-allowed\",\n                  alignClass\n                )}\n              >\n                <span\n                  className={cn(\n                    \"w-px transition-colors\",\n                    tick.isMajor ? \"h-2.5\" : \"h-1.5\",\n                    reached\n                      ? \"bg-accent\"\n                      : \"bg-line-strong group-hover:bg-fg-secondary\"\n                  )}\n                />\n                {showLabels && (\n                  <span\n                    className={cn(\n                      \"font-mono-num text-[10px] leading-none transition-colors\",\n                      tick.value === currentVal\n                        ? \"font-semibold text-accent\"\n                        : reached\n                          ? \"text-fg-secondary\"\n                          : \"text-fg-muted group-hover:text-fg\"\n                    )}\n                  >\n                    {tick.value}\n                  </span>\n                )}\n              </button>\n            );\n          }\n\n          return (\n            <span\n              key={tick.value}\n              aria-hidden=\"true\"\n              style={{ left: `${tick.pct}%` }}\n              className={cn(\n                \"pointer-events-none absolute top-0.5 h-1.5 w-px -translate-x-1/2 transition-colors\",\n                reached ? \"bg-accent/60\" : \"bg-line-strong/70\"\n              )}\n            />\n          );\n        })}\n      </div>\n    </BaseSlider.Root>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "range-slider",
+    "section": "motion",
+    "code": "M.21",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/range-slider",
+    "specs": [
+      {
+        "label": "刻度标尺",
+        "content": "轨道下方按步长绘制主次刻度线与刻度读数，点击任意主刻度即可直接定位。"
+      },
+      {
+        "label": "无障碍原语",
+        "content": "基于 @base-ui/react/slider，完整支持方向键步进、Home/End 归端与清晰聚焦环。"
+      },
+      {
+        "label": "实时读数",
+        "content": "等宽数字配合单位后缀实时同步，拖动过程中不发生数字抖动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "RangeSlider",
+          "kind": "component"
+        },
+        {
+          "name": "RangeSliderProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "RangeSlider",
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "60"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "100"
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "10",
+              "description": "刻度步长"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"折射强度\""
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"%\""
+            },
+            {
+              "name": "showLabels",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "刻度数值"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "RangeSlider",
+      "example": "import { RangeSlider } from \"@/components/linyi/range-slider\";\n\nexport function Example() {\n  return (\n    <RangeSlider />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

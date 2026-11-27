@@ -89,12 +89,19 @@ export function DuobaogeBento({
       }}
     >
       {/* Asymmetric Curio Cabinet Grid */}
-      <div className={cn("grid grid-cols-12 grid-rows-6 gap-1.5", compact ? "h-[144px]" : "h-[228px]")}>
+      <div
+        role="tablist"
+        aria-label="多宝格展柜格位"
+        className={cn("grid grid-cols-12 grid-rows-6 gap-1.5", compact ? "h-[144px]" : "h-[228px]")}
+      >
         {/* Moon Niche (月格) */}
         <button
           type="button"
+          role="tab"
+          aria-selected={activeId === "moon"}
+          aria-label={`月格：${items[0].name}`}
           onClick={() => setActiveId("moon")}
-          className="col-span-5 row-span-4 rounded-[10px] p-2.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all"
+          className="col-span-5 row-span-4 rounded-[10px] p-2.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition"
           style={{
             background: cellBg,
             color: cellFg,
@@ -121,8 +128,11 @@ export function DuobaogeBento({
         {/* Upper Beam Shelf (高格) */}
         <button
           type="button"
+          role="tab"
+          aria-selected={activeId === "beam"}
+          aria-label={`高格：${items[1].name}`}
           onClick={() => setActiveId("beam")}
-          className="col-span-7 row-span-2 rounded-[10px] px-3 flex items-center justify-between text-left cursor-pointer transition-all"
+          className="col-span-7 row-span-2 rounded-[10px] px-3 flex items-center justify-between text-left cursor-pointer transition"
           style={{
             background: cellBg,
             color: cellFg,
@@ -138,8 +148,11 @@ export function DuobaogeBento({
         {/* Staggered Mid Shelf (错格) */}
         <button
           type="button"
+          role="tab"
+          aria-selected={activeId === "jade"}
+          aria-label={`错格：${items[2].name}`}
           onClick={() => setActiveId("jade")}
-          className="col-span-4 row-span-4 rounded-[10px] p-2.5 flex flex-col justify-between text-left cursor-pointer transition-all"
+          className="col-span-4 row-span-4 rounded-[10px] p-2.5 flex flex-col justify-between text-left cursor-pointer transition"
           style={{
             background: cellBg,
             color: cellFg,
@@ -155,8 +168,11 @@ export function DuobaogeBento({
         {/* Tall Vertical Dark Niche (立格) */}
         <button
           type="button"
+          role="tab"
+          aria-selected={activeId === "inkstone"}
+          aria-label={`立格：${items[3].name}`}
           onClick={() => setActiveId("inkstone")}
-          className="col-span-3 row-span-4 rounded-[10px] p-2 flex items-center justify-center cursor-pointer transition-all"
+          className="col-span-3 row-span-4 rounded-[10px] p-2 flex items-center justify-center cursor-pointer transition"
           style={{
             background: dark ? "#0D0A08" : "#1D1B18",
             color: "#F3EFE6",
@@ -174,8 +190,11 @@ export function DuobaogeBento({
         {/* Concealed Drawer Pull (暗格) */}
         <button
           type="button"
+          role="tab"
+          aria-selected={activeId === "secret"}
+          aria-label={`暗格抽屉：${items[4].name}`}
           onClick={() => setActiveId("secret")}
-          className="col-span-5 row-span-2 rounded-[10px] px-2.5 flex items-center justify-between text-xs cursor-pointer transition-all"
+          className="col-span-5 row-span-2 rounded-[10px] px-2.5 flex items-center justify-between text-xs cursor-pointer transition"
           style={{
             background: "var(--accent-soft)",
             color: "var(--accent)",
@@ -189,6 +208,8 @@ export function DuobaogeBento({
 
       {/* Sliding Secret Drawer Detail Strip */}
       <div
+        role="tabpanel"
+        aria-live="polite"
         className="overflow-hidden rounded-[10px] px-3 py-2"
         style={{ background: cellBg, border: `1px solid ${cellBorder}` }}
       >

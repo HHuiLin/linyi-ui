@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CATALOG_ITEMS, getCatalogItem } from "@/data/catalog";
 import { getRegistrySource } from "@/generated/registry-sources";
+import { getRegistryApi } from "@/generated/registry-api";
 import { ComponentDetailClient } from "./component-detail-client";
 
 export function generateStaticParams() {
@@ -33,5 +34,8 @@ export default async function ComponentDetailPage({
 }) {
   const { section, slug } = await params;
   const registrySource = getRegistrySource(section, slug);
-  return <ComponentDetailClient section={section} slug={slug} registrySource={registrySource} />;
+  const api = getRegistryApi(section, slug);
+  return (
+    <ComponentDetailClient section={section} slug={slug} registrySource={registrySource} api={api} />
+  );
 }

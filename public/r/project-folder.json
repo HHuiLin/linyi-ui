@@ -10,14 +10,117 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/blocks/project-folder/component.tsx",
       "target": "components/linyi/project-folder.tsx",
       "type": "registry:block",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Folder, FileText, Sparkles, Code2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_BOUNCY, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface FolderDocumentCard {\n  id: string;\n  title: string;\n  tag: string;\n  updatedAt: string;\n  summary: string;\n  tone: \"accent\" | \"surface\" | \"muted\";\n}\n\nexport interface ProjectFolderProps {\n  title?: string;\n  itemCount?: number;\n  documents?: FolderDocumentCard[];\n  selectedId?: string | null;\n  onSelectDocument?: (doc: FolderDocumentCard) => void;\n  defaultOpen?: boolean;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_DOCUMENTS: FolderDocumentCard[] = [\n  {\n    id: \"doc-tokens\",\n    title: \"设计令牌规范\",\n    tag: \"TOKENS\",\n    updatedAt: \"10 分钟前\",\n    summary: \"包含浅色宣纸与暖曜石双主题色彩、1px 发丝边框及圆角层级定义。\",\n    tone: \"accent\",\n  },\n  {\n    id: \"doc-motion\",\n    title: \"物理弹簧参数\",\n    tag: \"MOTION\",\n    updatedAt: \"2 小时前\",\n    summary: \"校准 SPRING_SNAPPY、SPRING_SMOOTH 与 SPRING_BOUNCY 三组响应曲线。\",\n    tone: \"surface\",\n  },\n  {\n    id: \"doc-spec\",\n    title: \"无障碍交互清单\",\n    tag: \"A11Y\",\n    updatedAt: \"昨天\",\n    summary: \"覆盖焦点可见环、ARIA 状态同步及键盘快捷键行为基线。\",\n    tone: \"muted\",\n  },\n];\n\nconst CARD_TRANSFORMS = [\n  { rot: -13, x: -34, y: -38, compactX: -20, compactY: -28 },\n  { rot: 0, x: 0, y: -48, compactX: 0, compactY: -34 },\n  { rot: 13, x: 34, y: -36, compactX: 20, compactY: -26 },\n];\n\nexport function ProjectFolder({\n  title = \"Linyi UI 资产\",\n  itemCount = 46,\n  documents = DEFAULT_DOCUMENTS,\n  selectedId,\n  onSelectDocument,\n  defaultOpen = false,\n  compact = false,\n  className,\n}: ProjectFolderProps) {\n  const [hovered, setHovered] = React.useState(false);\n  const [pinned, setPinned] = React.useState(defaultOpen);\n\n  const isOpen = hovered || pinned;\n  const cards = documents.slice(0, 3);\n\n  const handleToggle = () => {\n    setPinned((p) => !p);\n  };\n\n  return (\n    <div\n      onMouseEnter={() => setHovered(true)}\n      onMouseLeave={() => setHovered(false)}\n      className={cn(\n        \"relative flex flex-col items-center justify-end select-none\",\n        compact ? \"h-32 w-44 pt-8\" : \"h-44 w-64 pt-12\",\n        className\n      )}\n    >\n      {/* Back Folder Tab */}\n      <div\n        aria-hidden=\"true\"\n        className={cn(\n          \"absolute bottom-2 rounded-t-[10px] rounded-b-[14px] border border-line-strong bg-well\",\n          compact ? \"h-20 w-36\" : \"h-24 w-48\"\n        )}\n      >\n        <div\n          className={cn(\n            \"absolute -top-2.5 left-2.5 rounded-t-[7px] border border-b-0 border-line-strong bg-well\",\n            compact ? \"h-3 w-12\" : \"h-3.5 w-16\"\n          )}\n        />\n      </div>\n\n      {/* 3 Fanned Preview Cards */}\n      {cards.map((doc, idx) => {\n        const pose = CARD_TRANSFORMS[idx] ?? CARD_TRANSFORMS[1];\n        const isSelected = selectedId === doc.id;\n        const toneClasses =\n          doc.tone === \"accent\"\n            ? \"bg-accent text-accent-fg border-accent-border\"\n            : doc.tone === \"surface\"\n              ? \"bg-surface text-fg border-line-strong\"\n              : \"bg-surface-2 text-fg border-line-strong\";\n\n        return (\n          <motion.button\n            key={doc.id}\n            type=\"button\"\n            tabIndex={isOpen ? 0 : -1}\n            onClick={() => {\n              setPinned(true);\n              onSelectDocument?.(doc);\n            }}\n            animate={{\n              x: isOpen ? (compact ? pose.compactX : pose.x) : 0,\n              y: isOpen ? (compact ? pose.compactY : pose.y) : -8,\n              rotate: isOpen ? pose.rot : 0,\n              scale: isOpen ? (isSelected ? 1.04 : 1) : 0.9,\n            }}\n            transition={SPRING_BOUNCY}\n            aria-label={`预览文档：${doc.title}`}\n            className={cn(\n              \"absolute bottom-6 flex cursor-pointer flex-col justify-between rounded-control border p-2 text-left shadow-popover transition-shadow\",\n              compact ? \"h-16 w-22\" : \"h-24 w-30 p-2.5\",\n              toneClasses,\n              isSelected && \"ring-2 ring-accent ring-offset-2 ring-offset-canvas\"\n            )}\n            style={{ zIndex: idx === 1 ? 6 : 5 }}\n          >\n            <div className=\"flex items-center justify-between gap-1\">\n              <span className=\"truncate font-mono-num text-[9px] font-medium opacity-80\">\n                {doc.tag}\n              </span>\n              {idx === 0 ? (\n                <Sparkles className=\"h-2.5 w-2.5 flex-shrink-0 opacity-85\" />\n              ) : idx === 1 ? (\n                <Code2 className=\"h-2.5 w-2.5 flex-shrink-0 opacity-75\" />\n              ) : (\n                <FileText className=\"h-2.5 w-2.5 flex-shrink-0 opacity-75\" />\n              )}\n            </div>\n            <div>\n              <div className=\"truncate text-[10px] font-semibold leading-tight\">{doc.title}</div>\n              {!compact && (\n                <div className=\"mt-1 space-y-1 opacity-45\" aria-hidden=\"true\">\n                  <div className=\"h-1 w-4/5 rounded-full bg-current\" />\n                  <div className=\"h-1 w-3/5 rounded-full bg-current\" />\n                </div>\n              )}\n            </div>\n          </motion.button>\n        );\n      })}\n\n      {/* Front Folder Pocket Trigger */}\n      <motion.button\n        type=\"button\"\n        onClick={handleToggle}\n        aria-expanded={isOpen}\n        aria-label={`${title}，共 ${itemCount} 项，${isOpen ? \"收起\" : \"展开\"}预览`}\n        animate={{\n          y: isOpen ? 2 : 0,\n          scaleY: isOpen ? 0.96 : 1,\n        }}\n        transition={SPRING_SNAPPY}\n        className={cn(\n          \"relative z-10 flex cursor-pointer flex-col justify-between rounded-[14px] border border-white/12 bg-inverse text-left text-fg-inverse shadow-dialog\",\n          compact ? \"h-16 w-36 p-3\" : \"h-20 w-48 p-3.5\"\n        )}\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <Folder className=\"h-4 w-4 text-accent\" aria-hidden=\"true\" />\n          <span className=\"rounded-pill bg-white/10 px-2 py-0.5 font-mono-num text-[10px]\">\n            {itemCount} 项\n          </span>\n        </div>\n        <div className=\"flex items-center justify-between gap-2\">\n          <span className=\"truncate text-xs font-medium\">{title}</span>\n          <span className=\"font-mono-num text-[10px] opacity-60\">\n            {pinned ? \"已展开\" : isOpen ? \"预览\" : \"点击\"}\n          </span>\n        </div>\n      </motion.button>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Folder, FileText, Sparkles, Code2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_BOUNCY, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface FolderDocumentCard {\n  id: string;\n  title: string;\n  tag: string;\n  updatedAt: string;\n  summary: string;\n  tone: \"accent\" | \"surface\" | \"muted\";\n}\n\nexport interface ProjectFolderProps {\n  title?: string;\n  itemCount?: number;\n  documents?: FolderDocumentCard[];\n  selectedId?: string | null;\n  onSelectDocument?: (doc: FolderDocumentCard) => void;\n  defaultOpen?: boolean;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_DOCUMENTS: FolderDocumentCard[] = [\n  {\n    id: \"doc-tokens\",\n    title: \"设计令牌规范\",\n    tag: \"TOKENS\",\n    updatedAt: \"10 分钟前\",\n    summary: \"包含浅色宣纸与暖曜石双主题色彩、1px 发丝边框及圆角层级定义。\",\n    tone: \"accent\",\n  },\n  {\n    id: \"doc-motion\",\n    title: \"物理弹簧参数\",\n    tag: \"MOTION\",\n    updatedAt: \"2 小时前\",\n    summary: \"校准 SPRING_SNAPPY、SPRING_SMOOTH 与 SPRING_BOUNCY 三组响应曲线。\",\n    tone: \"surface\",\n  },\n  {\n    id: \"doc-spec\",\n    title: \"无障碍交互清单\",\n    tag: \"A11Y\",\n    updatedAt: \"昨天\",\n    summary: \"覆盖焦点可见环、ARIA 状态同步及键盘快捷键行为基线。\",\n    tone: \"muted\",\n  },\n];\n\nconst CARD_TRANSFORMS = [\n  { rot: -13, x: -34, y: -38, compactX: -20, compactY: -28 },\n  { rot: 0, x: 0, y: -48, compactX: 0, compactY: -34 },\n  { rot: 13, x: 34, y: -36, compactX: 20, compactY: -26 },\n];\n\nexport function ProjectFolder({\n  title = \"Linyi UI 资产\",\n  itemCount = 46,\n  documents = DEFAULT_DOCUMENTS,\n  selectedId,\n  onSelectDocument,\n  defaultOpen = false,\n  compact = false,\n  className,\n}: ProjectFolderProps) {\n  const [hovered, setHovered] = React.useState(false);\n  const [pinned, setPinned] = React.useState(defaultOpen);\n\n  const isOpen = hovered || pinned;\n  const cards = documents.slice(0, 3);\n\n  const handleToggle = () => {\n    setPinned((p) => !p);\n  };\n\n  return (\n    <div\n      // 悬停预览只对鼠标生效；触屏通过轻点文件夹切换固定展开，\n      // 否则模拟悬停态在触屏上永远不会被清除，导致无法收起。\n      onPointerEnter={(e) => {\n        if (e.pointerType === \"mouse\") setHovered(true);\n      }}\n      onPointerLeave={(e) => {\n        if (e.pointerType === \"mouse\") setHovered(false);\n      }}\n      className={cn(\n        \"relative flex flex-col items-center justify-end select-none\",\n        compact ? \"h-32 w-44 pt-8\" : \"h-44 w-64 pt-12\",\n        className\n      )}\n    >\n      {/* Back Folder Tab */}\n      <div\n        aria-hidden=\"true\"\n        className={cn(\n          \"absolute bottom-2 rounded-t-[10px] rounded-b-[14px] border border-line-strong bg-well\",\n          compact ? \"h-20 w-36\" : \"h-24 w-48\"\n        )}\n      >\n        <div\n          className={cn(\n            \"absolute -top-2.5 left-2.5 rounded-t-[7px] border border-b-0 border-line-strong bg-well\",\n            compact ? \"h-3 w-12\" : \"h-3.5 w-16\"\n          )}\n        />\n      </div>\n\n      {/* 3 Fanned Preview Cards */}\n      {cards.map((doc, idx) => {\n        const pose = CARD_TRANSFORMS[idx] ?? CARD_TRANSFORMS[1];\n        const isSelected = selectedId === doc.id;\n        const toneClasses =\n          doc.tone === \"accent\"\n            ? \"bg-accent text-accent-fg border-accent-border\"\n            : doc.tone === \"surface\"\n              ? \"bg-surface text-fg border-line-strong\"\n              : \"bg-surface-2 text-fg border-line-strong\";\n\n        return (\n          <motion.button\n            key={doc.id}\n            type=\"button\"\n            tabIndex={isOpen ? 0 : -1}\n            onClick={() => {\n              setPinned(true);\n              onSelectDocument?.(doc);\n            }}\n            animate={{\n              x: isOpen ? (compact ? pose.compactX : pose.x) : 0,\n              y: isOpen ? (compact ? pose.compactY : pose.y) : -8,\n              rotate: isOpen ? pose.rot : 0,\n              scale: isOpen ? (isSelected ? 1.04 : 1) : 0.9,\n            }}\n            transition={SPRING_BOUNCY}\n            aria-label={`预览文档：${doc.title}`}\n            className={cn(\n              \"absolute bottom-6 flex cursor-pointer flex-col justify-between rounded-control border p-2 text-left shadow-popover transition-shadow\",\n              compact ? \"h-16 w-22\" : \"h-24 w-30 p-2.5\",\n              toneClasses,\n              isSelected && \"ring-2 ring-accent ring-offset-2 ring-offset-canvas\"\n            )}\n            style={{ zIndex: idx === 1 ? 6 : 5 }}\n          >\n            <div className=\"flex items-center justify-between gap-1\">\n              <span className=\"truncate font-mono-num text-[9px] font-medium opacity-80\">\n                {doc.tag}\n              </span>\n              {idx === 0 ? (\n                <Sparkles className=\"h-2.5 w-2.5 flex-shrink-0 opacity-85\" />\n              ) : idx === 1 ? (\n                <Code2 className=\"h-2.5 w-2.5 flex-shrink-0 opacity-75\" />\n              ) : (\n                <FileText className=\"h-2.5 w-2.5 flex-shrink-0 opacity-75\" />\n              )}\n            </div>\n            <div>\n              <div className=\"truncate text-[10px] font-semibold leading-tight\">{doc.title}</div>\n              {!compact && (\n                <div className=\"mt-1 space-y-1 opacity-45\" aria-hidden=\"true\">\n                  <div className=\"h-1 w-4/5 rounded-full bg-current\" />\n                  <div className=\"h-1 w-3/5 rounded-full bg-current\" />\n                </div>\n              )}\n            </div>\n          </motion.button>\n        );\n      })}\n\n      {/* Front Folder Pocket Trigger */}\n      <motion.button\n        type=\"button\"\n        onClick={handleToggle}\n        aria-expanded={isOpen}\n        aria-label={`${title}，共 ${itemCount} 项，${isOpen ? \"收起\" : \"展开\"}预览`}\n        animate={{\n          y: isOpen ? 2 : 0,\n          scaleY: isOpen ? 0.96 : 1,\n        }}\n        transition={SPRING_SNAPPY}\n        className={cn(\n          \"relative z-10 flex cursor-pointer flex-col justify-between rounded-[14px] border border-white/12 bg-inverse text-left text-fg-inverse shadow-dialog\",\n          compact ? \"h-16 w-36 p-3\" : \"h-20 w-48 p-3.5\"\n        )}\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <Folder className=\"h-4 w-4 text-accent\" aria-hidden=\"true\" />\n          <span className=\"rounded-pill bg-white/10 px-2 py-0.5 font-mono-num text-[10px]\">\n            {itemCount} 项\n          </span>\n        </div>\n        <div className=\"flex items-center justify-between gap-2\">\n          <span className=\"truncate text-xs font-medium\">{title}</span>\n          <span className=\"font-mono-num text-[10px] opacity-60\">\n            {pinned ? \"已展开\" : isOpen ? \"预览\" : \"点击\"}\n          </span>\n        </div>\n      </motion.button>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "project-folder",
+    "section": "blocks",
+    "code": "B.07",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/project-folder",
+    "specs": [
+      {
+        "label": "扇形弹簧展开",
+        "content": "悬停、点击或键盘聚焦即可触发展开，内部 3 张文档卡片沿对称倾角错位弹出。"
+      },
+      {
+        "label": "卡片点选预览",
+        "content": "完整模式下支持直接点选展开的任意文档卡片，在下方联动呈现文件元信息与标签。"
+      },
+      {
+        "label": "参数化配置",
+        "content": "支持自定义文件夹名称、文件数量与内部卡片列表，兼顾紧凑卡片与完整工作台场景。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ProjectFolder",
+          "kind": "component"
+        },
+        {
+          "name": "FolderDocumentCard",
+          "kind": "type"
+        },
+        {
+          "name": "ProjectFolderProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ProjectFolder",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"Linyi UI 资产\""
+            },
+            {
+              "name": "itemCount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "46"
+            },
+            {
+              "name": "documents",
+              "type": "FolderDocumentCard[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_DOCUMENTS"
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSelectDocument",
+              "type": "((doc: FolderDocumentCard) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ProjectFolder",
+      "example": "import { ProjectFolder } from \"@/components/linyi/project-folder\";\n\nexport function Example() {\n  return (\n    <ProjectFolder />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "多行文本域",
+  "description": "支持自动增高、字数统计、底部辅助槽与多表面变体的生产级多行输入组件。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/textarea/component.tsx",
+      "target": "components/linyi/textarea.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nconst useIsomorphicLayoutEffect =\n  typeof window !== \"undefined\" ? React.useLayoutEffect : React.useEffect;\n\nexport const textareaContainerVariants = cva(\n  [\n    \"flex flex-col w-full rounded-control border transition-colors text-fg\",\n    \"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35 has-[:focus-visible]:border-accent\",\n    \"has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface border-line hover:border-line-strong\",\n        well: \"bg-well border-line-well hover:border-line-strong\",\n        ghost: \"bg-transparent border-transparent hover:bg-well/70\",\n      },\n      size: {\n        sm: \"text-xs\",\n        md: \"text-xs\",\n        lg: \"text-sm\",\n      },\n      invalid: {\n        true: \"border-danger hover:border-danger has-[:focus-visible]:border-danger has-[:focus-visible]:ring-danger/30\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nexport const textareaFieldVariants = cva(\n  \"w-full min-w-0 bg-transparent text-inherit placeholder:text-fg-muted outline-none focus-visible:outline-none disabled:cursor-not-allowed leading-relaxed\",\n  {\n    variants: {\n      size: {\n        sm: \"px-2.5 py-2\",\n        md: \"px-3 py-2.5\",\n        lg: \"px-3.5 py-3\",\n      },\n      resize: {\n        none: \"resize-none\",\n        vertical: \"resize-y\",\n        auto: \"resize-none\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n      resize: \"vertical\",\n    },\n  }\n);\n\nexport interface TextareaProps\n  extends Omit<React.ComponentPropsWithRef<\"textarea\">, \"size\">,\n    VariantProps<typeof textareaContainerVariants> {\n  autoResize?: boolean;\n  minRows?: number;\n  maxRows?: number;\n  showCount?: boolean;\n  resize?: \"none\" | \"vertical\" | \"auto\";\n  footer?: React.ReactNode;\n  containerClassName?: string;\n}\n\nfunction mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {\n  return (node: T | null) => {\n    for (const ref of refs) {\n      if (!ref) continue;\n      if (typeof ref === \"function\") {\n        ref(node);\n      } else {\n        (ref as React.MutableRefObject<T | null>).current = node;\n      }\n    }\n  };\n}\n\nexport function Textarea({\n  className,\n  containerClassName,\n  variant = \"surface\",\n  size = \"md\",\n  invalid = false,\n  autoResize = false,\n  minRows = 3,\n  maxRows = 8,\n  showCount = false,\n  resize,\n  footer,\n  value,\n  defaultValue,\n  maxLength,\n  rows,\n  disabled,\n  onChange,\n  ref,\n  ...props\n}: TextareaProps) {\n  const innerRef = React.useRef<HTMLTextAreaElement | null>(null);\n  const [internalCount, setInternalCount] = React.useState(() =>\n    defaultValue !== undefined ? String(defaultValue).length : 0\n  );\n\n  const charCount = value !== undefined ? String(value).length : internalCount;\n  const resolvedResize = resize ?? (autoResize ? \"none\" : \"vertical\");\n  const resolvedRows = rows ?? minRows;\n\n  const syncHeight = React.useCallback(() => {\n    const el = innerRef.current;\n    if (!el || !autoResize) return;\n\n    const styles = window.getComputedStyle(el);\n    const lineHeight = parseFloat(styles.lineHeight) || 20;\n    const paddingTop = parseFloat(styles.paddingTop) || 0;\n    const paddingBottom = parseFloat(styles.paddingBottom) || 0;\n    const minHeight = lineHeight * minRows + paddingTop + paddingBottom;\n    const maxHeight = lineHeight * maxRows + paddingTop + paddingBottom;\n\n    el.style.height = \"auto\";\n    const nextHeight = Math.min(Math.max(el.scrollHeight, minHeight), maxHeight);\n    el.style.height = `${nextHeight}px`;\n    el.style.overflowY = el.scrollHeight > maxHeight ? \"auto\" : \"hidden\";\n  }, [autoResize, minRows, maxRows]);\n\n  useIsomorphicLayoutEffect(() => {\n    const el = innerRef.current;\n    if (!el) return;\n    if (autoResize) {\n      syncHeight();\n    } else {\n      el.style.height = \"\";\n      el.style.overflowY = \"\";\n    }\n  }, [autoResize, syncHeight, value, size, minRows, maxRows]);\n\n  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {\n    if (value === undefined) {\n      setInternalCount(event.target.value.length);\n    }\n    if (autoResize) {\n      syncHeight();\n    }\n    onChange?.(event);\n  };\n\n  const hasFooter = Boolean(footer) || showCount;\n  const atLimit = typeof maxLength === \"number\" && charCount >= maxLength;\n\n  return (\n    <div\n      data-invalid={invalid ? \"true\" : undefined}\n      data-disabled={disabled ? \"true\" : undefined}\n      className={cn(\n        textareaContainerVariants({ variant, size, invalid }),\n        containerClassName\n      )}\n    >\n      <textarea\n        ref={mergeRefs(innerRef, ref)}\n        rows={resolvedRows}\n        value={value}\n        defaultValue={defaultValue}\n        maxLength={maxLength}\n        disabled={disabled}\n        aria-invalid={invalid || undefined}\n        onChange={handleChange}\n        className={cn(\n          textareaFieldVariants({ size, resize: resolvedResize }),\n          className\n        )}\n        {...props}\n      />\n\n      {hasFooter && (\n        <div className=\"flex items-center justify-between gap-2 border-t border-line/60 px-3 py-1.5 text-[11px] text-fg-muted\">\n          <div className=\"min-w-0 flex-1 truncate\">{footer}</div>\n          {showCount && (\n            <span\n              className={cn(\n                \"shrink-0 font-mono-num\",\n                atLimit && \"text-warning font-medium\",\n                invalid && \"text-danger\"\n              )}\n              aria-live=\"polite\"\n            >\n              {typeof maxLength === \"number\"\n                ? `${charCount} / ${maxLength}`\n                : `${charCount} 字`}\n            </span>\n          )}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "textarea",
+    "section": "ui",
+    "code": "U.13",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/textarea",
+    "specs": [
+      {
+        "label": "自动增高",
+        "content": "支持按 minRows 至 maxRows 自动贴合内容高度，超出上限后自动切换内部纵向滚动。"
+      },
+      {
+        "label": "字数与底栏",
+        "content": "内置等宽数字字数统计与上限状态提示，并预留底部插槽承载快捷提示或辅助操作。"
+      },
+      {
+        "label": "表面一致",
+        "content": "完整对齐 Input 的宣纸面、内嵌槽与轻量变体，同步支持 ref 透传与错误态语义描边。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Textarea",
+          "kind": "component"
+        },
+        {
+          "name": "textareaContainerVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "textareaFieldVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "TextareaProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Textarea",
+          "props": [
+            {
+              "name": "autoResize",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "自动增高"
+            },
+            {
+              "name": "minRows",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "3"
+            },
+            {
+              "name": "maxRows",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8"
+            },
+            {
+              "name": "showCount",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "字数统计"
+            },
+            {
+              "name": "resize",
+              "type": "\"none\" | \"auto\" | \"vertical\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\""
+            },
+            {
+              "name": "footer",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "containerClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "背景"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验错误"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 292
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Textarea",
+      "example": "import { Textarea } from \"@/components/linyi/textarea\";\n\nexport function Example() {\n  return (\n    <Textarea />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

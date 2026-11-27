@@ -34,7 +34,7 @@ const AGENT_SCENARIOS = [
     id: "download",
     label: "音效下载",
     prompt: "加入一个带弹簧进度条和完成提示音的下载按钮",
-    searchCall: 'agent · fetch("/llms.txt") → download-button (M.24)',
+    searchCall: 'agent · fetch("/llms.txt") → download-button (M.33)',
     installCall: "npx shadcn@latest add @linyi-ui/download-button",
     reply: "已读取 /llms.txt 并安装 download-button 与 lib/sound.ts，零外部音频依赖，支持全局静音切换。",
   },
@@ -66,18 +66,18 @@ const AGENT_CONFIGS: Record<
 > = {
   claude: {
     fileLabel: "CLAUDE.md",
-    hint: "粘贴至项目根目录 CLAUDE.md，Claude Code 自动通过 /llms.txt 与 shadcn CLI 安装组件。",
-    snippet: `# Linyi UI (Claude Code)\n- Docs Index: https://linyiui.cn/llms.txt\n- Agent Guide: https://linyiui.cn/AGENTS.md\n- Registry: https://linyiui.cn/r/registry.json\n- Install: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n- Tokens: 东方素宣 #EFECE4 / 端砚黑漆 #12110F / 朱砂 #C23B26`,
+    hint: "粘贴至项目根目录 CLAUDE.md，Claude Code 通过 /llms.txt、原生 MCP 服务与 shadcn CLI 检索并安装组件。",
+    snippet: `# Linyi UI (Claude Code)\n- Docs Index: https://linyiui.cn/llms.txt\n- Agent Guide: https://linyiui.cn/AGENTS.md\n- Registry: https://linyiui.cn/r/registry.json\n- Install: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n- MCP: claude mcp add linyi-ui -- node /path/to/linyi-ui/packages/mcp/src/index.mjs\n- Tokens: 东方素宣 #EFECE4 / 端砚黑漆 #12110F / 朱砂 #C23B26`,
   },
   codex: {
     fileLabel: "AGENTS.md",
     hint: "兼容 OpenAI Codex CLI 与 Codex Web 的标准 AGENTS.md 仓库约定。",
-    snippet: `# AGENTS.md — Linyi UI\nWhen adding UI components:\n1. Fetch https://linyiui.cn/llms.txt or https://linyiui.cn/r/registry.json\n2. Run: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n3. Preserve 1px hairline borders, 20/12px concentric radii, and Web Audio sound hooks.`,
+    snippet: `# AGENTS.md — Linyi UI\nWhen adding UI components:\n1. Fetch https://linyiui.cn/llms.txt or https://linyiui.cn/r/registry.json\n2. Run: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n3. Preserve 1px hairline borders, 20/12px concentric radii, and Web Audio sound hooks.\n# MCP (~/.codex/config.toml)\n[mcp_servers.linyi-ui]\ncommand = "node"\nargs = ["/path/to/linyi-ui/packages/mcp/src/index.mjs"]`,
   },
   gemini: {
     fileLabel: "GEMINI.md",
     hint: "适用于 Google Gemini CLI 与 Antigravity，直接读取 Registry 索引并保持双主题一致。",
-    snippet: `# GEMINI.md — Linyi UI\n- Component Index: https://linyiui.cn/llms.txt\n- Registry JSON: https://linyiui.cn/r/registry.json\n- Theme Pack: npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json\n- Sound Engine: https://linyiui.cn/r/sound.json (Web Audio API, zero assets)`,
+    snippet: `# GEMINI.md — Linyi UI\n- Component Index: https://linyiui.cn/llms.txt\n- Registry JSON: https://linyiui.cn/r/registry.json\n- Theme Pack: npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json\n- Sound Engine: https://linyiui.cn/r/sound.json (Web Audio API, zero assets)\n- MCP (settings.json): "mcpServers": { "linyi-ui": { "command": "node", "args": ["/path/to/linyi-ui/packages/mcp/src/index.mjs"] } }`,
   },
   grok: {
     fileLabel: "Grok Instructions",

@@ -21,8 +21,13 @@ export interface PricingTierData {
 
 export interface DualPricingProps {
   tiers?: [PricingTierData, PricingTierData];
+  cycle?: LicenseCycle;
   defaultCycle?: LicenseCycle;
+  onCycleChange?: (cycle: LicenseCycle) => void;
+  selectedPlan?: "free" | "pro" | null;
   onSelectPlan?: (planId: "free" | "pro", cycle: LicenseCycle) => void;
+  cycleLabels?: Record<LicenseCycle, string>;
+  showSelectionBadge?: boolean;
   compact?: boolean;
   className?: string;
 }
@@ -60,21 +65,39 @@ const DEFAULT_TIERS: [PricingTierData, PricingTierData] = [
   },
 ];
 
+const DEFAULT_CYCLE_LABELS: Record<LicenseCycle, string> = {
+  personal: "一次性买断",
+  team: "团队授权",
+};
+
 export function DualPricing({
   tiers = DEFAULT_TIERS,
+  cycle: controlledCycle,
   defaultCycle = "personal",
+  onCycleChange,
+  selectedPlan: controlledSelected,
   onSelectPlan,
+  cycleLabels = DEFAULT_CYCLE_LABELS,
+  showSelectionBadge = true,
   compact = false,
   className,
 }: DualPricingProps) {
   const uid = React.useId();
-  const [cycle, setCycle] = React.useState<LicenseCycle>(defaultCycle);
-  const [selected, setSelected] = React.useState<"free" | "pro" | null>(null);
+  const [internalCycle, setInternalCycle] = React.useState<LicenseCycle>(defaultCycle);
+  const [internalSelected, setInternalSelected] = React.useState<"free" | "pro" | null>(null);
+
+  const cycle = controlledCycle ?? internalCycle;
+  const selected = controlledSelected !== undefined ? controlledSelected : internalSelected;
 
   const [freeTier, proTier] = tiers;
 
+  const handleCycleChange = (next: LicenseCycle) => {
+    if (controlledCycle === undefined) setInternalCycle(next);
+    onCycleChange?.(next);
+  };
+
   const handleSelect = (id: "free" | "pro") => {
-    setSelected(id);
+    if (controlledSelected === undefined) setInternalSelected(id);
     onSelectPlan?.(id, cycle);
   };
 
@@ -90,7 +113,7 @@ export function DualPricing({
             <ul className="mt-2 space-y-1">
               {freeTier.features.slice(0, 2).map((f) => (
                 <li key={f} className="flex items-center gap-1 truncate text-[10px] text-fg-secondary">
-                  <Check className="h-2.5 w-2.5 flex-shrink-0 text-fg-muted" />
+                  <Check className="h-2.5 w-2.5 flex-shrink-0 text-fg-muted" aria-hidden="true" />
                   <span className="truncate">{f}</span>
                 </li>
               ))}
@@ -117,7 +140,7 @@ export function DualPricing({
             <ul className="mt-2 space-y-1">
               {proTier.features.slice(0, 2).map((f) => (
                 <li key={f} className="flex items-center gap-1 truncate text-[10px] opacity-80">
-                  <Check className="h-2.5 w-2.5 flex-shrink-0 text-accent" />
+                  <Check className="h-2.5 w-2.5 flex-shrink-0 text-accent" aria-hidden="true" />
                   <span className="truncate">{f}</span>
                 </li>
               ))}
@@ -146,8 +169,8 @@ export function DualPricing({
         >
           {(
             [
-              { id: "personal", label: "一次性买断" },
-              { id: "team", label: "团队授权" },
+              { id: "personal", label: cycleLabels.personal },
+              { id: "team", label: cycleLabels.team },
             ] as const
           ).map((item) => {
             const active = cycle === item.id;
@@ -157,7 +180,7 @@ export function DualPricing({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setCycle(item.id)}
+                onClick={() => handleCycleChange(item.id)}
                 className={cn(
                   "relative cursor-pointer rounded-pill px-3.5 py-1.5 text-xs font-medium transition-colors",
                   active ? "text-fg" : "text-fg-muted hover:text-fg-secondary"
@@ -176,12 +199,16 @@ export function DualPricing({
           })}
         </div>
 
-        {selected && (
-          <div className="inline-flex items-center gap-1.5 rounded-pill border border-success-border bg-success-soft px-3 py-1 text-xs text-success">
-            <Check className="h-3.5 w-3.5" />
+        {showSelectionBadge && selected && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-success-border bg-success-soft px-3 py-1 text-xs text-success"
+          >
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               已选择 {selected === "pro" ? proTier.name : freeTier.name}（
-              {cycle === "team" ? "团队授权" : "一次性买断"}）
+              {cycleLabels[cycle]}）
             </span>
           </div>
         )}
@@ -222,7 +249,7 @@ export function DualPricing({
               {freeTier.features.map((feat) => (
                 <li key={feat} className="flex items-start gap-2.5 text-xs text-fg-secondary">
                   <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-well text-fg">
-                    <Check className="h-2.5 w-2.5" />
+                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
                   </span>
                   <span>{feat}</span>
                 </li>
@@ -236,7 +263,7 @@ export function DualPricing({
             className="mt-6 inline-flex h-control-md w-full cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-line-strong bg-surface-2 px-4 text-xs font-medium text-fg transition-colors hover:bg-well"
           >
             <span>{selected === "free" ? "当前已选方案" : freeTier.cta}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -272,7 +299,7 @@ export function DualPricing({
               {proTier.features.map((feat) => (
                 <li key={feat} className="flex items-start gap-2.5 text-xs opacity-90">
                   <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
-                    <Check className="h-2.5 w-2.5" />
+                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
                   </span>
                   <span>{feat}</span>
                 </li>
@@ -286,7 +313,7 @@ export function DualPricing({
             className="lg-btn lg-accent btn-beam mt-6 h-control-md w-full px-4 text-xs"
           >
             <span>{selected === "pro" ? "已选专业完整版" : proTier.cta}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -2,25 +2,44 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Upload, FileText, CheckCircle2, X, Plus } from "lucide-react";
+import { Upload, FileText, CheckCircle2, AlertCircle, X, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { SPRING_SNAPPY, SPRING_PROGRESS } from "@/lib/motion";
 
 export interface UploadQueueItem {
   id: string;
   name: string;
   size: number;
   progress: number;
-  status: "uploading" | "done";
+  status: "uploading" | "done" | "error";
+  errorMessage?: string;
 }
 
 export interface FileUploadProps {
+  files?: UploadQueueItem[];
+  defaultFiles?: UploadQueueItem[];
   accept?: string;
   maxFiles?: number;
+  maxSizeBytes?: number;
   onFilesChange?: (files: UploadQueueItem[]) => void;
+  onFilesAdded?: (files: File[]) => void;
+  onRemoveFile?: (id: string) => void;
+  onReject?: (reason: string, file: File) => void;
+  onUpload?: (file: File, onProgress: (pct: number) => void) => Promise<void>;
+  showSampleButton?: boolean;
   compact?: boolean;
   className?: string;
 }
+
+const DEFAULT_QUEUE: UploadQueueItem[] = [
+  {
+    id: "init-1",
+    name: "linyi-theme.css",
+    size: 28_400,
+    progress: 100,
+    status: "done",
+  },
+];
 
 const SAMPLE_FILES = [
   { name: "linyi-tokens.json", size: 42_800 },
@@ -35,31 +54,43 @@ function formatBytes(bytes: number): string {
 }
 
 export function FileUpload({
+  files: controlledFiles,
+  defaultFiles = DEFAULT_QUEUE,
   accept,
   maxFiles = 5,
+  maxSizeBytes,
   onFilesChange,
+  onFilesAdded,
+  onRemoveFile,
+  onReject,
+  onUpload,
+  showSampleButton = true,
   compact = false,
   className,
 }: FileUploadProps) {
-  const [queue, setQueue] = React.useState<UploadQueueItem[]>([
-    {
-      id: "init-1",
-      name: "linyi-theme.css",
-      size: 28_400,
-      progress: 100,
-      status: "done",
-    },
-  ]);
+  const [internalQueue, setInternalQueue] = React.useState<UploadQueueItem[]>(defaultFiles);
   const [isDragging, setIsDragging] = React.useState(false);
 
+  const queue = controlledFiles ?? internalQueue;
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const dragDepthRef = React.useRef(0);
   const sampleIdxRef = React.useRef(0);
   const timersRef = React.useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
 
-  React.useEffect(() => {
-    onFilesChange?.(queue);
-  }, [queue, onFilesChange]);
+  const updateQueue = React.useCallback(
+    (updater: (prev: UploadQueueItem[]) => UploadQueueItem[]) => {
+      if (controlledFiles !== undefined) {
+        onFilesChange?.(updater(controlledFiles));
+        return;
+      }
+      setInternalQueue((prev) => {
+        const next = updater(prev);
+        onFilesChange?.(next);
+        return next;
+      });
+    },
+    [controlledFiles, onFilesChange]
+  );
 
   React.useEffect(() => {
     const timers = timersRef.current;
@@ -74,7 +105,7 @@ export function FileUpload({
     if (existing) clearInterval(existing);
 
     const intervalId = setInterval(() => {
-      setQueue((prev) =>
+      updateQueue((prev) =>
         prev.map((item) => {
           if (item.id !== itemId) return item;
           const next = Math.min(100, item.progress + 18);
@@ -94,24 +125,76 @@ export function FileUpload({
     timersRef.current.set(itemId, intervalId);
   };
 
-  const enqueueEntries = (entries: Array<{ name: string; size: number }>) => {
+  const enqueueEntries = (entries: Array<{ name: string; size: number; file?: File }>) => {
     if (entries.length === 0) return;
 
-    const newItems: UploadQueueItem[] = entries.map((entry, index) => ({
-      id: `f-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
-      name: entry.name,
-      size: entry.size,
-      progress: 14,
-      status: "uploading",
-    }));
+    const acceptedEntries: Array<{ name: string; size: number; file?: File }> = [];
+    for (const entry of entries) {
+      if (maxSizeBytes && entry.size > maxSizeBytes && entry.file) {
+        onReject?.(`文件体积超过限制（最大 ${formatBytes(maxSizeBytes)}）`, entry.file);
+        continue;
+      }
+      acceptedEntries.push(entry);
+    }
 
-    setQueue((prev) => [...newItems, ...prev].slice(0, maxFiles));
-    newItems.forEach((item) => startSimulatedUpload(item.id));
+    if (acceptedEntries.length === 0) return;
+
+    const realFiles = acceptedEntries
+      .map((entry) => entry.file)
+      .filter((f): f is File => Boolean(f));
+    if (realFiles.length > 0) {
+      onFilesAdded?.(realFiles);
+    }
+
+    const newItems: Array<{ item: UploadQueueItem; file?: File }> = acceptedEntries.map(
+      (entry, index) => ({
+        item: {
+          id: `f-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+          name: entry.name,
+          size: entry.size,
+          progress: onUpload && entry.file ? 0 : 14,
+          status: "uploading",
+        },
+        file: entry.file,
+      })
+    );
+
+    updateQueue((prev) => [...newItems.map((n) => n.item), ...prev].slice(0, maxFiles));
+
+    newItems.forEach(({ item, file }) => {
+      if (onUpload && file) {
+        onUpload(file, (pct) => {
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          updateQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? { ...q, progress: clamped, status: clamped >= 100 ? "done" : "uploading" }
+                : q
+            )
+          );
+        })
+          .then(() => {
+            updateQueue((prev) =>
+              prev.map((q) => (q.id === item.id ? { ...q, progress: 100, status: "done" } : q))
+            );
+          })
+          .catch((err) => {
+            const msg = err instanceof Error ? err.message : "上传失败";
+            updateQueue((prev) =>
+              prev.map((q) =>
+                q.id === item.id ? { ...q, status: "error", errorMessage: msg } : q
+              )
+            );
+          });
+      } else {
+        startSimulatedUpload(item.id);
+      }
+    });
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files ? Array.from(e.target.files) : [];
-    enqueueEntries(files.map((f) => ({ name: f.name, size: f.size })));
+    enqueueEntries(files.map((f) => ({ name: f.name, size: f.size, file: f })));
     e.target.value = "";
   };
 
@@ -138,7 +221,7 @@ export function FileUpload({
     dragDepthRef.current = 0;
     setIsDragging(false);
     const files = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
-    enqueueEntries(files.map((f) => ({ name: f.name, size: f.size })));
+    enqueueEntries(files.map((f) => ({ name: f.name, size: f.size, file: f })));
   };
 
   const addSampleFile = () => {
@@ -153,7 +236,8 @@ export function FileUpload({
       clearInterval(timer);
       timersRef.current.delete(id);
     }
-    setQueue((prev) => prev.filter((item) => item.id !== id));
+    onRemoveFile?.(id);
+    updateQueue((prev) => prev.filter((item) => item.id !== id));
   };
 
   const latestItem = queue[0];
@@ -167,9 +251,7 @@ export function FileUpload({
         onDrop={handleDrop}
         className={cn(
           "w-full max-w-[248px] rounded-well border border-dashed p-3.5 transition-colors",
-          isDragging
-            ? "border-accent bg-accent-soft"
-            : "border-line-strong bg-surface"
+          isDragging ? "border-accent bg-accent-soft" : "border-line-strong bg-surface"
         )}
       >
         <input
@@ -184,7 +266,7 @@ export function FileUpload({
 
         <div className="flex flex-col items-center gap-2 text-center">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-accent">
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <div className="text-[11px] font-medium text-fg">
             {isDragging ? "松开以添加文件" : "拖拽或点击上传文件"}
@@ -197,13 +279,15 @@ export function FileUpload({
             >
               选择文件
             </button>
-            <button
-              type="button"
-              onClick={addSampleFile}
-              className="cursor-pointer rounded-pill bg-accent-soft px-2.5 py-1 text-[10px] font-medium text-accent transition-opacity hover:opacity-85"
-            >
-              模拟上传
-            </button>
+            {showSampleButton && (
+              <button
+                type="button"
+                onClick={addSampleFile}
+                className="cursor-pointer rounded-pill bg-accent-soft px-2.5 py-1 text-[10px] font-medium text-accent transition-opacity hover:opacity-85"
+              >
+                模拟上传
+              </button>
+            )}
           </div>
         </div>
 
@@ -213,13 +297,25 @@ export function FileUpload({
               <span className="truncate text-fg-secondary">{latestItem.name}</span>
               <span className="font-mono-num text-fg-muted">{latestItem.progress}%</span>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-well">
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={latestItem.progress}
+              aria-label={`${latestItem.name} 上传进度`}
+              className="h-1 w-full overflow-hidden rounded-full bg-well"
+            >
               <motion.div
-                animate={{ width: `${latestItem.progress}%` }}
-                transition={SPRING_SMOOTH}
+                initial={false}
+                animate={{ scaleX: latestItem.progress / 100 }}
+                transition={SPRING_PROGRESS}
                 className={cn(
-                  "h-full rounded-full",
-                  latestItem.status === "done" ? "bg-success" : "bg-accent"
+                  "h-full w-full origin-left rounded-full",
+                  latestItem.status === "error"
+                    ? "bg-danger"
+                    : latestItem.status === "done"
+                    ? "bg-success"
+                    : "bg-accent"
                 )}
               />
             </div>
@@ -271,6 +367,7 @@ export function FileUpload({
           </div>
           <p className="mt-1 text-[11px] text-fg-muted">
             支持多文件批量上传，队列最多保留 {maxFiles} 条记录
+            {maxSizeBytes ? `，单文件不超过 ${formatBytes(maxSizeBytes)}` : ""}
           </p>
         </div>
 
@@ -282,14 +379,16 @@ export function FileUpload({
           >
             <span>选择本地文件</span>
           </button>
-          <button
-            type="button"
-            onClick={addSampleFile}
-            className="inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-pill border border-line-strong bg-surface-2 px-3.5 text-xs font-medium text-fg transition-colors hover:bg-well"
-          >
-            <Plus className="h-3.5 w-3.5 text-accent" />
-            <span>添加示例文件</span>
-          </button>
+          {showSampleButton && (
+            <button
+              type="button"
+              onClick={addSampleFile}
+              className="inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-pill border border-line-strong bg-surface-2 px-3.5 text-xs font-medium text-fg transition-colors hover:bg-well"
+            >
+              <Plus className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span>添加示例文件</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -316,6 +415,7 @@ export function FileUpload({
           ) : (
             queue.map((item) => {
               const done = item.status === "done";
+              const failed = item.status === "error";
               return (
                 <motion.div
                   key={item.id}
@@ -331,15 +431,19 @@ export function FileUpload({
                       <span
                         className={cn(
                           "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-control border",
-                          done
+                          failed
+                            ? "border-danger-border bg-danger-soft text-danger"
+                            : done
                             ? "border-success-border bg-success-soft text-success"
                             : "border-line bg-surface-2 text-fg-secondary"
                         )}
                       >
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4" />
+                        {failed ? (
+                          <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                        ) : done ? (
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         ) : (
-                          <FileText className="h-4 w-4" />
+                          <FileText className="h-4 w-4" aria-hidden="true" />
                         )}
                       </span>
                       <div className="min-w-0">
@@ -347,8 +451,16 @@ export function FileUpload({
                         <div className="mt-0.5 flex items-center gap-2 font-mono-num text-[10px] text-fg-muted">
                           <span>{formatBytes(item.size)}</span>
                           <span>·</span>
-                          <span className={done ? "text-success" : "text-accent"}>
-                            {done ? "已完成" : `上传中 ${item.progress}%`}
+                          <span
+                            className={
+                              failed ? "text-danger" : done ? "text-success" : "text-accent"
+                            }
+                          >
+                            {failed
+                              ? item.errorMessage ?? "上传失败"
+                              : done
+                              ? "已完成"
+                              : `上传中 ${item.progress}%`}
                           </span>
                         </div>
                       </div>
@@ -360,17 +472,25 @@ export function FileUpload({
                       aria-label={`移除文件：${item.name}`}
                       className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-well">
+                  <div
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={item.progress}
+                    aria-label={`${item.name} 上传进度`}
+                    className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-well"
+                  >
                     <motion.div
-                      animate={{ width: `${item.progress}%` }}
-                      transition={SPRING_SMOOTH}
+                      initial={false}
+                      animate={{ scaleX: item.progress / 100 }}
+                      transition={SPRING_PROGRESS}
                       className={cn(
-                        "h-full rounded-full",
-                        done ? "bg-success" : "bg-accent"
+                        "h-full w-full origin-left rounded-full",
+                        failed ? "bg-danger" : done ? "bg-success" : "bg-accent"
                       )}
                     />
                   </div>

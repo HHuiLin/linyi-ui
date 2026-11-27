@@ -8,7 +8,7 @@ export const meta: RegistryMeta = {
   summary: "基于 Base UI Menu 原语，支持 Portal 防裁切、勾选条目与键盘高亮。",
   tier: "free",
   featuredHome: true,
-  dependencies: ["@base-ui/react", "lucide-react"],
+  dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: ["button"],
   params: [
     {

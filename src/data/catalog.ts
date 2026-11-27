@@ -153,7 +153,7 @@ export function generateItemPrompt(
   return `按照 Linyi UI 规范生成「${item.name}」（${item.code}）：
 - 功能定位：${item.summary}
 - 色彩体系：东方素宣 #EFECE4 / 端砚黑漆 #12110F，1px 发丝描边，单一强调色朱砂印泥 #C23B26（暗色 #DA523B）
-- 按钮与交互：常规按钮采用 5 层光学 CSS 液态玻璃（blur(2.4px) saturate(185%)、1.25px 对角菲涅尔亮边、弹性按压回弹）
+- 按钮与交互：默认按钮采用 1px 细描边平面触感与克制按压微收缩（scale(0.975)），薄液态玻璃与 1px 边框流光仅用于每页 1–2 处核心主操作按钮
 - 当前参数：${paramSummary || "默认配置"}
 - 文案规范：使用自然、平实的中文表达，不添加冗余标语与次要装饰文本。`;
 }
@@ -162,7 +162,7 @@ export function getItemSpecs(item: CatalogItem): [SpecCard, SpecCard, SpecCard] 
   if (item.specs) return item.specs;
   return [
     { label: "设计目标", content: item.summary },
-    { label: "结构参数", content: "外容器 20px 圆角与 1px 描边，内嵌槽 12px 同心圆角，按钮使用 5 层光学液态玻璃。" },
+    { label: "结构参数", content: "外容器 20px 圆角与 1px 描边，内嵌槽 12px 同心圆角；默认按钮采用 1px 细描边平面触感，薄液态玻璃仅用于主操作按钮。" },
     { label: "验收标准", content: "浅/深主题对比清晰、键盘与指针交互完整、无多余辅助说明文字。" },
   ];
 }

@@ -34,41 +34,65 @@ export function BeforeAfterSlider({
   className,
 }: BeforeAfterSliderProps) {
   const frameRef = React.useRef<HTMLDivElement>(null);
+  const handleRef = React.useRef<HTMLDivElement>(null);
   const initialPos = clampPercent(position ?? defaultPosition);
   const posMV = useMotionValue(initialPos);
   const smoothPos = useSpring(posMV, SPRING_PROGRESS);
   const clipPath = useTransform(smoothPos, (v) => `inset(0 ${(100 - v).toFixed(2)}% 0 0)`);
   const leftPercent = useTransform(smoothPos, (v) => `${v.toFixed(2)}%`);
+  const beforeLabelOpacity = useTransform(smoothPos, (v) => (v > 14 ? 1 : 0));
+  const afterLabelOpacity = useTransform(smoothPos, (v) => (v < 86 ? 1 : 0));
 
+  const draggingRef = React.useRef(false);
   const [dragging, setDragging] = React.useState(false);
   const [ariaPos, setAriaPos] = React.useState(() => Math.round(initialPos));
 
   const isControlled = position !== undefined;
 
+  const syncAriaDom = (rounded: number) => {
+    const el = handleRef.current;
+    if (!el) return;
+    el.setAttribute("aria-valuenow", String(rounded));
+    el.setAttribute("aria-valuetext", `${rounded}%`);
+  };
+
   React.useEffect(() => {
     if (isControlled && position !== undefined) {
       const clamped = clampPercent(position);
       posMV.set(clamped);
-      setAriaPos(Math.round(clamped));
+      const rounded = Math.round(clamped);
+      syncAriaDom(rounded);
+      setAriaPos(rounded);
     }
   }, [isControlled, position, posMV]);
 
-  const setPos = (next: number, instant = false) => {
+  const setPos = (next: number, instant = false, commitState = true) => {
     const clamped = clampPercent(next);
     if (instant) {
       posMV.jump(clamped);
     } else {
       posMV.set(clamped);
     }
-    setAriaPos(Math.round(clamped));
+    const rounded = Math.round(clamped);
+    syncAriaDom(rounded);
+    if (commitState) {
+      setAriaPos(rounded);
+    }
     onPositionChange?.(clamped);
   };
 
-  const updateFromClientX = (clientX: number, instant = false) => {
+  const updateFromClientX = (clientX: number, instant = false, commitState = false) => {
     const rect = frameRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
     const pct = ((clientX - rect.left) / rect.width) * 100;
-    setPos(pct, instant);
+    setPos(pct, instant, commitState);
+  };
+
+  const endDrag = () => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setDragging(false);
+    setAriaPos(Math.round(posMV.get()));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -76,16 +100,16 @@ export function BeforeAfterSlider({
     const current = posMV.get();
     if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
       e.preventDefault();
-      setPos(current - step);
+      setPos(current - step, false, true);
     } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
       e.preventDefault();
-      setPos(current + step);
+      setPos(current + step, false, true);
     } else if (e.key === "Home") {
       e.preventDefault();
-      setPos(0);
+      setPos(0, false, true);
     } else if (e.key === "End") {
       e.preventDefault();
-      setPos(100);
+      setPos(100, false, true);
     }
   };
 
@@ -93,16 +117,17 @@ export function BeforeAfterSlider({
     <div
       ref={frameRef}
       onPointerDown={(e) => {
+        draggingRef.current = true;
         setDragging(true);
         e.currentTarget.setPointerCapture(e.pointerId);
-        updateFromClientX(e.clientX, false);
+        updateFromClientX(e.clientX, false, false);
       }}
       onPointerMove={(e) => {
-        if (!dragging) return;
-        updateFromClientX(e.clientX, true);
+        if (!draggingRef.current) return;
+        updateFromClientX(e.clientX, true, false);
       }}
-      onPointerUp={() => setDragging(false)}
-      onPointerCancel={() => setDragging(false)}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
       className={cn(
         "relative w-full overflow-hidden rounded-well border border-line-strong select-none touch-none",
         dragging ? "cursor-ew-resize" : "cursor-col-resize",
@@ -117,16 +142,22 @@ export function BeforeAfterSlider({
         {before}
       </motion.div>
 
-      {/* Optional labels */}
-      {beforeLabel && ariaPos > 14 && (
-        <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-pill bg-black/35 px-2 py-0.5 font-mono-num text-[10px] text-white backdrop-blur-xs">
+      {/* Optional labels driven via GPU opacity (zero React re-render on drag) */}
+      {beforeLabel && (
+        <motion.span
+          style={{ opacity: beforeLabelOpacity }}
+          className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-pill bg-black/35 px-2 py-0.5 font-mono-num text-[10px] text-white backdrop-blur-xs"
+        >
           {beforeLabel}
-        </span>
+        </motion.span>
       )}
-      {afterLabel && ariaPos < 86 && (
-        <span className="pointer-events-none absolute right-2.5 top-2.5 z-10 rounded-pill bg-accent-soft border border-accent-border px-2 py-0.5 font-mono-num text-[10px] text-accent">
+      {afterLabel && (
+        <motion.span
+          style={{ opacity: afterLabelOpacity }}
+          className="pointer-events-none absolute right-2.5 top-2.5 z-10 rounded-pill bg-accent-soft border border-accent-border px-2 py-0.5 font-mono-num text-[10px] text-accent"
+        >
           {afterLabel}
-        </span>
+        </motion.span>
       )}
 
       {/* Divider + keyboard-accessible slider handle */}
@@ -135,6 +166,7 @@ export function BeforeAfterSlider({
         style={{ left: leftPercent }}
       >
         <motion.div
+          ref={handleRef}
           role="slider"
           tabIndex={0}
           aria-label={ariaLabel}
@@ -145,14 +177,15 @@ export function BeforeAfterSlider({
           onKeyDown={handleKeyDown}
           onPointerDown={(e) => {
             e.stopPropagation();
+            draggingRef.current = true;
             setDragging(true);
             frameRef.current?.setPointerCapture(e.pointerId);
           }}
           animate={{ scale: dragging ? 1.12 : 1 }}
           transition={SPRING_SNAPPY}
-          className="pointer-events-auto absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-pill flex items-center justify-center bg-white/95 text-[#161614] shadow-[0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_#fff] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          className="pointer-events-auto absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-pill flex items-center justify-center bg-white/95 text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
-          <MoveHorizontal className="w-3.5 h-3.5" />
+          <MoveHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
         </motion.div>
       </motion.div>
     </div>

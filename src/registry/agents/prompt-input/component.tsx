@@ -1,7 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Code2, Globe, Send } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  Code2,
+  Globe,
+  Paperclip,
+  Send,
+  Square,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   DropdownMenu,
@@ -11,6 +21,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/registry/ui/dropdown-menu/component";
+
+export type PromptStatus = "idle" | "streaming" | "done" | "error";
 
 export interface PromptModelOption {
   id: string;
@@ -22,12 +34,20 @@ export interface PromptContextOption {
   id: string;
   label: string;
   compactLabel?: string;
+  icon?: React.ReactNode;
+}
+
+export interface PromptAttachment {
+  id: string;
+  name: string;
+  sizeLabel?: string;
 }
 
 export interface PromptSubmitPayload {
   prompt: string;
   model: string;
   contexts: string[];
+  attachments?: PromptAttachment[];
 }
 
 export const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
@@ -50,8 +70,17 @@ export interface PromptInputProps {
   onModelChange?: (modelId: string) => void;
   models?: PromptModelOption[];
   contextOptions?: PromptContextOption[];
+  contexts?: string[];
   defaultContexts?: string[];
+  onContextsChange?: (contexts: string[]) => void;
+  attachments?: PromptAttachment[];
+  onRemoveAttachment?: (id: string) => void;
+  attachmentSlot?: React.ReactNode;
+  leadingActions?: React.ReactNode;
+  status?: PromptStatus;
+  errorMessage?: string | null;
   onSubmit?: (payload: PromptSubmitPayload) => void;
+  onStop?: () => void;
   placeholder?: string;
   maxLength?: number;
   compact?: boolean;
@@ -68,8 +97,17 @@ export function PromptInput({
   onModelChange,
   models = DEFAULT_PROMPT_MODELS,
   contextOptions = DEFAULT_CONTEXT_OPTIONS,
+  contexts: controlledContexts,
   defaultContexts = ["codebase"],
+  onContextsChange,
+  attachments = [],
+  onRemoveAttachment,
+  attachmentSlot,
+  leadingActions,
+  status = "idle",
+  errorMessage,
   onSubmit,
+  onStop,
   placeholder = "输入组件需求，Enter 发送，Shift+Enter 换行...",
   maxLength = 400,
   compact = false,
@@ -78,7 +116,8 @@ export function PromptInput({
 }: PromptInputProps) {
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
   const [uncontrolledModel, setUncontrolledModel] = React.useState(defaultModel);
-  const [activeContexts, setActiveContexts] = React.useState<string[]>(defaultContexts);
+  const [uncontrolledContexts, setUncontrolledContexts] =
+    React.useState<string[]>(defaultContexts);
   const [justSent, setJustSent] = React.useState(false);
 
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
@@ -86,7 +125,9 @@ export function PromptInput({
 
   const value = controlledValue ?? uncontrolledValue;
   const currentModelId = controlledModel ?? uncontrolledModel;
+  const activeContexts = controlledContexts ?? uncontrolledContexts;
   const activeModel = models.find((m) => m.id === currentModelId) ?? models[0];
+  const isStreaming = status === "streaming";
 
   React.useEffect(() => {
     return () => {
@@ -114,17 +155,22 @@ export function PromptInput({
   };
 
   const toggleContext = (id: string) => {
-    setActiveContexts((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    const next = activeContexts.includes(id)
+      ? activeContexts.filter((item) => item !== id)
+      : [...activeContexts, id];
+    if (controlledContexts === undefined) setUncontrolledContexts(next);
+    onContextsChange?.(next);
   };
 
   const handleSubmit = () => {
-    if (disabled) return;
+    if (disabled || isStreaming) return;
     const trimmed = value.trim();
     if (!trimmed) return;
     onSubmit?.({
       prompt: trimmed,
       model: activeModel.id,
       contexts: activeContexts,
+      attachments,
     });
     updateValue("");
     setJustSent(true);
@@ -142,22 +188,59 @@ export function PromptInput({
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      e.currentTarget.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-      e.currentTarget.style.setProperty("--my", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+      e.currentTarget.style.setProperty(
+        "--mx",
+        `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`
+      );
+      e.currentTarget.style.setProperty(
+        "--my",
+        `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`
+      );
     }
   };
 
   const visibleContexts = compact ? contextOptions.slice(0, 1) : contextOptions;
-  const canSend = value.trim().length > 0 && !disabled;
+  const canSend = value.trim().length > 0 && !disabled && !isStreaming;
 
   return (
     <div
+      data-status={status}
       className={cn(
-        "w-full rounded-[16px] bg-surface border border-line-strong shadow-panel transition-colors focus-within:border-accent-border",
+        "w-full rounded-[16px] bg-surface border shadow-panel transition-colors focus-within:border-accent-border",
+        status === "error" ? "border-danger-border" : "border-line-strong",
         compact ? "p-2.5 space-y-2" : "p-3 space-y-2.5",
         className
       )}
     >
+      {/* Attachment Chips or Custom Attachment Slot */}
+      {!compact && (attachments.length > 0 || attachmentSlot) && (
+        <div className="flex flex-wrap items-center gap-1.5 px-1">
+          {attachments.map((att) => (
+            <span
+              key={att.id}
+              className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-well px-2.5 py-0.5 text-[11px] text-fg-secondary"
+            >
+              <Paperclip className="h-3 w-3 text-fg-muted flex-shrink-0" aria-hidden="true" />
+              <span className="max-w-[140px] truncate">{att.name}</span>
+              {att.sizeLabel && (
+                <span className="font-mono-num text-[10px] text-fg-muted">{att.sizeLabel}</span>
+              )}
+              {onRemoveAttachment && (
+                <button
+                  type="button"
+                  onClick={() => onRemoveAttachment(att.id)}
+                  aria-label={`移除附件：${att.name}`}
+                  className="ml-0.5 inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-fg-muted hover:bg-surface hover:text-fg"
+                >
+                  <X className="h-2.5 w-2.5" aria-hidden="true" />
+                </button>
+              )}
+            </span>
+          ))}
+          {attachmentSlot}
+        </div>
+      )}
+
       <textarea
         ref={textareaRef}
         rows={compact ? 1 : 2}
@@ -173,8 +256,19 @@ export function PromptInput({
         )}
       />
 
+      {status === "error" && errorMessage && !compact && (
+        <div
+          role="alert"
+          className="flex items-center gap-1.5 rounded-control border border-danger-border bg-danger-soft px-2.5 py-1.5 text-[11px] text-danger"
+        >
+          <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+          {leadingActions}
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -201,7 +295,9 @@ export function PromptInput({
                           <span className="text-[10px] text-fg-muted">{item.description}</span>
                         )}
                       </span>
-                      {selected && <Check className="w-3.5 h-3.5 text-accent flex-shrink-0" aria-hidden="true" />}
+                      {selected && (
+                        <Check className="w-3.5 h-3.5 text-accent flex-shrink-0" aria-hidden="true" />
+                      )}
                     </DropdownMenuItem>
                   );
                 })}
@@ -211,7 +307,7 @@ export function PromptInput({
 
           {visibleContexts.map((opt) => {
             const active = activeContexts.includes(opt.id);
-            const Icon = opt.id === "web" ? Globe : Code2;
+            const DefaultIcon = opt.id === "web" ? Globe : Code2;
             return (
               <button
                 key={opt.id}
@@ -226,8 +322,8 @@ export function PromptInput({
                     : "bg-transparent text-fg-secondary border-line hover:border-line-strong hover:text-fg"
                 )}
               >
-                <Icon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
-                <span>{compact ? opt.compactLabel ?? opt.label : opt.label}</span>
+                {opt.icon ?? <DefaultIcon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />}
+                <span>{compact ? (opt.compactLabel ?? opt.label) : opt.label}</span>
               </button>
             );
           })}
@@ -239,16 +335,31 @@ export function PromptInput({
               {value.length}/{maxLength}
             </span>
           )}
-          <button
-            type="button"
-            disabled={!canSend && !justSent}
-            onClick={handleSubmit}
-            onPointerMove={handlePointerMove}
-            className="ui-btn ui-btn-accent h-7 px-3 text-[11px]"
-          >
-            {justSent ? <Check className="w-3 h-3" aria-hidden="true" /> : <Send className="w-3 h-3" aria-hidden="true" />}
-            <span>{justSent ? "已发送" : "发送"}</span>
-          </button>
+          {isStreaming ? (
+            <button
+              type="button"
+              onClick={onStop}
+              className="inline-flex items-center gap-1 h-7 px-3 rounded-pill bg-danger-soft text-danger border border-danger-border text-[11px] font-medium cursor-pointer transition-opacity hover:opacity-90"
+            >
+              <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+              <span>停止生成</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!canSend && !justSent}
+              onClick={handleSubmit}
+              onPointerMove={handlePointerMove}
+              className="ui-btn ui-btn-accent h-7 px-3 text-[11px]"
+            >
+              {justSent ? (
+                <Check className="w-3 h-3" aria-hidden="true" />
+              ) : (
+                <Send className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>{justSent ? "已发送" : "发送"}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

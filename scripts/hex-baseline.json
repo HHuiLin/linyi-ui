@@ -1,0 +1,20 @@
+{
+  "description": "存量器物材质算法常量中的裸色值数量基线，由 scripts/verify-registry.ts 维护，只允许减少。",
+  "items": {
+    "oriental/bamboo-slips-ledger": 15,
+    "oriental/butterfly-folio": 12,
+    "oriental/caisson-compass": 4,
+    "oriental/carved-lacquer-card": 16,
+    "oriental/cinnabar-seal": 1,
+    "oriental/duobaoge-bento": 10,
+    "oriental/dynasty-palette-studio": 51,
+    "oriental/inlay-stele": 15,
+    "oriental/jade-translucency-pad": 9,
+    "oriental/nacre-mirror-stage": 11,
+    "oriental/ru-kiln-surface": 21,
+    "oriental/rubbing-reveal": 10,
+    "oriental/silk-brocade-card": 16,
+    "oriental/song-mist-hero": 20,
+    "oriental/tea-whisk-ripple": 18
+  }
+}

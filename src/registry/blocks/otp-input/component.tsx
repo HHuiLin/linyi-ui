@@ -180,7 +180,7 @@ export function OtpInput({
           onPaste={(e) => handlePaste(idx, e)}
           onFocus={(e) => e.currentTarget.select()}
           className={cn(
-            "rounded-control border bg-surface text-center font-mono-num font-semibold text-fg transition-all outline-none",
+            "rounded-control border bg-surface text-center font-mono-num font-semibold text-fg transition outline-none",
             "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25",
             "disabled:cursor-not-allowed disabled:opacity-45",
             compact ? "h-10 w-8 text-xs" : "h-12 w-10 text-base sm:h-13 sm:w-11",

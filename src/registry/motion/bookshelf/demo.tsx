@@ -27,7 +27,7 @@ const DEMO_BOOKS: BookshelfItem[] = [
     id: "glass",
     spine: "GLASS",
     title: "液态玻璃",
-    subtitle: "5 层光学 CSS 与低模糊通透层次",
+    subtitle: "薄液态玻璃主按钮与 1px 边框流光",
     year: "2026",
     pages: 164,
     color: "#C23B26",

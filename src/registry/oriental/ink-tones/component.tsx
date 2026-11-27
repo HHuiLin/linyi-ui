@@ -28,13 +28,22 @@ export interface InkTonesProps {
  */
 export function InkTones({ showSpecimen = true, copyable = true, compact = false, className }: InkTonesProps) {
   const [copied, setCopied] = React.useState<InkToneKey | null>(null);
+  // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
+  const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
 
   const copy = async (t: (typeof INK_TONES)[number]) => {
     if (!copyable) return;
     try {
       await navigator.clipboard.writeText(`var(${t.token})`);
       setCopied(t.key);
-      window.setTimeout(() => setCopied(null), 1200);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => setCopied(null), 1200);
     } catch {
       // clipboard unavailable — ignore
     }

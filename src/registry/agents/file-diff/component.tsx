@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, FileCode2, FoldVertical, UnfoldVertical } from "lucide-react";
+import { Check, ChevronDown, FileCode2, FoldVertical, UnfoldVertical, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH } from "@/lib/motion";
 
@@ -19,9 +19,15 @@ export interface FileDiffProps {
   filePath: string;
   lines: FileDiffLine[];
   hunkHeader?: string;
+  open?: boolean;
   defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   collapsible?: boolean;
+  foldContext?: boolean;
   defaultFoldContext?: boolean;
+  onFoldContextChange?: (folded: boolean) => void;
+  onAccept?: () => void;
+  onReject?: () => void;
   compact?: boolean;
   className?: string;
 }
@@ -30,14 +36,35 @@ export function FileDiff({
   filePath,
   lines,
   hunkHeader,
+  open: controlledOpen,
   defaultOpen = true,
+  onOpenChange,
   collapsible = true,
+  foldContext: controlledFoldContext,
   defaultFoldContext = false,
+  onFoldContextChange,
+  onAccept,
+  onReject,
   compact = false,
   className,
 }: FileDiffProps) {
-  const [open, setOpen] = React.useState(defaultOpen);
-  const [foldContext, setFoldContext] = React.useState(defaultFoldContext);
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
+  const [internalFoldContext, setInternalFoldContext] = React.useState(defaultFoldContext);
+
+  const open = controlledOpen ?? internalOpen;
+  const foldContext = controlledFoldContext ?? internalFoldContext;
+
+  const toggleOpen = () => {
+    const next = !open;
+    if (controlledOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
+  const toggleFoldContext = () => {
+    const next = !foldContext;
+    if (controlledFoldContext === undefined) setInternalFoldContext(next);
+    onFoldContextChange?.(next);
+  };
 
   const additions = lines.filter((l) => l.type === "add").length;
   const deletions = lines.filter((l) => l.type === "remove").length;
@@ -61,7 +88,7 @@ export function FileDiff({
           <button
             type="button"
             aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
+            onClick={toggleOpen}
             className="flex items-center gap-1.5 min-w-0 font-mono-num text-[11px] text-fg hover:text-accent cursor-pointer transition-colors"
           >
             <ChevronDown
@@ -85,7 +112,7 @@ export function FileDiff({
           {!compact && contextCount > 0 && open && (
             <button
               type="button"
-              onClick={() => setFoldContext((f) => !f)}
+              onClick={toggleFoldContext}
               className="inline-flex items-center gap-1 px-2 h-6 rounded-pill bg-well hover:bg-well/80 border border-line text-[10px] text-fg-secondary hover:text-fg cursor-pointer transition-colors"
               aria-label={foldContext ? "展开上下文行" : "折叠上下文行"}
             >
@@ -133,10 +160,7 @@ export function FileDiff({
                     return (
                       <tr
                         key={`${idx}-${line.oldLine ?? "x"}-${line.newLine ?? "x"}`}
-                        className={cn(
-                          isAdd && "bg-success-soft",
-                          isRemove && "bg-danger-soft"
-                        )}
+                        className={cn(isAdd && "bg-success-soft", isRemove && "bg-danger-soft")}
                       >
                         <td
                           className={cn(
@@ -165,7 +189,7 @@ export function FileDiff({
                         <td
                           className={cn(
                             "pr-3 py-0.5 whitespace-pre",
-                            isAdd ? "text-fg" : isRemove ? "text-fg-secondary" : "text-fg-secondary"
+                            isAdd ? "text-fg" : "text-fg-secondary"
                           )}
                         >
                           {line.content}
@@ -176,6 +200,31 @@ export function FileDiff({
                 </tbody>
               </table>
             </div>
+
+            {!compact && (onAccept || onReject) && (
+              <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-line bg-surface-2">
+                {onReject && (
+                  <button
+                    type="button"
+                    onClick={onReject}
+                    className="ui-btn ui-btn-default h-7 px-3 text-[11px]"
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                    <span>舍弃变更</span>
+                  </button>
+                )}
+                {onAccept && (
+                  <button
+                    type="button"
+                    onClick={onAccept}
+                    className="ui-btn ui-btn-accent h-7 px-3 text-[11px]"
+                  >
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                    <span>应用变更</span>
+                  </button>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

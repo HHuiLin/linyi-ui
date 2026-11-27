@@ -1,25 +1,87 @@
 "use client";
 
-import { VoiceOrbDemo } from "@/registry/agents/voice-orb/demo";
+import dynamic from "next/dynamic";
+import { PreviewFallback } from "./preview-fallback";
 import type { VoiceOrbState } from "@/registry/agents/voice-orb/component";
-import { DotMatrixLoaderDemo } from "@/registry/agents/dot-matrix-loader/demo";
 import type { DotMatrixMode } from "@/registry/agents/dot-matrix-loader/component";
-import { PromptInputDemo } from "@/registry/agents/prompt-input/demo";
-import { ApprovalCardDemo } from "@/registry/agents/approval-card/demo";
-import { FileDiffDemo } from "@/registry/agents/file-diff/demo";
-import { ToolResultDemo } from "@/registry/agents/tool-result/demo";
-import { StreamingResponseDemo } from "@/registry/agents/streaming-response/demo";
-import { TodoListDemo } from "@/registry/agents/todo-list/demo";
-import { MessageBubbleDemo } from "@/registry/agents/message-bubble/demo";
-import { CodeBlockDemo } from "@/registry/agents/code-block/demo";
-import { CitationsDemo } from "@/registry/agents/citations/demo";
-import { AgentActivityDemo } from "@/registry/agents/agent-activity/demo";
-import { ReasoningTreeDemo } from "@/registry/agents/reasoning-tree/demo";
-import { ModelSelectorDemo } from "@/registry/agents/model-selector/demo";
-import { ArtifactSplitDemo } from "@/registry/agents/artifact-split/demo";
-import { RagPanelDemo } from "@/registry/agents/rag-panel/demo";
-import { AgentKanbanDemo } from "@/registry/agents/agent-kanban/demo";
-import { PromptLibraryDemo } from "@/registry/agents/prompt-library/demo";
+
+// 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
+const VoiceOrbDemo = dynamic(
+  () => import("@/registry/agents/voice-orb/demo").then((m) => ({ default: m.VoiceOrbDemo })),
+  { loading: PreviewFallback }
+);
+const DotMatrixLoaderDemo = dynamic(
+  () => import("@/registry/agents/dot-matrix-loader/demo").then((m) => ({ default: m.DotMatrixLoaderDemo })),
+  { loading: PreviewFallback }
+);
+const PromptInputDemo = dynamic(
+  () => import("@/registry/agents/prompt-input/demo").then((m) => ({ default: m.PromptInputDemo })),
+  { loading: PreviewFallback }
+);
+const ApprovalCardDemo = dynamic(
+  () => import("@/registry/agents/approval-card/demo").then((m) => ({ default: m.ApprovalCardDemo })),
+  { loading: PreviewFallback }
+);
+const FileDiffDemo = dynamic(
+  () => import("@/registry/agents/file-diff/demo").then((m) => ({ default: m.FileDiffDemo })),
+  { loading: PreviewFallback }
+);
+const ToolResultDemo = dynamic(
+  () => import("@/registry/agents/tool-result/demo").then((m) => ({ default: m.ToolResultDemo })),
+  { loading: PreviewFallback }
+);
+const StreamingResponseDemo = dynamic(
+  () => import("@/registry/agents/streaming-response/demo").then((m) => ({ default: m.StreamingResponseDemo })),
+  { loading: PreviewFallback }
+);
+const TodoListDemo = dynamic(
+  () => import("@/registry/agents/todo-list/demo").then((m) => ({ default: m.TodoListDemo })),
+  { loading: PreviewFallback }
+);
+const MessageBubbleDemo = dynamic(
+  () => import("@/registry/agents/message-bubble/demo").then((m) => ({ default: m.MessageBubbleDemo })),
+  { loading: PreviewFallback }
+);
+const CodeBlockDemo = dynamic(
+  () => import("@/registry/agents/code-block/demo").then((m) => ({ default: m.CodeBlockDemo })),
+  { loading: PreviewFallback }
+);
+const CitationsDemo = dynamic(
+  () => import("@/registry/agents/citations/demo").then((m) => ({ default: m.CitationsDemo })),
+  { loading: PreviewFallback }
+);
+const AgentActivityDemo = dynamic(
+  () => import("@/registry/agents/agent-activity/demo").then((m) => ({ default: m.AgentActivityDemo })),
+  { loading: PreviewFallback }
+);
+const ReasoningTreeDemo = dynamic(
+  () => import("@/registry/agents/reasoning-tree/demo").then((m) => ({ default: m.ReasoningTreeDemo })),
+  { loading: PreviewFallback }
+);
+const ModelSelectorDemo = dynamic(
+  () => import("@/registry/agents/model-selector/demo").then((m) => ({ default: m.ModelSelectorDemo })),
+  { loading: PreviewFallback }
+);
+const ArtifactSplitDemo = dynamic(
+  () => import("@/registry/agents/artifact-split/demo").then((m) => ({ default: m.ArtifactSplitDemo })),
+  { loading: PreviewFallback }
+);
+const RagPanelDemo = dynamic(
+  () => import("@/registry/agents/rag-panel/demo").then((m) => ({ default: m.RagPanelDemo })),
+  { loading: PreviewFallback }
+);
+const AgentKanbanDemo = dynamic(
+  () => import("@/registry/agents/agent-kanban/demo").then((m) => ({ default: m.AgentKanbanDemo })),
+  { loading: PreviewFallback }
+);
+const PromptLibraryDemo = dynamic(
+  () => import("@/registry/agents/prompt-library/demo").then((m) => ({ default: m.PromptLibraryDemo })),
+  { loading: PreviewFallback }
+);
+const MarkdownRendererDemo = dynamic(
+  () => import("@/registry/agents/markdown-renderer/demo").then((m) => ({ default: m.MarkdownRendererDemo })),
+  { loading: PreviewFallback }
+);
 
 export function AgentPreview({
   slug,
@@ -84,6 +146,13 @@ export function AgentPreview({
       return <AgentKanbanDemo compact={compact} />;
     case "prompt-library":
       return <PromptLibraryDemo compact={compact} />;
+    case "markdown-renderer":
+      return (
+        <MarkdownRendererDemo
+          streaming={Boolean(values.streaming)}
+          compact={compact || Boolean(values.compact)}
+        />
+      );
     default:
       return null;
   }

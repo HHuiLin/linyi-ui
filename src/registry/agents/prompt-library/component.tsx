@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface PromptTemplate {
@@ -34,24 +34,68 @@ const DEFAULT_TEMPLATES: PromptTemplate[] = [
 
 export interface PromptLibraryProps {
   templates?: PromptTemplate[];
+  activeId?: string;
+  onActiveIdChange?: (id: string) => void;
+  variables?: Record<string, string>;
+  onVariablesChange?: (vars: Record<string, string>) => void;
+  onApply?: (assembled: string, template: PromptTemplate) => void;
+  onCopy?: (assembled: string) => void;
   compact?: boolean;
   className?: string;
 }
 
 export function PromptLibrary({
   templates = DEFAULT_TEMPLATES,
+  activeId: controlledActiveId,
+  onActiveIdChange,
+  variables: controlledVars,
+  onVariablesChange,
+  onApply,
+  onCopy,
   compact = false,
   className,
 }: PromptLibraryProps) {
-  const [activeId, setActiveId] = React.useState(templates[0].id);
-  const [target, setTarget] = React.useState("pricing-matrix.tsx");
-  const [tone, setTone] = React.useState("平实简洁");
+  const [internalActiveId, setInternalActiveId] = React.useState(templates[0]?.id ?? "");
+  const [internalVars, setInternalVars] = React.useState<Record<string, string>>({
+    target: "pricing-matrix.tsx",
+    tone: "平实简洁",
+  });
   const [copied, setCopied] = React.useState(false);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const activeId = controlledActiveId ?? internalActiveId;
+  const vars = controlledVars ?? internalVars;
   const current = templates.find((t) => t.id === activeId) ?? templates[0];
-  const assembled = current.template
-    .replaceAll("{{target}}", target || "目标文件")
-    .replaceAll("{{tone}}", tone || "中性");
+
+  const variableKeys = React.useMemo(() => {
+    const matches = Array.from(current.template.matchAll(/\{\{(\w+)\}\}/g)).map((m) => m[1]);
+    return Array.from(new Set(matches.length > 0 ? matches : ["target", "tone"]));
+  }, [current.template]);
+
+  const assembled = React.useMemo(() => {
+    let text = current.template;
+    for (const key of variableKeys) {
+      text = text.replaceAll(`{{${key}}}`, vars[key] || key);
+    }
+    return text;
+  }, [current.template, variableKeys, vars]);
+
+  const selectTemplate = (id: string) => {
+    if (controlledActiveId === undefined) setInternalActiveId(id);
+    onActiveIdChange?.(id);
+  };
+
+  const updateVar = (key: string, value: string) => {
+    const next = { ...vars, [key]: value };
+    if (controlledVars === undefined) setInternalVars(next);
+    onVariablesChange?.(next);
+  };
 
   const handleCopy = async () => {
     try {
@@ -59,20 +103,27 @@ export function PromptLibrary({
     } catch {
       // ignore
     }
+    onCopy?.(assembled);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1400);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 1400);
   };
 
   if (compact) {
     return (
-      <div className={cn("w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2", className)}>
-        <div className="flex items-center gap-1.5">
+      <div
+        className={cn(
+          "w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2",
+          className
+        )}
+      >
+        <div className="flex items-center gap-1.5 flex-wrap">
           {templates.map((t) => (
             <span
               key={t.id}
               className={cn(
                 "rounded-pill px-2 py-0.5 text-[9px] border",
-                t.id === activeId
+                t.id === current.id
                   ? "border-accent-border bg-accent-soft text-accent"
                   : "border-line bg-surface-2 text-fg-muted"
               )}
@@ -89,15 +140,22 @@ export function PromptLibrary({
   }
 
   return (
-    <div className={cn("w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-4", className)}>
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div
+      className={cn(
+        "w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-4",
+        className
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="提示词模板">
         {templates.map((t) => {
           const active = t.id === current.id;
           return (
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveId(t.id)}
+              role="tab"
+              aria-selected={active}
+              onClick={() => selectTemplate(t.id)}
               className={cn(
                 "rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors",
                 active
@@ -111,37 +169,46 @@ export function PromptLibrary({
         })}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="space-y-1 text-[11px] text-fg-secondary">
-          <span>target</span>
-          <input
-            type="text"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            className="w-full h-8 rounded-control border border-line-strong bg-well px-2.5 font-mono-num text-xs text-fg outline-none focus:border-accent"
-          />
-        </label>
-        <label className="space-y-1 text-[11px] text-fg-secondary">
-          <span>tone</span>
-          <input
-            type="text"
-            value={tone}
-            onChange={(e) => setTone(e.target.value)}
-            className="w-full h-8 rounded-control border border-line-strong bg-well px-2.5 text-xs text-fg outline-none focus:border-accent"
-          />
-        </label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {variableKeys.map((key) => (
+          <label key={key} className="space-y-1 text-[11px] text-fg-secondary">
+            <span className="font-mono-num">{key}</span>
+            <input
+              type="text"
+              value={vars[key] ?? ""}
+              onChange={(e) => updateVar(key, e.target.value)}
+              className="w-full h-8 rounded-control border border-line-strong bg-well px-2.5 font-mono-num text-xs text-fg outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+            />
+          </label>
+        ))}
       </div>
 
-      <div className="rounded-well border border-line-well bg-well p-3.5 flex items-start justify-between gap-3">
+      <div className="rounded-well border border-line-well bg-well p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <p className="text-xs leading-relaxed text-fg">{assembled}</p>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="ui-btn ui-btn-solid h-8 px-3 text-[11px] flex-shrink-0"
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? "已复制" : "复制"}</span>
-        </button>
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          {onApply && (
+            <button
+              type="button"
+              onClick={() => onApply(assembled, current)}
+              className="ui-btn ui-btn-accent h-8 px-3 text-[11px]"
+            >
+              <span>填入</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="ui-btn ui-btn-solid h-8 px-3 text-[11px]"
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{copied ? "已复制" : "复制"}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

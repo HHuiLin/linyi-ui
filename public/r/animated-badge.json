@@ -9,7 +9,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -18,5 +19,91 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport type AnimatedBadgeStatus = \"live\" | \"ready\" | \"warning\" | \"paused\";\n\nconst STATUS_STYLES: Record<\n  AnimatedBadgeStatus,\n  { dot: string; ring: string; border: string; meta: string }\n> = {\n  live: {\n    dot: \"bg-accent\",\n    ring: \"bg-accent\",\n    border: \"border-line-strong\",\n    meta: \"text-fg-secondary\",\n  },\n  ready: {\n    dot: \"bg-success\",\n    ring: \"bg-success\",\n    border: \"border-line-strong\",\n    meta: \"text-success\",\n  },\n  warning: {\n    dot: \"bg-warning\",\n    ring: \"bg-warning\",\n    border: \"border-warning-border\",\n    meta: \"text-warning\",\n  },\n  paused: {\n    dot: \"bg-fg-muted\",\n    ring: \"bg-fg-muted\",\n    border: \"border-line\",\n    meta: \"text-fg-muted\",\n  },\n};\n\nexport interface AnimatedBadgeProps {\n  status?: AnimatedBadgeStatus;\n  pulse?: boolean;\n  label: string;\n  meta?: string;\n  onClick?: () => void;\n  className?: string;\n}\n\nexport function AnimatedBadge({\n  status = \"live\",\n  pulse,\n  label,\n  meta,\n  onClick,\n  className,\n}: AnimatedBadgeProps) {\n  const tone = STATUS_STYLES[status];\n  const shouldPulse = pulse ?? status !== \"paused\";\n\n  const content = (\n    <>\n      <span className=\"relative flex h-2 w-2 flex-shrink-0\" aria-hidden=\"true\">\n        {shouldPulse && (\n          <span\n            className={cn(\n              \"animate-ping absolute inline-flex h-full w-full rounded-full opacity-70\",\n              tone.ring\n            )}\n          />\n        )}\n        <span\n          className={cn(\"relative inline-flex h-2 w-2 rounded-full\", tone.dot)}\n        />\n      </span>\n      <span className=\"font-medium text-fg\">{label}</span>\n      {meta ? (\n        <>\n          <span className=\"text-fg-muted/60\" aria-hidden=\"true\">\n            ·\n          </span>\n          <span className={cn(\"font-mono-num\", tone.meta)}>{meta}</span>\n        </>\n      ) : null}\n    </>\n  );\n\n  const sharedClass = cn(\n    \"inline-flex min-h-[34px] items-center gap-2 rounded-pill border bg-surface px-3.5 py-1.5 text-xs shadow-panel transition-colors\",\n    tone.border,\n    className\n  );\n\n  if (onClick) {\n    return (\n      <motion.button\n        type=\"button\"\n        whileTap={{ scale: 0.96 }}\n        transition={SPRING_SNAPPY}\n        onClick={onClick}\n        className={cn(\n          sharedClass,\n          \"cursor-pointer hover:border-line-strong hover:bg-surface-2\"\n        )}\n      >\n        {content}\n      </motion.button>\n    );\n  }\n\n  return <span className={sharedClass}>{content}</span>;\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "animated-badge",
+    "section": "motion",
+    "code": "M.22",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/animated-badge",
+    "specs": [
+      {
+        "label": "克制配色",
+        "content": "主体维持表面底色与 1px 细描边，仅在左侧 6px 呼吸圆点处使用语义色。"
+      },
+      {
+        "label": "四种状态",
+        "content": "内置 live、ready、warning 与 paused 四种状态映射，并可独立控制脉冲呼吸。"
+      },
+      {
+        "label": "指标附注",
+        "content": "支持可选 meta 等宽读数（如延迟或进度），兼顾静态标识与交互按钮两种用法。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AnimatedBadge",
+          "kind": "component"
+        },
+        {
+          "name": "AnimatedBadgeStatus",
+          "kind": "type"
+        },
+        {
+          "name": "AnimatedBadgeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AnimatedBadge",
+          "props": [
+            {
+              "name": "status",
+              "type": "AnimatedBadgeStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"live\""
+            },
+            {
+              "name": "pulse",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "meta",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onClick",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "AnimatedBadge",
+      "example": "import { AnimatedBadge } from \"@/components/linyi/animated-badge\";\n\nexport function Example() {\n  return (\n    <AnimatedBadge label=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

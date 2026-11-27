@@ -10,14 +10,112 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/motion/toast-stack/component.tsx",
       "target": "components/linyi/toast-stack.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH } from \"@/lib/motion\";\n\nexport type ToastTone = \"accent\" | \"success\" | \"warning\";\n\nexport interface ToastItem {\n  id: string;\n  title: string;\n  description?: string;\n  tone?: ToastTone;\n  timestamp?: string;\n}\n\nconst TONE_DOT: Record<ToastTone, string> = {\n  accent: \"bg-accent\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n};\n\nexport interface ToastStackProps {\n  items: ToastItem[];\n  onDismiss?: (id: string) => void;\n  expanded?: boolean;\n  defaultExpanded?: boolean;\n  onExpandedChange?: (expanded: boolean) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function ToastStack({\n  items,\n  onDismiss,\n  expanded,\n  defaultExpanded = false,\n  onExpandedChange,\n  compact = false,\n  className,\n}: ToastStackProps) {\n  const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);\n  const isExpanded = expanded ?? internalExpanded;\n\n  const setExpanded = (next: boolean) => {\n    if (expanded === undefined) {\n      setInternalExpanded(next);\n    }\n    onExpandedChange?.(next);\n  };\n\n  const visible = items.slice(0, 4);\n  const rowStep = compact ? 38 : 48;\n  const collapsedOffset = compact ? 9 : 10;\n  const baseCardHeight = compact ? 36 : 44;\n\n  const containerHeight =\n    visible.length === 0\n      ? baseCardHeight\n      : isExpanded\n        ? (visible.length - 1) * rowStep + baseCardHeight\n        : baseCardHeight + Math.min(visible.length - 1, 2) * collapsedOffset;\n\n  return (\n    <div\n      role=\"region\"\n      aria-label=\"通知堆叠\"\n      tabIndex={0}\n      onMouseEnter={() => setExpanded(true)}\n      onMouseLeave={() => setExpanded(false)}\n      onFocus={() => setExpanded(true)}\n      onBlur={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {\n          setExpanded(false);\n        }\n      }}\n      onClick={() => setExpanded(!isExpanded)}\n      onKeyDown={(e) => {\n        if (e.key === \"Enter\" || e.key === \" \") {\n          e.preventDefault();\n          setExpanded(!isExpanded);\n        } else if (e.key === \"Escape\") {\n          setExpanded(false);\n        }\n      }}\n      className={cn(\n        \"relative select-none cursor-pointer rounded-well transition-[height] duration-200\",\n        compact ? \"w-52\" : \"w-72\",\n        className\n      )}\n      style={{ height: containerHeight }}\n    >\n      <AnimatePresence initial={false}>\n        {visible.length === 0 ? (\n          <motion.div\n            key=\"empty\"\n            initial={{ opacity: 0, scale: 0.96 }}\n            animate={{ opacity: 1, scale: 1 }}\n            exit={{ opacity: 0, scale: 0.96 }}\n            transition={SPRING_SMOOTH}\n            className=\"flex h-full w-full items-center justify-center rounded-well border border-dashed border-line-strong bg-surface/60 text-xs text-fg-muted\"\n          >\n            暂无通知\n          </motion.div>\n        ) : (\n          visible.map((item, i) => {\n            const tone = item.tone ?? \"accent\";\n            const collapsedScale = Math.max(0.86, 1 - i * 0.055);\n            const collapsedOpacity = i > 2 ? 0 : Math.max(0.45, 1 - i * 0.24);\n\n            return (\n              <motion.div\n                key={item.id}\n                initial={{ opacity: 0, y: -12, scale: 0.94 }}\n                animate={{\n                  y: isExpanded ? i * rowStep : Math.min(i, 2) * collapsedOffset,\n                  scale: isExpanded ? 1 : collapsedScale,\n                  opacity: isExpanded ? 1 : collapsedOpacity,\n                }}\n                exit={{ opacity: 0, x: 20, scale: 0.94 }}\n                transition={SPRING_SMOOTH}\n                className={cn(\n                  \"absolute inset-x-0 flex items-center justify-between gap-2 rounded-well border border-line-strong bg-surface shadow-panel\",\n                  compact ? \"h-9 px-3 text-[11px]\" : \"h-11 px-3.5 text-xs\"\n                )}\n                style={{ zIndex: visible.length - i }}\n              >\n                <div className=\"flex min-w-0 items-center gap-2\">\n                  <span\n                    className={cn(\n                      \"h-1.5 w-1.5 flex-shrink-0 rounded-full\",\n                      TONE_DOT[tone]\n                    )}\n                  />\n                  <span className=\"truncate font-medium text-fg\">{item.title}</span>\n                </div>\n\n                <div className=\"flex flex-shrink-0 items-center gap-1.5\">\n                  {!compact && item.timestamp && !isExpanded && (\n                    <span className=\"font-mono-num text-[10px] text-fg-muted\">\n                      {item.timestamp}\n                    </span>\n                  )}\n\n                  {isExpanded && onDismiss && (\n                    <button\n                      type=\"button\"\n                      onClick={(e) => {\n                        e.stopPropagation();\n                        onDismiss(item.id);\n                      }}\n                      aria-label={`关闭：${item.title}`}\n                      className=\"inline-flex h-5 w-5 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg cursor-pointer\"\n                    >\n                      <X className=\"h-3 w-3\" />\n                    </button>\n                  )}\n                </div>\n              </motion.div>\n            );\n          })\n        )}\n      </AnimatePresence>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH } from \"@/lib/motion\";\n\nexport type ToastTone = \"accent\" | \"success\" | \"warning\";\n\nexport interface ToastItem {\n  id: string;\n  title: string;\n  description?: string;\n  tone?: ToastTone;\n  timestamp?: string;\n}\n\nconst TONE_DOT: Record<ToastTone, string> = {\n  accent: \"bg-accent\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n};\n\nexport interface ToastStackProps {\n  items: ToastItem[];\n  onDismiss?: (id: string) => void;\n  expanded?: boolean;\n  defaultExpanded?: boolean;\n  onExpandedChange?: (expanded: boolean) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function ToastStack({\n  items,\n  onDismiss,\n  expanded,\n  defaultExpanded = false,\n  onExpandedChange,\n  compact = false,\n  className,\n}: ToastStackProps) {\n  const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);\n  const isExpanded = expanded ?? internalExpanded;\n\n  const setExpanded = (next: boolean) => {\n    if (expanded === undefined) {\n      setInternalExpanded(next);\n    }\n    onExpandedChange?.(next);\n  };\n\n  const visible = items.slice(0, 4);\n  const rowStep = compact ? 38 : 48;\n  const collapsedOffset = compact ? 9 : 10;\n  const baseCardHeight = compact ? 36 : 44;\n\n  const containerHeight =\n    visible.length === 0\n      ? baseCardHeight\n      : isExpanded\n        ? (visible.length - 1) * rowStep + baseCardHeight\n        : baseCardHeight + Math.min(visible.length - 1, 2) * collapsedOffset;\n\n  return (\n    <section\n      role=\"region\"\n      aria-label=\"通知堆叠\"\n      aria-live=\"polite\"\n      // 仅精确指针（鼠标 / 触控板）走悬停展开；触屏轻点由内部按钮切换，\n      // 避免模拟的 mouseenter 先展开、紧接着 click 又把它收起。\n      onPointerEnter={(e) => {\n        if (e.pointerType === \"mouse\") setExpanded(true);\n      }}\n      onPointerLeave={(e) => {\n        if (e.pointerType === \"mouse\") setExpanded(false);\n      }}\n      onFocusCapture={() => setExpanded(true)}\n      onBlurCapture={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {\n          setExpanded(false);\n        }\n      }}\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") {\n          setExpanded(false);\n        }\n      }}\n      className={cn(\n        \"relative select-none rounded-well transition-[height] duration-200\",\n        compact ? \"w-52\" : \"w-72\",\n        className\n      )}\n      style={{ height: containerHeight }}\n    >\n      <AnimatePresence initial={false}>\n        {visible.length === 0 ? (\n          <motion.div\n            key=\"empty\"\n            initial={{ opacity: 0, scale: 0.96 }}\n            animate={{ opacity: 1, scale: 1 }}\n            exit={{ opacity: 0, scale: 0.96 }}\n            transition={SPRING_SMOOTH}\n            className=\"flex h-full w-full items-center justify-center rounded-well border border-dashed border-line-strong bg-surface/60 text-xs text-fg-muted\"\n          >\n            暂无通知\n          </motion.div>\n        ) : (\n          visible.map((item, i) => {\n            const tone = item.tone ?? \"accent\";\n            const collapsedScale = Math.max(0.86, 1 - i * 0.055);\n            const collapsedOpacity = i > 2 ? 0 : Math.max(0.45, 1 - i * 0.24);\n\n            return (\n              <motion.div\n                key={item.id}\n                role=\"status\"\n                initial={{ opacity: 0, y: -12, scale: 0.94 }}\n                animate={{\n                  y: isExpanded ? i * rowStep : Math.min(i, 2) * collapsedOffset,\n                  scale: isExpanded ? 1 : collapsedScale,\n                  opacity: isExpanded ? 1 : collapsedOpacity,\n                }}\n                exit={{ opacity: 0, x: 20, scale: 0.94 }}\n                transition={SPRING_SMOOTH}\n                className={cn(\n                  \"absolute inset-x-0 flex items-center justify-between gap-2 rounded-well border border-line-strong bg-surface shadow-panel\",\n                  compact ? \"h-9 px-3 text-[11px]\" : \"h-11 px-3.5 text-xs\"\n                )}\n                style={{ zIndex: visible.length - i }}\n              >\n                <button\n                  type=\"button\"\n                  aria-expanded={isExpanded}\n                  onClick={() => setExpanded(!isExpanded)}\n                  className=\"flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-accent\"\n                >\n                  <span\n                    aria-hidden=\"true\"\n                    className={cn(\n                      \"h-1.5 w-1.5 flex-shrink-0 rounded-full\",\n                      TONE_DOT[tone]\n                    )}\n                  />\n                  <span className=\"truncate font-medium text-fg\">{item.title}</span>\n                </button>\n\n                <div className=\"flex flex-shrink-0 items-center gap-1.5\">\n                  {!compact && item.timestamp && !isExpanded && (\n                    <span className=\"font-mono-num text-[10px] text-fg-muted\">\n                      {item.timestamp}\n                    </span>\n                  )}\n\n                  {isExpanded && onDismiss && (\n                    <button\n                      type=\"button\"\n                      onClick={() => onDismiss(item.id)}\n                      aria-label={`关闭：${item.title}`}\n                      className=\"inline-flex h-6 w-6 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg cursor-pointer\"\n                    >\n                      <X className=\"h-3 w-3\" aria-hidden=\"true\" />\n                    </button>\n                  )}\n                </div>\n              </motion.div>\n            );\n          })\n        )}\n      </AnimatePresence>\n    </section>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "toast-stack",
+    "section": "motion",
+    "code": "M.20",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/motion/toast-stack",
+    "specs": [
+      {
+        "label": "层叠展开",
+        "content": "默认以景深缩放叠放节省空间，悬停、聚焦或点击时以弹簧平滑展开全部通知。"
+      },
+      {
+        "label": "语义状态",
+        "content": "每条通知以 1% 语义状态点区分强调、成功与提醒，正文保持高对比中性字色。"
+      },
+      {
+        "label": "逐条关闭与选型",
+        "content": "展开态提供独立关闭按钮，适用于页面内联消息流展示；全局命令式队列通知与无障碍播报请优先使用 ui/toast。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ToastStack",
+          "kind": "component"
+        },
+        {
+          "name": "ToastTone",
+          "kind": "type"
+        },
+        {
+          "name": "ToastItem",
+          "kind": "type"
+        },
+        {
+          "name": "ToastStackProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ToastStack",
+          "props": [
+            {
+              "name": "items",
+              "type": "ToastItem[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "onDismiss",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "expanded",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultExpanded",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onExpandedChange",
+              "type": "((expanded: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ToastStack",
+      "example": "import { ToastStack } from \"@/components/linyi/toast-stack\";\n\nexport function Example() {\n  return (\n    <ToastStack items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

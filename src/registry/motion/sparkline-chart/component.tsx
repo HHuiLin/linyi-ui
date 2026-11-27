@@ -214,8 +214,13 @@ export function SparklineChart({
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
           onPointerMove={handlePointerMove}
-          onPointerLeave={() => setActiveIdx(null)}
-          className="h-[88px] w-full overflow-visible cursor-crosshair touch-none"
+          // 触屏：轻点即定位到最近数据点，抬起手指后保留读数（点击空白处清除）；
+          // 采用 touch-pan-y 让纵向滚动页面不被图表拦截，横向滑动用于连续追踪。
+          onPointerDown={handlePointerMove}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") setActiveIdx(null);
+          }}
+          className="h-[88px] w-full overflow-visible cursor-crosshair touch-pan-y"
           role="img"
           aria-label={`${title} 走势图`}
         >

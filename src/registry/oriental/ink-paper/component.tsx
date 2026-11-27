@@ -189,10 +189,17 @@ export function InkPaper({
   settings.current.ink = ink;
   settings.current.quant = quant;
 
+  // 卸载时延迟一拍释放 WebGL 上下文；若同一画布随即重新挂载（严格模式二次执行或参数变化重建），则撤销释放
+  const releaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
+    if (releaseTimerRef.current) {
+      clearTimeout(releaseTimerRef.current);
+      releaseTimerRef.current = null;
+    }
     const gl = canvas.getContext("webgl", { antialias: false, preserveDrawingBuffer: false, premultipliedAlpha: false });
     if (!gl) {
       setFailed(true);
@@ -301,9 +308,19 @@ export function InkPaper({
     const introPoint = (t: number): [number, number] => [0.14 + 0.72 * t, 0.42 + 0.16 * Math.sin(t * Math.PI * 1.15) - 0.06 * t];
 
     // visibility gating: only simulate while on screen and tab visible
+    // 离屏或标签页隐藏时彻底停止帧循环（不再空转 requestAnimationFrame），回到视口后再恢复
     let onScreen = true;
-    const io = new IntersectionObserver(([en]) => (onScreen = en.isIntersecting));
+    let running = false;
+    let startLoop = () => {};
+    const io = new IntersectionObserver(([en]) => {
+      onScreen = en.isIntersecting;
+      if (onScreen) startLoop();
+    });
     io.observe(wrap);
+    const onVisibility = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     const uU = (n: string) => gl.getUniformLocation(up, n);
     const uR = (n: string) => gl.getUniformLocation(rd, n);
@@ -320,8 +337,11 @@ export function InkPaper({
     let clearSeen = settings.current.clear;
     let raf = 0;
     const frame = () => {
+      if (!onScreen || document.hidden) {
+        running = false;
+        return;
+      }
       raf = requestAnimationFrame(frame);
-      if (!onScreen || document.hidden) return;
 
       if (settings.current.clear !== clearSeen) {
         clearSeen = settings.current.clear;
@@ -400,18 +420,31 @@ export function InkPaper({
       gl.bindTexture(gl.TEXTURE_2D, tex[cur]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    raf = requestAnimationFrame(frame);
+    startLoop = () => {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(frame);
+    };
+    startLoop();
 
     return () => {
       cancelAnimationFrame(raf);
+      running = false;
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       tex.forEach((t) => gl.deleteTexture(t));
       fbo.forEach((f) => gl.deleteFramebuffer(f));
+      gl.deleteBuffer(quad);
+      gl.deleteProgram(up);
+      gl.deleteProgram(rd);
+      releaseTimerRef.current = setTimeout(() => {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }, 0);
     };
   }, [height, introStroke]);
 

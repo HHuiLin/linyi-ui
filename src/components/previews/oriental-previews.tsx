@@ -1,45 +1,115 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { PreviewFallback } from "./preview-fallback";
 import type { SongKilnPreset } from "@/registry/oriental/ru-kiln-surface/component";
-import { RuKilnSurfaceDemo } from "@/registry/oriental/ru-kiln-surface/demo";
 import type { ApertureShape } from "@/registry/oriental/lattice-aperture/component";
-import { LatticeApertureDemo } from "@/registry/oriental/lattice-aperture/demo";
 import type { SteleFinish } from "@/registry/oriental/inlay-stele/component";
-import { InlaySteleDemo } from "@/registry/oriental/inlay-stele/demo";
 import type { SealCarving, SealPigment } from "@/registry/oriental/cinnabar-seal/component";
-import { CinnabarSealDemo } from "@/registry/oriental/cinnabar-seal/demo";
 import type { RubbingMethod } from "@/registry/oriental/rubbing-reveal/component";
-import { RubbingRevealDemo } from "@/registry/oriental/rubbing-reveal/demo";
 import type { SlipWoodTone } from "@/registry/oriental/bamboo-slips-ledger/component";
-import { BambooSlipsLedgerDemo } from "@/registry/oriental/bamboo-slips-ledger/demo";
 import type { NacreTone } from "@/registry/oriental/nacre-mirror-stage/component";
-import { NacreMirrorStageDemo } from "@/registry/oriental/nacre-mirror-stage/demo";
-import { CaissonCompassDemo } from "@/registry/oriental/caisson-compass/demo";
 import type { TeaBrewState } from "@/registry/oriental/tea-whisk-ripple/component";
-import { TeaWhiskRippleDemo } from "@/registry/oriental/tea-whisk-ripple/demo";
 import type { FolioPaperTone } from "@/registry/oriental/butterfly-folio/component";
-import { ButterflyFolioDemo } from "@/registry/oriental/butterfly-folio/demo";
 import type { SongHeroMood } from "@/registry/oriental/song-mist-hero/component";
-import { SongMistHeroDemo } from "@/registry/oriental/song-mist-hero/demo";
 import type { JadeVariety } from "@/registry/oriental/jade-translucency-pad/component";
-import { JadeTranslucencyPadDemo } from "@/registry/oriental/jade-translucency-pad/demo";
 import type { SilkFabric } from "@/registry/oriental/silk-brocade-card/component";
-import { SilkBrocadeCardDemo } from "@/registry/oriental/silk-brocade-card/demo";
 import type { LacquerCraft } from "@/registry/oriental/carved-lacquer-card/component";
-import { CarvedLacquerCardDemo } from "@/registry/oriental/carved-lacquer-card/demo";
 import type { CabinetTone } from "@/registry/oriental/duobaoge-bento/component";
-import { DuobaogeBentoDemo } from "@/registry/oriental/duobaoge-bento/demo";
 import type { DynastyKey } from "@/registry/oriental/dynasty-palette-studio/component";
-import { DynastyPaletteStudioDemo } from "@/registry/oriental/dynasty-palette-studio/demo";
-import { InkTonesDemo } from "@/registry/oriental/ink-tones/demo";
 import type { InkButtonSize } from "@/registry/oriental/ink-button/component";
-import { InkButtonDemo } from "@/registry/oriental/ink-button/demo";
-import { BrushRevealDemo } from "@/registry/oriental/brush-reveal/demo";
 import type { SealVariant } from "@/registry/oriental/seal-badge/component";
-import { SealBadgeDemo } from "@/registry/oriental/seal-badge/demo";
-import { InkRingDemo } from "@/registry/oriental/ink-ring/demo";
 import type { InkPaperBrush, InkPaperInk } from "@/registry/oriental/ink-paper/component";
-import { InkPaperDemo } from "@/registry/oriental/ink-paper/demo";
+
+// 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
+const RuKilnSurfaceDemo = dynamic(
+  () => import("@/registry/oriental/ru-kiln-surface/demo").then((m) => ({ default: m.RuKilnSurfaceDemo })),
+  { loading: PreviewFallback }
+);
+const LatticeApertureDemo = dynamic(
+  () => import("@/registry/oriental/lattice-aperture/demo").then((m) => ({ default: m.LatticeApertureDemo })),
+  { loading: PreviewFallback }
+);
+const InlaySteleDemo = dynamic(
+  () => import("@/registry/oriental/inlay-stele/demo").then((m) => ({ default: m.InlaySteleDemo })),
+  { loading: PreviewFallback }
+);
+const CinnabarSealDemo = dynamic(
+  () => import("@/registry/oriental/cinnabar-seal/demo").then((m) => ({ default: m.CinnabarSealDemo })),
+  { loading: PreviewFallback }
+);
+const RubbingRevealDemo = dynamic(
+  () => import("@/registry/oriental/rubbing-reveal/demo").then((m) => ({ default: m.RubbingRevealDemo })),
+  { loading: PreviewFallback }
+);
+const BambooSlipsLedgerDemo = dynamic(
+  () => import("@/registry/oriental/bamboo-slips-ledger/demo").then((m) => ({ default: m.BambooSlipsLedgerDemo })),
+  { loading: PreviewFallback }
+);
+const NacreMirrorStageDemo = dynamic(
+  () => import("@/registry/oriental/nacre-mirror-stage/demo").then((m) => ({ default: m.NacreMirrorStageDemo })),
+  { loading: PreviewFallback }
+);
+const CaissonCompassDemo = dynamic(
+  () => import("@/registry/oriental/caisson-compass/demo").then((m) => ({ default: m.CaissonCompassDemo })),
+  { loading: PreviewFallback }
+);
+const TeaWhiskRippleDemo = dynamic(
+  () => import("@/registry/oriental/tea-whisk-ripple/demo").then((m) => ({ default: m.TeaWhiskRippleDemo })),
+  { loading: PreviewFallback }
+);
+const ButterflyFolioDemo = dynamic(
+  () => import("@/registry/oriental/butterfly-folio/demo").then((m) => ({ default: m.ButterflyFolioDemo })),
+  { loading: PreviewFallback }
+);
+const SongMistHeroDemo = dynamic(
+  () => import("@/registry/oriental/song-mist-hero/demo").then((m) => ({ default: m.SongMistHeroDemo })),
+  { loading: PreviewFallback }
+);
+const JadeTranslucencyPadDemo = dynamic(
+  () => import("@/registry/oriental/jade-translucency-pad/demo").then((m) => ({ default: m.JadeTranslucencyPadDemo })),
+  { loading: PreviewFallback }
+);
+const SilkBrocadeCardDemo = dynamic(
+  () => import("@/registry/oriental/silk-brocade-card/demo").then((m) => ({ default: m.SilkBrocadeCardDemo })),
+  { loading: PreviewFallback }
+);
+const CarvedLacquerCardDemo = dynamic(
+  () => import("@/registry/oriental/carved-lacquer-card/demo").then((m) => ({ default: m.CarvedLacquerCardDemo })),
+  { loading: PreviewFallback }
+);
+const DuobaogeBentoDemo = dynamic(
+  () => import("@/registry/oriental/duobaoge-bento/demo").then((m) => ({ default: m.DuobaogeBentoDemo })),
+  { loading: PreviewFallback }
+);
+const DynastyPaletteStudioDemo = dynamic(
+  () => import("@/registry/oriental/dynasty-palette-studio/demo").then((m) => ({ default: m.DynastyPaletteStudioDemo })),
+  { loading: PreviewFallback }
+);
+const InkTonesDemo = dynamic(
+  () => import("@/registry/oriental/ink-tones/demo").then((m) => ({ default: m.InkTonesDemo })),
+  { loading: PreviewFallback }
+);
+const InkButtonDemo = dynamic(
+  () => import("@/registry/oriental/ink-button/demo").then((m) => ({ default: m.InkButtonDemo })),
+  { loading: PreviewFallback }
+);
+const BrushRevealDemo = dynamic(
+  () => import("@/registry/oriental/brush-reveal/demo").then((m) => ({ default: m.BrushRevealDemo })),
+  { loading: PreviewFallback }
+);
+const SealBadgeDemo = dynamic(
+  () => import("@/registry/oriental/seal-badge/demo").then((m) => ({ default: m.SealBadgeDemo })),
+  { loading: PreviewFallback }
+);
+const InkRingDemo = dynamic(
+  () => import("@/registry/oriental/ink-ring/demo").then((m) => ({ default: m.InkRingDemo })),
+  { loading: PreviewFallback }
+);
+const InkPaperDemo = dynamic(
+  () => import("@/registry/oriental/ink-paper/demo").then((m) => ({ default: m.InkPaperDemo })),
+  { loading: PreviewFallback }
+);
 
 export function OrientalPreview({
   slug,

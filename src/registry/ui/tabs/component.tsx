@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 const TabsVariantContext = React.createContext<"pill" | "segmented" | "line">("pill");
 
-const tabsListVariants = cva("relative inline-flex items-center select-none", {
+export const tabsListVariants = cva("relative inline-flex items-center select-none", {
   variants: {
     variant: {
       pill: "rounded-pill bg-well border border-line p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]",
@@ -26,7 +26,7 @@ const tabsListVariants = cva("relative inline-flex items-center select-none", {
   },
 });
 
-const tabsTriggerVariants = cva(
+export const tabsTriggerVariants = cva(
   "relative z-10 inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer select-none transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 text-fg-secondary hover:text-fg data-[active]:text-fg data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
   {
     variants: {
@@ -76,11 +76,12 @@ export function TabsList({
         <BaseTabs.Indicator
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute transition-[left,top,width,height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            // 位移走合成层 translate，仅尺寸随目标标签变化，切换时不再逐帧改写 left / top
+            "pointer-events-none absolute left-0 transition-[translate,width,height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             resolvedVariant === "line"
-              ? "bottom-[-1px] left-[var(--active-tab-left)] w-[var(--active-tab-width)] h-[2px] rounded-full bg-accent"
+              ? "bottom-[-1px] translate-x-[var(--active-tab-left)] w-[var(--active-tab-width)] h-[2px] rounded-full bg-accent"
               : cn(
-                  "left-[var(--active-tab-left)] top-[var(--active-tab-top)] w-[var(--active-tab-width)] h-[var(--active-tab-height)] bg-surface border border-line shadow-[var(--tab-pill-shadow)]",
+                  "top-0 translate-x-[var(--active-tab-left)] translate-y-[var(--active-tab-top)] w-[var(--active-tab-width)] h-[var(--active-tab-height)] bg-surface border border-line shadow-[var(--tab-pill-shadow)]",
                   resolvedVariant === "pill" ? "rounded-pill" : "rounded-[7px]"
                 )
           )}

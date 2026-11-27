@@ -3,7 +3,7 @@ import type { RegistryMeta } from "@/registry/types";
 export const meta: RegistryMeta = {
   slug: "download-button",
   section: "motion",
-  code: "M.24",
+  code: "M.33",
   name: "音效下载按钮",
   summary: "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
   tier: "free",

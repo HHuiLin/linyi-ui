@@ -1,0 +1,107 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "markdown-renderer",
+  "type": "registry:ui",
+  "title": "流式文档渲染器",
+  "description": "专为大模型流式输出设计的无闪烁 Markdown 渲染器，支持标题、列表、表格、安全链接并复用 CodeBlock 代码块。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "code-block"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/markdown-renderer/component.tsx",
+      "target": "components/linyi/markdown-renderer.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ExternalLink } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { CodeBlock } from \"@/components/linyi/code-block\";\n\nexport const markdownRendererVariants = cva(\n  \"w-full text-fg break-words [overflow-wrap:anywhere]\",\n  {\n    variants: {\n      size: {\n        sm: \"text-xs leading-relaxed space-y-2.5\",\n        md: \"text-[13px] leading-[1.7] space-y-3\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\ntype MarkdownBlock =\n  | { type: \"heading\"; level: 1 | 2 | 3 | 4; text: string }\n  | { type: \"paragraph\"; text: string }\n  | { type: \"code\"; language: string; filename?: string; code: string; closed: boolean }\n  | { type: \"quote\"; lines: string[] }\n  | { type: \"list\"; ordered: boolean; items: { text: string; checked?: boolean }[] }\n  | { type: \"table\"; headers: string[]; alignments: (\"left\" | \"center\" | \"right\")[]; rows: string[][] }\n  | { type: \"hr\" };\n\nfunction sanitizeHref(raw: string): string | null {\n  const trimmed = raw.trim();\n  if (!trimmed) return null;\n  if (trimmed.startsWith(\"#\") || trimmed.startsWith(\"/\")) return trimmed;\n  try {\n    const parsed = new URL(trimmed);\n    if (\n      parsed.protocol === \"https:\" ||\n      parsed.protocol === \"http:\" ||\n      parsed.protocol === \"mailto:\"\n    ) {\n      return parsed.href;\n    }\n    return null;\n  } catch {\n    return null;\n  }\n}\n\nfunction splitTableRow(line: string): string[] {\n  const stripped = line.trim().replace(/^\\|/, \"\").replace(/\\|$/, \"\");\n  return stripped.split(\"|\").map((cell) => cell.trim());\n}\n\nfunction isTableSeparator(line: string): boolean {\n  const trimmed = line.trim();\n  if (!trimmed.includes(\"|\")) return false;\n  const cells = splitTableRow(trimmed);\n  return cells.length > 0 && cells.every((c) => /^:?-{3,}:?$/.test(c));\n}\n\nfunction parseTableAlignments(line: string): (\"left\" | \"center\" | \"right\")[] {\n  return splitTableRow(line).map((cell) => {\n    const starts = cell.startsWith(\":\");\n    const ends = cell.endsWith(\":\");\n    if (starts && ends) return \"center\";\n    if (ends) return \"right\";\n    return \"left\";\n  });\n}\n\nfunction parseMarkdownBlocks(source: string): MarkdownBlock[] {\n  const lines = source.replace(/\\r\\n?/g, \"\\n\").split(\"\\n\");\n  const blocks: MarkdownBlock[] = [];\n  let i = 0;\n\n  while (i < lines.length) {\n    const line = lines[i];\n    const trimmed = line.trim();\n\n    if (!trimmed) {\n      i += 1;\n      continue;\n    }\n\n    // Fenced code block (tolerates unclosed fence during streaming)\n    const fenceMatch = trimmed.match(/^```([^\\s`]*)(?:\\s+(.*))?$/);\n    if (fenceMatch) {\n      const language = fenceMatch[1] || \"text\";\n      const filename = fenceMatch[2]?.trim() || undefined;\n      const codeLines: string[] = [];\n      let closed = false;\n      i += 1;\n      while (i < lines.length) {\n        if (/^```\\s*$/.test(lines[i].trim())) {\n          closed = true;\n          i += 1;\n          break;\n        }\n        codeLines.push(lines[i]);\n        i += 1;\n      }\n      blocks.push({\n        type: \"code\",\n        language,\n        filename,\n        code: codeLines.join(\"\\n\"),\n        closed,\n      });\n      continue;\n    }\n\n    // Horizontal rule\n    if (/^(?:-{3,}|\\*{3,}|_{3,})$/.test(trimmed)) {\n      blocks.push({ type: \"hr\" });\n      i += 1;\n      continue;\n    }\n\n    // Heading\n    const headingMatch = trimmed.match(/^(#{1,4})\\s+(.+)$/);\n    if (headingMatch) {\n      blocks.push({\n        type: \"heading\",\n        level: headingMatch[1].length as 1 | 2 | 3 | 4,\n        text: headingMatch[2].trim(),\n      });\n      i += 1;\n      continue;\n    }\n\n    // GFM Table\n    if (\n      trimmed.includes(\"|\") &&\n      i + 1 < lines.length &&\n      isTableSeparator(lines[i + 1])\n    ) {\n      const headers = splitTableRow(line);\n      const alignments = parseTableAlignments(lines[i + 1]);\n      i += 2;\n      const rows: string[][] = [];\n      while (i < lines.length && lines[i].trim().includes(\"|\")) {\n        rows.push(splitTableRow(lines[i]));\n        i += 1;\n      }\n      blocks.push({ type: \"table\", headers, alignments, rows });\n      continue;\n    }\n\n    // Blockquote\n    if (trimmed.startsWith(\">\")) {\n      const quoteLines: string[] = [];\n      while (i < lines.length && lines[i].trim().startsWith(\">\")) {\n        quoteLines.push(lines[i].trim().replace(/^>\\s?/, \"\"));\n        i += 1;\n      }\n      blocks.push({ type: \"quote\", lines: quoteLines });\n      continue;\n    }\n\n    // Unordered or task list\n    if (/^[-*+]\\s+/.test(trimmed)) {\n      const items: { text: string; checked?: boolean }[] = [];\n      while (i < lines.length && /^\\s*[-*+]\\s+/.test(lines[i])) {\n        const raw = lines[i].trim().replace(/^[-*+]\\s+/, \"\");\n        const taskMatch = raw.match(/^\\[([ xX])\\]\\s+(.*)$/);\n        if (taskMatch) {\n          items.push({\n            checked: taskMatch[1].toLowerCase() === \"x\",\n            text: taskMatch[2],\n          });\n        } else {\n          items.push({ text: raw });\n        }\n        i += 1;\n      }\n      blocks.push({ type: \"list\", ordered: false, items });\n      continue;\n    }\n\n    // Ordered list\n    if (/^\\d+\\.\\s+/.test(trimmed)) {\n      const items: { text: string }[] = [];\n      while (i < lines.length && /^\\s*\\d+\\.\\s+/.test(lines[i])) {\n        items.push({ text: lines[i].trim().replace(/^\\d+\\.\\s+/, \"\") });\n        i += 1;\n      }\n      blocks.push({ type: \"list\", ordered: true, items });\n      continue;\n    }\n\n    // Paragraph (collect consecutive plain lines)\n    const paraLines: string[] = [];\n    while (i < lines.length) {\n      const cur = lines[i].trim();\n      if (\n        !cur ||\n        cur.startsWith(\"```\") ||\n        /^#{1,4}\\s+/.test(cur) ||\n        cur.startsWith(\">\") ||\n        /^[-*+]\\s+/.test(cur) ||\n        /^\\d+\\.\\s+/.test(cur) ||\n        /^(?:-{3,}|\\*{3,}|_{3,})$/.test(cur) ||\n        (cur.includes(\"|\") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))\n      ) {\n        break;\n      }\n      paraLines.push(cur);\n      i += 1;\n    }\n    blocks.push({ type: \"paragraph\", text: paraLines.join(\" \") });\n  }\n\n  return blocks;\n}\n\nconst INLINE_TOKEN_RE =\n  /(`[^`\\n]+`|\\*\\*[^*\\n]+\\*\\*|~~[^~\\n]+~~|\\*[^*\\n]+\\*|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))/g;\n\nfunction renderInline(text: string): React.ReactNode[] {\n  const nodes: React.ReactNode[] = [];\n  let lastIdx = 0;\n  let match: RegExpExecArray | null;\n  let tokenKey = 0;\n\n  INLINE_TOKEN_RE.lastIndex = 0;\n  while ((match = INLINE_TOKEN_RE.exec(text)) !== null) {\n    if (match.index > lastIdx) {\n      nodes.push(text.slice(lastIdx, match.index));\n    }\n    const token = match[0];\n    const key = `tok-${tokenKey++}`;\n\n    if (token.startsWith(\"`\") && token.endsWith(\"`\")) {\n      nodes.push(\n        <code\n          key={key}\n          className=\"rounded-badge border border-line bg-well px-1.5 py-0.5 font-mono-num text-[0.88em] text-fg\"\n        >\n          {token.slice(1, -1)}\n        </code>\n      );\n    } else if (token.startsWith(\"**\") && token.endsWith(\"**\")) {\n      nodes.push(\n        <strong key={key} className=\"font-semibold text-fg\">\n          {token.slice(2, -2)}\n        </strong>\n      );\n    } else if (token.startsWith(\"~~\") && token.endsWith(\"~~\")) {\n      nodes.push(\n        <del key={key} className=\"text-fg-muted line-through\">\n          {token.slice(2, -2)}\n        </del>\n      );\n    } else if (token.startsWith(\"*\") && token.endsWith(\"*\")) {\n      nodes.push(\n        <em key={key} className=\"italic text-fg-secondary\">\n          {token.slice(1, -1)}\n        </em>\n      );\n    } else if (token.startsWith(\"[\")) {\n      const linkMatch = token.match(/^\\[([^\\]]+)\\]\\(([^)]+)\\)$/);\n      if (linkMatch) {\n        const safeUrl = sanitizeHref(linkMatch[2]);\n        if (safeUrl) {\n          const isExternal =\n            safeUrl.startsWith(\"http://\") || safeUrl.startsWith(\"https://\");\n          nodes.push(\n            <a\n              key={key}\n              href={safeUrl}\n              target={isExternal ? \"_blank\" : undefined}\n              rel={isExternal ? \"noopener noreferrer\" : undefined}\n              className=\"inline-flex items-baseline gap-0.5 font-medium text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent\"\n            >\n              <span>{linkMatch[1]}</span>\n              {isExternal && (\n                <ExternalLink\n                  className=\"inline h-3 w-3 self-center flex-shrink-0\"\n                  aria-hidden=\"true\"\n                />\n              )}\n            </a>\n          );\n        } else {\n          // 危险协议降级为纯文本\n          nodes.push(<span key={key}>{linkMatch[1]}</span>);\n        }\n      }\n    }\n\n    lastIdx = match.index + token.length;\n  }\n\n  if (lastIdx < text.length) {\n    nodes.push(text.slice(lastIdx));\n  }\n  return nodes;\n}\n\nconst StreamingCaret = () => (\n  <span\n    aria-hidden=\"true\"\n    className=\"ml-0.5 inline-block h-[1em] w-[2px] align-text-bottom bg-accent animate-pulse motion-reduce:animate-none\"\n  />\n);\n\nconst MarkdownBlockView = React.memo(function MarkdownBlockView({\n  block,\n  compact,\n  isTailStreaming,\n}: {\n  block: MarkdownBlock;\n  compact: boolean;\n  isTailStreaming: boolean;\n}) {\n  switch (block.type) {\n    case \"heading\": {\n      const cls =\n        block.level === 1\n          ? \"text-base font-semibold tracking-tight text-fg pt-1\"\n          : block.level === 2\n            ? \"text-sm font-semibold tracking-tight text-fg border-b border-line pb-1 pt-1\"\n            : block.level === 3\n              ? \"text-[13px] font-semibold text-fg pt-0.5\"\n              : \"text-xs font-semibold text-fg-secondary\";\n      const Tag = `h${block.level}` as \"h1\" | \"h2\" | \"h3\" | \"h4\";\n      return (\n        <Tag className={cls}>\n          {renderInline(block.text)}\n          {isTailStreaming && <StreamingCaret />}\n        </Tag>\n      );\n    }\n\n    case \"paragraph\":\n      return (\n        <p className=\"text-fg-secondary\">\n          {renderInline(block.text)}\n          {isTailStreaming && <StreamingCaret />}\n        </p>\n      );\n\n    case \"code\":\n      return (\n        <div className=\"my-1\">\n          <CodeBlock\n            code={block.code || \" \"}\n            language={block.language}\n            filename={block.filename}\n            compact={compact}\n            showLineNumbers={!compact}\n          />\n        </div>\n      );\n\n    case \"quote\":\n      return (\n        <blockquote className=\"rounded-r-[10px] border-l-2 border-accent bg-surface-2/65 px-3 py-2 text-fg-secondary\">\n          {block.lines.map((line, idx) => (\n            <p key={idx} className={idx > 0 ? \"mt-1\" : undefined}>\n              {renderInline(line)}\n              {isTailStreaming && idx === block.lines.length - 1 && (\n                <StreamingCaret />\n              )}\n            </p>\n          ))}\n        </blockquote>\n      );\n\n    case \"list\": {\n      const ListTag = block.ordered ? \"ol\" : \"ul\";\n      return (\n        <ListTag\n          className={cn(\n            \"space-y-1 pl-4 text-fg-secondary\",\n            block.ordered ? \"list-decimal\" : \"list-disc\"\n          )}\n        >\n          {block.items.map((item, idx) => (\n            <li\n              key={idx}\n              className={\n                item.checked !== undefined ? \"list-none -ml-4 flex items-start gap-2\" : undefined\n              }\n            >\n              {item.checked !== undefined && (\n                <span\n                  aria-hidden=\"true\"\n                  className={cn(\n                    \"mt-1 inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-[4px] border text-[9px]\",\n                    item.checked\n                      ? \"border-success bg-success text-accent-fg\"\n                      : \"border-line-strong bg-surface\"\n                  )}\n                >\n                  {item.checked ? \"✓\" : \"\"}\n                </span>\n              )}\n              <span>\n                {renderInline(item.text)}\n                {isTailStreaming && idx === block.items.length - 1 && (\n                  <StreamingCaret />\n                )}\n              </span>\n            </li>\n          ))}\n        </ListTag>\n      );\n    }\n\n    case \"table\":\n      return (\n        <div className=\"w-full overflow-x-auto rounded-[12px] border border-line bg-surface\">\n          <table className=\"w-full min-w-[320px] border-collapse text-left text-xs\">\n            <thead>\n              <tr className=\"border-b border-line bg-surface-2/65 text-fg-secondary\">\n                {block.headers.map((header, idx) => {\n                  const align = block.alignments[idx] ?? \"left\";\n                  return (\n                    <th\n                      key={idx}\n                      scope=\"col\"\n                      className={cn(\n                        \"px-3 py-2 font-medium whitespace-nowrap\",\n                        align === \"right\" && \"text-right\",\n                        align === \"center\" && \"text-center\"\n                      )}\n                    >\n                      {renderInline(header)}\n                    </th>\n                  );\n                })}\n              </tr>\n            </thead>\n            <tbody className=\"divide-y divide-line\">\n              {block.rows.map((row, rIdx) => (\n                <tr key={rIdx} className=\"hover:bg-surface-hover/50\">\n                  {block.headers.map((_, cIdx) => {\n                    const align = block.alignments[cIdx] ?? \"left\";\n                    const cellText = row[cIdx] ?? \"\";\n                    return (\n                      <td\n                        key={cIdx}\n                        className={cn(\n                          \"px-3 py-1.5 text-fg\",\n                          align === \"right\" && \"text-right font-mono-num\",\n                          align === \"center\" && \"text-center\"\n                        )}\n                      >\n                        {renderInline(cellText)}\n                      </td>\n                    );\n                  })}\n                </tr>\n              ))}\n            </tbody>\n          </table>\n        </div>\n      );\n\n    case \"hr\":\n      return <hr className=\"my-2 border-t border-line\" />;\n\n    default:\n      return null;\n  }\n});\n\nexport interface MarkdownRendererProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\">,\n    VariantProps<typeof markdownRendererVariants> {\n  content: string;\n  streaming?: boolean;\n  compact?: boolean;\n}\n\nexport function MarkdownRenderer({\n  content,\n  streaming = false,\n  compact = false,\n  size,\n  className,\n  ...props\n}: MarkdownRendererProps) {\n  const blocks = React.useMemo(() => parseMarkdownBlocks(content), [content]);\n  const resolvedSize = size ?? (compact ? \"sm\" : \"md\");\n\n  return (\n    <div\n      aria-busy={streaming || undefined}\n      className={cn(markdownRendererVariants({ size: resolvedSize }), className)}\n      {...props}\n    >\n      {blocks.map((block, idx) => (\n        <MarkdownBlockView\n          key={`${idx}-${block.type}`}\n          block={block}\n          compact={compact}\n          isTailStreaming={streaming && idx === blocks.length - 1}\n        />\n      ))}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "markdown-renderer",
+    "section": "agents",
+    "code": "A.19",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/markdown-renderer",
+    "specs": [
+      {
+        "label": "块级记忆化防闪烁",
+        "content": "将文档拆分为稳定块级节点并按块缓存，流式追加内容仅增量更新末尾块，历史代码块与表格不重复挂载。"
+      },
+      {
+        "label": "安全链接与表格",
+        "content": "内置协议白名单过滤危险链接；GFM 表格自动包裹横向滚动容器，窄屏不撑破布局。"
+      },
+      {
+        "label": "代码块无缝复用",
+        "content": "围栏代码块（含流式未闭合状态）自动委托给 CodeBlock 渲染，自带语言标识与一键复制。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MarkdownRenderer",
+          "kind": "component"
+        },
+        {
+          "name": "markdownRendererVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "MarkdownRendererProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MarkdownRenderer",
+          "props": [
+            {
+              "name": "content",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "streaming",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "流式演播"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "紧凑字号"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "MarkdownRenderer",
+      "example": "import { MarkdownRenderer } from \"@/components/linyi/markdown-renderer\";\n\nexport function Example() {\n  return (\n    <MarkdownRenderer content=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -270,6 +270,8 @@ export function RubbingReveal({
 
         <canvas
           ref={canvasRef}
+          role="img"
+          aria-label={`${inscription} 拓片画布，当前拓印进度 ${progress}%`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -279,7 +281,7 @@ export function RubbingReveal({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-pill border border-line bg-surface px-2 py-1.5 text-[11px]">
-        <div className="flex items-center gap-1">
+        <div role="tablist" aria-label="拓法选择" className="flex items-center gap-1">
           {METHOD_KEYS.map((key) => {
             const m = METHODS[key];
             const active = activeMethod === key;
@@ -287,6 +289,8 @@ export function RubbingReveal({
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => selectMethod(key)}
                 className="rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-opacity"
                 style={{

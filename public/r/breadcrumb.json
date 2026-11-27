@@ -8,7 +8,8 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -17,5 +18,79 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface BreadcrumbItem {\n  label: string;\n  href?: string;\n  onClick?: () => void;\n}\n\nexport interface BreadcrumbProps {\n  items: BreadcrumbItem[];\n  separator?: React.ReactNode;\n  ariaLabel?: string;\n  className?: string;\n}\n\nexport function Breadcrumb({\n  items,\n  separator,\n  ariaLabel = \"面包屑\",\n  className,\n}: BreadcrumbProps) {\n  const sep = separator ?? (\n    <ChevronRight className=\"h-3.5 w-3.5 text-fg-muted/55\" aria-hidden=\"true\" />\n  );\n\n  return (\n    <nav aria-label={ariaLabel} className={cn(\"max-w-full\", className)}>\n      <ol className=\"flex flex-wrap items-center gap-0.5 text-xs\">\n        {items.map((item, idx) => {\n          const isCurrent = idx === items.length - 1;\n\n          return (\n            <li key={`${item.label}-${idx}`} className=\"inline-flex items-center gap-0.5 min-w-0\">\n              {idx > 0 && (\n                <span className=\"inline-flex items-center px-0.5 select-none\" aria-hidden=\"true\">\n                  {sep}\n                </span>\n              )}\n\n              {isCurrent ? (\n                <span\n                  aria-current=\"page\"\n                  className=\"truncate rounded-control px-2 py-1 font-semibold text-fg\"\n                >\n                  {item.label}\n                </span>\n              ) : item.href ? (\n                <a\n                  href={item.href}\n                  onClick={(e) => {\n                    if (item.onClick) {\n                      e.preventDefault();\n                      item.onClick();\n                    }\n                  }}\n                  className=\"truncate rounded-control px-2 py-1 text-fg-muted transition-colors hover:bg-well hover:text-fg focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2\"\n                >\n                  {item.label}\n                </a>\n              ) : (\n                <button\n                  type=\"button\"\n                  onClick={item.onClick}\n                  className=\"truncate rounded-control px-2 py-1 text-fg-muted transition-colors hover:bg-well hover:text-fg focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 cursor-pointer\"\n                >\n                  {item.label}\n                </button>\n              )}\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "breadcrumb",
+    "section": "motion",
+    "code": "M.17",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/breadcrumb",
+    "specs": [
+      {
+        "label": "语义结构",
+        "content": "使用标准 nav[aria-label] 与有序列表 ol，当前末端节点自动标注 aria-current=page。"
+      },
+      {
+        "label": "对比层级",
+        "content": "上级路径以柔和次级字色呈现并支持回退点击，当前节点以高对比加粗突出。"
+      },
+      {
+        "label": "分隔定制",
+        "content": "默认提供细线条右箭头分隔符，支持通过 separator 传入斜杠或自定义节点。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Breadcrumb",
+          "kind": "component"
+        },
+        {
+          "name": "BreadcrumbItem",
+          "kind": "type"
+        },
+        {
+          "name": "BreadcrumbProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Breadcrumb",
+          "props": [
+            {
+              "name": "items",
+              "type": "BreadcrumbItem[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "separator",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"面包屑\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "Breadcrumb",
+      "example": "import { Breadcrumb } from \"@/components/linyi/breadcrumb\";\n\nexport function Example() {\n  return (\n    <Breadcrumb items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

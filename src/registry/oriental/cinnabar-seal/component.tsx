@@ -19,9 +19,9 @@ export interface CinnabarSealProps {
 }
 
 const PIGMENT_MAP: Record<SealPigment, { color: string; soft: string; name: string }> = {
-  cinnabar: { color: "#B83322", soft: "rgba(184, 51, 34, 0.11)", name: "西泠朱砂" },
-  pine: { color: "#262320", soft: "rgba(38, 35, 32, 0.10)", name: "徽州松烟" },
-  jade: { color: "#2C6B5E", soft: "rgba(44, 107, 94, 0.12)", name: "石绿松石" },
+  cinnabar: { color: "var(--oriental-cinnabar, #B83322)", soft: "rgba(184, 51, 34, 0.11)", name: "西泠朱砂" },
+  pine: { color: "var(--ink-1, #262320)", soft: "rgba(38, 35, 32, 0.10)", name: "徽州松烟" },
+  jade: { color: "var(--oriental-bronze, #2C6B5E)", soft: "rgba(44, 107, 94, 0.12)", name: "石绿松石" },
 };
 
 export function CinnabarSeal({

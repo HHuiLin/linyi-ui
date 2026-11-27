@@ -1,0 +1,398 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet",
+  "type": "registry:ui",
+  "title": "抽屉面板",
+  "description": "基于 Base UI Dialog 原语的四方向滑出抽屉，支持底部安全区适配与纯合成层位移动画。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/sheet/component.tsx",
+      "target": "components/linyi/sheet.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Dialog as BaseDialog } from \"@base-ui/react/dialog\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const Sheet = BaseDialog.Root;\nexport const SheetTrigger = BaseDialog.Trigger;\nexport const SheetClose = BaseDialog.Close;\n\nexport const sheetContentVariants = cva(\n  [\n    \"fixed z-[var(--z-modal)] flex flex-col bg-surface text-fg border-line-strong shadow-dialog outline-none\",\n    \"transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n  ].join(\" \"),\n  {\n    variants: {\n      side: {\n        right: [\n          \"inset-y-0 right-0 h-full w-full max-w-md border-l p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pr-[max(1.25rem,env(safe-area-inset-right))]\",\n          \"data-[starting-style]:translate-x-full data-[starting-style]:opacity-0\",\n          \"data-[ending-style]:translate-x-full data-[ending-style]:opacity-0\",\n        ].join(\" \"),\n        left: [\n          \"inset-y-0 left-0 h-full w-full max-w-md border-r p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))]\",\n          \"data-[starting-style]:-translate-x-full data-[starting-style]:opacity-0\",\n          \"data-[ending-style]:-translate-x-full data-[ending-style]:opacity-0\",\n        ].join(\" \"),\n        bottom: [\n          \"inset-x-0 bottom-0 max-h-[85vh] w-full rounded-t-panel border-t px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]\",\n          \"data-[starting-style]:translate-y-full data-[starting-style]:opacity-0\",\n          \"data-[ending-style]:translate-y-full data-[ending-style]:opacity-0\",\n        ].join(\" \"),\n        top: [\n          \"inset-x-0 top-0 max-h-[85vh] w-full rounded-b-panel border-b px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))]\",\n          \"data-[starting-style]:-translate-y-full data-[starting-style]:opacity-0\",\n          \"data-[ending-style]:-translate-y-full data-[ending-style]:opacity-0\",\n        ].join(\" \"),\n      },\n    },\n    defaultVariants: {\n      side: \"right\",\n    },\n  }\n);\n\nexport interface SheetContentProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseDialog.Popup>,\n      \"className\"\n    >,\n    VariantProps<typeof sheetContentVariants> {\n  className?: string;\n  showClose?: boolean;\n}\n\nexport function SheetContent({\n  className,\n  side = \"right\",\n  showClose = true,\n  children,\n  ...props\n}: SheetContentProps) {\n  return (\n    <BaseDialog.Portal>\n      <BaseDialog.Backdrop className=\"fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0\" />\n      <BaseDialog.Viewport className=\"fixed inset-0 z-[var(--z-modal)] pointer-events-none\">\n        <BaseDialog.Popup\n          className={cn(\n            \"pointer-events-auto\",\n            sheetContentVariants({ side }),\n            className\n          )}\n          {...props}\n        >\n          {side === \"bottom\" && (\n            <div\n              aria-hidden=\"true\"\n              className=\"mx-auto mb-3 h-1 w-10 shrink-0 rounded-pill bg-line-strong\"\n            />\n          )}\n          {children}\n          {showClose && (\n            <BaseDialog.Close\n              aria-label=\"关闭抽屉\"\n              className=\"absolute top-3.5 right-3.5 inline-flex size-8 items-center justify-center rounded-pill text-fg-secondary hover:text-fg hover:bg-well transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent\"\n            >\n              <X className=\"size-4\" aria-hidden=\"true\" />\n            </BaseDialog.Close>\n          )}\n        </BaseDialog.Popup>\n      </BaseDialog.Viewport>\n    </BaseDialog.Portal>\n  );\n}\n\nexport function SheetHeader({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return <div className={cn(\"space-y-1.5 pr-8 shrink-0\", className)} {...props} />;\n}\n\nexport function SheetTitle({\n  className,\n  ...props\n}: Omit<React.ComponentPropsWithRef<typeof BaseDialog.Title>, \"className\"> & {\n  className?: string;\n}) {\n  return (\n    <BaseDialog.Title\n      className={cn(\"text-sm font-semibold tracking-tight text-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function SheetDescription({\n  className,\n  ...props\n}: Omit<\n  React.ComponentPropsWithRef<typeof BaseDialog.Description>,\n  \"className\"\n> & {\n  className?: string;\n}) {\n  return (\n    <BaseDialog.Description\n      className={cn(\"text-xs leading-relaxed text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function SheetBody({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      className={cn(\"mt-4 flex-1 overflow-y-auto space-y-3\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function SheetFooter({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      className={cn(\n        \"mt-5 flex shrink-0 items-center justify-end gap-2 border-t border-line pt-3\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "sheet",
+    "section": "ui",
+    "code": "U.19",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/sheet",
+    "specs": [
+      {
+        "label": "四向滑出",
+        "content": "支持 right / left / bottom / top 四个方向切换，底部抽屉自带指示条与安全区留白。"
+      },
+      {
+        "label": "合成层动画",
+        "content": "仅动画 translate 与 opacity 属性，不触发布局重排，并自动响应减弱动效设置。"
+      },
+      {
+        "label": "焦点与滚动锁",
+        "content": "复用 Base UI Dialog 焦点陷阱与 Escape 关闭机制，主内容区独立纵向滚动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SheetContent",
+          "kind": "component"
+        },
+        {
+          "name": "SheetHeader",
+          "kind": "component"
+        },
+        {
+          "name": "SheetTitle",
+          "kind": "component"
+        },
+        {
+          "name": "SheetDescription",
+          "kind": "component"
+        },
+        {
+          "name": "SheetBody",
+          "kind": "component"
+        },
+        {
+          "name": "SheetFooter",
+          "kind": "component"
+        },
+        {
+          "name": "Sheet",
+          "kind": "component"
+        },
+        {
+          "name": "SheetTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "SheetClose",
+          "kind": "component"
+        },
+        {
+          "name": "sheetContentVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SheetContentProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SheetContent",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "showClose",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "关闭按钮"
+            },
+            {
+              "name": "side",
+              "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"right\"",
+              "description": "滑出方向"
+            },
+            {
+              "name": "finalFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the dialog is closed."
+            },
+            {
+              "name": "initialFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((openType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the dialog is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SheetHeader",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SheetTitle",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogTitleState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SheetDescription",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogDescriptionState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SheetBody",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SheetFooter",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "Sheet",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<DialogRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the dialog."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the dialog is initially open."
+            },
+            {
+              "name": "defaultTriggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the dialog is associated with."
+            },
+            {
+              "name": "disablePointerDismissal",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to prevent the dialog from closing on outside presses."
+            },
+            {
+              "name": "handle",
+              "type": "DialogHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the dialog with a trigger."
+            },
+            {
+              "name": "modal",
+              "type": "boolean | \"trap-focus\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Determines if the dialog enters a modal state when open."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: DialogRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the dialog is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the dialog is opened or closed."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the dialog is currently open."
+            },
+            {
+              "name": "triggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the dialog is associated with."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "SheetTrigger",
+          "props": [
+            {
+              "name": "handle",
+              "type": "DialogHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the trigger with a dialog."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "payload",
+              "type": "Payload",
+              "required": false,
+              "source": "base-ui",
+              "description": "A payload to pass to the dialog when it is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SheetClose",
+          "props": [
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogCloseState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 285
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Sheet",
+      "example": "import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription } from \"@/components/linyi/sheet\";\n\nexport function Example() {\n  return (\n    <Sheet>\n      <SheetTrigger>打开</SheetTrigger>\n      <SheetContent>\n        <SheetTitle>标题</SheetTitle>\n        <SheetDescription>说明文字</SheetDescription>\n      </SheetContent>\n    </Sheet>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

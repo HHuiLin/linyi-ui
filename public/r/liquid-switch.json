@@ -7,14 +7,112 @@
   "dependencies": [],
   "registryDependencies": [
     "cn",
-    "sound"
+    "sound",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/motion/liquid-switch/component.tsx",
       "target": "components/linyi/liquid-switch.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\nimport { playSound } from \"@/lib/sound\";\n\nexport interface LiquidSwitchProps {\n  checked?: boolean;\n  defaultChecked?: boolean;\n  onCheckedChange?: (checked: boolean) => void;\n  disabled?: boolean;\n  label?: string;\n  size?: \"sm\" | \"md\";\n  id?: string;\n  className?: string;\n}\n\nexport function LiquidSwitch({\n  checked,\n  defaultChecked = false,\n  onCheckedChange,\n  disabled = false,\n  label = \"切换开关\",\n  size = \"md\",\n  id,\n  className,\n}: LiquidSwitchProps) {\n  const [internalChecked, setInternalChecked] = React.useState(defaultChecked);\n  const isOn = checked ?? internalChecked;\n\n  const toggle = () => {\n    if (disabled) return;\n    const next = !isOn;\n    playSound(\"toggle\", { on: next });\n    if (checked === undefined) {\n      setInternalChecked(next);\n    }\n    onCheckedChange?.(next);\n  };\n\n  const isSmall = size === \"sm\";\n\n  return (\n    <button\n      id={id}\n      type=\"button\"\n      role=\"switch\"\n      aria-checked={isOn}\n      aria-label={label}\n      disabled={disabled}\n      data-on={String(isOn)}\n      onClick={toggle}\n      className={cn(\n        \"group relative flex-shrink-0 rounded-pill border cursor-pointer transition-[background-color,border-color,opacity] duration-200 ease-out shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] disabled:opacity-45 disabled:cursor-not-allowed\",\n        isSmall ? \"h-[22px] w-[38px]\" : \"h-[26px] w-[46px]\",\n        isOn\n          ? \"border-accent bg-accent\"\n          : \"border-line-strong bg-well\",\n        className\n      )}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          \"pointer-events-none absolute top-[2px] left-[2px] block rounded-pill bg-white/95 shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_#ffffff] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none\",\n          isSmall\n            ? cn(\n                \"h-[16px] w-[18px]\",\n                !disabled && \"group-active:w-[22px]\",\n                isOn && \"translate-x-[14px]\",\n                isOn && !disabled && \"group-active:translate-x-[10px]\"\n              )\n            : cn(\n                \"h-[20px] w-[22px]\",\n                !disabled && \"group-active:w-[27px]\",\n                isOn && \"translate-x-[18px]\",\n                isOn && !disabled && \"group-active:translate-x-[13px]\"\n              )\n        )}\n      />\n    </button>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\nimport { playSound } from \"@/lib/sound\";\n\nexport interface LiquidSwitchProps {\n  checked?: boolean;\n  defaultChecked?: boolean;\n  onCheckedChange?: (checked: boolean) => void;\n  disabled?: boolean;\n  label?: string;\n  size?: \"sm\" | \"md\";\n  id?: string;\n  className?: string;\n}\n\nexport function LiquidSwitch({\n  checked,\n  defaultChecked = false,\n  onCheckedChange,\n  disabled = false,\n  label = \"切换开关\",\n  size = \"md\",\n  id,\n  className,\n}: LiquidSwitchProps) {\n  const [internalChecked, setInternalChecked] = React.useState(defaultChecked);\n  const isOn = checked ?? internalChecked;\n\n  const toggle = () => {\n    if (disabled) return;\n    const next = !isOn;\n    playSound(\"toggle\", { on: next });\n    if (checked === undefined) {\n      setInternalChecked(next);\n    }\n    onCheckedChange?.(next);\n  };\n\n  const isSmall = size === \"sm\";\n\n  return (\n    <button\n      id={id}\n      type=\"button\"\n      role=\"switch\"\n      aria-checked={isOn}\n      aria-label={label}\n      disabled={disabled}\n      data-on={String(isOn)}\n      onClick={toggle}\n      className={cn(\n        \"group relative flex-shrink-0 rounded-pill border cursor-pointer transition-[background-color,border-color,opacity] duration-200 ease-out shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] disabled:opacity-45 disabled:cursor-not-allowed\",\n        isSmall ? \"h-[22px] w-[38px]\" : \"h-[26px] w-[46px]\",\n        isOn\n          ? \"border-accent bg-accent\"\n          : \"border-line-strong bg-well\",\n        className\n      )}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          \"pointer-events-none absolute top-[2px] left-[2px] block rounded-pill bg-white/95 shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_rgba(255,255,255,0.98)] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none\",\n          isSmall\n            ? cn(\n                \"h-[16px] w-[18px]\",\n                !disabled && \"group-active:w-[22px]\",\n                isOn && \"translate-x-[14px]\",\n                isOn && !disabled && \"group-active:translate-x-[10px]\"\n              )\n            : cn(\n                \"h-[20px] w-[22px]\",\n                !disabled && \"group-active:w-[27px]\",\n                isOn && \"translate-x-[18px]\",\n                isOn && !disabled && \"group-active:translate-x-[13px]\"\n              )\n        )}\n      />\n    </button>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "liquid-switch",
+    "section": "motion",
+    "code": "M.23",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/liquid-switch",
+    "specs": [
+      {
+        "label": "液态延展",
+        "content": "按压瞬间滑块横向拉长形变，松手后沿弹性贝塞尔曲线回弹至目标端点。"
+      },
+      {
+        "label": "完整语义",
+        "content": "使用原生 button[role=switch] 与 aria-checked，支持受控、非受控与禁用态。"
+      },
+      {
+        "label": "双尺寸规格",
+        "content": "提供 sm 与 md 两种比例，直接适配设置行与紧凑工具条场景。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "LiquidSwitch",
+          "kind": "component"
+        },
+        {
+          "name": "LiquidSwitchProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "LiquidSwitch",
+          "props": [
+            {
+              "name": "checked",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultChecked",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onCheckedChange",
+              "type": "((checked: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"切换开关\""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "LiquidSwitch",
+      "example": "import { LiquidSwitch } from \"@/components/linyi/liquid-switch\";\n\nexport function Example() {\n  return (\n    <LiquidSwitch />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

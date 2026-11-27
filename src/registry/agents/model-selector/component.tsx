@@ -14,7 +14,15 @@ export interface ModelOption {
 
 export interface ModelSelectorProps {
   models?: ModelOption[];
+  value?: string;
   defaultModel?: string;
+  onValueChange?: (modelId: string) => void;
+  temperature?: number;
+  defaultTemperature?: number;
+  onTemperatureChange?: (temperature: number) => void;
+  maxTokens?: number;
+  defaultMaxTokens?: number;
+  onMaxTokensChange?: (maxTokens: number) => void;
   compact?: boolean;
   className?: string;
 }
@@ -27,19 +35,52 @@ const DEFAULT_MODELS: ModelOption[] = [
 
 export function ModelSelector({
   models = DEFAULT_MODELS,
+  value: controlledValue,
   defaultModel = "gemini-pro",
+  onValueChange,
+  temperature: controlledTemp,
+  defaultTemperature = 0.4,
+  onTemperatureChange,
+  maxTokens: controlledMaxTokens,
+  defaultMaxTokens = 4096,
+  onMaxTokensChange,
   compact = false,
   className,
 }: ModelSelectorProps) {
-  const [selected, setSelected] = React.useState(defaultModel);
-  const [temp, setTemp] = React.useState(0.4);
-  const [maxTokens, setMaxTokens] = React.useState(4096);
+  const uid = React.useId();
+  const [internalSelected, setInternalSelected] = React.useState(defaultModel);
+  const [internalTemp, setInternalTemp] = React.useState(defaultTemperature);
+  const [internalMaxTokens, setInternalMaxTokens] = React.useState(defaultMaxTokens);
+
+  const selected = controlledValue ?? internalSelected;
+  const temp = controlledTemp ?? internalTemp;
+  const maxTokens = controlledMaxTokens ?? internalMaxTokens;
 
   const active = models.find((m) => m.id === selected) ?? models[0];
 
+  const handleSelect = (id: string) => {
+    if (controlledValue === undefined) setInternalSelected(id);
+    onValueChange?.(id);
+  };
+
+  const handleTempChange = (next: number) => {
+    if (controlledTemp === undefined) setInternalTemp(next);
+    onTemperatureChange?.(next);
+  };
+
+  const handleMaxTokensChange = (next: number) => {
+    if (controlledMaxTokens === undefined) setInternalMaxTokens(next);
+    onMaxTokensChange?.(next);
+  };
+
   if (compact) {
     return (
-      <div className={cn("w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2", className)}>
+      <div
+        className={cn(
+          "w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2",
+          className
+        )}
+      >
         <div className="flex items-center justify-between text-[10px]">
           <span className="font-medium text-fg truncate">{active.name}</span>
           <span className="font-mono-num text-accent">{active.context}</span>
@@ -52,12 +93,20 @@ export function ModelSelector({
     );
   }
 
+  const tempId = `${uid}-temp`;
+  const tokensId = `${uid}-tokens`;
+
   return (
-    <div className={cn("w-full max-w-md rounded-panel border border-line bg-surface p-4 space-y-4", className)}>
+    <div
+      className={cn(
+        "w-full max-w-md rounded-panel border border-line bg-surface p-4 space-y-4",
+        className
+      )}
+    >
       <div className="flex items-center justify-between pb-2.5 border-b border-line">
         <span className="text-xs font-semibold text-fg">模型与推理参数</span>
         <span className="inline-flex items-center gap-1 font-mono-num text-[11px] text-fg-muted">
-          <SlidersHorizontal className="h-3 w-3" />
+          <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
           <span>{active.context}</span>
         </span>
       </div>
@@ -71,7 +120,7 @@ export function ModelSelector({
               type="button"
               role="radio"
               aria-checked={isSelected}
-              onClick={() => setSelected(m.id)}
+              onClick={() => handleSelect(m.id)}
               className={cn(
                 "w-full rounded-[12px] border px-3 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors",
                 isSelected
@@ -86,7 +135,7 @@ export function ModelSelector({
                     isSelected ? "border-accent bg-accent text-accent-fg" : "border-line-strong"
                   )}
                 >
-                  {isSelected && <Check className="h-2.5 w-2.5" />}
+                  {isSelected && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
                 </span>
                 <span className="text-xs font-medium text-fg truncate">{m.name}</span>
               </div>
@@ -103,34 +152,38 @@ export function ModelSelector({
       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-line">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
-            <label htmlFor="ms-temp" className="text-fg-secondary">温度</label>
+            <label htmlFor={tempId} className="text-fg-secondary">
+              温度
+            </label>
             <span className="font-mono-num text-fg">{temp.toFixed(1)}</span>
           </div>
           <input
-            id="ms-temp"
+            id={tempId}
             type="range"
             min={0}
             max={1}
             step={0.1}
             value={temp}
-            onChange={(e) => setTemp(parseFloat(e.target.value))}
+            onChange={(e) => handleTempChange(parseFloat(e.target.value))}
             className="spec-slider w-full"
           />
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
-            <label htmlFor="ms-tokens" className="text-fg-secondary">输出上限</label>
+            <label htmlFor={tokensId} className="text-fg-secondary">
+              输出上限
+            </label>
             <span className="font-mono-num text-fg">{maxTokens}</span>
           </div>
           <input
-            id="ms-tokens"
+            id={tokensId}
             type="range"
             min={1024}
             max={16384}
             step={1024}
             value={maxTokens}
-            onChange={(e) => setMaxTokens(Number(e.target.value))}
+            onChange={(e) => handleMaxTokensChange(Number(e.target.value))}
             className="spec-slider w-full"
           />
         </div>

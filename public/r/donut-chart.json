@@ -1,0 +1,145 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "donut-chart",
+  "type": "registry:ui",
+  "title": "交互环形图",
+  "description": "基于 --chart-1..8 语义色板的环形占比图，悬停或聚焦弧段即时切换中心等宽总览数值。",
+  "dependencies": [
+    "motion",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/donut-chart/component.tsx",
+      "target": "components/linyi/donut-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\n\nexport interface DonutChartSegment {\n  id: string;\n  label: string;\n  value: number;\n  colorIndex?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;\n}\n\nexport const donutChartVariants = cva(\n  \"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\",\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface\",\n        well: \"bg-well/55 border-line-well shadow-none\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n    },\n  }\n);\n\nexport interface DonutChartProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\">,\n    VariantProps<typeof donutChartVariants> {\n  data: DonutChartSegment[];\n  title?: string;\n  subtitle?: string;\n  totalLabel?: string;\n  size?: number;\n  thickness?: number;\n  showLegend?: boolean;\n  valueFormatter?: (value: number) => string;\n}\n\nfunction getChartColorVar(index: number): string {\n  const safe = ((index - 1) % 8) + 1;\n  return `var(--chart-${safe})`;\n}\n\nexport function DonutChart({\n  data,\n  title,\n  subtitle,\n  totalLabel = \"总计\",\n  size = 164,\n  thickness = 20,\n  showLegend = true,\n  valueFormatter = (v) => v.toLocaleString(),\n  variant = \"surface\",\n  className,\n  ...props\n}: DonutChartProps) {\n  const [activeId, setActiveId] = React.useState<string | null>(null);\n\n  const total = React.useMemo(\n    () => data.reduce((acc, item) => acc + Math.max(0, item.value), 0),\n    [data]\n  );\n\n  const clampedThickness = Math.max(8, Math.min(thickness, size / 3));\n  const radius = (size - clampedThickness) / 2 - 4;\n  const circumference = 2 * Math.PI * radius;\n  const gapPx = data.length > 1 ? 3 : 0;\n\n  const segments = React.useMemo(() => {\n    let offset = 0;\n    return data.map((item, idx) => {\n      const val = Math.max(0, item.value);\n      const ratio = total > 0 ? val / total : 0;\n      const rawLen = ratio * circumference;\n      const segLen = Math.max(0, rawLen - gapPx);\n      const startOffset = offset;\n      offset += rawLen;\n      return {\n        ...item,\n        ratio,\n        percent: (ratio * 100).toFixed(1),\n        segLen,\n        dashOffset: -startOffset,\n        color: getChartColorVar(item.colorIndex ?? idx + 1),\n      };\n    });\n  }, [data, total, circumference, gapPx]);\n\n  const activeSeg = segments.find((s) => s.id === activeId) ?? null;\n\n  const activate = (id: string, idx: number) => {\n    if (id !== activeId) {\n      setActiveId(id);\n      playSound(\"tap\", { pitch: 0.94 + idx * 0.03, volume: 0.22 });\n    }\n  };\n\n  return (\n    <div className={cn(donutChartVariants({ variant }), className)} {...props}>\n      {(title || subtitle) && (\n        <div className=\"mb-3\">\n          {title && (\n            <div className=\"text-xs font-semibold tracking-tight text-fg\">\n              {title}\n            </div>\n          )}\n          {subtitle && (\n            <div className=\"mt-0.5 text-[11px] text-fg-muted\">{subtitle}</div>\n          )}\n        </div>\n      )}\n\n      <div\n        className=\"flex flex-col items-center gap-4 sm:flex-row sm:items-center\"\n        onMouseLeave={() => setActiveId(null)}\n      >\n        {/* Ring SVG */}\n        <div\n          className=\"relative flex-shrink-0\"\n          style={{ width: size, height: size }}\n        >\n          <svg\n            width={size}\n            height={size}\n            viewBox={`0 0 ${size} ${size}`}\n            role=\"group\"\n            aria-label={title ? `${title}环形图` : \"环形图\"}\n            className=\"-rotate-90 overflow-visible\"\n          >\n            {/* Track */}\n            <circle\n              cx={size / 2}\n              cy={size / 2}\n              r={radius}\n              fill=\"none\"\n              stroke=\"var(--bg-well)\"\n              strokeWidth={clampedThickness}\n            />\n\n            {segments.map((seg, idx) => {\n              const isActive = activeId === seg.id;\n              const isDimmed = activeId !== null && !isActive;\n              return (\n                <motion.circle\n                  key={seg.id}\n                  cx={size / 2}\n                  cy={size / 2}\n                  r={radius}\n                  fill=\"none\"\n                  stroke={seg.color}\n                  strokeWidth={isActive ? clampedThickness + 3 : clampedThickness}\n                  strokeLinecap=\"butt\"\n                  strokeDasharray={`${seg.segLen} ${circumference}`}\n                  strokeDashoffset={seg.dashOffset}\n                  initial={{ opacity: 0 }}\n                  animate={{ opacity: isDimmed ? 0.35 : 1 }}\n                  transition={EASE_OUT}\n                  tabIndex={0}\n                  role=\"button\"\n                  aria-label={`${seg.label}：${valueFormatter(seg.value)}（${seg.percent}%）`}\n                  onMouseEnter={() => activate(seg.id, idx)}\n                  onClick={() => activate(seg.id, idx)}\n                  onFocus={() => activate(seg.id, idx)}\n                  onBlur={() => setActiveId(null)}\n                  onKeyDown={(e) => {\n                    if (e.key === \"Enter\" || e.key === \" \") {\n                      e.preventDefault();\n                      activate(seg.id, idx);\n                    } else if (e.key === \"Escape\") {\n                      setActiveId(null);\n                    }\n                  }}\n                  className=\"cursor-pointer outline-none\"\n                />\n              );\n            })}\n          </svg>\n\n          {/* Center summary */}\n          <div className=\"pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-3 text-center\">\n            <span className=\"truncate max-w-full text-[11px] text-fg-muted\">\n              {activeSeg ? activeSeg.label : totalLabel}\n            </span>\n            <span className=\"mt-0.5 font-mono-num text-base font-semibold tracking-tight text-fg\">\n              {activeSeg ? valueFormatter(activeSeg.value) : valueFormatter(total)}\n            </span>\n            <span className=\"font-mono-num text-[10px] text-fg-secondary\">\n              {activeSeg ? `${activeSeg.percent}%` : `${segments.length} 项分类`}\n            </span>\n          </div>\n        </div>\n\n        {/* Interactive legend */}\n        {showLegend && (\n          <div className=\"w-full min-w-0 flex-1 space-y-1\">\n            {segments.map((seg, idx) => {\n              const isActive = activeId === seg.id;\n              return (\n                <button\n                  key={seg.id}\n                  type=\"button\"\n                  aria-pressed={isActive}\n                  onMouseEnter={() => activate(seg.id, idx)}\n                  onClick={() => setActiveId(isActive ? null : seg.id)}\n                  onFocus={() => activate(seg.id, idx)}\n                  onBlur={() => setActiveId(null)}\n                  className={cn(\n                    \"flex w-full items-center justify-between gap-2 rounded-[8px] px-2 py-1.5 text-left text-xs transition-colors cursor-pointer outline-none\",\n                    \"focus-visible:ring-2 focus-visible:ring-accent/30\",\n                    isActive ? \"bg-well text-fg\" : \"text-fg-secondary hover:bg-well/60\"\n                  )}\n                >\n                  <span className=\"flex min-w-0 items-center gap-2\">\n                    <span\n                      className=\"h-2.5 w-2.5 flex-shrink-0 rounded-full\"\n                      style={{ backgroundColor: seg.color }}\n                      aria-hidden=\"true\"\n                    />\n                    <span className=\"truncate font-medium text-fg\">\n                      {seg.label}\n                    </span>\n                  </span>\n                  <span className=\"flex flex-shrink-0 items-center gap-2 font-mono-num text-[11px]\">\n                    <span className=\"text-fg\">{valueFormatter(seg.value)}</span>\n                    <span className=\"w-10 text-right text-fg-muted\">\n                      {seg.percent}%\n                    </span>\n                  </span>\n                </button>\n              );\n            })}\n          </div>\n        )}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "donut-chart",
+    "section": "motion",
+    "code": "M.32",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/donut-chart",
+    "specs": [
+      {
+        "label": "中心指标联动",
+        "content": "默认展示汇总总值，悬停或键盘聚焦任意扇区/图例项时平滑切换为该项名称、数值与百分比。"
+      },
+      {
+        "label": "零硬编码多主题适配",
+        "content": "全部扇区使用 --chart-1 至 --chart-8 语义变量，在东方与中性、浅色与深色下保持均衡对比度。"
+      },
+      {
+        "label": "响应排布",
+        "content": "宽容器采用左右并排布局，窄屏容器自动切换为上下居中排布，避免图例挤压变形。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DonutChart",
+          "kind": "component"
+        },
+        {
+          "name": "DonutChartSegment",
+          "kind": "type"
+        },
+        {
+          "name": "donutChartVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "DonutChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DonutChart",
+          "props": [
+            {
+              "name": "data",
+              "type": "DonutChartSegment[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "totalLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"总计\""
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "164"
+            },
+            {
+              "name": "thickness",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "20",
+              "description": "环壁厚度"
+            },
+            {
+              "name": "showLegend",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "右侧图例"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString()"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "DonutChart",
+      "example": "import { DonutChart } from \"@/components/linyi/donut-chart\";\n\nexport function Example() {\n  return (\n    <DonutChart data={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

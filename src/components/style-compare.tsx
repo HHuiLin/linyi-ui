@@ -57,7 +57,7 @@ export function StyleCompare() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         <div className="lg:col-span-7 inset-well p-6 flex items-center justify-center min-h-[280px]">
           <div
-            className="w-full max-w-[320px] p-5 transition-all duration-300"
+            className="w-full max-w-[320px] p-5 transition duration-300"
             style={{
               background: noGradient
                 ? "var(--bg-surface)"
@@ -75,7 +75,7 @@ export function StyleCompare() {
                 <ProBadge />
               ) : (
                 <span
-                  className="text-[11px] font-medium px-2.5 py-0.5 transition-all"
+                  className="text-[11px] font-medium px-2.5 py-0.5 transition"
                   style={{
                     borderRadius: "9999px",
                     background: singleAccent
@@ -99,7 +99,7 @@ export function StyleCompare() {
             <div className="text-lg font-semibold mb-3">完整组件库</div>
 
             <div
-              className="p-3 mb-4 flex items-baseline justify-between transition-all"
+              className="p-3 mb-4 flex items-baseline justify-between transition"
               style={{
                 borderRadius: concentric ? "12px" : "4px",
                 background: hairline
@@ -137,7 +137,7 @@ export function StyleCompare() {
               <button
                 type="button"
                 onClick={() => router.push("/pricing")}
-                className="w-full py-2.5 text-xs font-medium rounded-full cursor-pointer transition-all"
+                className="w-full py-2.5 text-xs font-medium rounded-full cursor-pointer transition"
                 style={{
                   background: singleAccent
                     ? noGradient

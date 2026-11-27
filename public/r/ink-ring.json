@@ -18,5 +18,81 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface InkRingProps {\n  /** px */\n  size?: number;\n  /** dense 浓墨 · light 淡墨 */\n  tone?: \"dense\" | \"light\";\n  /** Accessible label. */\n  label?: string;\n  className?: string;\n}\n\n/**\n * 墨圈 —— a loading ring drawn with one brush stroke and a dry-brush tail.\n */\nexport function InkRing({ size = 44, tone = \"dense\", label = \"加载中\", className }: InkRingProps) {\n  const id = React.useId().replace(/:/g, \"\");\n  const reduce = useReducedMotion();\n  const head = tone === \"dense\" ? \"var(--ink-1)\" : \"var(--ink-3)\";\n  const tail = tone === \"dense\" ? \"var(--ink-3)\" : \"var(--ink-4)\";\n\n  return (\n    <span role=\"status\" aria-label={label} className={cn(\"inline-flex\", className)}>\n      <svg width={size} height={size} viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n        <defs>\n          <filter id={`ring-${id}`} x=\"-10%\" y=\"-10%\" width=\"120%\" height=\"120%\">\n            <feTurbulence type=\"fractalNoise\" baseFrequency=\"1.1\" numOctaves=\"2\" seed=\"2\" />\n            <feDisplacementMap in=\"SourceGraphic\" scale=\"1.8\" xChannelSelector=\"R\" yChannelSelector=\"G\" />\n          </filter>\n        </defs>\n        <motion.g\n          animate={reduce ? undefined : { rotate: 360 }}\n          transition={{ duration: 1.6, ease: \"linear\", repeat: Infinity }}\n        >\n          <g filter={`url(#ring-${id})`} fill=\"none\" strokeLinecap=\"round\">\n            <circle cx=\"24\" cy=\"24\" r=\"17\" stroke={head} strokeWidth=\"4.2\" strokeDasharray=\"72 35\" />\n            <motion.circle\n              cx=\"24\"\n              cy=\"24\"\n              r=\"17\"\n              stroke={tail}\n              strokeWidth=\"2\"\n              strokeDasharray=\"1.5 3 1 4 0.8 6\"\n              opacity={0.8}\n              initial={{ strokeDashoffset: -74 }}\n              animate={reduce ? undefined : { strokeDashoffset: [-74, -56, -74] }}\n              transition={{ duration: 1.6, ease: \"easeInOut\", repeat: Infinity }}\n            />\n          </g>\n        </motion.g>\n      </svg>\n    </span>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "ink-ring",
+    "section": "oriental",
+    "code": "E.21",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/ink-ring",
+    "specs": [
+      {
+        "label": "笔触",
+        "content": "SVG 位移滤镜让圆环边缘带毛笔的粗糙感，墨尾用断续虚线表现飞白。"
+      },
+      {
+        "label": "性能",
+        "content": "只做旋转与虚线偏移动画，滤镜为静态计算，不随帧重算。"
+      },
+      {
+        "label": "无障碍",
+        "content": "带 role=status 与可读标签；减少动态效果时停止旋转。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "InkRing",
+          "kind": "component"
+        },
+        {
+          "name": "InkRingProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "InkRing",
+          "props": [
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "44",
+              "description": "px"
+            },
+            {
+              "name": "tone",
+              "type": "\"dense\" | \"light\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"dense\"",
+              "description": "dense 浓墨 · light 淡墨"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"加载中\"",
+              "description": "Accessible label."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "墨圈 —— a loading ring drawn with one brush stroke and a dry-brush tail."
+        }
+      ],
+      "primary": "InkRing",
+      "example": "import { InkRing } from \"@/components/linyi/ink-ring\";\n\nexport function Example() {\n  return (\n    <InkRing />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

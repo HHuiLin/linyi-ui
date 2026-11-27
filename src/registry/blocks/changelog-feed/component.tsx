@@ -69,11 +69,13 @@ export function ChangelogFeed({ compact = false, className }: ChangelogFeedProps
 
   return (
     <div className={cn("w-full max-w-2xl space-y-4", className)}>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div role="tablist" aria-label="变更类型筛选" className="flex flex-wrap items-center gap-1.5">
         {FILTERS.map((f) => (
           <button
             key={f}
             type="button"
+            role="tab"
+            aria-selected={filter === f}
             onClick={() => setFilter(f)}
             className={cn(
               "rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors",

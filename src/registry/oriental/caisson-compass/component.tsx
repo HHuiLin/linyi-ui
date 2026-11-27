@@ -39,7 +39,8 @@ export function CaissonCompass({
   return (
     <div
       className={cn(
-        "w-full flex items-center justify-between gap-4",
+        // 宽度不足以并排放下罗盘与节气列表时自动换行为上下布局（按容器宽度而非视口判断）
+        "w-full flex flex-wrap items-center justify-center gap-4",
         compact ? "max-w-[270px]" : "max-w-[440px]",
         className
       )}
@@ -116,7 +117,7 @@ export function CaissonCompass({
       </button>
 
       {/* Cardinal Controls */}
-      <div className="flex-1 space-y-1.5">
+      <div className={cn("flex-1 space-y-1.5", compact ? "min-w-[96px]" : "min-w-[200px]")}>
         {nodes.map((node, idx) => {
           const isOn = idx === selected;
           return (
@@ -125,18 +126,18 @@ export function CaissonCompass({
               type="button"
               onClick={() => setSelected(idx)}
               className={cn(
-                "w-full rounded-[10px] border px-2.5 py-1.5 text-left transition-all cursor-pointer flex items-center justify-between gap-2",
+                "w-full rounded-[10px] border px-2.5 py-1.5 text-left transition cursor-pointer flex items-center justify-between gap-2",
                 isOn
                   ? "border-accent-border bg-surface text-fg shadow-panel"
                   : "border-line bg-surface-2/60 text-fg-secondary hover:border-line-strong"
               )}
             >
-              <span className="flex items-center gap-1.5 text-xs">
+              <span className="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-xs">
                 <span className="font-serif opacity-65">{node.direction}</span>
                 <span className="font-serif font-medium">{node.label}</span>
               </span>
               {!compact && (
-                <span className="font-mono-num text-[10px] text-fg-muted truncate">
+                <span className="min-w-0 font-mono-num text-[10px] text-fg-muted truncate">
                   {node.note}
                 </span>
               )}

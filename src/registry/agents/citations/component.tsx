@@ -22,6 +22,8 @@ export interface CitationsProps {
   activeId?: string | null;
   defaultActiveId?: string | null;
   onActiveChange?: (id: string | null) => void;
+  onSourceOpen?: (source: CitationSource) => void;
+  emptyText?: string;
   compact?: boolean;
   className?: string;
 }
@@ -31,12 +33,14 @@ export function Citations({
   activeId: controlledActiveId,
   defaultActiveId,
   onActiveChange,
+  onSourceOpen,
+  emptyText = "暂无引用来源",
   compact = false,
   className,
 }: CitationsProps) {
   const uid = React.useId();
   const [uncontrolledActiveId, setUncontrolledActiveId] = React.useState<string | null>(
-    defaultActiveId !== undefined ? defaultActiveId : sources[0]?.id ?? null
+    defaultActiveId !== undefined ? defaultActiveId : (sources[0]?.id ?? null)
   );
 
   const activeId = controlledActiveId !== undefined ? controlledActiveId : uncontrolledActiveId;
@@ -47,6 +51,19 @@ export function Citations({
     if (controlledActiveId === undefined) setUncontrolledActiveId(next);
     onActiveChange?.(next);
   };
+
+  if (sources.length === 0) {
+    return (
+      <div
+        className={cn(
+          "rounded-well border border-line bg-surface-2 px-3 py-2 text-xs text-fg-muted",
+          className
+        )}
+      >
+        {emptyText}
+      </div>
+    );
+  }
 
   return (
     <div className={cn("w-full space-y-2.5", className)}>
@@ -106,9 +123,17 @@ export function Citations({
                   {activeSource.kind === "web" ? (
                     <Globe className="w-3.5 h-3.5 text-accent flex-shrink-0" aria-hidden="true" />
                   ) : (
-                    <FileText className="w-3.5 h-3.5 text-accent flex-shrink-0" aria-hidden="true" />
+                    <FileText
+                      className="w-3.5 h-3.5 text-accent flex-shrink-0"
+                      aria-hidden="true"
+                    />
                   )}
-                  <span className={cn("font-medium text-fg truncate", compact ? "text-[11px]" : "text-xs")}>
+                  <span
+                    className={cn(
+                      "font-medium text-fg truncate",
+                      compact ? "text-[11px]" : "text-xs"
+                    )}
+                  >
                     {activeSource.title}
                   </span>
                 </div>
@@ -143,17 +168,29 @@ export function Citations({
               “{activeSource.excerpt}”
             </p>
 
-            {!compact && activeSource.href && (
+            {!compact && (activeSource.href || onSourceOpen) && (
               <div className="pt-1 flex justify-end">
-                <a
-                  href={activeSource.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono-num text-[11px] text-accent hover:underline"
-                >
-                  <span>查看原文</span>
-                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                </a>
+                {activeSource.href ? (
+                  <a
+                    href={activeSource.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => onSourceOpen?.(activeSource)}
+                    className="inline-flex items-center gap-1 font-mono-num text-[11px] text-accent hover:underline"
+                  >
+                    <span>查看原文</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onSourceOpen?.(activeSource)}
+                    className="inline-flex items-center gap-1 font-mono-num text-[11px] text-accent hover:underline cursor-pointer"
+                  >
+                    <span>定位原文</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                )}
               </div>
             )}
           </motion.div>

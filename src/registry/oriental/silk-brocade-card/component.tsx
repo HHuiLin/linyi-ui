@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
 
@@ -72,10 +72,13 @@ export function SilkBrocadeCard({
 }: SilkBrocadeCardProps) {
   const uid = React.useId();
   const [internalFabric, setInternalFabric] = React.useState<SilkFabric>(fabric ?? "raw");
-  const [pos, setPos] = React.useState({ x: 35, y: 40, rx: 0, ry: 0, active: false });
+  const [activeHover, setActiveHover] = React.useState(false);
+  const readoutRef = React.useRef<HTMLDivElement>(null);
 
   const rawRx = useMotionValue(0);
   const rawRy = useMotionValue(0);
+  const posX = useMotionValue(35);
+  const posY = useMotionValue(40);
   const rotateX = useSpring(rawRx, SPRING_SMOOTH);
   const rotateY = useSpring(rawRy, SPRING_SMOOTH);
 
@@ -85,6 +88,17 @@ export function SilkBrocadeCard({
 
   const activeFabric = fabric ?? internalFabric;
   const st = SILK_STYLES[activeFabric];
+
+  const warpBg = useTransform(
+    [posX, rotateY],
+    ([x, ry]: number[]) =>
+      `linear-gradient(${(90 + ry * 2.5).toFixed(1)}deg, transparent ${Math.max(0, x - 32).toFixed(1)}%, ${st.warp} ${x.toFixed(1)}%, transparent ${Math.min(100, x + 32).toFixed(1)}%)`
+  );
+  const weftBg = useTransform(
+    [posY, rotateX],
+    ([y, rx]: number[]) =>
+      `linear-gradient(${(180 + rx * 2.5).toFixed(1)}deg, transparent ${Math.max(0, y - 34).toFixed(1)}%, ${st.weft} ${y.toFixed(1)}%, transparent ${Math.min(100, y + 34).toFixed(1)}%)`
+  );
 
   const selectFabric = (next: SilkFabric) => {
     setInternalFabric(next);
@@ -96,27 +110,32 @@ export function SilkBrocadeCard({
     if (!r.width || !r.height) return;
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
-    const nextRx = (0.5 - py) * 10;
-    const nextRy = (px - 0.5) * 10;
-    rawRx.set(nextRx);
-    rawRy.set(nextRy);
-    setPos({
-      x: Math.round(px * 100),
-      y: Math.round(py * 100),
-      rx: nextRx,
-      ry: nextRy,
-      active: true,
-    });
+    rawRx.set((0.5 - py) * 10);
+    rawRy.set((px - 0.5) * 10);
+    const pctX = Math.round(px * 100);
+    const pctY = Math.round(py * 100);
+    posX.set(pctX);
+    posY.set(pctY);
+    if (!activeHover) setActiveHover(true);
+    if (readoutRef.current) {
+      readoutRef.current.textContent = `WARP ${pctX}% · WEFT ${pctY}% · 丝绸各向异性折光`;
+    }
   };
 
   const handleLeave = () => {
     rawRx.set(0);
     rawRy.set(0);
-    setPos((p) => ({ ...p, rx: 0, ry: 0, active: false }));
+    setActiveHover(false);
   };
 
   return (
-    <div className={cn("w-full space-y-2.5 select-none", compact ? "max-w-[272px]" : "max-w-[440px]", className)}>
+    <div
+      className={cn(
+        "w-full space-y-2.5 select-none",
+        compact ? "max-w-[272px]" : "max-w-[440px]",
+        className
+      )}
+    >
       <motion.div
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
@@ -132,7 +151,8 @@ export function SilkBrocadeCard({
           transformPerspective: 820,
           rotateX,
           rotateY,
-          boxShadow: "0 18px 34px -20px rgba(24, 20, 14, 0.38), inset 0 1px 0 rgba(255,255,255,0.45)",
+          boxShadow:
+            "0 18px 34px -20px rgba(24, 20, 14, 0.38), inset 0 1px 0 rgba(255,255,255,0.45)",
         }}
       >
         {/* Micro cross-hatched silk weave texture */}
@@ -144,21 +164,21 @@ export function SilkBrocadeCard({
           }}
         />
 
-        {/* Warp axis anisotropic silk sheen band */}
-        <div
+        {/* Warp axis anisotropic silk sheen band (GPU MotionValue driven, zero React re-render) */}
+        <motion.div
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            opacity: (pos.active ? 1 : 0.45) * anisotropy,
-            background: `linear-gradient(${90 + pos.ry * 2.5}deg, transparent ${Math.max(0, pos.x - 32)}%, ${st.warp} ${pos.x}%, transparent ${Math.min(100, pos.x + 32)}%)`,
+            opacity: (activeHover ? 1 : 0.45) * anisotropy,
+            backgroundImage: warpBg,
           }}
         />
 
         {/* Weft axis orthogonal silk sheen band */}
-        <div
+        <motion.div
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            opacity: (pos.active ? 0.9 : 0.35) * anisotropy,
-            background: `linear-gradient(${180 + pos.rx * 2.5}deg, transparent ${Math.max(0, pos.y - 34)}%, ${st.weft} ${pos.y}%, transparent ${Math.min(100, pos.y + 34)}%)`,
+            opacity: (activeHover ? 0.9 : 0.35) * anisotropy,
+            backgroundImage: weftBg,
           }}
         />
 
@@ -174,21 +194,28 @@ export function SilkBrocadeCard({
             {title}
           </div>
           {!compact && (
-            <div className="font-mono-num text-[11px]" style={{ color: st.fgSub }}>
-              WARP {pos.x}% · WEFT {pos.y}% · 丝绸各向异性折光
+            <div
+              ref={readoutRef}
+              className="font-mono-num text-[11px]"
+              style={{ color: st.fgSub }}
+            >
+              WARP 35% · WEFT 40% · 丝绸各向异性折光
             </div>
           )}
         </div>
       </motion.div>
 
       <div className="flex items-center justify-between rounded-pill border border-line bg-surface p-1 text-[11px]">
-        <div className="flex items-center gap-1">
+        <div role="tablist" aria-label="织锦面料" className="flex items-center gap-1">
           {FABRIC_KEYS.map((key) => {
             const active = activeFabric === key;
             return (
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={SILK_STYLES[key].label}
                 onClick={() => selectFabric(key)}
                 className={cn(
                   "relative rounded-pill px-2.5 py-0.5 font-medium cursor-pointer transition-colors",

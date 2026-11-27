@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -31,13 +31,22 @@ export function CopyButton({
 }: CopyButtonProps) {
   const { showToast } = useApp();
   const [copied, setCopied] = useState(false);
+  // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
 
   const handleCopy = async () => {
     const ok = await copyTextToClipboard(text);
     if (ok) {
       setCopied(true);
       showToast(toastMessage);
-      setTimeout(() => setCopied(false), 1500);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => setCopied(false), 1500);
     } else {
       showToast("当前浏览器限制自动复制，请长按文本手动复制");
     }

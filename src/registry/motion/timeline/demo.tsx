@@ -11,9 +11,9 @@ const MILESTONES: TimelineItem[] = [
   },
   {
     version: "0.2",
-    title: "5 层光学液态按钮",
+    title: "薄液态玻璃主按钮",
     date: "2026.02",
-    summary: "引入低模糊高通透材质、对角菲涅尔高光边与跟手指针光斑效果。",
+    summary: "默认按钮采用 1px 细描边平面触感，薄液态玻璃与 1px 边框流光聚焦每页核心主操作。",
   },
   {
     version: "0.3",

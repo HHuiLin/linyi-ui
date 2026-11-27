@@ -60,6 +60,9 @@
 - **强制视口懒挂载与重绘隔离**：首页 Bento 展示墙与任何一屏包含 6 个以上实时交互组件（WebGL、SVG 滤镜、定时器、复杂动画）的区域，每个卡片舞台**必须**：
   1. 使用 `useInView(ref, { once: true, margin: "200px 0px" })` 延迟挂载重组件；
   2. 为舞台容器设置 `[contain:paint]`（`contain: paint`）隔离内部重绘，避免单卡动画波及整页。
+  - 站点内统一使用 `@/components/ui/lazy-stage` 的 `LazyStage`（已内置上述两条），首屏可见区域传 `eager` 直接挂载。
+- **按需拆分代码块**：`src/components/previews/*-previews.tsx` 中的每个演示、`src/components/templates/*-template.tsx` 中的每套模板都必须通过 `next/dynamic` 单独引入，禁止在分发器中静态导入整区演示，避免详情页与定价页一次性下载整类组件。
+- **资源释放**：WebGL 组件卸载时除删除着色器、纹理与缓冲外，还须延迟一拍调用 `WEBGL_lose_context.loseContext()` 释放上下文（同一画布重新挂载时撤销释放，兼容严格模式二次执行）；离屏或标签页隐藏时停止 `requestAnimationFrame` 循环；提示复位类 `setTimeout` 须保存句柄，重复触发与卸载时清除。
 
 ### 5. 多模态交互音效规范（Web Audio API 零外部资产）
 - 交互音效统一通过 `@/lib/sound` 的 Web Audio API 实时合成（`tap`、`type`、`keyup`、`toggle`、`stamp`、`downloadStart`、`success`、`pop`、`chime`、`bubble`、`wood`），**禁止引入外部 `.mp3` / `.wav` 网络请求**，保证零首屏加载成本与 Registry 一键源码自包含。

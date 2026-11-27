@@ -3,6 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
+/**
+ * 透镜背景画布配色：画布绘制无法读取组件局部主题下的 CSS 变量，因此集中为一处具名常量，
+ * 与东方素宣 / 端砚黑漆预设保持一致。
+ */
+// verify-registry: allow-hex-start（画布绘制所需的具体色值）
+const LENS_PALETTE = {
+  light: { canvas: "#EFECE4", ink: "#1F1C18", accent: "#C23B26" },
+  dark: { canvas: "#12110F", ink: "#F3EFE6", accent: "#DA523B" },
+  bars: ["#2563EB", "#2C6B5E", "#B4690E"],
+} as const;
+// verify-registry: allow-hex-end
+
 export type LensThemeMode = "paper" | "obsidian";
 
 export interface LiquidGlassLensProps {
@@ -223,6 +235,8 @@ export function LiquidGlassLens({
 
   const redrawTexRef = useRef<(() => void) | null>(null);
   const requestFrameRef = useRef<(() => void) | null>(null);
+  // 卸载时延迟一拍释放 WebGL 上下文；若同一画布随即重新挂载（严格模式二次执行），则撤销释放
+  const releaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     redrawTexRef.current?.();
@@ -237,6 +251,10 @@ export function LiquidGlassLens({
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
+    if (releaseTimerRef.current) {
+      clearTimeout(releaseTimerRef.current);
+      releaseTimerRef.current = null;
+    }
 
     const gl = canvas.getContext("webgl", { alpha: false, antialias: true, premultipliedAlpha: false });
     if (!gl) {
@@ -326,7 +344,8 @@ export function LiquidGlassLens({
       return;
     }
 
-    let cssW = Math.max(240, Math.round(wrap.clientWidth));
+    // 宽度下限只保证胶囊（半宽 76 + 边距 8）可完整放下；不得高于真实容器宽度，否则窄屏下会被裁切
+    let cssW = Math.max(168, Math.round(wrap.clientWidth));
     let cssH = Math.max(180, Math.round(wrap.clientHeight));
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -335,7 +354,8 @@ export function LiquidGlassLens({
 
     const drawBg = () => {
       const dark = paramsRef.current.activeTheme === "obsidian";
-      const accentHex = dark ? "#DA523B" : "#C23B26";
+      const palette = dark ? LENS_PALETTE.dark : LENS_PALETTE.light;
+      const accentHex = palette.accent;
       const w = Math.round(cssW * dpr);
       const h = Math.round(cssH * dpr);
       if (canvas.width !== w || canvas.height !== h) {
@@ -348,7 +368,7 @@ export function LiquidGlassLens({
       bgCtx.save();
       bgCtx.scale(dpr, dpr);
 
-      bgCtx.fillStyle = dark ? "#12110F" : "#EFECE4";
+      bgCtx.fillStyle = palette.canvas;
       bgCtx.fillRect(0, 0, cssW, cssH);
 
       bgCtx.strokeStyle = dark ? "rgba(245,236,218,0.055)" : "rgba(54,44,30,0.065)";
@@ -366,7 +386,7 @@ export function LiquidGlassLens({
         bgCtx.stroke();
       }
 
-      const bars = [accentHex, "#2563EB", "#2C6B5E", "#B4690E", dark ? "#F3EFE6" : "#1F1C18"];
+      const bars = [accentHex, ...LENS_PALETTE.bars, palette.ink];
       bars.forEach((c, i) => {
         bgCtx.fillStyle = c;
         drawRoundedRect(bgCtx, 22 + i * 40, 24, 30, 9, 4.5);
@@ -378,7 +398,7 @@ export function LiquidGlassLens({
       bgCtx.fillRect(22, midY - 48, cssW - 44, 1.5);
 
       const fontSize = cssW < 340 ? 28 : cssW < 420 ? 38 : 48;
-      bgCtx.fillStyle = dark ? "#F3EFE6" : "#1F1C18";
+      bgCtx.fillStyle = palette.ink;
       bgCtx.font = `600 ${fontSize}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
       bgCtx.fillText("Linyi UI", 22, midY + 4);
       const wBrand = bgCtx.measureText("Linyi UI").width;
@@ -419,7 +439,7 @@ export function LiquidGlassLens({
     requestFrameRef.current = scheduleRender;
 
     const ro = new ResizeObserver(() => {
-      cssW = Math.max(240, Math.round(wrap.clientWidth));
+      cssW = Math.max(168, Math.round(wrap.clientWidth));
       cssH = Math.max(180, Math.round(wrap.clientHeight));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       pill.x = Math.min(cssW - pill.hw - 8, Math.max(pill.hw + 8, pill.x));
@@ -520,7 +540,7 @@ export function LiquidGlassLens({
 
       gl!.drawArrays(gl!.TRIANGLES, 0, 6);
 
-      const textColor = cur.activeTheme === "obsidian" ? "#F3EFE6" : "#1F1C18";
+      const textColor = (cur.activeTheme === "obsidian" ? LENS_PALETTE.dark : LENS_PALETTE.light).ink;
       if (pillLabelRef.current) {
         pillLabelRef.current.style.left = `${pill.x}px`;
         pillLabelRef.current.style.top = `${pill.y}px`;
@@ -583,6 +603,9 @@ export function LiquidGlassLens({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       gl.deleteProgram(prog);
+      releaseTimerRef.current = setTimeout(() => {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }, 0);
     };
   }, []);
 
@@ -596,8 +619,8 @@ export function LiquidGlassLens({
         )}
         style={{
           height,
-          backgroundColor: dark ? "#12110F" : "#EFECE4",
-          color: dark ? "#F3EFE6" : "#1F1C18",
+          backgroundColor: (dark ? LENS_PALETTE.dark : LENS_PALETTE.light).canvas,
+          color: (dark ? LENS_PALETTE.dark : LENS_PALETTE.light).ink,
         }}
       >
         <div className="text-2xl sm:text-3xl font-semibold tracking-tight opacity-85">

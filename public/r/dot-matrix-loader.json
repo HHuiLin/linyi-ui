@@ -6,7 +6,8 @@
   "description": "程序化点阵场，支持波纹、轨道与扫描三种节奏。",
   "dependencies": [],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -15,5 +16,90 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type DotMatrixMode = \"wave\" | \"orbit\" | \"scan\";\n\nexport interface DotMatrixLoaderProps {\n  mode?: DotMatrixMode;\n  speed?: number;\n  gridSize?: number;\n  showInlineControls?: boolean;\n  className?: string;\n}\n\nconst MODES: { id: DotMatrixMode; label: string }[] = [\n  { id: \"wave\", label: \"波纹\" },\n  { id: \"orbit\", label: \"轨道\" },\n  { id: \"scan\", label: \"扫描\" },\n];\n\nexport function DotMatrixLoader({\n  mode: propMode = \"wave\",\n  speed: propSpeed = 1.2,\n  gridSize: rawGridSize = 7,\n  showInlineControls = false,\n  className,\n}: DotMatrixLoaderProps) {\n  const gridSize = Math.max(3, Math.min(11, Math.round(rawGridSize)));\n  const [localMode, setLocalMode] = useState<DotMatrixMode>(propMode);\n  const [localSpeed, setLocalSpeed] = useState(propSpeed);\n\n  useEffect(() => {\n    setLocalMode(propMode);\n  }, [propMode]);\n\n  useEffect(() => {\n    setLocalSpeed(propSpeed);\n  }, [propSpeed]);\n\n  const activeMode = showInlineControls ? localMode : propMode;\n  const activeSpeed = showInlineControls ? localSpeed : propSpeed;\n\n  const wrapRef = useRef<HTMLDivElement>(null);\n  const dotsRef = useRef<(HTMLSpanElement | null)[]>([]);\n  const configRef = useRef({ mode: activeMode, speed: activeSpeed, gridSize });\n  configRef.current = { mode: activeMode, speed: activeSpeed, gridSize };\n\n  useEffect(() => {\n    const wrap = wrapRef.current;\n    let t = 0;\n    let raf = 0;\n    let visible = true;\n    const reduced = window.matchMedia?.(\"(prefers-reduced-motion: reduce)\").matches ?? false;\n\n    const renderFrame = (advance: boolean) => {\n      const { mode, speed, gridSize: g } = configRef.current;\n      const center = (g - 1) / 2;\n      if (advance) t += 0.055 * speed;\n\n      const total = g * g;\n      for (let i = 0; i < total; i++) {\n        const el = dotsRef.current[i];\n        if (!el) continue;\n        const r = Math.floor(i / g);\n        const c = i % g;\n        let v = 0;\n\n        if (mode === \"wave\") {\n          v = (Math.sin(t * 2 - Math.hypot(r - center, c - center) * 0.9) + 1) / 2;\n        } else if (mode === \"orbit\") {\n          const angle = Math.atan2(r - center, c - center);\n          const dist = Math.hypot(r - center, c - center);\n          v = Math.exp(-Math.pow(dist - center * 0.72, 2) * 1.4) * ((Math.cos(angle - t * 2.2) + 1) / 2);\n        } else {\n          v = Math.exp(-Math.pow(c - ((t * 2.2) % g), 2) * 0.8) * (0.65 + 0.35 * Math.sin(t * 3 + r));\n        }\n\n        el.style.backgroundColor = v > 0.78 ? \"var(--accent)\" : \"var(--fg-primary)\";\n        el.style.opacity = (0.1 + v * 0.88).toFixed(2);\n      }\n    };\n\n    const tick = () => {\n      if (!visible) return;\n      renderFrame(true);\n      raf = requestAnimationFrame(tick);\n    };\n\n    if (reduced) {\n      t = 1.2;\n      renderFrame(false);\n      return;\n    }\n\n    const io =\n      wrap && typeof IntersectionObserver !== \"undefined\"\n        ? new IntersectionObserver((entries) => {\n            const isIntersecting = entries[0]?.isIntersecting ?? true;\n            if (isIntersecting && !visible) {\n              visible = true;\n              raf = requestAnimationFrame(tick);\n            } else if (!isIntersecting && visible) {\n              visible = false;\n              cancelAnimationFrame(raf);\n            }\n          })\n        : null;\n    if (wrap && io) io.observe(wrap);\n\n    raf = requestAnimationFrame(tick);\n    return () => {\n      cancelAnimationFrame(raf);\n      io?.disconnect();\n    };\n  }, [activeMode, gridSize]);\n\n  const total = gridSize * gridSize;\n  dotsRef.current.length = total;\n\n  return (\n    <div\n      ref={wrapRef}\n      role=\"status\"\n      aria-label=\"点阵加载中\"\n      className={cn(\"flex flex-col items-center justify-center gap-3.5 w-full\", className)}\n    >\n      {showInlineControls && (\n        <div className=\"w-full flex items-center justify-between gap-2\">\n          <div className=\"inline-flex items-center gap-1 p-0.5 rounded-pill bg-surface border border-line text-[11px]\">\n            {MODES.map((item) => {\n              const selected = localMode === item.id;\n              return (\n                <button\n                  key={item.id}\n                  type=\"button\"\n                  onClick={() => setLocalMode(item.id)}\n                  className={cn(\n                    \"px-2.5 py-0.5 rounded-pill cursor-pointer transition-colors\",\n                    selected ? \"bg-well text-fg font-medium\" : \"text-fg-muted hover:text-fg-secondary\"\n                  )}\n                >\n                  {item.label}\n                </button>\n              );\n            })}\n          </div>\n          <span className=\"font-mono-num text-[10px] text-fg-muted\">\n            {gridSize}×{gridSize}\n          </span>\n        </div>\n      )}\n\n      <div\n        className=\"grid gap-2 p-3.5 rounded-well bg-surface border border-line shadow-panel\"\n        style={{ gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))` }}\n      >\n        {Array.from({ length: total }).map((_, idx) => (\n          <span\n            key={idx}\n            ref={(el) => {\n              dotsRef.current[idx] = el;\n            }}\n            className=\"w-2 h-2 rounded-[2px] block bg-fg opacity-15\"\n          />\n        ))}\n      </div>\n\n      {showInlineControls && (\n        <div className=\"w-full flex items-center gap-3 text-[11px]\">\n          <input\n            type=\"range\"\n            min={0.4}\n            max={2.6}\n            step={0.1}\n            value={localSpeed}\n            onChange={(e) => setLocalSpeed(parseFloat(e.target.value))}\n            className=\"spec-slider flex-1\"\n            aria-label=\"频率\"\n          />\n          <span className=\"font-mono-num w-8 text-right text-fg-secondary\">{localSpeed.toFixed(1)}x</span>\n        </div>\n      )}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "dot-matrix-loader",
+    "section": "agents",
+    "code": "A.02",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/dot-matrix-loader",
+    "specs": [
+      {
+        "label": "三种波形算法",
+        "content": "内置波纹扩散、径向轨道与列向扫描三种轻量级数学场。"
+      },
+      {
+        "label": "性能控制",
+        "content": "通过 IntersectionObserver 自动在离屏时暂停 rAF 循环，零额外 DOM 重排。"
+      },
+      {
+        "label": "无障碍适配",
+        "content": "遵循 prefers-reduced-motion 自动切换为静态定格帧并提供状态语义标签。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DotMatrixLoader",
+          "kind": "component"
+        },
+        {
+          "name": "DotMatrixMode",
+          "kind": "type"
+        },
+        {
+          "name": "DotMatrixLoaderProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DotMatrixLoader",
+          "props": [
+            {
+              "name": "mode",
+              "type": "DotMatrixMode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"wave\"",
+              "description": "模式"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1.2",
+              "description": "频率"
+            },
+            {
+              "name": "gridSize",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "7"
+            },
+            {
+              "name": "showInlineControls",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "DotMatrixLoader",
+      "example": "import { DotMatrixLoader } from \"@/components/linyi/dot-matrix-loader\";\n\nexport function Example() {\n  return (\n    <DotMatrixLoader />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

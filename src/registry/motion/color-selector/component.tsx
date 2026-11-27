@@ -11,6 +11,7 @@ export interface ColorSwatch {
   name?: string;
 }
 
+// verify-registry: allow-hex-start（可通过 swatches 属性覆盖的默认色板数据）
 const DEFAULT_SWATCHES: ColorSwatch[] = [
   { hex: "#C23B26", name: "朱砂印泥" },
   { hex: "#2C6B5E", name: "松石黛绿" },
@@ -18,6 +19,7 @@ const DEFAULT_SWATCHES: ColorSwatch[] = [
   { hex: "#B08D4F", name: "错金赤铜" },
   { hex: "#1F1C18", name: "端砚松墨" },
 ];
+// verify-registry: allow-hex-end
 
 /**
  * Convert a 3- or 6-digit hex color string to an `rgb(r, g, b)` token.
@@ -69,7 +71,7 @@ export function ColorSelector({
   );
 
   const [internalHex, setInternalHex] = React.useState(
-    defaultValue ?? normalized[0]?.hex ?? "#C23B26"
+    defaultValue ?? normalized[0]?.hex ?? DEFAULT_SWATCHES[0].hex
   );
   const [copiedField, setCopiedField] = React.useState<"hex" | "rgb" | null>(null);
   const uid = React.useId();

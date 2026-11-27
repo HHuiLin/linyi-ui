@@ -35,13 +35,14 @@ export function DownloadButton({
   className,
 }: DownloadButtonProps) {
   const [state, setState] = React.useState<DownloadState>("idle");
-  const [percent, setPercent] = React.useState(0);
   const progress = useMotionValue(0);
   const smoothProgress = useSpring(progress, SPRING_PROGRESS);
   const clipPath = useTransform(
     smoothProgress,
     (v) => `inset(0 ${Math.max(0, (1 - v) * 100).toFixed(2)}% 0 0)`
   );
+  // 百分比读数直接由 MotionValue 写入文本节点，避免逐帧 setState 重渲染整个按钮
+  const percentText = useTransform(progress, (v) => `${Math.round(v * 100)}%`);
 
   const rafRef = React.useRef<number | null>(null);
   const resetRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,7 +62,6 @@ export function DownloadButton({
     if (sound) playSound("downloadStart");
 
     setState("downloading");
-    setPercent(0);
     progress.jump(0);
 
     const start = performance.now();
@@ -71,7 +71,6 @@ export function DownloadButton({
       // Smooth ease-in-out curve for realistic transfer feel
       const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
       progress.set(eased);
-      setPercent(Math.round(eased * 100));
 
       if (raw < 1) {
         rafRef.current = requestAnimationFrame(tick);
@@ -82,8 +81,7 @@ export function DownloadButton({
         resetRef.current = setTimeout(() => {
           setState("idle");
           progress.jump(0);
-          setPercent(0);
-        }, 1800);
+              }, 1800);
       }
     };
 
@@ -181,7 +179,7 @@ export function DownloadButton({
                   : doneLabel}
             </span>
             {state === "downloading" && (
-              <span className="font-mono-num text-[11px] opacity-80">{percent}%</span>
+              <motion.span className="font-mono-num text-[11px] opacity-80">{percentText}</motion.span>
             )}
           </motion.span>
         </AnimatePresence>
@@ -197,7 +195,7 @@ export function DownloadButton({
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>{downloadingLabel}</span>
-            <span className="font-mono-num text-[11px] opacity-80">{percent}%</span>
+            <motion.span className="font-mono-num text-[11px] opacity-80">{percentText}</motion.span>
           </span>
         </motion.span>
       )}

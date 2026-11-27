@@ -175,13 +175,15 @@ export function LatticeAperture({
       </div>
 
       <div className="flex items-center justify-between gap-2 rounded-pill border border-line bg-surface px-2 py-1">
-        <div className="flex items-center gap-1">
+        <div role="tablist" aria-label="花窗窗型" className="flex items-center gap-1">
           {APERTURE_LABELS.map((item) => {
             const active = activeShape === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => selectShape(item.id)}
                 className={cn(
                   "relative rounded-pill px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors",

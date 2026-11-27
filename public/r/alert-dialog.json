@@ -1,0 +1,417 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert-dialog",
+  "type": "registry:ui",
+  "title": "确认对话框",
+  "description": "基于 Base UI AlertDialog 原语，专用于不可逆危险操作二次确认，点击遮罩不误关。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/alert-dialog/component.tsx",
+      "target": "components/linyi/alert-dialog.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AlertDialog as BaseAlertDialog } from \"@base-ui/react/alert-dialog\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const AlertDialog = BaseAlertDialog.Root;\nexport const AlertDialogTrigger = BaseAlertDialog.Trigger;\n\nexport const alertDialogContentVariants = cva(\n  [\n    \"relative w-full rounded-panel bg-surface text-fg border border-line-strong shadow-dialog p-5 outline-none\",\n    \"transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:translate-y-2\",\n    \"data-[ending-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:translate-y-1\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"max-w-sm\",\n        md: \"max-w-md\",\n      },\n    },\n    defaultVariants: {\n      size: \"sm\",\n    },\n  }\n);\n\nexport const alertDialogActionVariants = cva(\n  \"ui-btn h-control-sm rounded-[8px] px-3.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n  {\n    variants: {\n      intent: {\n        danger: \"ui-btn-danger\",\n        accent: \"ui-btn-accent\",\n        solid: \"ui-btn-solid\",\n      },\n    },\n    defaultVariants: {\n      intent: \"danger\",\n    },\n  }\n);\n\nexport interface AlertDialogContentProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseAlertDialog.Popup>,\n      \"className\"\n    >,\n    VariantProps<typeof alertDialogContentVariants> {\n  className?: string;\n}\n\nexport function AlertDialogContent({\n  className,\n  size = \"sm\",\n  children,\n  ...props\n}: AlertDialogContentProps) {\n  return (\n    <BaseAlertDialog.Portal>\n      <BaseAlertDialog.Backdrop className=\"fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0\" />\n      <BaseAlertDialog.Viewport className=\"fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4\">\n        <BaseAlertDialog.Popup\n          className={cn(alertDialogContentVariants({ size }), className)}\n          {...props}\n        >\n          {children}\n        </BaseAlertDialog.Popup>\n      </BaseAlertDialog.Viewport>\n    </BaseAlertDialog.Portal>\n  );\n}\n\nexport function AlertDialogHeader({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return <div className={cn(\"space-y-1.5\", className)} {...props} />;\n}\n\nexport function AlertDialogTitle({\n  className,\n  ...props\n}: Omit<\n  React.ComponentPropsWithRef<typeof BaseAlertDialog.Title>,\n  \"className\"\n> & {\n  className?: string;\n}) {\n  return (\n    <BaseAlertDialog.Title\n      className={cn(\"text-sm font-semibold tracking-tight text-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function AlertDialogDescription({\n  className,\n  ...props\n}: Omit<\n  React.ComponentPropsWithRef<typeof BaseAlertDialog.Description>,\n  \"className\"\n> & {\n  className?: string;\n}) {\n  return (\n    <BaseAlertDialog.Description\n      className={cn(\"text-xs leading-relaxed text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function AlertDialogFooter({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      className={cn(\n        \"mt-5 flex items-center justify-end gap-2 pt-3 border-t border-line\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function AlertDialogCancel({\n  className,\n  ...props\n}: Omit<\n  React.ComponentPropsWithRef<typeof BaseAlertDialog.Close>,\n  \"className\"\n> & {\n  className?: string;\n}) {\n  return (\n    <BaseAlertDialog.Close\n      className={cn(\n        \"ui-btn ui-btn-default h-control-sm rounded-[8px] px-3.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface AlertDialogActionProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseAlertDialog.Close>,\n      \"className\"\n    >,\n    VariantProps<typeof alertDialogActionVariants> {\n  className?: string;\n}\n\nexport function AlertDialogAction({\n  className,\n  intent = \"danger\",\n  ...props\n}: AlertDialogActionProps) {\n  return (\n    <BaseAlertDialog.Close\n      className={cn(alertDialogActionVariants({ intent }), className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "alert-dialog",
+    "section": "ui",
+    "code": "U.17",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/alert-dialog",
+    "specs": [
+      {
+        "label": "防误关保护",
+        "content": "点击外部遮罩不会关闭弹窗，必须显式选择取消、确认或按 Escape 退出。"
+      },
+      {
+        "label": "安全焦点落点",
+        "content": "打开后默认将初始焦点引导至安全的取消按钮，防止用户误触回车执行危险操作。"
+      },
+      {
+        "label": "角色语义",
+        "content": "完整声明 role=alertdialog 并关联标题与说明节点，确保屏幕阅读器优先播报风险提示。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AlertDialogContent",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogHeader",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogTitle",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogDescription",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogFooter",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogCancel",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogAction",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialog",
+          "kind": "component"
+        },
+        {
+          "name": "AlertDialogTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "alertDialogContentVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "alertDialogActionVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "AlertDialogContentProps",
+          "kind": "type"
+        },
+        {
+          "name": "AlertDialogActionProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AlertDialogContent",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"sm\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "finalFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the dialog is closed."
+            },
+            {
+              "name": "initialFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((openType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the dialog is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialogHeader",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialogTitle",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogTitleState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialogDescription",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogDescriptionState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialogFooter",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialogCancel",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogCloseState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialogAction",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "intent",
+              "type": "\"danger\" | \"solid\" | \"accent\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"danger\"",
+              "description": "确认意图"
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogCloseState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AlertDialog",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<DialogRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the dialog."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the dialog is initially open."
+            },
+            {
+              "name": "defaultTriggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the dialog is associated with."
+            },
+            {
+              "name": "handle",
+              "type": "AlertDialogHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the alert dialog with a trigger."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: AlertDialogRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the alert dialog is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the dialog is opened or closed."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the dialog is currently open."
+            },
+            {
+              "name": "triggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the dialog is associated with."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "AlertDialogTrigger",
+          "props": [
+            {
+              "name": "handle",
+              "type": "AlertDialogHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the trigger with an alert dialog."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "payload",
+              "type": "Payload",
+              "required": false,
+              "source": "base-ui",
+              "description": "A payload to pass to the dialog when it is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, DialogTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 284
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "AlertDialog",
+      "example": "import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from \"@/components/linyi/alert-dialog\";\n\nexport function Example() {\n  return (\n    <AlertDialog>\n      <AlertDialogTrigger>打开</AlertDialogTrigger>\n      <AlertDialogContent>\n        <AlertDialogTitle>标题</AlertDialogTitle>\n        <AlertDialogDescription>说明文字</AlertDialogDescription>\n      </AlertDialogContent>\n    </AlertDialog>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

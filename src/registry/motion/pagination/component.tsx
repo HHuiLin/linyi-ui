@@ -80,11 +80,13 @@ export function Pagination({
     onPageChange?.(clamped);
   };
 
-  const btnSize = size === "sm" ? "h-7 w-7 text-[11px]" : "h-9 w-9 text-xs";
+  // md 尺寸在手机窄屏下收敛为 32px（仍满足触控热区），避免两端翻页按钮被容器裁切
+  const btnSize = size === "sm" ? "h-7 w-7 text-[11px]" : "h-8 w-8 sm:h-9 sm:w-9 text-xs";
+  const ellipsisSize = size === "sm" ? "h-7 w-5" : "h-8 w-5 sm:h-9 sm:w-9";
   const iconSize = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
 
   return (
-    <nav aria-label="分页导航" className={cn("inline-flex items-center gap-1", className)}>
+    <nav aria-label="分页导航" className={cn("inline-flex max-w-full items-center gap-0.5 sm:gap-1", className)}>
       <button
         type="button"
         onClick={() => goTo(currentPage - 1)}
@@ -98,7 +100,7 @@ export function Pagination({
         <ChevronLeft className={iconSize} />
       </button>
 
-      <div className="inline-flex items-center gap-1">
+      <div className="inline-flex items-center gap-0.5 sm:gap-1">
         {tokens.map((token) => {
           if (typeof token !== "number") {
             return (
@@ -107,7 +109,7 @@ export function Pagination({
                 aria-hidden="true"
                 className={cn(
                   "inline-flex items-center justify-center text-fg-muted select-none",
-                  btnSize
+                  ellipsisSize
                 )}
               >
                 <MoreHorizontal className={iconSize} />

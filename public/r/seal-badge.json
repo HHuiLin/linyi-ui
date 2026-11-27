@@ -18,5 +18,123 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type SealVariant = \"zhu\" | \"bai\";\nexport type SealShape = \"square\" | \"round\" | \"rect\";\n\nexport interface SealBadgeProps {\n  /** 1–4 characters for square/round seals (read right column first); any short text for rect. */\n  text: string;\n  /** zhu 朱文（红字） · bai 白文（红底留白字） */\n  variant?: SealVariant;\n  shape?: SealShape;\n  /** Height in px. */\n  size?: number;\n  /** Seal ink colour; defaults to the theme's `--seal-ink`. */\n  color?: string;\n  /** Re-stamp with a press animation when clicked. */\n  stampable?: boolean;\n  onStamp?: () => void;\n  className?: string;\n  \"aria-label\"?: string;\n}\n\n/**\n * 朱印徽标 —— small carved-seal badges for status, tiers and prices.\n * Inline SVG: displaced edges + uneven seal-paste coverage, rendered once (static filter).\n */\nexport function SealBadge({\n  text,\n  variant = \"zhu\",\n  shape = \"square\",\n  size = 56,\n  color = \"var(--seal-ink)\",\n  stampable = false,\n  onStamp,\n  className,\n  \"aria-label\": ariaLabel,\n}: SealBadgeProps) {\n  const id = React.useId().replace(/:/g, \"\");\n  const [stamps, setStamps] = React.useState(0);\n  const h = size;\n  const w = shape === \"rect\" ? Math.max(size * 1.7, size * 0.62 * Math.max(2, [...text].length)) : size;\n  const chars = [...text];\n  const glyphFill = variant === \"bai\" ? \"var(--ink-paper)\" : color;\n  const fs =\n    shape === \"rect\" ? h * 0.5 : chars.length > 2 ? h * 0.34 : chars.length === 2 ? h * 0.38 : h * 0.56;\n\n  const glyph = (c: string, x: number, y: number, key: React.Key) => (\n    <text key={key} x={x} y={y} dominantBaseline=\"central\" textAnchor=\"middle\" fontSize={fs} fontWeight={700} fill={glyphFill} style={{ fontFamily: \"var(--font-kai-stack)\" }}>\n      {c}\n    </text>\n  );\n\n  const glyphs =\n    shape === \"rect\"\n      ? [glyph(text, w / 2, h / 2, \"t\")]\n      : chars.length >= 4\n      ? chars.slice(0, 4).map((c, i) => glyph(c, i < 2 ? w * 0.7 : w * 0.3, i % 2 === 0 ? h * 0.32 : h * 0.7, i))\n      : chars.length === 3\n      ? [glyph(chars[0], w * 0.7, h * 0.5, 0), glyph(chars[1], w * 0.3, h * 0.32, 1), glyph(chars[2], w * 0.3, h * 0.7, 2)]\n      : chars.map((c, i) => glyph(c, w / 2, chars.length === 1 ? h / 2 : i === 0 ? h * 0.31 : h * 0.71, i));\n\n  const stroke = Math.max(1.6, h * 0.05);\n  const frame =\n    shape === \"round\" ? (\n      <circle cx={w / 2} cy={h / 2} r={h / 2 - stroke} fill={variant === \"bai\" ? color : \"none\"} stroke={color} strokeWidth={variant === \"bai\" ? 0 : stroke} />\n    ) : (\n      <rect x={stroke / 2 + 1} y={stroke / 2 + 1} width={w - stroke - 2} height={h - stroke - 2} rx={shape === \"rect\" ? h * 0.16 : h * 0.05} fill={variant === \"bai\" ? color : \"none\"} stroke={color} strokeWidth={variant === \"bai\" ? 0 : stroke} />\n    );\n\n  const svg = (\n    <motion.svg\n      key={stamps}\n      width={w}\n      height={h}\n      viewBox={`0 0 ${w} ${h}`}\n      initial={stamps === 0 ? false : { scale: 1.35, opacity: 0, rotate: -6 }}\n      animate={{ scale: 1, opacity: 1, rotate: -2 }}\n      transition={{ type: \"spring\", stiffness: 520, damping: 24, mass: 0.7 }}\n      style={{ overflow: \"visible\", display: \"block\" }}\n      aria-hidden=\"true\"\n    >\n      <defs>\n        <filter id={`seal-${id}`} x=\"-8%\" y=\"-8%\" width=\"116%\" height=\"116%\">\n          <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.85\" numOctaves=\"2\" seed=\"4\" result=\"n\" />\n          <feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale={Math.max(1.4, h * 0.04)} xChannelSelector=\"R\" yChannelSelector=\"G\" result=\"d\" />\n          <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.16\" numOctaves=\"2\" seed=\"11\" result=\"blot\" />\n          <feColorMatrix in=\"blot\" type=\"matrix\" values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.42\" result=\"m\" />\n          <feComposite in=\"d\" in2=\"m\" operator=\"in\" />\n        </filter>\n      </defs>\n      <g filter={`url(#seal-${id})`}>\n        {frame}\n        {glyphs}\n      </g>\n    </motion.svg>\n  );\n\n  const label = ariaLabel ?? `印：${text}`;\n  if (!stampable) {\n    return (\n      <span role=\"img\" aria-label={label} className={cn(\"inline-flex\", className)}>\n        {svg}\n      </span>\n    );\n  }\n  return (\n    <button\n      type=\"button\"\n      aria-label={`${label}，点击盖章`}\n      onClick={() => {\n        setStamps((n) => n + 1);\n        onStamp?.();\n      }}\n      className={cn(\"inline-flex cursor-pointer rounded-[4px]\", className)}\n    >\n      {svg}\n    </button>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "seal-badge",
+    "section": "oriental",
+    "code": "E.20",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/seal-badge",
+    "specs": [
+      {
+        "label": "印泥质感",
+        "content": "SVG 位移滤镜做出刀刻毛边，低频噪点做出印泥不匀，只在首次渲染时计算。"
+      },
+      {
+        "label": "排字",
+        "content": "四字章按右列先读排布，三字章右一左二，条章适合价格与等级文字。"
+      },
+      {
+        "label": "盖章",
+        "content": "可选点击盖章：放大后弹簧落下并带 2° 手工偏角；默认作为静态徽标并提供读屏标签。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SealBadge",
+          "kind": "component"
+        },
+        {
+          "name": "SealVariant",
+          "kind": "type"
+        },
+        {
+          "name": "SealShape",
+          "kind": "type"
+        },
+        {
+          "name": "SealBadgeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SealBadge",
+          "props": [
+            {
+              "name": "text",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "1–4 characters for square/round seals (read right column first); any short text for rect."
+            },
+            {
+              "name": "variant",
+              "type": "SealVariant",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"zhu\"",
+              "description": "zhu 朱文（红字） · bai 白文（红底留白字）"
+            },
+            {
+              "name": "shape",
+              "type": "SealShape",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"square\""
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "56",
+              "description": "Height in px."
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"var(--seal-ink)\"",
+              "description": "Seal ink colour; defaults to the theme's `--seal-ink`."
+            },
+            {
+              "name": "stampable",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "Re-stamp with a press animation when clicked."
+            },
+            {
+              "name": "onStamp",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "朱印徽标 —— small carved-seal badges for status, tiers and prices."
+        }
+      ],
+      "primary": "SealBadge",
+      "example": "import { SealBadge } from \"@/components/linyi/seal-badge\";\n\nexport function Example() {\n  return (\n    <SealBadge text=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

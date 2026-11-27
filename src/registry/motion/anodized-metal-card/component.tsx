@@ -25,7 +25,9 @@ export function AnodizedMetalCard({
   className,
 }: AnodizedMetalCardProps) {
   const [internalFlipped, setInternalFlipped] = React.useState(defaultFlipped);
-  const [tilt, setTilt] = React.useState({ rx: 0, ry: 0, sx: 50, sy: 50 });
+  // 倾角与高光坐标属于逐帧高频数据：直接写入 CSS 变量，绕过 React 重渲染
+  const innerRef = React.useRef<HTMLDivElement>(null);
+  const sheenRef = React.useRef<HTMLDivElement>(null);
 
   const isControlled = flipped !== undefined;
   const isFlipped = isControlled ? flipped : internalFlipped;
@@ -38,20 +40,28 @@ export function AnodizedMetalCard({
     onFlippedChange?.(next);
   };
 
+  const writeTilt = (rx: number, ry: number, sx: number, sy: number) => {
+    const inner = innerRef.current;
+    const sheen = sheenRef.current;
+    if (inner) {
+      inner.style.setProperty("--rx", `${rx.toFixed(1)}deg`);
+      inner.style.setProperty("--ry", `${ry.toFixed(1)}deg`);
+    }
+    if (sheen) {
+      sheen.style.setProperty("--sx", `${sx.toFixed(1)}%`);
+      sheen.style.setProperty("--sy", `${sy.toFixed(1)}%`);
+    }
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return;
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
-    setTilt({
-      rx: (0.5 - py) * maxTilt * 2,
-      ry: (px - 0.5) * maxTilt * 2,
-      sx: Math.round(px * 100),
-      sy: Math.round(py * 100),
-    });
+    writeTilt((0.5 - py) * maxTilt * 2, (px - 0.5) * maxTilt * 2, px * 100, py * 100);
   };
 
-  const resetTilt = () => setTilt({ rx: 0, ry: 0, sx: 50, sy: 50 });
+  const resetTilt = () => writeTilt(0, 0, 50, 50);
 
   return (
     <div
@@ -75,23 +85,15 @@ export function AnodizedMetalCard({
             toggleFlip();
           }
         }}
+        ref={innerRef}
         style={{
           transform: isFlipped
-            ? `rotateY(180deg) rotateX(${(-tilt.rx * 0.4).toFixed(1)}deg)`
-            : `rotateX(${tilt.rx.toFixed(1)}deg) rotateY(${tilt.ry.toFixed(1)}deg)`,
+            ? "rotateY(180deg) rotateX(calc(var(--rx, 0deg) * -0.4))"
+            : "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
         }}
       >
         <div className="metal-face metal-front p-5 flex flex-col justify-between">
-          <div
-            className="metal-sheen"
-            style={
-              {
-                opacity: sheenOpacity,
-                "--sx": `${tilt.sx}%`,
-                "--sy": `${tilt.sy}%`,
-              } as React.CSSProperties
-            }
-          />
+          <div ref={sheenRef} className="metal-sheen" style={{ opacity: sheenOpacity }} />
           {front ?? (
             <>
               <div className="relative z-10 flex items-center justify-between">
@@ -127,7 +129,8 @@ export function AnodizedMetalCard({
                   <span className="opacity-45 block text-[10px]">BORDER</span>1px 8%
                 </div>
                 <div>
-                  <span className="opacity-45 block text-[10px]">ACCENT</span>#C23B26
+                  <span className="opacity-45 block text-[10px]">ACCENT</span>
+                  {/* verify-registry: allow-hex（规格展示文案） */}#C23B26
                 </div>
                 <div>
                   <span className="opacity-45 block text-[10px]">TIER</span>Pro

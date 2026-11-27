@@ -1,0 +1,262 @@
+import * as React from "react";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/ui/dialog/component";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/registry/ui/alert-dialog/component";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/ui/sheet/component";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/registry/ui/popover/component";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/registry/ui/dropdown-menu/component";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/registry/ui/context-menu/component";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/ui/select/component";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxInputGroup,
+  ComboboxItem,
+  ComboboxList,
+} from "@/registry/ui/combobox/component";
+import { Toaster, createToastController } from "@/registry/ui/toast/component";
+
+describe("Dialog 对话框", () => {
+  it("触发器打开、Esc 关闭并归还焦点", async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog>
+        <DialogTrigger>打开设置</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>偏好设置</DialogTitle>
+          <DialogDescription>调整界面密度</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+    const trigger = screen.getByRole("button", { name: "打开设置" });
+    await user.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "偏好设置" });
+    expect(dialog).toHaveAccessibleDescription("调整界面密度");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("受控模式通过 onOpenChange 回调", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open={false} onOpenChange={onOpenChange}>
+        <DialogTrigger>打开</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>标题</DialogTitle>
+        </DialogContent>
+      </Dialog>
+    );
+    await user.click(screen.getByRole("button", { name: "打开" }));
+    expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("AlertDialog 确认对话框", () => {
+  it("焦点默认落在取消按钮，确认触发回调", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(
+      <AlertDialog>
+        <AlertDialogTrigger>删除项目</AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogTitle>确认删除？</AlertDialogTitle>
+          <AlertDialogCancel>取消</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>删除</AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+    await user.click(screen.getByRole("button", { name: "删除项目" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "确认删除？" });
+    expect(dialog).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "取消" })).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Sheet 抽屉", () => {
+  it("打开后为模态对话框并可用 Esc 关闭", async () => {
+    const user = userEvent.setup();
+    render(
+      <Sheet>
+        <SheetTrigger>筛选</SheetTrigger>
+        <SheetContent side="right">
+          <SheetTitle>筛选条件</SheetTitle>
+        </SheetContent>
+      </Sheet>
+    );
+    await user.click(screen.getByRole("button", { name: "筛选" }));
+    expect(await screen.findByRole("dialog", { name: "筛选条件" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+});
+
+describe("Popover 气泡浮层", () => {
+  it("点击切换并在 Esc 时收起", async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover>
+        <PopoverTrigger>详情</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>版本信息</PopoverTitle>
+        </PopoverContent>
+      </Popover>
+    );
+    const trigger = screen.getByRole("button", { name: "详情" });
+    await user.click(trigger);
+    expect(await screen.findByText("版本信息")).toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("版本信息")).not.toBeInTheDocument());
+  });
+});
+
+describe("DropdownMenu 下拉菜单", () => {
+  it("键盘打开并用方向键选择菜单项", async () => {
+    const user = userEvent.setup();
+    const onRename = vi.fn();
+    const onDelete = vi.fn();
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>更多操作</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={onRename}>重命名</DropdownMenuItem>
+          <DropdownMenuItem destructive onClick={onDelete}>
+            删除
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+    const trigger = screen.getByRole("button", { name: "更多操作" });
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    const menu = await screen.findByRole("menu");
+    expect(menu).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "删除" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onRename).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+  });
+});
+
+describe("ContextMenu 右键菜单", () => {
+  it("右键打开菜单", async () => {
+    const user = userEvent.setup();
+    const onCopy = vi.fn();
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <div>文件区域</div>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem onClick={onCopy}>复制路径</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    );
+    await user.pointer({ keys: "[MouseRight]", target: screen.getByText("文件区域") });
+    await user.click(await screen.findByRole("menuitem", { name: "复制路径" }));
+    expect(onCopy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Select 选择器", () => {
+  it("打开列表并选择选项", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Select defaultValue="light" onValueChange={onValueChange}>
+        <SelectTrigger aria-label="主题">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="light">浅色</SelectItem>
+          <SelectItem value="dark">深色</SelectItem>
+        </SelectContent>
+      </Select>
+    );
+    await user.click(screen.getByRole("combobox", { name: "主题" }));
+    await user.click(await screen.findByRole("option", { name: "深色" }));
+    expect(onValueChange).toHaveBeenCalledWith("dark", expect.anything());
+  });
+});
+
+describe("Combobox 搜索选择", () => {
+  const frameworks = ["React", "Vue", "Svelte", "Solid"];
+
+  it("输入关键字筛选并选择", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Combobox items={frameworks} onValueChange={onValueChange}>
+        <ComboboxInputGroup>
+          <ComboboxInput aria-label="框架" placeholder="搜索框架" />
+        </ComboboxInputGroup>
+        <ComboboxContent>
+          <ComboboxEmpty>无匹配结果</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    );
+    const input = screen.getByRole("combobox", { name: "框架" });
+    await user.type(input, "sv");
+    const options = await screen.findAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["Svelte"]);
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onValueChange).toHaveBeenLastCalledWith("Svelte", expect.anything());
+  });
+});
+
+describe("Toast 全局通知", () => {
+  it("命令式调用后在视口中播报并可关闭", async () => {
+    const toast = createToastController();
+    render(<Toaster toastManager={toast.manager} timeout={0} />);
+    act(() => {
+      toast.success("已保存设置");
+    });
+    expect(await screen.findByText("已保存设置")).toBeInTheDocument();
+    act(() => {
+      toast.dismiss();
+    });
+    await waitFor(() => expect(screen.queryByText("已保存设置")).not.toBeInTheDocument());
+  });
+});
+
+// 防止未使用导入在不同版本下报错
+void React;

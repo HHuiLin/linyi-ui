@@ -3,13 +3,10 @@
 import dynamic from "next/dynamic";
 import type { CatalogSection } from "@/data/catalog";
 import type { ThemeMode } from "@/components/app-provider";
+import { PreviewFallback } from "./preview-fallback";
 
-const PreviewFallback = () => (
-  <div className="w-full h-full min-h-[120px] flex items-center justify-center font-mono-num text-[11px] text-fg-muted">
-    加载组件预览...
-  </div>
-);
-
+// 两级按需加载：分区分发器（仅含 switch 与属性映射）与单个演示均为独立代码块，
+// 首页与 Pro 展示墙不会把 5 个分发器打进首屏包体；服务端预渲染的页面会预加载两级代码块。
 const UiPreview = dynamic(
   () => import("./ui-previews").then((m) => ({ default: m.UiPreview })),
   { loading: PreviewFallback }

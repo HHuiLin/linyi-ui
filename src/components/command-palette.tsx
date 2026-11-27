@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, ArrowRight, Sun, Moon } from "lucide-react";
+import { Search, ArrowRight, Sun, Moon, Palette } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -13,7 +13,8 @@ import { useApp } from "./app-provider";
 type PaletteAction =
   | { kind: "item"; id: string; href: string; code: string; name: string; section: string; pro: boolean }
   | { kind: "page"; id: string; href: string; code: string; name: string; section: string; pro?: boolean }
-  | { kind: "theme"; id: string; name: string };
+  | { kind: "theme"; id: string; name: string }
+  | { kind: "preset"; id: string; name: string };
 
 const QUICK_PAGES = [
   { id: "page-templates", href: "/templates", code: "TPL", name: `完整模板（${TEMPLATES.length} 套）`, section: "页面", pro: true },
@@ -23,7 +24,7 @@ const QUICK_PAGES = [
 ];
 
 export function CommandPalette() {
-  const { cmdOpen, setCmdOpen, theme, toggleTheme } = useApp();
+  const { cmdOpen, setCmdOpen, theme, toggleTheme, preset, togglePreset } = useApp();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,8 +71,14 @@ export function CommandPalette() {
       name: `切换为${theme === "paper" ? "端砚深色" : "素宣浅色"}`,
     });
 
+    list.push({
+      kind: "preset",
+      id: "toggle-preset",
+      name: `切换主题预设为${preset === "xuan" ? "中性极简（Neutral）" : "东方素宣（Xuan）"}`,
+    });
+
     return list;
-  }, [query, theme]);
+  }, [query, theme, preset]);
 
   const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
 
@@ -102,11 +109,13 @@ export function CommandPalette() {
       setCmdOpen(false);
       if (action.kind === "item" || action.kind === "page") {
         router.push(action.href);
+      } else if (action.kind === "preset") {
+        togglePreset();
       } else {
         toggleTheme();
       }
     },
-    [router, setCmdOpen, toggleTheme]
+    [router, setCmdOpen, toggleTheme, togglePreset]
   );
 
   useEffect(() => {
@@ -141,7 +150,7 @@ export function CommandPalette() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-[12vh] px-4 backdrop-blur-sm"
           style={{ background: "rgba(14, 14, 13, 0.45)" }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setCmdOpen(false);
@@ -227,6 +236,11 @@ export function CommandPalette() {
                           <ArrowRight className="w-3.5 h-3.5 opacity-45" aria-hidden="true" />
                         </div>
                       </>
+                    ) : action.kind === "preset" ? (
+                      <span className="relative z-10 flex items-center gap-2.5">
+                        <Palette className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{action.name}</span>
+                      </span>
                     ) : (
                       <span className="relative z-10 flex items-center gap-2.5">
                         {theme === "paper" ? (

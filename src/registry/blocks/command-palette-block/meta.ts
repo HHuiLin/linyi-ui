@@ -5,23 +5,23 @@ export const meta: RegistryMeta = {
   section: "blocks",
   code: "B.05",
   name: "命令面板",
-  summary: "实时过滤组件与快捷操作的键盘面板。",
+  summary: "支持任意自定义分组、自定义图标、内联/受控弹窗双模式与 ⌘K 快捷键的命令面板。",
   tier: "free",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [
     {
-      label: "实时分组过滤",
-      content: "输入关键字即时匹配组件与操作分组，无匹配项时呈现清晰的空状态与重置提示。",
+      label: "自由分组与自定义图标",
+      content: "解除分组与图标枚举限制，支持任意分组名称、自定义排序及 ReactNode 图标节点。",
     },
     {
-      label: "完整键盘导航",
-      content: "支持 ArrowUp / ArrowDown 循环切换高亮项、Enter 确认执行与鼠标悬停焦点同步。",
+      label: "内联与受控弹窗模式",
+      content: "支持 inline 与 dialog 双模式，可受控开关并绑定全局 ⌘K / Ctrl+K 快捷键与 Escape 关闭。",
     },
     {
-      label: "执行反馈条",
-      content: "触发任意命令后在面板底部即时反馈已执行的指令名称与对应快捷键标记。",
+      label: "无障碍组合框键盘导航",
+      content: "完整声明 combobox、listbox、aria-activedescendant 与中文输入法组合态回车防护。",
     },
   ],
 };

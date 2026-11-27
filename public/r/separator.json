@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "分割线",
+  "description": "基于 Base UI Separator 原语，提供水平、垂直发丝分割线与居中文字标注变体。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/separator/component.tsx",
+      "target": "components/linyi/separator.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Separator as BaseSeparator } from \"@base-ui/react/separator\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const separatorVariants = cva(\"shrink-0\", {\n  variants: {\n    orientation: {\n      horizontal: \"h-px w-full\",\n      vertical: \"w-px self-stretch min-h-[1em]\",\n    },\n    tone: {\n      subtle: \"bg-line\",\n      strong: \"bg-line-strong\",\n    },\n  },\n  defaultVariants: {\n    orientation: \"horizontal\",\n    tone: \"subtle\",\n  },\n});\n\nexport interface SeparatorProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseSeparator>,\n      \"className\" | \"orientation\"\n    >,\n    VariantProps<typeof separatorVariants> {\n  className?: string;\n  label?: React.ReactNode;\n}\n\nexport function Separator({\n  className,\n  orientation = \"horizontal\",\n  tone = \"subtle\",\n  label,\n  ...props\n}: SeparatorProps) {\n  const resolvedOrientation = orientation ?? \"horizontal\";\n\n  if (label && resolvedOrientation === \"horizontal\") {\n    return (\n      <div\n        role=\"separator\"\n        aria-orientation=\"horizontal\"\n        className={cn(\"flex w-full items-center gap-3\", className)}\n      >\n        <span\n          aria-hidden=\"true\"\n          className={cn(\n            \"h-px flex-1\",\n            tone === \"strong\" ? \"bg-line-strong\" : \"bg-line\"\n          )}\n        />\n        <span className=\"shrink-0 text-[11px] text-fg-muted select-none\">\n          {label}\n        </span>\n        <span\n          aria-hidden=\"true\"\n          className={cn(\n            \"h-px flex-1\",\n            tone === \"strong\" ? \"bg-line-strong\" : \"bg-line\"\n          )}\n        />\n      </div>\n    );\n  }\n\n  return (\n    <BaseSeparator\n      orientation={resolvedOrientation}\n      className={cn(\n        separatorVariants({ orientation: resolvedOrientation, tone }),\n        className\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "separator",
+    "section": "ui",
+    "code": "U.27",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/separator",
+    "specs": [
+      {
+        "label": "无障碍语义",
+        "content": "自动输出 role=separator 与 aria-orientation 属性，清晰划分内容区块边界。"
+      },
+      {
+        "label": "标注插槽",
+        "content": "水平分割线支持直接传入 label 属性，用于登录表单或分组标题的居中说明。"
+      },
+      {
+        "label": "发丝层级",
+        "content": "消费 --line-subtle 与 --line-strong 语义变量，在浅深主题中均保持克制通透。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Separator",
+          "kind": "component"
+        },
+        {
+          "name": "separatorVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SeparatorProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Separator",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "方向"
+            },
+            {
+              "name": "tone",
+              "type": "\"strong\" | \"subtle\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"subtle\"",
+              "description": "对比度"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Separator",
+      "example": "import { Separator } from \"@/components/linyi/separator\";\n\nexport function Example() {\n  return (\n    <Separator />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

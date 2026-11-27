@@ -5,9 +5,13 @@
 ## 特性概览
 
 - **双主题视觉体系**：东方素宣浅色（`#EFECE4` / `#F9F7F1`）与端砚黑漆深色（`#12110F` / `#1A1815`），单一强调色朱砂印泥（`#C23B26` / `#DA523B`）配松石黛绿（`#2C6B5E`）。
-- **5 大组件目录（86 个独立源码组件）**：基础原语（UI）、光学与动效（Motion）、东方雅集（Oriental）、AI 代理（Agents）与业务整页区块（Blocks）。
+- **5 大组件目录（128 个独立源码组件，以 `public/r/registry.json` 实时清单为准）**：基础原语（UI）、光学与动效（Motion）、东方雅集（Oriental）、AI 代理（Agents）与业务整页区块（Blocks）。
+- **设计规范与演进路线**：核心视觉/动效/性能约束见 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md)，分阶段迭代计划与执行状态见 [ROADMAP.md](./ROADMAP.md)。
 - **4 套完整交互模板**：AI 产品官网、AI 代理工作台、SaaS 数据控制台与东方器物品牌官网。
 - **Registry 源码交付**：内置 `scripts/build-registry.ts`，自动构建 `public/r/registry.json`、`public/r/linyi-theme.json` 及单组件 JSON 清单，同时提供 `/llms.txt` 结构化索引。
+- **自动属性契约**：构建时基于 TypeScript 编译器接口提取每个组件的导出符号、属性类型、默认值与可编译最小示例，输出到组件详情页「接口」标签、`/llms-full.txt` 与 `public/r/registry-api.json`。
+- **原生 MCP 服务**：`packages/mcp` 提供 `search_components`、`get_component`、`get_design_rules`、`list_presets` 四个工具，接入方式见 [packages/mcp/README.md](./packages/mcp/README.md)。
+- **测试与校验防线**：Vitest + Testing Library + axe-core 覆盖全部演示冒烟与无障碍、34 个基础原语交互、核心代理与区块及 MCP 工具；构建前自动执行源码清单完整性校验，说明见 [tests/README.md](./tests/README.md)。
 
 ## 本地开发
 
@@ -19,6 +23,15 @@ npm run dev
 ## 构建 Registry 与生产包
 
 ```bash
-npm run registry:build
+npm run registry:verify   # 源码清单完整性校验（build 时自动执行）
+npm run registry:build    # 生成清单、属性契约、主题预设与设计规范清单
 npm run build
+```
+
+## 测试与 MCP 服务
+
+```bash
+npm test                  # 全部用例
+npm run test:a11y         # 无障碍校验
+npm run mcp:smoke         # 启动 MCP 服务并调用 4 个工具
 ```

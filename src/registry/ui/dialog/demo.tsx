@@ -4,6 +4,13 @@ import { useState } from "react";
 import { Button } from "@/registry/ui/button/component";
 import { Input } from "@/registry/ui/input/component";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/ui/select/component";
+import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -23,6 +30,13 @@ export function DialogDemo({ showClose = true, compact = false }: DialogDemoProp
   const [name, setName] = useState("linyi-design-system");
   const [savedName, setSavedName] = useState("linyi-design-system");
   const [open, setOpen] = useState(false);
+  const [visibility, setVisibility] = useState("team");
+
+  const VISIBILITY = [
+    { value: "private", label: "仅自己可见" },
+    { value: "team", label: "团队成员可见" },
+    { value: "public", label: "公开到组件注册表" },
+  ];
 
   return (
     <div className="flex flex-col items-center gap-2.5">
@@ -52,6 +66,27 @@ export function DialogDemo({ showClose = true, compact = false }: DialogDemoProp
               onChange={(e) => setName(e.target.value)}
               placeholder="输入项目名称"
             />
+          </div>
+
+          {/* 嵌套浮层：选择列表传送到 body 末尾，层级高于模态层，选中后不会误关对话框 */}
+          <div className="mt-3 space-y-1.5">
+            <span id="dialog-visibility-label" className="block text-xs font-medium text-fg">
+              可见范围
+            </span>
+            <Select value={visibility} onValueChange={(v) => v && setVisibility(String(v))}>
+              <SelectTrigger aria-labelledby="dialog-visibility-label" className="w-full">
+                <SelectValue>
+                  {VISIBILITY.find((item) => item.value === visibility)?.label}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {VISIBILITY.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <DialogFooter>

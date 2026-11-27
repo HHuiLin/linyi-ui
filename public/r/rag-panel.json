@@ -8,14 +8,150 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/agents/rag-panel/component.tsx",
       "target": "components/linyi/rag-panel.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Search, FileText } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface RagChunk {\n  id: string;\n  source: string;\n  score: number;\n  excerpt: string;\n  tag: string;\n}\n\nconst DEFAULT_CHUNKS: RagChunk[] = [\n  {\n    id: \"c1\",\n    source: \"DESIGN_PRINCIPLES.md\",\n    score: 0.96,\n    tag: \"规范\",\n    excerpt: \"默认暖宣纸白与暖曜石黑双主题，层级依靠 1px 细描边与微弱明度差建立。\",\n  },\n  {\n    id: \"c2\",\n    source: \"scripts/build-registry.ts\",\n    score: 0.91,\n    tag: \"工程\",\n    excerpt: \"自动扫描 src/registry 下的 meta.ts 并生成 shadcn 兼容 JSON 与静态源码索引。\",\n  },\n  {\n    id: \"c3\",\n    source: \"src/lib/motion.ts\",\n    score: 0.84,\n    tag: \"动效\",\n    excerpt: \"全站共享 SPRING_SNAPPY 与 SPRING_SMOOTH 弹簧参数，默认接入减弱动效策略。\",\n  },\n];\n\nexport interface RagPanelProps {\n  chunks?: RagChunk[];\n  compact?: boolean;\n  className?: string;\n}\n\nexport function RagPanel({\n  chunks = DEFAULT_CHUNKS,\n  compact = false,\n  className,\n}: RagPanelProps) {\n  const [query, setQuery] = React.useState(\"\");\n  const [activeTag, setActiveTag] = React.useState<string>(\"全部\");\n\n  const tags = [\"全部\", ...Array.from(new Set(chunks.map((c) => c.tag)))];\n  const filtered = chunks.filter((c) => {\n    const matchTag = activeTag === \"全部\" || c.tag === activeTag;\n    const q = query.trim().toLowerCase();\n    const matchQuery =\n      !q || c.source.toLowerCase().includes(q) || c.excerpt.toLowerCase().includes(q);\n    return matchTag && matchQuery;\n  });\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\", className)}>\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg\">知识库命中</span>\n          <span className=\"font-mono-num text-accent\">{chunks.length} 片段</span>\n        </div>\n        <div className=\"space-y-1.5\">\n          {chunks.slice(0, 2).map((c) => (\n            <div key={c.id} className=\"flex items-center justify-between gap-2 text-[10px]\">\n              <span className=\"truncate text-fg-secondary\">{c.source}</span>\n              <span className=\"font-mono-num text-success\">{Math.round(c.score * 100)}%</span>\n            </div>\n          ))}\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-3.5\", className)}>\n      <div className=\"flex items-center gap-2 rounded-control border border-line-strong bg-well px-3 h-9\">\n        <Search className=\"h-3.5 w-3.5 text-fg-muted flex-shrink-0\" />\n        <input\n          type=\"text\"\n          value={query}\n          onChange={(e) => setQuery(e.target.value)}\n          placeholder=\"筛选命中文档或关键词...\"\n          aria-label=\"筛选知识库片段\"\n          className=\"flex-1 bg-transparent text-xs text-fg outline-none\"\n        />\n        <span className=\"font-mono-num text-[10px] text-fg-muted\">{filtered.length}</span>\n      </div>\n\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        {tags.map((t) => (\n          <button\n            key={t}\n            type=\"button\"\n            onClick={() => setActiveTag(t)}\n            className={cn(\n              \"rounded-pill border px-2.5 py-1 text-[11px] cursor-pointer transition-colors\",\n              activeTag === t\n                ? \"border-accent-border bg-accent-soft text-accent font-medium\"\n                : \"border-line bg-surface-2 text-fg-secondary hover:border-line-strong\"\n            )}\n          >\n            {t}\n          </button>\n        ))}\n      </div>\n\n      <div className=\"space-y-2\">\n        {filtered.map((chunk) => (\n          <div\n            key={chunk.id}\n            className=\"rounded-[12px] border border-line-well bg-surface-2 p-3 space-y-2\"\n          >\n            <div className=\"flex items-center justify-between gap-2 text-[11px]\">\n              <span className=\"inline-flex items-center gap-1.5 font-mono-num font-medium text-fg truncate\">\n                <FileText className=\"h-3.5 w-3.5 text-fg-muted flex-shrink-0\" />\n                <span className=\"truncate\">{chunk.source}</span>\n              </span>\n              <span className=\"font-mono-num text-success flex-shrink-0\">\n                {Math.round(chunk.score * 100)}%\n              </span>\n            </div>\n            <p className=\"text-xs leading-relaxed text-fg-secondary\">{chunk.excerpt}</p>\n            <div className=\"h-1 w-full rounded-full bg-well overflow-hidden\">\n              <div\n                className=\"h-full rounded-full bg-accent\"\n                style={{ width: `${Math.round(chunk.score * 100)}%` }}\n              />\n            </div>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AlertCircle, FileText, Loader2, RotateCw, Search } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type RagPanelStatus = \"idle\" | \"loading\" | \"done\" | \"error\";\n\nexport interface RagChunk {\n  id: string;\n  source: string;\n  score: number;\n  excerpt: string;\n  tag: string;\n}\n\nconst DEFAULT_CHUNKS: RagChunk[] = [\n  {\n    id: \"c1\",\n    source: \"DESIGN_PRINCIPLES.md\",\n    score: 0.96,\n    tag: \"规范\",\n    excerpt: \"默认暖宣纸白与暖曜石黑双主题，层级依靠 1px 细描边与微弱明度差建立。\",\n  },\n  {\n    id: \"c2\",\n    source: \"scripts/build-registry.ts\",\n    score: 0.91,\n    tag: \"工程\",\n    excerpt: \"自动扫描 src/registry 下的 meta.ts 并生成 shadcn 兼容 JSON 与静态源码索引。\",\n  },\n  {\n    id: \"c3\",\n    source: \"src/lib/motion.ts\",\n    score: 0.84,\n    tag: \"动效\",\n    excerpt: \"全站共享 SPRING_SNAPPY 与 SPRING_SMOOTH 弹簧参数，默认接入减弱动效策略。\",\n  },\n];\n\nexport interface RagPanelProps {\n  chunks?: RagChunk[];\n  query?: string;\n  onQueryChange?: (query: string) => void;\n  activeTag?: string;\n  onActiveTagChange?: (tag: string) => void;\n  selectedId?: string | null;\n  onSelectChunk?: (chunk: RagChunk) => void;\n  status?: RagPanelStatus;\n  errorMessage?: string;\n  onRetry?: () => void;\n  emptyText?: string;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function RagPanel({\n  chunks = DEFAULT_CHUNKS,\n  query: controlledQuery,\n  onQueryChange,\n  activeTag: controlledTag,\n  onActiveTagChange,\n  selectedId,\n  onSelectChunk,\n  status = \"done\",\n  errorMessage,\n  onRetry,\n  emptyText = \"未找到匹配的知识库片段\",\n  compact = false,\n  className,\n}: RagPanelProps) {\n  const [internalQuery, setInternalQuery] = React.useState(\"\");\n  const [internalTag, setInternalTag] = React.useState<string>(\"全部\");\n\n  const query = controlledQuery ?? internalQuery;\n  const activeTag = controlledTag ?? internalTag;\n\n  const updateQuery = (next: string) => {\n    if (controlledQuery === undefined) setInternalQuery(next);\n    onQueryChange?.(next);\n  };\n\n  const updateTag = (next: string) => {\n    if (controlledTag === undefined) setInternalTag(next);\n    onActiveTagChange?.(next);\n  };\n\n  const tags = [\"全部\", ...Array.from(new Set(chunks.map((c) => c.tag)))];\n  const filtered = chunks.filter((c) => {\n    const matchTag = activeTag === \"全部\" || c.tag === activeTag;\n    const q = query.trim().toLowerCase();\n    const matchQuery =\n      !q || c.source.toLowerCase().includes(q) || c.excerpt.toLowerCase().includes(q);\n    return matchTag && matchQuery;\n  });\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg\">知识库命中</span>\n          <span className=\"font-mono-num text-accent\">{chunks.length} 片段</span>\n        </div>\n        <div className=\"space-y-1.5\">\n          {chunks.slice(0, 2).map((c) => (\n            <div key={c.id} className=\"flex items-center justify-between gap-2 text-[10px]\">\n              <span className=\"truncate text-fg-secondary\">{c.source}</span>\n              <span className=\"font-mono-num text-success\">{Math.round(c.score * 100)}%</span>\n            </div>\n          ))}\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div\n      data-status={status}\n      className={cn(\n        \"w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-3.5\",\n        className\n      )}\n    >\n      <div className=\"flex items-center gap-2 rounded-control border border-line-strong bg-well px-3 h-9\">\n        {status === \"loading\" ? (\n          <Loader2 className=\"h-3.5 w-3.5 text-accent animate-spin flex-shrink-0\" aria-hidden=\"true\" />\n        ) : (\n          <Search className=\"h-3.5 w-3.5 text-fg-muted flex-shrink-0\" aria-hidden=\"true\" />\n        )}\n        <input\n          type=\"text\"\n          value={query}\n          onChange={(e) => updateQuery(e.target.value)}\n          placeholder=\"筛选命中文档或关键词...\"\n          aria-label=\"筛选知识库片段\"\n          className=\"flex-1 bg-transparent text-xs text-fg outline-none\"\n        />\n        <span className=\"font-mono-num text-[10px] text-fg-muted\">{filtered.length}</span>\n      </div>\n\n      <div className=\"flex flex-wrap items-center gap-1.5\" role=\"tablist\" aria-label=\"文档分类\">\n        {tags.map((t) => (\n          <button\n            key={t}\n            type=\"button\"\n            role=\"tab\"\n            aria-selected={activeTag === t}\n            onClick={() => updateTag(t)}\n            className={cn(\n              \"rounded-pill border px-2.5 py-1 text-[11px] cursor-pointer transition-colors\",\n              activeTag === t\n                ? \"border-accent-border bg-accent-soft text-accent font-medium\"\n                : \"border-line bg-surface-2 text-fg-secondary hover:border-line-strong\"\n            )}\n          >\n            {t}\n          </button>\n        ))}\n      </div>\n\n      {status === \"error\" ? (\n        <div\n          role=\"alert\"\n          className=\"rounded-well border border-danger-border bg-danger-soft p-3 flex items-center justify-between gap-2 text-xs text-danger\"\n        >\n          <span className=\"flex items-center gap-2\">\n            <AlertCircle className=\"h-4 w-4 flex-shrink-0\" aria-hidden=\"true\" />\n            <span>{errorMessage ?? \"知识库检索失败，请稍后重试\"}</span>\n          </span>\n          {onRetry && (\n            <button\n              type=\"button\"\n              onClick={onRetry}\n              className=\"inline-flex items-center gap-1 rounded-pill border border-danger-border px-2.5 py-1 text-[11px] cursor-pointer hover:bg-surface/20\"\n            >\n              <RotateCw className=\"h-3 w-3\" aria-hidden=\"true\" />\n              <span>重试</span>\n            </button>\n          )}\n        </div>\n      ) : filtered.length === 0 ? (\n        <div className=\"rounded-well border border-line bg-surface-2 py-6 text-center text-xs text-fg-muted\">\n          {emptyText}\n        </div>\n      ) : (\n        <div className=\"space-y-2\">\n          {filtered.map((chunk) => {\n            const pct = Math.max(0, Math.min(100, Math.round(chunk.score * 100)));\n            const isSelected = selectedId === chunk.id;\n            const Wrapper = onSelectChunk ? \"button\" : \"div\";\n            return (\n              <Wrapper\n                key={chunk.id}\n                {...(onSelectChunk\n                  ? {\n                      type: \"button\" as const,\n                      onClick: () => onSelectChunk(chunk),\n                    }\n                  : {})}\n                className={cn(\n                  \"w-full text-left rounded-[12px] border p-3 space-y-2 transition-colors\",\n                  isSelected\n                    ? \"border-accent-border bg-accent-soft/40\"\n                    : \"border-line-well bg-surface-2\",\n                  onSelectChunk && \"cursor-pointer hover:border-line-strong\"\n                )}\n              >\n                <div className=\"flex items-center justify-between gap-2 text-[11px]\">\n                  <span className=\"inline-flex items-center gap-1.5 font-mono-num font-medium text-fg truncate\">\n                    <FileText className=\"h-3.5 w-3.5 text-fg-muted flex-shrink-0\" aria-hidden=\"true\" />\n                    <span className=\"truncate\">{chunk.source}</span>\n                  </span>\n                  <span className=\"font-mono-num text-success flex-shrink-0\">{pct}%</span>\n                </div>\n                <p className=\"text-xs leading-relaxed text-fg-secondary\">{chunk.excerpt}</p>\n                <div\n                  role=\"progressbar\"\n                  aria-valuemin={0}\n                  aria-valuemax={100}\n                  aria-valuenow={pct}\n                  aria-label={`${chunk.source} 相关度`}\n                  className=\"h-1 w-full rounded-full bg-well overflow-hidden\"\n                >\n                  <div\n                    className=\"h-full w-full origin-left rounded-full bg-accent transition-transform duration-200\"\n                    style={{ transform: `scaleX(${pct / 100})` }}\n                  />\n                </div>\n              </Wrapper>\n            );\n          })}\n        </div>\n      )}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "rag-panel",
+    "section": "agents",
+    "code": "A.16",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/agents/rag-panel",
+    "specs": [
+      {
+        "label": "实时检索与过滤",
+        "content": "结合顶部输入框与分类胶囊，即时筛选知识库召回片段。"
+      },
+      {
+        "label": "相似度可视化",
+        "content": "以等宽百分比数值和底部细进度条直观呈现文档匹配度。"
+      },
+      {
+        "label": "来源文件路径",
+        "content": "每条召回卡片标注原始文件路径，便于衔接点击跳转或溯源。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "RagPanel",
+          "kind": "component"
+        },
+        {
+          "name": "RagPanelStatus",
+          "kind": "type"
+        },
+        {
+          "name": "RagChunk",
+          "kind": "type"
+        },
+        {
+          "name": "RagPanelProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "RagPanel",
+          "props": [
+            {
+              "name": "chunks",
+              "type": "RagChunk[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CHUNKS"
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onQueryChange",
+              "type": "((query: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "activeTag",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onActiveTagChange",
+              "type": "((tag: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSelectChunk",
+              "type": "((chunk: RagChunk) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "status",
+              "type": "RagPanelStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"done\""
+            },
+            {
+              "name": "errorMessage",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRetry",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"未找到匹配的知识库片段\""
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "RagPanel",
+      "example": "import { RagPanel } from \"@/components/linyi/rag-panel\";\n\nexport function Example() {\n  return (\n    <RagPanel />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

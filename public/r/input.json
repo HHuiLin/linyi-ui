@@ -9,7 +9,8 @@
     "class-variance-authority"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -18,5 +19,129 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Input as BaseInput } from \"@base-ui/react/input\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const inputContainerVariants = cva(\n  \"flex items-center gap-2 w-full rounded-control border transition-colors text-fg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35 has-[:focus-visible]:border-accent has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface border-line hover:border-line-strong\",\n        well: \"bg-well border-line-well hover:border-line-strong\",\n        ghost: \"bg-transparent border-transparent hover:bg-well/70\",\n      },\n      size: {\n        sm: \"h-control-sm px-2.5 text-xs\",\n        md: \"h-control-md px-3 text-xs\",\n        lg: \"h-control-lg px-3.5 text-sm\",\n      },\n      invalid: {\n        true: \"border-danger hover:border-danger has-[:focus-visible]:border-danger has-[:focus-visible]:ring-danger/30\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nexport interface InputProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseInput>, \"size\">,\n    VariantProps<typeof inputContainerVariants> {\n  leading?: React.ReactNode;\n  trailing?: React.ReactNode;\n  containerClassName?: string;\n}\n\nexport function Input({\n  className,\n  containerClassName,\n  variant = \"surface\",\n  size = \"md\",\n  invalid = false,\n  leading,\n  trailing,\n  disabled,\n  ...props\n}: InputProps) {\n  return (\n    <div\n      data-invalid={invalid ? \"true\" : undefined}\n      data-disabled={disabled ? \"true\" : undefined}\n      className={cn(inputContainerVariants({ variant, size, invalid }), containerClassName)}\n    >\n      {leading && (\n        <span className=\"flex items-center text-fg-muted flex-shrink-0\" aria-hidden=\"true\">\n          {leading}\n        </span>\n      )}\n      <BaseInput\n        disabled={disabled}\n        aria-invalid={invalid || undefined}\n        className={cn(\n          \"w-full min-w-0 flex-1 bg-transparent text-inherit placeholder:text-fg-muted outline-none focus-visible:outline-none disabled:cursor-not-allowed\",\n          className\n        )}\n        {...props}\n      />\n      {trailing && <span className=\"flex items-center flex-shrink-0\">{trailing}</span>}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "input",
+    "section": "ui",
+    "code": "U.02",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/input",
+    "specs": [
+      {
+        "label": "底层原语",
+        "content": "基于 @base-ui/react/input 构建，完整兼容 Field 状态属性与原生表单校验。"
+      },
+      {
+        "label": "几何阶梯",
+        "content": "高度与按钮严格对齐 32px / 36px / 42px，避免表单行内高低错位。"
+      },
+      {
+        "label": "状态反馈",
+        "content": "内置 hover 边框增强、focus-visible 朱砂焦点环与 invalid 语义红描边。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Input",
+          "kind": "component"
+        },
+        {
+          "name": "inputContainerVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "InputProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Input",
+          "props": [
+            {
+              "name": "leading",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "trailing",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "containerClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "背景"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验错误"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The default value of the input."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPro…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the `value` changes."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, InputState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value of the input."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 304
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Input",
+      "example": "import { Input } from \"@/components/linyi/input\";\n\nexport function Example() {\n  return (\n    <Input />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

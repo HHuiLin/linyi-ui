@@ -6,17 +6,528 @@
   "description": "基于 Base UI Select 原语，支持键盘检索、分组标签与同心弹层定位。",
   "dependencies": [
     "@base-ui/react",
+    "class-variance-authority",
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/ui/select/component.tsx",
       "target": "components/linyi/select.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Select as BaseSelect } from \"@base-ui/react/select\";\nimport { Check, ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const Select = BaseSelect.Root;\nexport const SelectGroup = BaseSelect.Group;\nexport const SelectValue = BaseSelect.Value;\n\nexport interface SelectTriggerProps\n  extends React.ComponentPropsWithRef<typeof BaseSelect.Trigger> {\n  size?: \"sm\" | \"md\" | \"lg\";\n  placeholder?: string;\n}\n\nconst SIZE_CLASSES: Record<NonNullable<SelectTriggerProps[\"size\"]>, string> = {\n  sm: \"h-control-sm px-3 text-xs\",\n  md: \"h-control-md px-3.5 text-xs\",\n  lg: \"h-control-lg px-4 text-sm\",\n};\n\nexport function SelectTrigger({\n  className,\n  size = \"md\",\n  children,\n  ...props\n}: SelectTriggerProps) {\n  return (\n    <BaseSelect.Trigger\n      className={cn(\n        \"inline-flex w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface text-fg transition-colors cursor-pointer outline-none\",\n        \"hover:border-fg/30 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20\",\n        \"data-[disabled]:opacity-45 data-[disabled]:pointer-events-none\",\n        SIZE_CLASSES[size],\n        className\n      )}\n      {...props}\n    >\n      <span className=\"truncate text-left\">{children}</span>\n      <BaseSelect.Icon className=\"flex-shrink-0 text-fg-muted transition-transform duration-150 data-[popup-open]:rotate-180\">\n        <ChevronDown className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n      </BaseSelect.Icon>\n    </BaseSelect.Trigger>\n  );\n}\n\nexport interface SelectContentProps\n  extends React.ComponentPropsWithRef<typeof BaseSelect.Popup> {\n  sideOffset?: number;\n  align?: React.ComponentProps<typeof BaseSelect.Positioner>[\"align\"];\n}\n\nexport function SelectContent({\n  className,\n  sideOffset = 6,\n  align = \"start\",\n  children,\n  ...props\n}: SelectContentProps) {\n  return (\n    <BaseSelect.Portal>\n      <BaseSelect.Positioner\n        sideOffset={sideOffset}\n        align={align}\n        alignItemWithTrigger={false}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BaseSelect.Popup\n          className={cn(\n            \"min-w-[var(--anchor-width)] max-h-[260px] overflow-y-auto rounded-[14px] border border-line-strong bg-surface/95 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none\",\n            \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]\",\n            \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n            className\n          )}\n          {...props}\n        >\n          <BaseSelect.List className=\"space-y-0.5 outline-none\">{children}</BaseSelect.List>\n        </BaseSelect.Popup>\n      </BaseSelect.Positioner>\n    </BaseSelect.Portal>\n  );\n}\n\nexport function SelectLabel({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseSelect.GroupLabel>) {\n  return (\n    <BaseSelect.GroupLabel\n      className={cn(\"px-2.5 py-1.5 font-mono-num text-[10px] text-fg-muted select-none\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function SelectItem({\n  className,\n  children,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseSelect.Item>) {\n  return (\n    <BaseSelect.Item\n      className={cn(\n        \"relative flex min-h-[32px] w-full cursor-pointer select-none items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-xs text-fg outline-none transition-colors\",\n        \"data-[highlighted]:bg-well data-[selected]:font-medium data-[disabled]:pointer-events-none data-[disabled]:opacity-40\",\n        className\n      )}\n      {...props}\n    >\n      <BaseSelect.ItemText className=\"truncate\">{children}</BaseSelect.ItemText>\n      <BaseSelect.ItemIndicator className=\"flex-shrink-0 text-accent\">\n        <Check className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n      </BaseSelect.ItemIndicator>\n    </BaseSelect.Item>\n  );\n}\n\nexport function SelectSeparator({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseSelect.Separator>) {\n  return <BaseSelect.Separator className={cn(\"my-1 h-px bg-line\", className)} {...props} />;\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Select as BaseSelect } from \"@base-ui/react/select\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Check, ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const Select = BaseSelect.Root;\nexport const SelectGroup = BaseSelect.Group;\nexport const SelectValue = BaseSelect.Value;\n\nexport const selectTriggerVariants = cva(\n  \"inline-flex w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface text-fg transition-colors cursor-pointer outline-none hover:border-fg/30 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20 data-[disabled]:opacity-45 data-[disabled]:pointer-events-none\",\n  {\n    variants: {\n      size: {\n        sm: \"h-control-sm px-3 text-xs\",\n        md: \"h-control-md px-3.5 text-xs\",\n        lg: \"h-control-lg px-4 text-sm\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SelectTriggerProps\n  extends React.ComponentPropsWithRef<typeof BaseSelect.Trigger>,\n    VariantProps<typeof selectTriggerVariants> {\n  placeholder?: string;\n}\n\nexport function SelectTrigger({\n  className,\n  size = \"md\",\n  children,\n  ...props\n}: SelectTriggerProps) {\n  return (\n    <BaseSelect.Trigger\n      className={cn(selectTriggerVariants({ size }), className)}\n      {...props}\n    >\n      <span className=\"truncate text-left\">{children}</span>\n      <BaseSelect.Icon className=\"flex-shrink-0 text-fg-muted transition-transform duration-150 data-[popup-open]:rotate-180\">\n        <ChevronDown className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n      </BaseSelect.Icon>\n    </BaseSelect.Trigger>\n  );\n}\n\nexport interface SelectContentProps\n  extends React.ComponentPropsWithRef<typeof BaseSelect.Popup> {\n  sideOffset?: number;\n  align?: React.ComponentProps<typeof BaseSelect.Positioner>[\"align\"];\n}\n\nexport function SelectContent({\n  className,\n  sideOffset = 6,\n  align = \"start\",\n  children,\n  ...props\n}: SelectContentProps) {\n  return (\n    <BaseSelect.Portal>\n      <BaseSelect.Positioner\n        sideOffset={sideOffset}\n        align={align}\n        alignItemWithTrigger={false}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BaseSelect.Popup\n          className={cn(\n            \"min-w-[var(--anchor-width)] max-h-[260px] overflow-y-auto rounded-[14px] border border-line-strong bg-surface/95 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none\",\n            \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]\",\n            \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n            className\n          )}\n          {...props}\n        >\n          <BaseSelect.List className=\"space-y-0.5 outline-none\">{children}</BaseSelect.List>\n        </BaseSelect.Popup>\n      </BaseSelect.Positioner>\n    </BaseSelect.Portal>\n  );\n}\n\nexport function SelectLabel({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseSelect.GroupLabel>) {\n  return (\n    <BaseSelect.GroupLabel\n      className={cn(\"px-2.5 py-1.5 font-mono-num text-[10px] text-fg-muted select-none\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function SelectItem({\n  className,\n  children,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseSelect.Item>) {\n  return (\n    <BaseSelect.Item\n      className={cn(\n        \"relative flex min-h-[32px] w-full cursor-pointer select-none items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-xs text-fg outline-none transition-colors\",\n        \"data-[highlighted]:bg-well data-[selected]:font-medium data-[disabled]:pointer-events-none data-[disabled]:opacity-40\",\n        className\n      )}\n      {...props}\n    >\n      <BaseSelect.ItemText className=\"truncate\">{children}</BaseSelect.ItemText>\n      <BaseSelect.ItemIndicator className=\"flex-shrink-0 text-accent\">\n        <Check className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n      </BaseSelect.ItemIndicator>\n    </BaseSelect.Item>\n  );\n}\n\nexport function SelectSeparator({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseSelect.Separator>) {\n  return <BaseSelect.Separator className={cn(\"my-1 h-px bg-line\", className)} {...props} />;\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "select",
+    "section": "ui",
+    "code": "U.09",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/select",
+    "specs": [
+      {
+        "label": "键盘与焦点",
+        "content": "内置方向键切换、首字母定位与 Esc 关闭，焦点自动回到触发按钮。"
+      },
+      {
+        "label": "同宽弹层",
+        "content": "使用 Base UI --anchor-width 变量自动对齐触发器宽度，避免错位。"
+      },
+      {
+        "label": "分组与分隔",
+        "content": "原生支持 SelectGroup、SelectLabel 与 SelectSeparator 结构化编排。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SelectTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "SelectContent",
+          "kind": "component"
+        },
+        {
+          "name": "SelectLabel",
+          "kind": "component"
+        },
+        {
+          "name": "SelectItem",
+          "kind": "component"
+        },
+        {
+          "name": "SelectSeparator",
+          "kind": "component"
+        },
+        {
+          "name": "Select",
+          "kind": "component"
+        },
+        {
+          "name": "SelectGroup",
+          "kind": "component"
+        },
+        {
+          "name": "SelectValue",
+          "kind": "component"
+        },
+        {
+          "name": "selectTriggerVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SelectTriggerProps",
+          "kind": "type"
+        },
+        {
+          "name": "SelectContentProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SelectTrigger",
+          "props": [
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 283
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SelectContent",
+          "props": [
+            {
+              "name": "sideOffset",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "6"
+            },
+            {
+              "name": "align",
+              "type": "Align",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"start\""
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "finalFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the select popup is closed."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SelectLabel",
+          "props": [
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectGroupLabelState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SelectItem",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Specifies the text label to use when the item is matched during keyboard text navigation."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectItemState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "any",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "null",
+              "description": "A unique value that identifies this select item."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SelectSeparator",
+          "props": [
+            {
+              "name": "orientation",
+              "type": "Orientation",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'horizontal'",
+              "description": "The orientation of the separator."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectSeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "Select",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<SelectRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "autoComplete",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Provides a hint to the browser for autofill."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the select popup is initially open."
+            },
+            {
+              "name": "defaultValue",
+              "type": "SelectInputValue<Value, Multiple> | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "The uncontrolled value of the select when it's initially rendered."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the form that owns the hidden input."
+            },
+            {
+              "name": "highlightItemOnHover",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether moving the pointer over items should highlight them."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "The id of the Select."
+            },
+            {
+              "name": "inputRef",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to access the hidden input element."
+            },
+            {
+              "name": "isItemEqualToValue",
+              "type": "((itemValue: Value, value: Value) => boolean)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Custom comparison logic used to determine if a select item value matches the current selected value."
+            },
+            {
+              "name": "items",
+              "type": "readonly Group<any>[] | Record<string, ReactNode> | readonly { label: ReactNode; value: any; }[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "Data structure of the items rendered in the select popup."
+            },
+            {
+              "name": "itemToStringLabel",
+              "type": "((itemValue: Value) => string)",
+              "required": false,
+              "source": "base-ui",
+              "description": "When the item values are objects (`<Select.Item value={object}>`), this function converts the object value to a string representation for display in the trigger."
+            },
+            {
+              "name": "itemToStringValue",
+              "type": "((itemValue: Value) => string)",
+              "required": false,
+              "source": "base-ui",
+              "description": "When the item values are objects (`<Select.Item value={object}>`), this function converts the object value to a string representation for form submission."
+            },
+            {
+              "name": "modal",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Determines if the select enters a modal state when open."
+            },
+            {
+              "name": "multiple",
+              "type": "Multiple",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether multiple items can be selected."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the field when a form is submitted."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: SelectRootOpenChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the select popup is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the select popup is opened or closed."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: SelectOutputValue<Value, Multiple> | (Multiple extends true ? never : null), eventDetails: SelectRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the value of the select changes."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the select popup is currently open."
+            },
+            {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user should be unable to choose a different option from the select popup."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user must choose a value before submitting a form."
+            },
+            {
+              "name": "value",
+              "type": "SelectInputValue<Value, Multiple> | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value of the select."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "SelectGroup",
+          "props": [
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectGroupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SelectValue",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode | ((value: any) => ReactNode)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Accepts a function that returns a `ReactNode` to format the selected value."
+            },
+            {
+              "name": "placeholder",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui",
+              "description": "The placeholder value to display when no value is selected."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectValueState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Select",
+      "example": "import { Select, SelectTrigger, SelectContent, SelectItem } from \"@/components/linyi/select\";\n\nexport function Example() {\n  return (\n    <Select>\n      <SelectTrigger>打开</SelectTrigger>\n      <SelectContent>\n        <SelectItem>选项一</SelectItem>\n      </SelectContent>\n    </Select>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

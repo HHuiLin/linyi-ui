@@ -9,10 +9,11 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "ui",
     "code": "U.01",
     "name": "按钮",
-    "summary": "默认无材质、1px 细描边与零形变色阶反馈的基础按钮。",
+    "summary": "默认 1px 细描边平面触感按钮，支持克制按压微收缩与 Base UI render 多态渲染。",
     "tier": "free",
     "featuredHome": true,
     "dependencies": [
+      "@base-ui/react",
       "class-variance-authority",
       "lucide-react"
     ],
@@ -102,15 +103,15 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "specs": [
       {
         "label": "变体体系",
-        "content": "默认无材质纯平，涵盖默认、墨色、朱砂、描边、轻量与危险 6 种变体及 5 种尺寸。"
+        "content": "默认 1px 细描边纯平材质，涵盖默认、墨色、朱砂、描边、轻量与危险 6 种变体及 5 种尺寸，并导出 buttonVariants。"
       },
       {
-        "label": "零形变反馈",
-        "content": "外框不缩放、不上浮、不压扁，通过 140ms 悬停明度过渡与 40ms 按压收暗建立触感。"
+        "label": "触感与多态",
+        "content": "按压提供克制的 scale(0.975) 物理微收缩；支持 Base UI render 属性无缝渲染为链接或自定义组件。"
       },
       {
         "label": "职责分离",
-        "content": "常规界面操作默认使用本组件；液态玻璃材质统一收口至 LiquidGlassButton 用于少量主按钮。"
+        "content": "常规界面操作默认使用本组件；薄液态玻璃与 1px 边框流光统一收口至 LiquidGlassButton 用于少量主按钮。"
       }
     ]
   },
@@ -412,7 +413,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "tier": "free",
     "featuredHome": true,
     "dependencies": [
-      "@base-ui/react"
+      "@base-ui/react",
+      "class-variance-authority"
     ],
     "registryDependencies": [],
     "params": [
@@ -460,11 +462,13 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
+      "class-variance-authority",
       "lucide-react"
     ],
     "registryDependencies": [
       "button",
-      "input"
+      "input",
+      "select"
     ],
     "params": [
       {
@@ -480,8 +484,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "打开时自动锁定焦点与背景滚动，关闭后精准还原焦点至触发按钮。"
       },
       {
-        "label": "Portal 防裁切",
-        "content": "通过 Base UI Portal 脱离父级 overflow 裁切，支持任意嵌套容器。"
+        "label": "Portal 与嵌套浮层",
+        "content": "通过 Portal 脱离父级裁切；浮层层级高于模态层，对话框内的选择、下拉与提示不被遮挡，选中选项不会误关对话框。"
       },
       {
         "label": "同心圆角",
@@ -499,6 +503,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
+      "class-variance-authority",
       "lucide-react"
     ],
     "registryDependencies": [
@@ -551,6 +556,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "isNew": true,
     "dependencies": [
       "@base-ui/react",
+      "class-variance-authority",
       "lucide-react"
     ],
     "registryDependencies": [],
@@ -605,7 +611,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "summary": "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
     "tier": "free",
     "dependencies": [
-      "@base-ui/react"
+      "@base-ui/react",
+      "class-variance-authority"
     ],
     "registryDependencies": [],
     "params": [
@@ -646,6 +653,1726 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "无障碍触发",
         "content": "同时响应指针悬停与键盘 Tab 聚焦，不遮挡原生点击事件。"
+      }
+    ]
+  },
+  {
+    "slug": "checkbox",
+    "section": "ui",
+    "code": "U.11",
+    "name": "复选框",
+    "summary": "基于 Base UI Checkbox 与 CheckboxGroup 原语，支持半选态、成组全选与卡片式勾选。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "样式",
+        "type": "select",
+        "options": [
+          {
+            "value": "default",
+            "label": "成组勾选"
+          },
+          {
+            "value": "card",
+            "label": "卡片勾选"
+          }
+        ],
+        "defaultValue": "default"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "invalid",
+        "label": "校验错误",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "disabled",
+        "label": "禁用",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "底层原语",
+        "content": "基于 @base-ui/react/checkbox 与 checkbox-group 构建，原生支持父子联动半选态与空格键切换。"
+      },
+      {
+        "label": "多态卡片",
+        "content": "内置 CheckboxCard 复合容器，点击整卡或使用键盘聚焦均可直接切换，选中态自动联动细描边高亮。"
+      },
+      {
+        "label": "克制动效",
+        "content": "勾选框按压微缩并采用低延迟缩放显现指示符，自动响应系统减弱动效偏好。"
+      }
+    ]
+  },
+  {
+    "slug": "radio-group",
+    "section": "ui",
+    "code": "U.12",
+    "name": "单选组",
+    "summary": "基于 Base UI RadioGroup 与 Radio 原语，支持列表态、卡片单选态与方向键切换。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "形态",
+        "type": "select",
+        "options": [
+          {
+            "value": "card",
+            "label": "卡片单选"
+          },
+          {
+            "value": "list",
+            "label": "列表单选"
+          }
+        ],
+        "defaultValue": "card"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "orientation",
+        "label": "排列",
+        "type": "select",
+        "options": [
+          {
+            "value": "vertical",
+            "label": "纵向"
+          },
+          {
+            "value": "horizontal",
+            "label": "横向"
+          }
+        ],
+        "defaultValue": "vertical"
+      },
+      {
+        "key": "invalid",
+        "label": "校验错误",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "disabled",
+        "label": "禁用",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "底层原语",
+        "content": "基于 @base-ui/react/radio-group 与 radio 构建，完整支持方向键循环导航与受控/非受控值绑定。"
+      },
+      {
+        "label": "列表与卡片",
+        "content": "同时提供轻量化 RadioGroupItem 与带标题说明的 RadioGroupCard，适配表单设置与方案切换。"
+      },
+      {
+        "label": "语义状态",
+        "content": "统一消费表面、描边与朱砂强调令牌，错误态与禁用态从容器自动透传至子项。"
+      }
+    ]
+  },
+  {
+    "slug": "textarea",
+    "section": "ui",
+    "code": "U.13",
+    "name": "多行文本域",
+    "summary": "支持自动增高、字数统计、底部辅助槽与多表面变体的生产级多行输入组件。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "背景",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌槽"
+          },
+          {
+            "value": "ghost",
+            "label": "轻量"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "autoResize",
+        "label": "自动增高",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "showCount",
+        "label": "字数统计",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "invalid",
+        "label": "校验错误",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "disabled",
+        "label": "禁用",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "自动增高",
+        "content": "支持按 minRows 至 maxRows 自动贴合内容高度，超出上限后自动切换内部纵向滚动。"
+      },
+      {
+        "label": "字数与底栏",
+        "content": "内置等宽数字字数统计与上限状态提示，并预留底部插槽承载快捷提示或辅助操作。"
+      },
+      {
+        "label": "表面一致",
+        "content": "完整对齐 Input 的宣纸面、内嵌槽与轻量变体，同步支持 ref 透传与错误态语义描边。"
+      }
+    ]
+  },
+  {
+    "slug": "field",
+    "section": "ui",
+    "code": "U.14",
+    "name": "表单字段",
+    "summary": "基于 Base UI Field 与 Form 原语，自动关联标签、辅助说明、错误播报与外部校验状态。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "输入框背景",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌槽"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "validationMode",
+        "label": "校验时机",
+        "type": "select",
+        "options": [
+          {
+            "value": "onBlur",
+            "label": "失焦校验"
+          },
+          {
+            "value": "onChange",
+            "label": "实时校验"
+          },
+          {
+            "value": "onSubmit",
+            "label": "提交校验"
+          }
+        ],
+        "defaultValue": "onBlur"
+      },
+      {
+        "key": "disabled",
+        "label": "禁用表单",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "无障碍自动关联",
+        "content": "自动绑定 label、aria-describedby 与 aria-invalid，辅助技术可直接读取字段说明与校验错误。"
+      },
+      {
+        "label": "兼容主流校验方案",
+        "content": "Form 原生支持 errors 字段映射，可直接对接 Zod、Valibot 或服务端返回的字段级错误对象。"
+      },
+      {
+        "label": "多态组合",
+        "content": "FieldControl 支持 render 属性组合任意自定义控件，自动同步 touched、dirty 与 invalid 状态。"
+      }
+    ]
+  },
+  {
+    "slug": "number-field",
+    "section": "ui",
+    "code": "U.15",
+    "name": "数字步进器",
+    "summary": "基于 Base UI NumberField 原语，支持步进增减、标签横向拖拽微调、等宽数字与边界钳制。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "背景",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌槽"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "invalid",
+        "label": "校验错误",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "disabled",
+        "label": "禁用",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "多方式微调",
+        "content": "支持步进按钮、键盘上下方向键（配合 Shift/Alt 大小步长）及按住标签横向拖拽微调数值。"
+      },
+      {
+        "label": "边界钳制",
+        "content": "严格遵守 min、max 与 step 约束，触达边界时自动禁用对应步进按钮并降低透明度。"
+      },
+      {
+        "label": "等宽对齐",
+        "content": "输入区域默认启用 tabular-nums 等宽数字，连续增减时字宽零抖动。"
+      }
+    ]
+  },
+  {
+    "slug": "popover",
+    "section": "ui",
+    "code": "U.16",
+    "name": "气泡浮层",
+    "summary": "基于 Base UI Popover 原语，支持四向锚点定位、可选箭头、平滑缩放与 Escape 关闭。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "side",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "bottom",
+            "label": "下方"
+          },
+          {
+            "value": "top",
+            "label": "上方"
+          },
+          {
+            "value": "left",
+            "label": "左侧"
+          },
+          {
+            "value": "right",
+            "label": "右侧"
+          }
+        ],
+        "defaultValue": "bottom"
+      },
+      {
+        "key": "showArrow",
+        "label": "显示箭头",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "锚点定位",
+        "content": "自动感知视口边界并完成翻转与偏移避让，保证浮层在边缘区域仍完整可见。"
+      },
+      {
+        "label": "焦点回退",
+        "content": "按下 Escape 或点击外部区域关闭后，键盘焦点自动回退至触发按钮，符合无障碍规范。"
+      },
+      {
+        "label": "合成层过渡",
+        "content": "仅对 opacity 与 scale 执行 150ms 平滑过渡，避免重排并兼容减弱动效。"
+      }
+    ]
+  },
+  {
+    "slug": "alert-dialog",
+    "section": "ui",
+    "code": "U.17",
+    "name": "确认对话框",
+    "summary": "基于 Base UI AlertDialog 原语，专用于不可逆危险操作二次确认，点击遮罩不误关。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "intent",
+        "label": "确认意图",
+        "type": "select",
+        "options": [
+          {
+            "value": "danger",
+            "label": "危险删除"
+          },
+          {
+            "value": "accent",
+            "label": "朱砂强调"
+          },
+          {
+            "value": "solid",
+            "label": "墨黑主操作"
+          }
+        ],
+        "defaultValue": "danger"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "紧凑"
+          },
+          {
+            "value": "md",
+            "label": "标准"
+          }
+        ],
+        "defaultValue": "sm"
+      }
+    ],
+    "specs": [
+      {
+        "label": "防误关保护",
+        "content": "点击外部遮罩不会关闭弹窗，必须显式选择取消、确认或按 Escape 退出。"
+      },
+      {
+        "label": "安全焦点落点",
+        "content": "打开后默认将初始焦点引导至安全的取消按钮，防止用户误触回车执行危险操作。"
+      },
+      {
+        "label": "角色语义",
+        "content": "完整声明 role=alertdialog 并关联标题与说明节点，确保屏幕阅读器优先播报风险提示。"
+      }
+    ]
+  },
+  {
+    "slug": "hover-card",
+    "section": "ui",
+    "code": "U.18",
+    "name": "悬停预览卡",
+    "summary": "基于 Base UI PreviewCard 原语，支持延迟展开、安全指针移入区与链接资料预览。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "side",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "bottom",
+            "label": "下方"
+          },
+          {
+            "value": "top",
+            "label": "上方"
+          },
+          {
+            "value": "left",
+            "label": "左侧"
+          },
+          {
+            "value": "right",
+            "label": "右侧"
+          }
+        ],
+        "defaultValue": "bottom"
+      },
+      {
+        "key": "showArrow",
+        "label": "显示箭头",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "延迟与安全区",
+        "content": "默认配置 280ms 展开延迟与 180ms 关闭缓冲，指针移入卡片内部时保持稳定停留不闪烁。"
+      },
+      {
+        "label": "键盘可访问",
+        "content": "支持通过 Tab 聚焦链接触发展开，按 Escape 立即关闭，不阻断页面正常浏览节奏。"
+      },
+      {
+        "label": "轻量卡片容器",
+        "content": "复用统一毛玻璃面板与发丝细描边，适合成员名片、文档摘要与组件规格预览。"
+      }
+    ]
+  },
+  {
+    "slug": "sheet",
+    "section": "ui",
+    "code": "U.19",
+    "name": "抽屉面板",
+    "summary": "基于 Base UI Dialog 原语的四方向滑出抽屉，支持底部安全区适配与纯合成层位移动画。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "side",
+        "label": "滑出方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "right",
+            "label": "右侧"
+          },
+          {
+            "value": "left",
+            "label": "左侧"
+          },
+          {
+            "value": "bottom",
+            "label": "底部"
+          },
+          {
+            "value": "top",
+            "label": "顶部"
+          }
+        ],
+        "defaultValue": "right"
+      },
+      {
+        "key": "showClose",
+        "label": "关闭按钮",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "四向滑出",
+        "content": "支持 right / left / bottom / top 四个方向切换，底部抽屉自带指示条与安全区留白。"
+      },
+      {
+        "label": "合成层动画",
+        "content": "仅动画 translate 与 opacity 属性，不触发布局重排，并自动响应减弱动效设置。"
+      },
+      {
+        "label": "焦点与滚动锁",
+        "content": "复用 Base UI Dialog 焦点陷阱与 Escape 关闭机制，主内容区独立纵向滚动。"
+      }
+    ]
+  },
+  {
+    "slug": "context-menu",
+    "section": "ui",
+    "code": "U.20",
+    "name": "右键菜单",
+    "summary": "基于 Base UI ContextMenu 原语，支持分组、快捷键标注、子菜单、勾选与单选项。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [],
+    "specs": [
+      {
+        "label": "完整菜单能力",
+        "content": "支持分组标题、多级子菜单、复选开关项、单选组与危险操作项，视觉与下拉菜单完全一致。"
+      },
+      {
+        "label": "边界自动避让",
+        "content": "在指针右键坐标弹出，靠近视口右缘或底缘时自动翻转，避免菜单被裁切。"
+      },
+      {
+        "label": "键盘无障碍",
+        "content": "支持上下方向键游走、右方向键展开子菜单、回车执行与 Escape 退出。"
+      }
+    ]
+  },
+  {
+    "slug": "accordion",
+    "section": "ui",
+    "code": "U.21",
+    "name": "折叠面板",
+    "summary": "基于 Base UI Accordion 原语，支持单选与多选展开，测量精确高度平滑过渡无抖动。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "样式",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸面"
+          },
+          {
+            "value": "separated",
+            "label": "分卡式"
+          },
+          {
+            "value": "line",
+            "label": "发丝线"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "multiple",
+        "label": "允许同时展开多项",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "平滑无抖动",
+        "content": "直接消费 Base UI 自动测量的 --accordion-panel-height 变量完成展开与收起，杜绝内容裁切与高度跳变。"
+      },
+      {
+        "label": "单选与多选",
+        "content": "通过 multiple 属性即可在手风琴单展与多展模式间切换，兼容受控与非受控状态。"
+      },
+      {
+        "label": "三种视觉容器",
+        "content": "提供宣纸整体面、分卡式与极简发丝线三种变体，适配常见问题、侧栏配置与属性折叠。"
+      }
+    ]
+  },
+  {
+    "slug": "toggle-group",
+    "section": "ui",
+    "code": "U.22",
+    "name": "切换按钮组",
+    "summary": "基于 Base UI Toggle 与 ToggleGroup 原语，覆盖工具栏单选、多选与图标组切换场景。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "样式",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "凹槽面"
+          },
+          {
+            "value": "outline",
+            "label": "描边强调"
+          },
+          {
+            "value": "ghost",
+            "label": "轻量反色"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "multiple",
+        "label": "支持多选",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "disabled",
+        "label": "禁用",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "单选与多选",
+        "content": "通过 multiple 属性在互斥视图切换与多态工具栏（如加粗/斜体/下划线）间自由切换。"
+      },
+      {
+        "label": "方向键循环",
+        "content": "内置 roving tabindex 与方向键循环焦点控制，完整暴露 aria-pressed 状态供辅助技术读取。"
+      },
+      {
+        "label": "按压微缩反馈",
+        "content": "同步提供独立 Toggle 按钮与 ToggleGroup 组合容器，点击呈现克制物理微缩触感。"
+      }
+    ]
+  },
+  {
+    "slug": "scroll-area",
+    "section": "ui",
+    "code": "U.23",
+    "name": "滚动容器",
+    "summary": "基于 Base UI ScrollArea 原语，提供克制的细滚动条与纵向、横向、双向滚动支持。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "容器表面",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌槽"
+          },
+          {
+            "value": "plain",
+            "label": "透明"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "orientation",
+        "label": "滚动方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "vertical",
+            "label": "纵向"
+          },
+          {
+            "value": "horizontal",
+            "label": "横向"
+          }
+        ],
+        "defaultValue": "vertical"
+      }
+    ],
+    "specs": [
+      {
+        "label": "克制细滑块",
+        "content": "静止时自动隐匿不占布局空间，仅在指针悬停或滚动过程中柔和浮现，跨平台视觉一致。"
+      },
+      {
+        "label": "多方向支持",
+        "content": "支持纵向、横向与双向同时滚动，并自动保留原生惯性滚动与触控板手势体验。"
+      },
+      {
+        "label": "滚动隔离",
+        "content": "默认启用 overscroll-contain，防止嵌套滚动面板触底时意外带动外层页面滚动。"
+      }
+    ]
+  },
+  {
+    "slug": "card",
+    "section": "ui",
+    "code": "U.24",
+    "name": "卡片容器",
+    "summary": "语义化复合卡片容器，支持宣纸面、内嵌槽、可交互态、同心圆角与多态 render 组合。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "表面形态",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌槽"
+          },
+          {
+            "value": "interactive",
+            "label": "可交互卡片"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "padding",
+        "label": "内边距",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "紧凑"
+          },
+          {
+            "value": "md",
+            "label": "标准"
+          },
+          {
+            "value": "lg",
+            "label": "宽松"
+          }
+        ],
+        "defaultValue": "md"
+      }
+    ],
+    "specs": [
+      {
+        "label": "同心圆角",
+        "content": "外层统一使用 rounded-panel（20px），内部槽区衔接 rounded-well（12px），保持视觉几何一致。"
+      },
+      {
+        "label": "语义子结构",
+        "content": "拆分为 CardHeader、CardTitle、CardDescription、CardAction、CardContent 与 CardFooter 六个清晰插槽。"
+      },
+      {
+        "label": "多态组合",
+        "content": "接入 Base UI useRender，可将可交互卡片直接渲染为链接或按钮元素而无需嵌套包装层。"
+      }
+    ]
+  },
+  {
+    "slug": "avatar",
+    "section": "ui",
+    "code": "U.25",
+    "name": "头像",
+    "summary": "基于 Base UI Avatar 原语，支持图片加载失败回退、姓名缩写、状态指示点与多尺寸。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "xs",
+            "label": "超小"
+          },
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          },
+          {
+            "value": "xl",
+            "label": "超大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "shape",
+        "label": "形状",
+        "type": "select",
+        "options": [
+          {
+            "value": "circle",
+            "label": "圆形"
+          },
+          {
+            "value": "rounded",
+            "label": "圆角矩形"
+          }
+        ],
+        "defaultValue": "circle"
+      },
+      {
+        "key": "showStatus",
+        "label": "在线状态点",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "可靠回退",
+        "content": "基于 @base-ui/react/avatar，图片未就绪或加载失败时平滑展示姓名缩写占位，避免破图闪烁。"
+      },
+      {
+        "label": "状态指示点",
+        "content": "内置 AvatarStatus 子组件，支持 online、busy、away 与 offline 四种语义色指示并自动匹配尺寸。"
+      },
+      {
+        "label": "组合兼容",
+        "content": "尺寸与描边体系与存量 AvatarGroup 保持对齐，可直接用于成员列表、评论与消息气泡。"
+      }
+    ]
+  },
+  {
+    "slug": "progress",
+    "section": "ui",
+    "code": "U.26",
+    "name": "进度条",
+    "summary": "基于 Base UI Progress 原语，严格采用 scaleX 合成层缩放驱动填充，零布局重排。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "value",
+        "label": "当前进度",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "defaultValue": 65
+      },
+      {
+        "key": "tone",
+        "label": "语义色",
+        "type": "select",
+        "options": [
+          {
+            "value": "accent",
+            "label": "朱砂"
+          },
+          {
+            "value": "solid",
+            "label": "墨黑"
+          },
+          {
+            "value": "success",
+            "label": "成功绿"
+          },
+          {
+            "value": "warning",
+            "label": "警示橙"
+          },
+          {
+            "value": "danger",
+            "label": "危险红"
+          }
+        ],
+        "defaultValue": "accent"
+      },
+      {
+        "key": "size",
+        "label": "粗细",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "细"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "粗"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "indeterminate",
+        "label": "不确定态",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "零重排合成层",
+        "content": "固定宽度 100% 并以 transform: scaleX + origin-left 驱动进度填充，严禁动画 width 引发重排。"
+      },
+      {
+        "label": "无障碍播报",
+        "content": "内置 role=progressbar、aria-valuenow/min/max 与自动格式化百分比标签，完整支持不确定态。"
+      },
+      {
+        "label": "多语义色阶",
+        "content": "提供朱砂、墨黑、成功、警示与危险五种状态填充，自动适配浅深与中性主题。"
+      }
+    ]
+  },
+  {
+    "slug": "separator",
+    "section": "ui",
+    "code": "U.27",
+    "name": "分割线",
+    "summary": "基于 Base UI Separator 原语，提供水平、垂直发丝分割线与居中文字标注变体。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "orientation",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "水平"
+          },
+          {
+            "value": "vertical",
+            "label": "垂直"
+          }
+        ],
+        "defaultValue": "horizontal"
+      },
+      {
+        "key": "tone",
+        "label": "对比度",
+        "type": "select",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "发丝细线"
+          },
+          {
+            "value": "strong",
+            "label": "清晰描边"
+          }
+        ],
+        "defaultValue": "subtle"
+      }
+    ],
+    "specs": [
+      {
+        "label": "无障碍语义",
+        "content": "自动输出 role=separator 与 aria-orientation 属性，清晰划分内容区块边界。"
+      },
+      {
+        "label": "标注插槽",
+        "content": "水平分割线支持直接传入 label 属性，用于登录表单或分组标题的居中说明。"
+      },
+      {
+        "label": "发丝层级",
+        "content": "消费 --line-subtle 与 --line-strong 语义变量，在浅深主题中均保持克制通透。"
+      }
+    ]
+  },
+  {
+    "slug": "skeleton",
+    "section": "ui",
+    "code": "U.28",
+    "name": "骨架屏",
+    "summary": "轻量语义化加载占位原语，支持文本行、圆角块与圆形头像占位并遵循减弱动效偏好。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "animated",
+        "label": "呼吸脉动",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "三种基础形状",
+        "content": "内置 line、rect 与 circle 变体，可自由组合卡片、列表与表格加载骨架结构。"
+      },
+      {
+        "label": "无障碍静默",
+        "content": "默认标记 aria-hidden，避免屏幕阅读器重复播报无意义的占位节点。"
+      },
+      {
+        "label": "减弱动效兼容",
+        "content": "脉动动画仅调整透明度，并在系统开启减弱动效时自动停止闪烁。"
+      }
+    ]
+  },
+  {
+    "slug": "empty-state",
+    "section": "ui",
+    "code": "U.29",
+    "name": "空状态",
+    "summary": "结构化空态容器原语，组合图标、标题、说明与引导操作，适配列表筛选无结果与初始化视图。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": false,
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "容器表面",
+        "type": "select",
+        "options": [
+          {
+            "value": "well",
+            "label": "虚线内嵌槽"
+          },
+          {
+            "value": "surface",
+            "label": "宣纸卡片"
+          },
+          {
+            "value": "plain",
+            "label": "透明容器"
+          }
+        ],
+        "defaultValue": "well"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "紧凑"
+          },
+          {
+            "value": "md",
+            "label": "标准"
+          },
+          {
+            "value": "lg",
+            "label": "宽松"
+          }
+        ],
+        "defaultValue": "md"
+      }
+    ],
+    "specs": [
+      {
+        "label": "克制结构",
+        "content": "将空态拆分为图标、标题、说明与操作区四个插槽，保持视觉克制并给出明确下一步动作。"
+      },
+      {
+        "label": "三档密度",
+        "content": "提供 sm、md、lg 三种留白尺度，可嵌入侧栏列表、数据表格或整页空画布。"
+      },
+      {
+        "label": "表面一致",
+        "content": "复用同心圆角与语义描边令牌，在四套主题预设下均具有清晰层次。"
+      }
+    ]
+  },
+  {
+    "slug": "combobox",
+    "section": "ui",
+    "code": "U.30",
+    "name": "可搜索选择",
+    "summary": "基于 Base UI Combobox，支持单选、多选标签、分组、清空与异步过滤。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "variant",
+        "label": "表面材质",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸平面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌浅槽"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小 (32px)"
+          },
+          {
+            "value": "md",
+            "label": "中 (36px)"
+          },
+          {
+            "value": "lg",
+            "label": "大 (42px)"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "multiple",
+        "label": "多选模式",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "disabled",
+        "label": "禁用态",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "输入法安全",
+        "content": "内置中文输入法组合态识别，拼音选词期间按回车不会误触发选中或提交。"
+      },
+      {
+        "label": "多形态组合",
+        "content": "同一套原语覆盖单选搜索、多选标签（Chips）、分组列表、异步加载态与一键清空。"
+      },
+      {
+        "label": "无障碍导航",
+        "content": "完整支持上下方向键高亮、当前激活项语义声明、Escape 收起与键盘焦点回退。"
+      }
+    ]
+  },
+  {
+    "slug": "tag-input",
+    "section": "ui",
+    "code": "U.31",
+    "name": "标签输入",
+    "summary": "支持回车与中英文逗号分词、去重校验、数量上限及键盘焦点切换的标签输入框。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "variant",
+        "label": "表面材质",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸平面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌浅槽"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "invalid",
+        "label": "错误态",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "disabled",
+        "label": "禁用态",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "中文输入法防护",
+        "content": "监听组合输入状态，中文选词确认按回车不会误拆分为无效半成品标签。"
+      },
+      {
+        "label": "快捷分词与粘贴",
+        "content": "支持回车、英文逗号、中文逗号及批量粘贴自动拆分，默认去重并高亮提示重复项。"
+      },
+      {
+        "label": "键盘闭环管理",
+        "content": "空输入按退格或左右方向键可在已录入标签间切换焦点，直接按退格或 Delete 删除。"
+      }
+    ]
+  },
+  {
+    "slug": "calendar",
+    "section": "ui",
+    "code": "U.32",
+    "name": "日历网格",
+    "summary": "零第三方日期库依赖的日历原语，支持单选、区间选择、中文周一首列、年月快切与方向键网格导航。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "mode",
+        "label": "选择模式",
+        "type": "select",
+        "options": [
+          {
+            "value": "single",
+            "label": "单日选择"
+          },
+          {
+            "value": "range",
+            "label": "日期范围"
+          }
+        ],
+        "defaultValue": "range"
+      },
+      {
+        "key": "weekStartsOn",
+        "label": "周首日",
+        "type": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": "周一首列"
+          },
+          {
+            "value": "0",
+            "label": "周日首列"
+          }
+        ],
+        "defaultValue": "1"
+      },
+      {
+        "key": "variant",
+        "label": "表面材质",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "宣纸平面"
+          },
+          {
+            "value": "well",
+            "label": "内嵌浅槽"
+          }
+        ],
+        "defaultValue": "surface"
+      }
+    ],
+    "specs": [
+      {
+        "label": "键盘网格导航",
+        "content": "支持方向键跨周跨月移动焦点、PageUp/PageDown 翻月、Home/End 跳周首尾及回车选中。"
+      },
+      {
+        "label": "单日与范围双模式",
+        "content": "原生支持单日与起止范围双态选择，范围态提供悬停预览与自动序位归一化。"
+      },
+      {
+        "label": "年月快切与边界",
+        "content": "顶栏内置年月快捷切换与返回今日按钮，支持最小/最大日期及自定义禁用断言。"
+      }
+    ]
+  },
+  {
+    "slug": "date-picker",
+    "section": "ui",
+    "code": "U.33",
+    "name": "日期选择器",
+    "summary": "基于 Base UI Popover 与 Calendar 组合，支持单日、范围选择、常用快捷区间与一键清空。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "calendar"
+    ],
+    "params": [
+      {
+        "key": "mode",
+        "label": "选择模式",
+        "type": "select",
+        "options": [
+          {
+            "value": "range",
+            "label": "日期范围"
+          },
+          {
+            "value": "single",
+            "label": "单日选择"
+          }
+        ],
+        "defaultValue": "range"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小 (32px)"
+          },
+          {
+            "value": "md",
+            "label": "中 (36px)"
+          },
+          {
+            "value": "lg",
+            "label": "大 (42px)"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "showPresets",
+        "label": "快捷区间",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "disabled",
+        "label": "禁用态",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "快捷预设区间",
+        "content": "内置今天、近 7 天、近 30 天、本月等常用快捷选项，并支持传入自定义业务预设列表。"
+      },
+      {
+        "label": "浮层定位与响应式",
+        "content": "依托 Base UI Popover 自动翻转防溢出，窄屏下快捷预设与日历面板自动转为上下排布。"
+      },
+      {
+        "label": "完整受控与校验态",
+        "content": "支持受控/非受控值、一键清除、边界日期禁用、错误态描边与 Escape 键关闭回焦。"
+      }
+    ]
+  },
+  {
+    "slug": "toast",
+    "section": "ui",
+    "code": "U.34",
+    "name": "全局通知",
+    "summary": "基于 Base UI Toast 的命令式通知系统，支持堆叠展开、悬停暂停倒计时、滑动关闭与异步任务状态流转。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "position",
+        "label": "停靠位置",
+        "type": "select",
+        "options": [
+          {
+            "value": "bottom-right",
+            "label": "右下角"
+          },
+          {
+            "value": "bottom-center",
+            "label": "底部居中"
+          },
+          {
+            "value": "top-right",
+            "label": "右上角"
+          },
+          {
+            "value": "top-center",
+            "label": "顶部居中"
+          }
+        ],
+        "defaultValue": "bottom-right"
+      },
+      {
+        "key": "sound",
+        "label": "轻触音效",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "命令式调用接口",
+        "content": "提供 toast()、toast.success()、toast.error()、toast.warning()、toast.promise() 与 toast.dismiss()，可在组件外部任意处触发。"
+      },
+      {
+        "label": "堆叠与悬停暂停",
+        "content": "连续触发多条通知自动以景深层叠，悬停或聚焦视口时展开全部条目并自动暂停倒计时，支持滑动关闭。"
+      },
+      {
+        "label": "适用边界说明",
+        "content": "本原语用于全局应用级命令式通知与无障碍实时播报；若需页面局部嵌入的静态卡片式消息叠层演示，可使用 motion/toast-stack。"
       }
     ]
   },
@@ -1001,7 +2728,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "registryName": "motion-dropdown-menu",
     "section": "motion",
     "code": "M.08",
-    "name": "下拉菜单",
+    "name": "液态玻璃下拉菜单",
     "summary": "可组合液态玻璃弹出菜单，带清晰快捷键分组。",
     "tier": "free",
     "featuredHome": true,
@@ -1082,7 +2809,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "slug": "collapsible",
     "section": "motion",
     "code": "M.11",
-    "name": "折叠面板",
+    "name": "平滑折叠面板",
     "summary": "平滑展开与收起辅助内容，无高度跳动。",
     "tier": "free",
     "dependencies": [
@@ -1350,8 +3077,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "每条通知以 1% 语义状态点区分强调、成功与提醒，正文保持高对比中性字色。"
       },
       {
-        "label": "逐条关闭",
-        "content": "展开态提供独立关闭按钮，移除条目后其余通知自动补位重排。"
+        "label": "逐条关闭与选型",
+        "content": "展开态提供独立关闭按钮，适用于页面内联消息流展示；全局命令式队列通知与无障碍播报请优先使用 ui/toast。"
       }
     ]
   },
@@ -1456,57 +3183,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "双尺寸规格",
         "content": "提供 sm 与 md 两种比例，直接适配设置行与紧凑工具条场景。"
-      }
-    ]
-  },
-  {
-    "slug": "download-button",
-    "section": "motion",
-    "code": "M.24",
-    "name": "音效下载按钮",
-    "summary": "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
-    "tier": "free",
-    "isNew": true,
-    "featuredHome": true,
-    "dependencies": [
-      "lucide-react",
-      "motion"
-    ],
-    "registryDependencies": [
-      "cn",
-      "motion",
-      "sound"
-    ],
-    "params": [
-      {
-        "key": "sound",
-        "label": "交互音效",
-        "type": "toggle",
-        "defaultValue": true
-      },
-      {
-        "key": "durationMs",
-        "label": "下载时长",
-        "type": "range",
-        "min": 900,
-        "max": 3200,
-        "step": 100,
-        "unit": "ms",
-        "defaultValue": 2000
-      }
-    ],
-    "specs": [
-      {
-        "label": "弹簧进度驱动",
-        "content": "通过 useMotionValue 与高刚度低质量弹簧（stiffness 700, damping 50, mass 0.5）直接驱动 clipPath，零布局重排。"
-      },
-      {
-        "label": "实时合成音效",
-        "content": "零外部音频文件，基于 Web Audio API 在点击启动与完成瞬间实时合成触发音与双音玻璃和弦。"
-      },
-      {
-        "label": "状态过渡",
-        "content": "空闲、下载中、完成三态图标与文案使用对称弹性微位移与缩放衔接，支持减少动态偏好。"
       }
     ]
   },
@@ -1779,6 +3455,212 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "多方式可访问切换",
         "content": "支持拖拽抛卡、点击卡片切换与底部圆点指示，并触发轻快翻页气泡音。"
+      }
+    ]
+  },
+  {
+    "slug": "bar-chart",
+    "section": "motion",
+    "code": "M.30",
+    "name": "交互柱状图",
+    "summary": "消费 --chart-1..8 语义色板的交互柱状图，支持分组与堆叠模式、发丝网格、动态悬浮提示与容器自适应。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "motion",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "layout",
+        "label": "排列模式",
+        "type": "select",
+        "options": [
+          {
+            "value": "grouped",
+            "label": "分组对比"
+          },
+          {
+            "value": "stacked",
+            "label": "堆叠汇总"
+          }
+        ],
+        "defaultValue": "grouped"
+      },
+      {
+        "key": "showGrid",
+        "label": "发丝网格",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "多主题图表色板",
+        "content": "零硬编码色值，全量消费 --chart-1 至 --chart-8 语义变量，自动适配东方与中性深浅四套主题。"
+      },
+      {
+        "label": "合成层生长动效",
+        "content": "柱体以 scaleY 合成层属性平滑展开，支持点击图例开关系列、指针/键盘定位查看详细数值。"
+      },
+      {
+        "label": "自适应宽窄容器",
+        "content": "内置 ResizeObserver 动态测量画布宽度，坐标标签与悬浮提示在手机与桌面视口下均保持清晰不拉伸。"
+      }
+    ]
+  },
+  {
+    "slug": "area-chart",
+    "section": "motion",
+    "code": "M.31",
+    "name": "多系列面积图",
+    "summary": "基于 --chart-1..8 语义调色盘的多系列平滑面积图，内置发丝网格、弹簧追踪准星与自适应提示框。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "motion",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "smooth",
+        "label": "平滑曲线",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "showGrid",
+        "label": "发丝网格",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "弹簧追踪准星",
+        "content": "指针横向滑过图表时使用 Motion 弹簧平滑跟随最近采样点，不在每帧触发多余重排。"
+      },
+      {
+        "label": "双曲线与渐变填充",
+        "content": "支持平滑贝塞尔与折线两种形态，渐变填充直接绑定 --chart-* 令牌，主题切换零破色。"
+      },
+      {
+        "label": "图例交互隔离",
+        "content": "点击顶部图例可随时显隐任意指标系列，纵轴比例尺自动重新校准。"
+      }
+    ]
+  },
+  {
+    "slug": "donut-chart",
+    "section": "motion",
+    "code": "M.32",
+    "name": "交互环形图",
+    "summary": "基于 --chart-1..8 语义色板的环形占比图，悬停或聚焦弧段即时切换中心等宽总览数值。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "motion",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "thickness",
+        "label": "环壁厚度",
+        "type": "range",
+        "min": 12,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "defaultValue": 20
+      },
+      {
+        "key": "showLegend",
+        "label": "右侧图例",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "中心指标联动",
+        "content": "默认展示汇总总值，悬停或键盘聚焦任意扇区/图例项时平滑切换为该项名称、数值与百分比。"
+      },
+      {
+        "label": "零硬编码多主题适配",
+        "content": "全部扇区使用 --chart-1 至 --chart-8 语义变量，在东方与中性、浅色与深色下保持均衡对比度。"
+      },
+      {
+        "label": "响应排布",
+        "content": "宽容器采用左右并排布局，窄屏容器自动切换为上下居中排布，避免图例挤压变形。"
+      }
+    ]
+  },
+  {
+    "slug": "download-button",
+    "section": "motion",
+    "code": "M.33",
+    "name": "音效下载按钮",
+    "summary": "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
+    "tier": "free",
+    "isNew": true,
+    "featuredHome": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound"
+    ],
+    "params": [
+      {
+        "key": "sound",
+        "label": "交互音效",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "durationMs",
+        "label": "下载时长",
+        "type": "range",
+        "min": 900,
+        "max": 3200,
+        "step": 100,
+        "unit": "ms",
+        "defaultValue": 2000
+      }
+    ],
+    "specs": [
+      {
+        "label": "弹簧进度驱动",
+        "content": "通过 useMotionValue 与高刚度低质量弹簧（stiffness 700, damping 50, mass 0.5）直接驱动 clipPath，零布局重排。"
+      },
+      {
+        "label": "实时合成音效",
+        "content": "零外部音频文件，基于 Web Audio API 在点击启动与完成瞬间实时合成触发音与双音玻璃和弦。"
+      },
+      {
+        "label": "状态过渡",
+        "content": "空闲、下载中、完成三态图标与文案使用对称弹性微位移与缩放衔接，支持减少动态偏好。"
       }
     ]
   },
@@ -3569,6 +5451,52 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "markdown-renderer",
+    "section": "agents",
+    "code": "A.19",
+    "name": "流式文档渲染器",
+    "summary": "专为大模型流式输出设计的无闪烁 Markdown 渲染器，支持标题、列表、表格、安全链接并复用 CodeBlock 代码块。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "code-block"
+    ],
+    "params": [
+      {
+        "key": "streaming",
+        "label": "流式演播",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "compact",
+        "label": "紧凑字号",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "块级记忆化防闪烁",
+        "content": "将文档拆分为稳定块级节点并按块缓存，流式追加内容仅增量更新末尾块，历史代码块与表格不重复挂载。"
+      },
+      {
+        "label": "安全链接与表格",
+        "content": "内置协议白名单过滤危险链接；GFM 表格自动包裹横向滚动容器，窄屏不撑破布局。"
+      },
+      {
+        "label": "代码块无缝复用",
+        "content": "围栏代码块（含流式未闭合状态）自动委托给 CodeBlock 渲染，自带语言标识与一键复制。"
+      }
+    ]
+  },
+  {
     "slug": "ai-workspace",
     "section": "blocks",
     "code": "B.01",
@@ -3707,7 +5635,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "blocks",
     "code": "B.05",
     "name": "命令面板",
-    "summary": "实时过滤组件与快捷操作的键盘面板。",
+    "summary": "支持任意自定义分组、自定义图标、内联/受控弹窗双模式与 ⌘K 快捷键的命令面板。",
     "tier": "free",
     "featuredHome": true,
     "dependencies": [
@@ -3717,16 +5645,16 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "registryDependencies": [],
     "specs": [
       {
-        "label": "实时分组过滤",
-        "content": "输入关键字即时匹配组件与操作分组，无匹配项时呈现清晰的空状态与重置提示。"
+        "label": "自由分组与自定义图标",
+        "content": "解除分组与图标枚举限制，支持任意分组名称、自定义排序及 ReactNode 图标节点。"
       },
       {
-        "label": "完整键盘导航",
-        "content": "支持 ArrowUp / ArrowDown 循环切换高亮项、Enter 确认执行与鼠标悬停焦点同步。"
+        "label": "内联与受控弹窗模式",
+        "content": "支持 inline 与 dialog 双模式，可受控开关并绑定全局 ⌘K / Ctrl+K 快捷键与 Escape 关闭。"
       },
       {
-        "label": "执行反馈条",
-        "content": "触发任意命令后在面板底部即时反馈已执行的指令名称与对应快捷键标记。"
+        "label": "无障碍组合框键盘导航",
+        "content": "完整声明 combobox、listbox、aria-activedescendant 与中文输入法组合态回车防护。"
       }
     ]
   },
@@ -4004,25 +5932,28 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "blocks",
     "code": "B.15",
     "name": "登录与注册面板",
-    "summary": "集成登录/注册弹簧切换、表单校验反馈与第三方 OAuth 入口的认证区块。",
+    "summary": "基于基础原语组合的受控登录/注册面板，支持异步提交、错误成功反馈与可配置 OAuth 入口。",
     "tier": "pro",
     "dependencies": [
-      "lucide-react",
-      "motion"
+      "lucide-react"
     ],
-    "registryDependencies": [],
+    "registryDependencies": [
+      "tabs",
+      "input",
+      "button"
+    ],
     "specs": [
       {
-        "label": "双态切换",
-        "content": "顶部弹簧分段控件在登录与注册之间切换，自动重置提示状态。"
+        "label": "原语组合与受控模式",
+        "content": "复用 Tabs、Input 与 Button 基础原语，支持外部受控切换登录/注册并透传提交载荷。"
       },
       {
-        "label": "即时校验反馈",
-        "content": "提交时校验邮箱格式与密码长度，在内嵌提示槽中给出平实反馈。"
+        "label": "异步加载与状态反馈",
+        "content": "支持外部 loading、error、success 与自定义 feedback，按语义播报校验与请求结果。"
       },
       {
-        "label": "第三方登录入口",
-        "content": "底部分割线下方提供 GitHub 与 Google 液态玻璃快捷按钮。"
+        "label": "可配置第三方登录",
+        "content": "通过 providers 数组与 onProviderClick 自定义 OAuth 按钮及图标，传空数组可隐藏。"
       }
     ]
   },
@@ -4142,6 +6073,62 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "同心圆角容器",
         "content": "所有节点采用统一发丝描边与温暖底色，在浅色宣纸与深色端砚主题下均保持清晰对比。"
+      }
+    ]
+  },
+  {
+    "slug": "data-table",
+    "section": "blocks",
+    "code": "B.20",
+    "name": "生产级数据表格",
+    "summary": "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
+    "tier": "pro",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "density",
+        "label": "信息密度",
+        "type": "select",
+        "options": [
+          {
+            "value": "default",
+            "label": "标准密度"
+          },
+          {
+            "value": "compact",
+            "label": "紧凑密度"
+          }
+        ],
+        "defaultValue": "default"
+      },
+      {
+        "key": "loading",
+        "label": "骨架加载态",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "强类型列契约",
+        "content": "通过泛型 DataTableColumn<TData> 定义字段读取、自定义渲染、排序比较器、数字等宽对齐与默认隐藏状态。"
+      },
+      {
+        "label": "完整中后台交互",
+        "content": "集成搜索过滤、多维分面筛选计数、全选/半选批量操作栏、列显隐开关、分页器与骨架/空态回退。"
+      },
+      {
+        "label": "双密度与窄屏适配",
+        "content": "直接消费 data-density 密度变量切换紧凑与标准行高；窄屏下容器支持安全横向滚动与工具栏自动折行。"
       }
     ]
   }

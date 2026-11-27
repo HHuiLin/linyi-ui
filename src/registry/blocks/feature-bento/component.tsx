@@ -44,7 +44,7 @@ export function FeatureBento({ compact = false, className }: FeatureBentoProps) 
         </div>
         <div
           className="rounded-well p-3 font-mono-num text-[11px]"
-          style={{ background: "#141412", color: "#E6E4DC" }}
+          style={{ background: "var(--code-surface-bg)", color: "var(--code-surface-fg)" }}
         >
           <span className="opacity-50">$ </span>npx shadcn@latest add @linyi-ui/feature-bento
         </div>
@@ -56,21 +56,19 @@ export function FeatureBento({ compact = false, className }: FeatureBentoProps) 
           <span className="text-xs font-semibold text-fg">双主题语义变量</span>
           <button
             type="button"
+            aria-pressed={darkToken}
+            aria-label={darkToken ? "切换为浅色语义令牌" : "切换为深色语义令牌"}
             onClick={() => setDarkToken((v) => !v)}
             className="ui-btn ui-btn-default h-7 px-2.5 text-[10px]"
           >
-            <span>{darkToken ? "切素宣" : "切端砚"}</span>
+            <span>{darkToken ? "切浅色" : "切深色"}</span>
           </button>
         </div>
         <div
-          className="rounded-well p-3.5 border transition-colors flex items-center justify-between font-mono-num text-xs"
-          style={{
-            background: darkToken ? "#12110F" : "#EFECE4",
-            color: darkToken ? "#F3EFE6" : "#1F1C18",
-            borderColor: darkToken ? "rgba(245,236,218,0.14)" : "rgba(54,44,30,0.12)",
-          }}
+          data-theme={darkToken ? "obsidian" : "paper"}
+          className="rounded-well border border-line bg-canvas text-fg p-3.5 transition-colors flex items-center justify-between font-mono-num text-xs"
         >
-          <span>{darkToken ? "#12110F" : "#EFECE4"}</span>
+          <span>{darkToken ? "data-theme=\"obsidian\"" : "data-theme=\"paper\""}</span>
           <span className="h-3 w-3 rounded-full bg-accent" />
         </div>
       </div>

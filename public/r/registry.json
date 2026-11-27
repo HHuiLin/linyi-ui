@@ -58,7 +58,7 @@
       "dependencies": [],
       "files": [
         {
-          "path": "src/app/globals.css",
+          "path": "src/styles/primitives.css",
           "target": "styles/linyi-theme.css",
           "type": "registry:file"
         }
@@ -68,13 +68,15 @@
       "name": "button",
       "type": "registry:ui",
       "title": "按钮",
-      "description": "默认无材质、1px 细描边与零形变色阶反馈的基础按钮。",
+      "description": "默认 1px 细描边平面触感按钮，支持克制按压微收缩与 Base UI render 多态渲染。",
       "dependencies": [
+        "@base-ui/react",
         "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -82,7 +84,17 @@
           "target": "components/linyi/button.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "button",
+        "section": "ui",
+        "code": "U.01",
+        "tier": "free",
+        "exports": [
+          "Button",
+          "buttonVariants"
+        ]
+      }
     },
     {
       "name": "input",
@@ -94,7 +106,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -102,7 +115,17 @@
           "target": "components/linyi/input.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "input",
+        "section": "ui",
+        "code": "U.02",
+        "tier": "free",
+        "exports": [
+          "Input",
+          "inputContainerVariants"
+        ]
+      }
     },
     {
       "name": "badge",
@@ -113,7 +136,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -121,7 +145,17 @@
           "target": "components/linyi/badge.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "badge",
+        "section": "ui",
+        "code": "U.03",
+        "tier": "free",
+        "exports": [
+          "Badge",
+          "badgeVariants"
+        ]
+      }
     },
     {
       "name": "switch",
@@ -133,7 +167,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -141,7 +176,18 @@
           "target": "components/linyi/switch.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "switch",
+        "section": "ui",
+        "code": "U.04",
+        "tier": "free",
+        "exports": [
+          "Switch",
+          "switchRootVariants",
+          "switchThumbVariants"
+        ]
+      }
     },
     {
       "name": "tabs",
@@ -153,7 +199,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -161,7 +208,21 @@
           "target": "components/linyi/tabs.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "tabs",
+        "section": "ui",
+        "code": "U.05",
+        "tier": "free",
+        "exports": [
+          "Tabs",
+          "TabsList",
+          "TabsTrigger",
+          "TabsContent",
+          "tabsListVariants",
+          "tabsTriggerVariants"
+        ]
+      }
     },
     {
       "name": "slider",
@@ -169,10 +230,12 @@
       "title": "滑块",
       "description": "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -180,7 +243,18 @@
           "target": "components/linyi/slider.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "slider",
+        "section": "ui",
+        "code": "U.06",
+        "tier": "free",
+        "exports": [
+          "Slider",
+          "sliderTrackVariants",
+          "sliderThumbVariants"
+        ]
+      }
     },
     {
       "name": "dialog",
@@ -189,12 +263,15 @@
       "description": "基于 Base UI Dialog 原语，Portal 渲染、自动焦点锁定与 Esc 关闭。",
       "dependencies": [
         "@base-ui/react",
+        "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
         "cn",
+        "linyi-theme",
         "button",
-        "input"
+        "input",
+        "select"
       ],
       "files": [
         {
@@ -202,7 +279,24 @@
           "target": "components/linyi/dialog.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dialog",
+        "section": "ui",
+        "code": "U.07",
+        "tier": "free",
+        "exports": [
+          "DialogContent",
+          "DialogHeader",
+          "DialogTitle",
+          "DialogDescription",
+          "DialogFooter",
+          "Dialog",
+          "DialogTrigger",
+          "DialogClose",
+          "dialogContentVariants"
+        ]
+      }
     },
     {
       "name": "dropdown-menu",
@@ -211,10 +305,12 @@
       "description": "基于 Base UI Menu 原语，支持 Portal 防裁切、勾选条目与键盘高亮。",
       "dependencies": [
         "@base-ui/react",
+        "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
         "cn",
+        "linyi-theme",
         "button"
       ],
       "files": [
@@ -223,7 +319,25 @@
           "target": "components/linyi/dropdown-menu.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dropdown-menu",
+        "section": "ui",
+        "code": "U.08",
+        "tier": "free",
+        "exports": [
+          "DropdownMenuContent",
+          "DropdownMenuLabel",
+          "DropdownMenuItem",
+          "DropdownMenuCheckboxItem",
+          "DropdownMenuSeparator",
+          "DropdownMenuShortcut",
+          "dropdownMenuItemVariants",
+          "DropdownMenu",
+          "DropdownMenuTrigger",
+          "DropdownMenuGroup"
+        ]
+      }
     },
     {
       "name": "select",
@@ -232,10 +346,12 @@
       "description": "基于 Base UI Select 原语，支持键盘检索、分组标签与同心弹层定位。",
       "dependencies": [
         "@base-ui/react",
+        "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -243,7 +359,24 @@
           "target": "components/linyi/select.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "select",
+        "section": "ui",
+        "code": "U.09",
+        "tier": "free",
+        "exports": [
+          "SelectTrigger",
+          "SelectContent",
+          "SelectLabel",
+          "SelectItem",
+          "SelectSeparator",
+          "Select",
+          "SelectGroup",
+          "SelectValue",
+          "selectTriggerVariants"
+        ]
+      }
     },
     {
       "name": "tooltip",
@@ -251,10 +384,12 @@
       "title": "文字提示",
       "description": "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -262,7 +397,895 @@
           "target": "components/linyi/tooltip.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "tooltip",
+        "section": "ui",
+        "code": "U.10",
+        "tier": "free",
+        "exports": [
+          "TooltipContent",
+          "TooltipProvider",
+          "Tooltip",
+          "TooltipTrigger",
+          "tooltipContentVariants"
+        ]
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "复选框",
+      "description": "基于 Base UI Checkbox 与 CheckboxGroup 原语，支持半选态、成组全选与卡片式勾选。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/checkbox/component.tsx",
+          "target": "components/linyi/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "checkbox",
+        "section": "ui",
+        "code": "U.11",
+        "tier": "free",
+        "exports": [
+          "Checkbox",
+          "CheckboxGroup",
+          "CheckboxCard",
+          "checkboxVariants",
+          "checkboxIndicatorVariants",
+          "checkboxGroupVariants",
+          "checkboxCardVariants"
+        ]
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "单选组",
+      "description": "基于 Base UI RadioGroup 与 Radio 原语，支持列表态、卡片单选态与方向键切换。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/radio-group/component.tsx",
+          "target": "components/linyi/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "radio-group",
+        "section": "ui",
+        "code": "U.12",
+        "tier": "free",
+        "exports": [
+          "RadioGroup",
+          "RadioGroupItem",
+          "RadioGroupCard",
+          "radioGroupVariants",
+          "radioItemVariants",
+          "radioIndicatorVariants",
+          "radioCardVariants"
+        ]
+      }
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "多行文本域",
+      "description": "支持自动增高、字数统计、底部辅助槽与多表面变体的生产级多行输入组件。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/textarea/component.tsx",
+          "target": "components/linyi/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "textarea",
+        "section": "ui",
+        "code": "U.13",
+        "tier": "free",
+        "exports": [
+          "Textarea",
+          "textareaContainerVariants",
+          "textareaFieldVariants"
+        ]
+      }
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "表单字段",
+      "description": "基于 Base UI Field 与 Form 原语，自动关联标签、辅助说明、错误播报与外部校验状态。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/field/component.tsx",
+          "target": "components/linyi/field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "field",
+        "section": "ui",
+        "code": "U.14",
+        "tier": "free",
+        "exports": [
+          "Form",
+          "Field",
+          "FieldLabel",
+          "FieldControl",
+          "FieldDescription",
+          "FieldError",
+          "formVariants",
+          "fieldVariants",
+          "fieldLabelVariants",
+          "fieldControlVariants",
+          "FieldValidity",
+          "FieldItem"
+        ]
+      }
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "数字步进器",
+      "description": "基于 Base UI NumberField 原语，支持步进增减、标签横向拖拽微调、等宽数字与边界钳制。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/number-field/component.tsx",
+          "target": "components/linyi/number-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "number-field",
+        "section": "ui",
+        "code": "U.15",
+        "tier": "free",
+        "exports": [
+          "NumberField",
+          "NumberFieldScrubArea",
+          "NumberFieldGroup",
+          "NumberFieldDecrement",
+          "NumberFieldIncrement",
+          "NumberFieldInput",
+          "numberFieldGroupVariants",
+          "numberFieldStepButtonVariants"
+        ]
+      }
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "气泡浮层",
+      "description": "基于 Base UI Popover 原语，支持四向锚点定位、可选箭头、平滑缩放与 Escape 关闭。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/popover/component.tsx",
+          "target": "components/linyi/popover.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "popover",
+        "section": "ui",
+        "code": "U.16",
+        "tier": "free",
+        "exports": [
+          "PopoverContent",
+          "PopoverTitle",
+          "PopoverDescription",
+          "Popover",
+          "PopoverTrigger",
+          "PopoverClose",
+          "popoverContentVariants"
+        ]
+      }
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "确认对话框",
+      "description": "基于 Base UI AlertDialog 原语，专用于不可逆危险操作二次确认，点击遮罩不误关。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/alert-dialog/component.tsx",
+          "target": "components/linyi/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "alert-dialog",
+        "section": "ui",
+        "code": "U.17",
+        "tier": "free",
+        "exports": [
+          "AlertDialogContent",
+          "AlertDialogHeader",
+          "AlertDialogTitle",
+          "AlertDialogDescription",
+          "AlertDialogFooter",
+          "AlertDialogCancel",
+          "AlertDialogAction",
+          "AlertDialog",
+          "AlertDialogTrigger",
+          "alertDialogContentVariants",
+          "alertDialogActionVariants"
+        ]
+      }
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "悬停预览卡",
+      "description": "基于 Base UI PreviewCard 原语，支持延迟展开、安全指针移入区与链接资料预览。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/hover-card/component.tsx",
+          "target": "components/linyi/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "hover-card",
+        "section": "ui",
+        "code": "U.18",
+        "tier": "free",
+        "exports": [
+          "HoverCardTrigger",
+          "HoverCardContent",
+          "HoverCard",
+          "hoverCardContentVariants"
+        ]
+      }
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "抽屉面板",
+      "description": "基于 Base UI Dialog 原语的四方向滑出抽屉，支持底部安全区适配与纯合成层位移动画。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/sheet/component.tsx",
+          "target": "components/linyi/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "sheet",
+        "section": "ui",
+        "code": "U.19",
+        "tier": "free",
+        "exports": [
+          "SheetContent",
+          "SheetHeader",
+          "SheetTitle",
+          "SheetDescription",
+          "SheetBody",
+          "SheetFooter",
+          "Sheet",
+          "SheetTrigger",
+          "SheetClose",
+          "sheetContentVariants"
+        ]
+      }
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "右键菜单",
+      "description": "基于 Base UI ContextMenu 原语，支持分组、快捷键标注、子菜单、勾选与单选项。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/context-menu/component.tsx",
+          "target": "components/linyi/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "context-menu",
+        "section": "ui",
+        "code": "U.20",
+        "tier": "free",
+        "exports": [
+          "ContextMenuContent",
+          "ContextMenuLabel",
+          "ContextMenuItem",
+          "ContextMenuCheckboxItem",
+          "ContextMenuRadioItem",
+          "ContextMenuSubTrigger",
+          "ContextMenuSubContent",
+          "ContextMenuSeparator",
+          "ContextMenuShortcut",
+          "contextMenuItemVariants",
+          "ContextMenu",
+          "ContextMenuTrigger",
+          "ContextMenuGroup",
+          "ContextMenuSub",
+          "ContextMenuRadioGroup"
+        ]
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "折叠面板",
+      "description": "基于 Base UI Accordion 原语，支持单选与多选展开，测量精确高度平滑过渡无抖动。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/accordion/component.tsx",
+          "target": "components/linyi/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "accordion",
+        "section": "ui",
+        "code": "U.21",
+        "tier": "free",
+        "exports": [
+          "Accordion",
+          "AccordionItem",
+          "AccordionTrigger",
+          "AccordionContent",
+          "accordionVariants",
+          "accordionItemVariants"
+        ]
+      }
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "切换按钮组",
+      "description": "基于 Base UI Toggle 与 ToggleGroup 原语，覆盖工具栏单选、多选与图标组切换场景。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/toggle-group/component.tsx",
+          "target": "components/linyi/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "toggle-group",
+        "section": "ui",
+        "code": "U.22",
+        "tier": "free",
+        "exports": [
+          "Toggle",
+          "ToggleGroup",
+          "ToggleGroupItem",
+          "toggleGroupVariants",
+          "toggleVariants"
+        ]
+      }
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "滚动容器",
+      "description": "基于 Base UI ScrollArea 原语，提供克制的细滚动条与纵向、横向、双向滚动支持。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/scroll-area/component.tsx",
+          "target": "components/linyi/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "scroll-area",
+        "section": "ui",
+        "code": "U.23",
+        "tier": "free",
+        "exports": [
+          "ScrollBar",
+          "ScrollArea",
+          "scrollAreaVariants",
+          "scrollBarVariants"
+        ]
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "卡片容器",
+      "description": "语义化复合卡片容器，支持宣纸面、内嵌槽、可交互态、同心圆角与多态 render 组合。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/card/component.tsx",
+          "target": "components/linyi/card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "card",
+        "section": "ui",
+        "code": "U.24",
+        "tier": "free",
+        "exports": [
+          "Card",
+          "CardHeader",
+          "CardTitle",
+          "CardDescription",
+          "CardAction",
+          "CardContent",
+          "CardFooter",
+          "cardVariants"
+        ]
+      }
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "头像",
+      "description": "基于 Base UI Avatar 原语，支持图片加载失败回退、姓名缩写、状态指示点与多尺寸。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/avatar/component.tsx",
+          "target": "components/linyi/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "avatar",
+        "section": "ui",
+        "code": "U.25",
+        "tier": "free",
+        "exports": [
+          "Avatar",
+          "AvatarImage",
+          "AvatarFallback",
+          "AvatarStatus",
+          "avatarVariants",
+          "avatarStatusVariants"
+        ]
+      }
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "进度条",
+      "description": "基于 Base UI Progress 原语，严格采用 scaleX 合成层缩放驱动填充，零布局重排。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/progress/component.tsx",
+          "target": "components/linyi/progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "progress",
+        "section": "ui",
+        "code": "U.26",
+        "tier": "free",
+        "exports": [
+          "Progress",
+          "ProgressLabel",
+          "ProgressValue",
+          "ProgressTrack",
+          "ProgressIndicator",
+          "progressTrackVariants",
+          "progressIndicatorVariants"
+        ]
+      }
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "分割线",
+      "description": "基于 Base UI Separator 原语，提供水平、垂直发丝分割线与居中文字标注变体。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/separator/component.tsx",
+          "target": "components/linyi/separator.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "separator",
+        "section": "ui",
+        "code": "U.27",
+        "tier": "free",
+        "exports": [
+          "Separator",
+          "separatorVariants"
+        ]
+      }
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "骨架屏",
+      "description": "轻量语义化加载占位原语，支持文本行、圆角块与圆形头像占位并遵循减弱动效偏好。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/skeleton/component.tsx",
+          "target": "components/linyi/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "skeleton",
+        "section": "ui",
+        "code": "U.28",
+        "tier": "free",
+        "exports": [
+          "Skeleton",
+          "skeletonVariants"
+        ]
+      }
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "空状态",
+      "description": "结构化空态容器原语，组合图标、标题、说明与引导操作，适配列表筛选无结果与初始化视图。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/empty-state/component.tsx",
+          "target": "components/linyi/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "empty-state",
+        "section": "ui",
+        "code": "U.29",
+        "tier": "free",
+        "exports": [
+          "EmptyState",
+          "EmptyStateIcon",
+          "EmptyStateTitle",
+          "EmptyStateDescription",
+          "EmptyStateActions",
+          "emptyStateVariants"
+        ]
+      }
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "可搜索选择",
+      "description": "基于 Base UI Combobox，支持单选、多选标签、分组、清空与异步过滤。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/combobox/component.tsx",
+          "target": "components/linyi/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "combobox",
+        "section": "ui",
+        "code": "U.30",
+        "tier": "free",
+        "exports": [
+          "ComboboxInputGroup",
+          "ComboboxInput",
+          "ComboboxTrigger",
+          "ComboboxClear",
+          "ComboboxChips",
+          "ComboboxChip",
+          "ComboboxChipRemove",
+          "ComboboxContent",
+          "ComboboxList",
+          "ComboboxItem",
+          "ComboboxGroupLabel",
+          "ComboboxEmpty",
+          "ComboboxStatus",
+          "ComboboxSeparator",
+          "Combobox",
+          "ComboboxValue",
+          "ComboboxCollection",
+          "ComboboxGroup",
+          "ComboboxRow",
+          "useComboboxFilter",
+          "comboboxInputGroupVariants",
+          "comboboxPopupVariants",
+          "comboboxItemVariants"
+        ]
+      }
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "标签输入",
+      "description": "支持回车与中英文逗号分词、去重校验、数量上限及键盘焦点切换的标签输入框。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/tag-input/component.tsx",
+          "target": "components/linyi/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "tag-input",
+        "section": "ui",
+        "code": "U.31",
+        "tier": "free",
+        "exports": [
+          "TagInput",
+          "tagInputVariants",
+          "tagChipVariants"
+        ]
+      }
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "日历网格",
+      "description": "零第三方日期库依赖的日历原语，支持单选、区间选择、中文周一首列、年月快切与方向键网格导航。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/calendar/component.tsx",
+          "target": "components/linyi/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "calendar",
+        "section": "ui",
+        "code": "U.32",
+        "tier": "free",
+        "exports": [
+          "normalizeDate",
+          "isSameDay",
+          "addDays",
+          "addMonths",
+          "formatDateISO",
+          "formatDateCN",
+          "Calendar",
+          "calendarVariants"
+        ]
+      }
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "日期选择器",
+      "description": "基于 Base UI Popover 与 Calendar 组合，支持单日、范围选择、常用快捷区间与一键清空。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "calendar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/date-picker/component.tsx",
+          "target": "components/linyi/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "date-picker",
+        "section": "ui",
+        "code": "U.33",
+        "tier": "free",
+        "exports": [
+          "DatePicker",
+          "datePickerTriggerVariants"
+        ]
+      }
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "全局通知",
+      "description": "基于 Base UI Toast 的命令式通知系统，支持堆叠展开、悬停暂停倒计时、滑动关闭与异步任务状态流转。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/toast/component.tsx",
+          "target": "components/linyi/toast.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "toast",
+        "section": "ui",
+        "code": "U.34",
+        "tier": "free",
+        "exports": [
+          "createToastController",
+          "Toaster",
+          "toastItemVariants",
+          "toasterViewportVariants",
+          "toast",
+          "globalToastManager"
+        ]
+      }
     },
     {
       "name": "liquid-glass-lens",
@@ -271,7 +1294,8 @@
       "description": "实时 Snell 曲面折射、RGB 边缘色散与液态融合。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -279,7 +1303,16 @@
           "target": "components/linyi/liquid-glass-lens.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "liquid-glass-lens",
+        "section": "motion",
+        "code": "M.01",
+        "tier": "pro",
+        "exports": [
+          "LiquidGlassLens"
+        ]
+      }
     },
     {
       "name": "liquid-glass-button",
@@ -290,7 +1323,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -298,7 +1332,16 @@
           "target": "components/linyi/liquid-glass-button.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "liquid-glass-button",
+        "section": "motion",
+        "code": "M.02",
+        "tier": "free",
+        "exports": [
+          "LiquidGlassButton"
+        ]
+      }
     },
     {
       "name": "bookshelf",
@@ -311,7 +1354,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -319,7 +1363,16 @@
           "target": "components/linyi/bookshelf.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "bookshelf",
+        "section": "motion",
+        "code": "M.03",
+        "tier": "free",
+        "exports": [
+          "Bookshelf"
+        ]
+      }
     },
     {
       "name": "before-after-slider",
@@ -332,7 +1385,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -340,7 +1394,16 @@
           "target": "components/linyi/before-after-slider.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "before-after-slider",
+        "section": "motion",
+        "code": "M.04",
+        "tier": "free",
+        "exports": [
+          "BeforeAfterSlider"
+        ]
+      }
     },
     {
       "name": "anodized-metal-card",
@@ -349,7 +1412,8 @@
       "description": "3D 光泽跟手倾斜，点击 180° 翻转查看背面参数。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -357,7 +1421,16 @@
           "target": "components/linyi/anodized-metal-card.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "anodized-metal-card",
+        "section": "motion",
+        "code": "M.05",
+        "tier": "pro",
+        "exports": [
+          "AnodizedMetalCard"
+        ]
+      }
     },
     {
       "name": "refraction-dock",
@@ -369,7 +1442,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -377,7 +1451,16 @@
           "target": "components/linyi/refraction-dock.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "refraction-dock",
+        "section": "motion",
+        "code": "M.06",
+        "tier": "pro",
+        "exports": [
+          "RefractionDock"
+        ]
+      }
     },
     {
       "name": "segmented-control",
@@ -389,7 +1472,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -397,12 +1481,21 @@
           "target": "components/linyi/segmented-control.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "segmented-control",
+        "section": "motion",
+        "code": "M.07",
+        "tier": "free",
+        "exports": [
+          "SegmentedControl"
+        ]
+      }
     },
     {
       "name": "motion-dropdown-menu",
       "type": "registry:ui",
-      "title": "下拉菜单",
+      "title": "液态玻璃下拉菜单",
       "description": "可组合液态玻璃弹出菜单，带清晰快捷键分组。",
       "dependencies": [
         "motion",
@@ -410,7 +1503,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -418,7 +1512,16 @@
           "target": "components/linyi/motion-dropdown-menu.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dropdown-menu",
+        "section": "motion",
+        "code": "M.08",
+        "tier": "free",
+        "exports": [
+          "MotionDropdownMenu"
+        ]
+      }
     },
     {
       "name": "timeline",
@@ -430,7 +1533,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -438,7 +1542,16 @@
           "target": "components/linyi/timeline.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "timeline",
+        "section": "motion",
+        "code": "M.09",
+        "tier": "free",
+        "exports": [
+          "Timeline"
+        ]
+      }
     },
     {
       "name": "animated-alert",
@@ -451,7 +1564,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -459,12 +1573,21 @@
           "target": "components/linyi/animated-alert.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "animated-alert",
+        "section": "motion",
+        "code": "M.10",
+        "tier": "free",
+        "exports": [
+          "AnimatedAlert"
+        ]
+      }
     },
     {
       "name": "collapsible",
       "type": "registry:ui",
-      "title": "折叠面板",
+      "title": "平滑折叠面板",
       "description": "平滑展开与收起辅助内容，无高度跳动。",
       "dependencies": [
         "motion",
@@ -472,7 +1595,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -480,7 +1604,16 @@
           "target": "components/linyi/collapsible.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "collapsible",
+        "section": "motion",
+        "code": "M.11",
+        "tier": "free",
+        "exports": [
+          "Collapsible"
+        ]
+      }
     },
     {
       "name": "arc-picker",
@@ -492,7 +1625,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -500,7 +1634,16 @@
           "target": "components/linyi/arc-picker.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "arc-picker",
+        "section": "motion",
+        "code": "M.12",
+        "tier": "pro",
+        "exports": [
+          "ArcPicker"
+        ]
+      }
     },
     {
       "name": "tilt-card",
@@ -511,7 +1654,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -519,7 +1663,16 @@
           "target": "components/linyi/tilt-card.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "tilt-card",
+        "section": "motion",
+        "code": "M.13",
+        "tier": "free",
+        "exports": [
+          "TiltCard"
+        ]
+      }
     },
     {
       "name": "color-selector",
@@ -532,7 +1685,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -540,7 +1694,17 @@
           "target": "components/linyi/color-selector.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "color-selector",
+        "section": "motion",
+        "code": "M.14",
+        "tier": "free",
+        "exports": [
+          "hexToRgb",
+          "ColorSelector"
+        ]
+      }
     },
     {
       "name": "pagination",
@@ -553,7 +1717,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -561,7 +1726,16 @@
           "target": "components/linyi/pagination.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "pagination",
+        "section": "motion",
+        "code": "M.15",
+        "tier": "free",
+        "exports": [
+          "Pagination"
+        ]
+      }
     },
     {
       "name": "avatar-group",
@@ -573,7 +1747,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -581,7 +1756,16 @@
           "target": "components/linyi/avatar-group.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "avatar-group",
+        "section": "motion",
+        "code": "M.16",
+        "tier": "free",
+        "exports": [
+          "AvatarGroup"
+        ]
+      }
     },
     {
       "name": "breadcrumb",
@@ -592,7 +1776,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -600,7 +1785,16 @@
           "target": "components/linyi/breadcrumb.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "breadcrumb",
+        "section": "motion",
+        "code": "M.17",
+        "tier": "free",
+        "exports": [
+          "Breadcrumb"
+        ]
+      }
     },
     {
       "name": "stepper",
@@ -613,7 +1807,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -621,7 +1816,16 @@
           "target": "components/linyi/stepper.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "stepper",
+        "section": "motion",
+        "code": "M.18",
+        "tier": "free",
+        "exports": [
+          "Stepper"
+        ]
+      }
     },
     {
       "name": "number-ticker",
@@ -632,7 +1836,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -640,7 +1845,16 @@
           "target": "components/linyi/number-ticker.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "number-ticker",
+        "section": "motion",
+        "code": "M.19",
+        "tier": "free",
+        "exports": [
+          "NumberTicker"
+        ]
+      }
     },
     {
       "name": "toast-stack",
@@ -653,7 +1867,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -661,7 +1876,16 @@
           "target": "components/linyi/toast-stack.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "toast-stack",
+        "section": "motion",
+        "code": "M.20",
+        "tier": "pro",
+        "exports": [
+          "ToastStack"
+        ]
+      }
     },
     {
       "name": "range-slider",
@@ -672,7 +1896,8 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -680,7 +1905,16 @@
           "target": "components/linyi/range-slider.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "range-slider",
+        "section": "motion",
+        "code": "M.21",
+        "tier": "free",
+        "exports": [
+          "RangeSlider"
+        ]
+      }
     },
     {
       "name": "animated-badge",
@@ -692,7 +1926,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -700,7 +1935,16 @@
           "target": "components/linyi/animated-badge.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "animated-badge",
+        "section": "motion",
+        "code": "M.22",
+        "tier": "free",
+        "exports": [
+          "AnimatedBadge"
+        ]
+      }
     },
     {
       "name": "liquid-switch",
@@ -710,7 +1954,8 @@
       "dependencies": [],
       "registryDependencies": [
         "cn",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -718,29 +1963,16 @@
           "target": "components/linyi/liquid-switch.tsx",
           "type": "registry:ui"
         }
-      ]
-    },
-    {
-      "name": "download-button",
-      "type": "registry:ui",
-      "title": "音效下载按钮",
-      "description": "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
-      "dependencies": [
-        "lucide-react",
-        "motion"
       ],
-      "registryDependencies": [
-        "cn",
-        "motion",
-        "sound"
-      ],
-      "files": [
-        {
-          "path": "src/registry/motion/download-button/component.tsx",
-          "target": "components/linyi/download-button.tsx",
-          "type": "registry:ui"
-        }
-      ]
+      "meta": {
+        "slug": "liquid-switch",
+        "section": "motion",
+        "code": "M.23",
+        "tier": "free",
+        "exports": [
+          "LiquidSwitch"
+        ]
+      }
     },
     {
       "name": "theme-toggle",
@@ -753,7 +1985,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -761,7 +1994,16 @@
           "target": "components/linyi/theme-toggle.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "theme-toggle",
+        "section": "motion",
+        "code": "M.24",
+        "tier": "free",
+        "exports": [
+          "ThemeToggle"
+        ]
+      }
     },
     {
       "name": "sound-pad",
@@ -775,7 +2017,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -783,7 +2026,16 @@
           "target": "components/linyi/sound-pad.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "sound-pad",
+        "section": "motion",
+        "code": "M.25",
+        "tier": "free",
+        "exports": [
+          "SoundPad"
+        ]
+      }
     },
     {
       "name": "hold-to-confirm",
@@ -797,7 +2049,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -805,7 +2058,16 @@
           "target": "components/linyi/hold-to-confirm.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "hold-to-confirm",
+        "section": "motion",
+        "code": "M.26",
+        "tier": "free",
+        "exports": [
+          "HoldToConfirm"
+        ]
+      }
     },
     {
       "name": "sparkline-chart",
@@ -818,7 +2080,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -826,7 +2089,16 @@
           "target": "components/linyi/sparkline-chart.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "sparkline-chart",
+        "section": "motion",
+        "code": "M.27",
+        "tier": "free",
+        "exports": [
+          "SparklineChart"
+        ]
+      }
     },
     {
       "name": "morphing-text",
@@ -847,7 +2119,16 @@
           "target": "components/linyi/morphing-text.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "morphing-text",
+        "section": "motion",
+        "code": "M.28",
+        "tier": "free",
+        "exports": [
+          "MorphingText"
+        ]
+      }
     },
     {
       "name": "swipe-card-stack",
@@ -861,7 +2142,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -869,7 +2151,147 @@
           "target": "components/linyi/swipe-card-stack.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "swipe-card-stack",
+        "section": "motion",
+        "code": "M.29",
+        "tier": "free",
+        "exports": [
+          "SwipeCardStack"
+        ]
+      }
+    },
+    {
+      "name": "bar-chart",
+      "type": "registry:ui",
+      "title": "交互柱状图",
+      "description": "消费 --chart-1..8 语义色板的交互柱状图，支持分组与堆叠模式、发丝网格、动态悬浮提示与容器自适应。",
+      "dependencies": [
+        "motion",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bar-chart/component.tsx",
+          "target": "components/linyi/bar-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "bar-chart",
+        "section": "motion",
+        "code": "M.30",
+        "tier": "free",
+        "exports": [
+          "BarChart",
+          "barChartVariants"
+        ]
+      }
+    },
+    {
+      "name": "area-chart",
+      "type": "registry:ui",
+      "title": "多系列面积图",
+      "description": "基于 --chart-1..8 语义调色盘的多系列平滑面积图，内置发丝网格、弹簧追踪准星与自适应提示框。",
+      "dependencies": [
+        "motion",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/area-chart/component.tsx",
+          "target": "components/linyi/area-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "area-chart",
+        "section": "motion",
+        "code": "M.31",
+        "tier": "free",
+        "exports": [
+          "AreaChart",
+          "areaChartVariants"
+        ]
+      }
+    },
+    {
+      "name": "donut-chart",
+      "type": "registry:ui",
+      "title": "交互环形图",
+      "description": "基于 --chart-1..8 语义色板的环形占比图，悬停或聚焦弧段即时切换中心等宽总览数值。",
+      "dependencies": [
+        "motion",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/donut-chart/component.tsx",
+          "target": "components/linyi/donut-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "donut-chart",
+        "section": "motion",
+        "code": "M.32",
+        "tier": "free",
+        "exports": [
+          "DonutChart",
+          "donutChartVariants"
+        ]
+      }
+    },
+    {
+      "name": "download-button",
+      "type": "registry:ui",
+      "title": "音效下载按钮",
+      "description": "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/download-button/component.tsx",
+          "target": "components/linyi/download-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "download-button",
+        "section": "motion",
+        "code": "M.33",
+        "tier": "free",
+        "exports": [
+          "DownloadButton"
+        ]
+      }
     },
     {
       "name": "ru-kiln-surface",
@@ -881,7 +2303,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -889,7 +2312,16 @@
           "target": "components/linyi/ru-kiln-surface.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "ru-kiln-surface",
+        "section": "oriental",
+        "code": "E.01",
+        "tier": "free",
+        "exports": [
+          "RuKilnSurface"
+        ]
+      }
     },
     {
       "name": "lattice-aperture",
@@ -901,7 +2333,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -909,7 +2342,16 @@
           "target": "components/linyi/lattice-aperture.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "lattice-aperture",
+        "section": "oriental",
+        "code": "E.02",
+        "tier": "free",
+        "exports": [
+          "LatticeAperture"
+        ]
+      }
     },
     {
       "name": "inlay-stele",
@@ -921,7 +2363,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -929,7 +2372,16 @@
           "target": "components/linyi/inlay-stele.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "inlay-stele",
+        "section": "oriental",
+        "code": "E.03",
+        "tier": "free",
+        "exports": [
+          "InlayStele"
+        ]
+      }
     },
     {
       "name": "cinnabar-seal",
@@ -942,7 +2394,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -950,7 +2403,16 @@
           "target": "components/linyi/cinnabar-seal.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "cinnabar-seal",
+        "section": "oriental",
+        "code": "E.04",
+        "tier": "free",
+        "exports": [
+          "CinnabarSeal"
+        ]
+      }
     },
     {
       "name": "rubbing-reveal",
@@ -959,7 +2421,8 @@
       "description": "Canvas 模拟拓包擦拭传拓显影，支持乌金拓、蝉翼拓与朱拓三种真实纸墨质感切换。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -967,7 +2430,16 @@
           "target": "components/linyi/rubbing-reveal.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "rubbing-reveal",
+        "section": "oriental",
+        "code": "E.05",
+        "tier": "pro",
+        "exports": [
+          "RubbingReveal"
+        ]
+      }
     },
     {
       "name": "bamboo-slips-ledger",
@@ -979,7 +2451,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -987,7 +2460,16 @@
           "target": "components/linyi/bamboo-slips-ledger.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "bamboo-slips-ledger",
+        "section": "oriental",
+        "code": "E.06",
+        "tier": "pro",
+        "exports": [
+          "BambooSlipsLedger"
+        ]
+      }
     },
     {
       "name": "nacre-mirror-stage",
@@ -999,7 +2481,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1007,7 +2490,16 @@
           "target": "components/linyi/nacre-mirror-stage.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "nacre-mirror-stage",
+        "section": "oriental",
+        "code": "E.07",
+        "tier": "pro",
+        "exports": [
+          "NacreMirrorStage"
+        ]
+      }
     },
     {
       "name": "caisson-compass",
@@ -1019,7 +2511,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1027,7 +2520,16 @@
           "target": "components/linyi/caisson-compass.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "caisson-compass",
+        "section": "oriental",
+        "code": "E.08",
+        "tier": "pro",
+        "exports": [
+          "CaissonCompass"
+        ]
+      }
     },
     {
       "name": "tea-whisk-ripple",
@@ -1036,7 +2538,8 @@
       "description": "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1044,7 +2547,16 @@
           "target": "components/linyi/tea-whisk-ripple.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "tea-whisk-ripple",
+        "section": "oriental",
+        "code": "E.09",
+        "tier": "pro",
+        "exports": [
+          "TeaWhiskRipple"
+        ]
+      }
     },
     {
       "name": "butterfly-folio",
@@ -1056,7 +2568,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1064,7 +2577,16 @@
           "target": "components/linyi/butterfly-folio.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "butterfly-folio",
+        "section": "oriental",
+        "code": "E.10",
+        "tier": "pro",
+        "exports": [
+          "ButterflyFolio"
+        ]
+      }
     },
     {
       "name": "song-mist-hero",
@@ -1076,7 +2598,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1084,7 +2607,16 @@
           "target": "components/linyi/song-mist-hero.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "song-mist-hero",
+        "section": "oriental",
+        "code": "E.11",
+        "tier": "pro",
+        "exports": [
+          "SongMistHero"
+        ]
+      }
     },
     {
       "name": "jade-translucency-pad",
@@ -1096,7 +2628,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1104,7 +2637,16 @@
           "target": "components/linyi/jade-translucency-pad.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "jade-translucency-pad",
+        "section": "oriental",
+        "code": "E.12",
+        "tier": "pro",
+        "exports": [
+          "JadeTranslucencyPad"
+        ]
+      }
     },
     {
       "name": "silk-brocade-card",
@@ -1116,7 +2658,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1124,7 +2667,16 @@
           "target": "components/linyi/silk-brocade-card.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "silk-brocade-card",
+        "section": "oriental",
+        "code": "E.13",
+        "tier": "pro",
+        "exports": [
+          "SilkBrocadeCard"
+        ]
+      }
     },
     {
       "name": "carved-lacquer-card",
@@ -1136,7 +2688,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1144,7 +2697,16 @@
           "target": "components/linyi/carved-lacquer-card.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "carved-lacquer-card",
+        "section": "oriental",
+        "code": "E.14",
+        "tier": "pro",
+        "exports": [
+          "CarvedLacquerCard"
+        ]
+      }
     },
     {
       "name": "duobaoge-bento",
@@ -1156,7 +2718,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1164,7 +2727,16 @@
           "target": "components/linyi/duobaoge-bento.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "duobaoge-bento",
+        "section": "oriental",
+        "code": "E.15",
+        "tier": "pro",
+        "exports": [
+          "DuobaogeBento"
+        ]
+      }
     },
     {
       "name": "dynasty-palette-studio",
@@ -1177,7 +2749,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1185,7 +2758,16 @@
           "target": "components/linyi/dynasty-palette-studio.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dynasty-palette-studio",
+        "section": "oriental",
+        "code": "E.16",
+        "tier": "pro",
+        "exports": [
+          "DynastyPaletteStudio"
+        ]
+      }
     },
     {
       "name": "ink-tones",
@@ -1203,7 +2785,17 @@
           "target": "components/linyi/ink-tones.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "ink-tones",
+        "section": "oriental",
+        "code": "E.17",
+        "tier": "free",
+        "exports": [
+          "InkTones",
+          "INK_TONES"
+        ]
+      }
     },
     {
       "name": "ink-button",
@@ -1221,7 +2813,16 @@
           "target": "components/linyi/ink-button.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "ink-button",
+        "section": "oriental",
+        "code": "E.18",
+        "tier": "free",
+        "exports": [
+          "InkButton"
+        ]
+      }
     },
     {
       "name": "brush-reveal",
@@ -1239,7 +2840,16 @@
           "target": "components/linyi/brush-reveal.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "brush-reveal",
+        "section": "oriental",
+        "code": "E.19",
+        "tier": "free",
+        "exports": [
+          "BrushReveal"
+        ]
+      }
     },
     {
       "name": "seal-badge",
@@ -1259,7 +2869,16 @@
           "target": "components/linyi/seal-badge.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "seal-badge",
+        "section": "oriental",
+        "code": "E.20",
+        "tier": "free",
+        "exports": [
+          "SealBadge"
+        ]
+      }
     },
     {
       "name": "ink-ring",
@@ -1279,7 +2898,16 @@
           "target": "components/linyi/ink-ring.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "ink-ring",
+        "section": "oriental",
+        "code": "E.21",
+        "tier": "free",
+        "exports": [
+          "InkRing"
+        ]
+      }
     },
     {
       "name": "ink-paper",
@@ -1297,7 +2925,16 @@
           "target": "components/linyi/ink-paper.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "ink-paper",
+        "section": "oriental",
+        "code": "E.22",
+        "tier": "pro",
+        "exports": [
+          "InkPaper"
+        ]
+      }
     },
     {
       "name": "voice-orb",
@@ -1309,7 +2946,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1317,7 +2955,17 @@
           "target": "components/linyi/voice-orb.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "voice-orb",
+        "section": "agents",
+        "code": "A.01",
+        "tier": "pro",
+        "exports": [
+          "VoiceOrb",
+          "VOICE_ORB_LABELS"
+        ]
+      }
     },
     {
       "name": "dot-matrix-loader",
@@ -1326,7 +2974,8 @@
       "description": "程序化点阵场，支持波纹、轨道与扫描三种节奏。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1334,7 +2983,16 @@
           "target": "components/linyi/dot-matrix-loader.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dot-matrix-loader",
+        "section": "agents",
+        "code": "A.02",
+        "tier": "free",
+        "exports": [
+          "DotMatrixLoader"
+        ]
+      }
     },
     {
       "name": "prompt-input",
@@ -1346,6 +3004,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "linyi-theme",
         "dropdown-menu"
       ],
       "files": [
@@ -1354,7 +3013,18 @@
           "target": "components/linyi/prompt-input.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "prompt-input",
+        "section": "agents",
+        "code": "A.03",
+        "tier": "free",
+        "exports": [
+          "PromptInput",
+          "DEFAULT_PROMPT_MODELS",
+          "DEFAULT_CONTEXT_OPTIONS"
+        ]
+      }
     },
     {
       "name": "approval-card",
@@ -1367,7 +3037,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1375,7 +3046,16 @@
           "target": "components/linyi/approval-card.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "approval-card",
+        "section": "agents",
+        "code": "A.04",
+        "tier": "free",
+        "exports": [
+          "ApprovalCard"
+        ]
+      }
     },
     {
       "name": "file-diff",
@@ -1388,7 +3068,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1396,7 +3077,16 @@
           "target": "components/linyi/file-diff.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "file-diff",
+        "section": "agents",
+        "code": "A.05",
+        "tier": "pro",
+        "exports": [
+          "FileDiff"
+        ]
+      }
     },
     {
       "name": "tool-result",
@@ -1409,7 +3099,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1417,7 +3108,16 @@
           "target": "components/linyi/tool-result.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "tool-result",
+        "section": "agents",
+        "code": "A.06",
+        "tier": "free",
+        "exports": [
+          "ToolResult"
+        ]
+      }
     },
     {
       "name": "streaming-response",
@@ -1428,7 +3128,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1436,7 +3137,16 @@
           "target": "components/linyi/streaming-response.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "streaming-response",
+        "section": "agents",
+        "code": "A.07",
+        "tier": "free",
+        "exports": [
+          "StreamingResponse"
+        ]
+      }
     },
     {
       "name": "todo-list",
@@ -1449,7 +3159,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1457,7 +3168,16 @@
           "target": "components/linyi/todo-list.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "todo-list",
+        "section": "agents",
+        "code": "A.08",
+        "tier": "free",
+        "exports": [
+          "AgentTodoList"
+        ]
+      }
     },
     {
       "name": "message-bubble",
@@ -1468,7 +3188,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1476,7 +3197,16 @@
           "target": "components/linyi/message-bubble.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "message-bubble",
+        "section": "agents",
+        "code": "A.09",
+        "tier": "free",
+        "exports": [
+          "MessageBubble"
+        ]
+      }
     },
     {
       "name": "code-block",
@@ -1487,7 +3217,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1495,7 +3226,16 @@
           "target": "components/linyi/code-block.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "code-block",
+        "section": "agents",
+        "code": "A.10",
+        "tier": "free",
+        "exports": [
+          "CodeBlock"
+        ]
+      }
     },
     {
       "name": "citations",
@@ -1508,7 +3248,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1516,7 +3257,16 @@
           "target": "components/linyi/citations.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "citations",
+        "section": "agents",
+        "code": "A.11",
+        "tier": "pro",
+        "exports": [
+          "Citations"
+        ]
+      }
     },
     {
       "name": "agent-activity",
@@ -1529,7 +3279,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1537,7 +3288,16 @@
           "target": "components/linyi/agent-activity.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "agent-activity",
+        "section": "agents",
+        "code": "A.12",
+        "tier": "pro",
+        "exports": [
+          "AgentActivity"
+        ]
+      }
     },
     {
       "name": "reasoning-tree",
@@ -1550,7 +3310,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1558,7 +3319,16 @@
           "target": "components/linyi/reasoning-tree.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "reasoning-tree",
+        "section": "agents",
+        "code": "A.13",
+        "tier": "pro",
+        "exports": [
+          "ReasoningTree"
+        ]
+      }
     },
     {
       "name": "model-selector",
@@ -1569,7 +3339,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1577,7 +3348,16 @@
           "target": "components/linyi/model-selector.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "model-selector",
+        "section": "agents",
+        "code": "A.14",
+        "tier": "pro",
+        "exports": [
+          "ModelSelector"
+        ]
+      }
     },
     {
       "name": "artifact-split",
@@ -1590,7 +3370,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1598,7 +3379,16 @@
           "target": "components/linyi/artifact-split.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "artifact-split",
+        "section": "agents",
+        "code": "A.15",
+        "tier": "pro",
+        "exports": [
+          "ArtifactSplit"
+        ]
+      }
     },
     {
       "name": "rag-panel",
@@ -1609,7 +3399,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1617,7 +3408,16 @@
           "target": "components/linyi/rag-panel.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "rag-panel",
+        "section": "agents",
+        "code": "A.16",
+        "tier": "pro",
+        "exports": [
+          "RagPanel"
+        ]
+      }
     },
     {
       "name": "agent-kanban",
@@ -1628,7 +3428,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1636,7 +3437,16 @@
           "target": "components/linyi/agent-kanban.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "agent-kanban",
+        "section": "agents",
+        "code": "A.17",
+        "tier": "pro",
+        "exports": [
+          "AgentKanban"
+        ]
+      }
     },
     {
       "name": "prompt-library",
@@ -1647,7 +3457,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1655,7 +3466,48 @@
           "target": "components/linyi/prompt-library.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "prompt-library",
+        "section": "agents",
+        "code": "A.18",
+        "tier": "pro",
+        "exports": [
+          "PromptLibrary"
+        ]
+      }
+    },
+    {
+      "name": "markdown-renderer",
+      "type": "registry:ui",
+      "title": "流式文档渲染器",
+      "description": "专为大模型流式输出设计的无闪烁 Markdown 渲染器，支持标题、列表、表格、安全链接并复用 CodeBlock 代码块。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "code-block"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/markdown-renderer/component.tsx",
+          "target": "components/linyi/markdown-renderer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "markdown-renderer",
+        "section": "agents",
+        "code": "A.19",
+        "tier": "free",
+        "exports": [
+          "MarkdownRenderer",
+          "markdownRendererVariants"
+        ]
+      }
     },
     {
       "name": "ai-workspace",
@@ -1668,7 +3520,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1676,7 +3529,16 @@
           "target": "components/linyi/ai-workspace.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "ai-workspace",
+        "section": "blocks",
+        "code": "B.01",
+        "tier": "free",
+        "exports": [
+          "AIWorkspace"
+        ]
+      }
     },
     {
       "name": "dual-pricing",
@@ -1689,7 +3551,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1697,7 +3560,16 @@
           "target": "components/linyi/dual-pricing.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dual-pricing",
+        "section": "blocks",
+        "code": "B.02",
+        "tier": "pro",
+        "exports": [
+          "DualPricing"
+        ]
+      }
     },
     {
       "name": "bento-metrics",
@@ -1710,7 +3582,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1718,7 +3591,16 @@
           "target": "components/linyi/bento-metrics.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "bento-metrics",
+        "section": "blocks",
+        "code": "B.03",
+        "tier": "pro",
+        "exports": [
+          "BentoMetrics"
+        ]
+      }
     },
     {
       "name": "dynamic-island",
@@ -1732,7 +3614,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1740,20 +3623,30 @@
           "target": "components/linyi/dynamic-island.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "dynamic-island",
+        "section": "blocks",
+        "code": "B.04",
+        "tier": "pro",
+        "exports": [
+          "DynamicIsland"
+        ]
+      }
     },
     {
       "name": "command-palette-block",
       "type": "registry:block",
       "title": "命令面板",
-      "description": "实时过滤组件与快捷操作的键盘面板。",
+      "description": "支持任意自定义分组、自定义图标、内联/受控弹窗双模式与 ⌘K 快捷键的命令面板。",
       "dependencies": [
         "lucide-react",
         "motion"
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1761,7 +3654,16 @@
           "target": "components/linyi/command-palette-block.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "command-palette-block",
+        "section": "blocks",
+        "code": "B.05",
+        "tier": "free",
+        "exports": [
+          "CommandPalette"
+        ]
+      }
     },
     {
       "name": "notification-stack",
@@ -1774,7 +3676,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1782,7 +3685,16 @@
           "target": "components/linyi/notification-stack.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "notification-stack",
+        "section": "blocks",
+        "code": "B.06",
+        "tier": "free",
+        "exports": [
+          "NotificationStack"
+        ]
+      }
     },
     {
       "name": "project-folder",
@@ -1795,7 +3707,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1803,7 +3716,16 @@
           "target": "components/linyi/project-folder.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "project-folder",
+        "section": "blocks",
+        "code": "B.07",
+        "tier": "pro",
+        "exports": [
+          "ProjectFolder"
+        ]
+      }
     },
     {
       "name": "floating-action-bar",
@@ -1816,7 +3738,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1824,7 +3747,16 @@
           "target": "components/linyi/floating-action-bar.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "floating-action-bar",
+        "section": "blocks",
+        "code": "B.08",
+        "tier": "free",
+        "exports": [
+          "FloatingActionBar"
+        ]
+      }
     },
     {
       "name": "file-upload",
@@ -1837,7 +3769,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1845,7 +3778,16 @@
           "target": "components/linyi/file-upload.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "file-upload",
+        "section": "blocks",
+        "code": "B.09",
+        "tier": "free",
+        "exports": [
+          "FileUpload"
+        ]
+      }
     },
     {
       "name": "otp-input",
@@ -1854,7 +3796,8 @@
       "description": "6 位自动跳转等宽验证码格子，支持粘贴填充。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1862,7 +3805,16 @@
           "target": "components/linyi/otp-input.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "otp-input",
+        "section": "blocks",
+        "code": "B.10",
+        "tier": "free",
+        "exports": [
+          "OtpInput"
+        ]
+      }
     },
     {
       "name": "pricing-matrix",
@@ -1875,7 +3827,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1883,7 +3836,16 @@
           "target": "components/linyi/pricing-matrix.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "pricing-matrix",
+        "section": "blocks",
+        "code": "B.11",
+        "tier": "pro",
+        "exports": [
+          "PricingMatrix"
+        ]
+      }
     },
     {
       "name": "roi-calculator",
@@ -1896,7 +3858,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1904,7 +3867,16 @@
           "target": "components/linyi/roi-calculator.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "roi-calculator",
+        "section": "blocks",
+        "code": "B.12",
+        "tier": "pro",
+        "exports": [
+          "RoiCalculator"
+        ]
+      }
     },
     {
       "name": "hero-split",
@@ -1917,7 +3889,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1925,7 +3898,16 @@
           "target": "components/linyi/hero-split.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "hero-split",
+        "section": "blocks",
+        "code": "B.13",
+        "tier": "pro",
+        "exports": [
+          "HeroSplit"
+        ]
+      }
     },
     {
       "name": "feature-bento",
@@ -1936,7 +3918,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1944,20 +3927,31 @@
           "target": "components/linyi/feature-bento.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "feature-bento",
+        "section": "blocks",
+        "code": "B.14",
+        "tier": "pro",
+        "exports": [
+          "FeatureBento"
+        ]
+      }
     },
     {
       "name": "auth-card",
       "type": "registry:block",
       "title": "登录与注册面板",
-      "description": "集成登录/注册弹簧切换、表单校验反馈与第三方 OAuth 入口的认证区块。",
+      "description": "基于基础原语组合的受控登录/注册面板，支持异步提交、错误成功反馈与可配置 OAuth 入口。",
       "dependencies": [
-        "lucide-react",
-        "motion"
+        "lucide-react"
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "linyi-theme",
+        "tabs",
+        "input",
+        "button"
       ],
       "files": [
         {
@@ -1965,7 +3959,16 @@
           "target": "components/linyi/auth-card.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "auth-card",
+        "section": "blocks",
+        "code": "B.15",
+        "tier": "pro",
+        "exports": [
+          "AuthCard"
+        ]
+      }
     },
     {
       "name": "settings-panel",
@@ -1976,7 +3979,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -1984,7 +3988,16 @@
           "target": "components/linyi/settings-panel.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "settings-panel",
+        "section": "blocks",
+        "code": "B.16",
+        "tier": "pro",
+        "exports": [
+          "SettingsPanel"
+        ]
+      }
     },
     {
       "name": "testimonials-wall",
@@ -1993,7 +4006,8 @@
       "description": "按研发角色筛选的双栏真实反馈网格，保持克制单色卡片与清晰信息分隔。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -2001,7 +4015,16 @@
           "target": "components/linyi/testimonials-wall.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "testimonials-wall",
+        "section": "blocks",
+        "code": "B.17",
+        "tier": "pro",
+        "exports": [
+          "TestimonialsWall"
+        ]
+      }
     },
     {
       "name": "changelog-feed",
@@ -2010,7 +4033,8 @@
       "description": "按新增、优化与修复分类筛选的版本发布时间流区块，适配产品文档与发版页。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -2018,7 +4042,16 @@
           "target": "components/linyi/changelog-feed.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "changelog-feed",
+        "section": "blocks",
+        "code": "B.18",
+        "tier": "pro",
+        "exports": [
+          "ChangelogFeed"
+        ]
+      }
     },
     {
       "name": "beam-flow",
@@ -2032,7 +4065,8 @@
       "registryDependencies": [
         "cn",
         "motion",
-        "sound"
+        "sound",
+        "linyi-theme"
       ],
       "files": [
         {
@@ -2040,7 +4074,48 @@
           "target": "components/linyi/beam-flow.tsx",
           "type": "registry:block"
         }
-      ]
+      ],
+      "meta": {
+        "slug": "beam-flow",
+        "section": "blocks",
+        "code": "B.19",
+        "tier": "free",
+        "exports": [
+          "BeamFlow"
+        ]
+      }
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "生产级数据表格",
+      "description": "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/data-table/component.tsx",
+          "target": "components/linyi/data-table.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "data-table",
+        "section": "blocks",
+        "code": "B.20",
+        "tier": "pro",
+        "exports": [
+          "DataTable",
+          "dataTableVariants"
+        ]
+      }
     }
   ]
 }

@@ -8,7 +8,8 @@
     "class-variance-authority"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -17,5 +18,91 @@
       "type": "registry:ui",
       "content": "import * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const badgeVariants = cva(\n  \"inline-flex items-center justify-center gap-1.5 font-medium leading-none whitespace-nowrap rounded-badge border transition-colors\",\n  {\n    variants: {\n      variant: {\n        neutral: \"bg-well text-fg-secondary border-line\",\n        accent: \"bg-accent-soft text-accent border-accent-border\",\n        success: \"bg-success-soft text-success border-success-border\",\n        warning: \"bg-warning-soft text-warning border-warning-border\",\n        danger: \"bg-danger-soft text-danger border-danger-border\",\n        info: \"bg-info-soft text-info border-info-border\",\n        outline: \"bg-transparent text-fg border-line-strong\",\n      },\n      size: {\n        sm: \"px-1.5 py-1 text-[10px]\",\n        md: \"px-2.5 py-1 text-xs rounded-pill\",\n      },\n    },\n    defaultVariants: {\n      variant: \"neutral\",\n      size: \"md\",\n    },\n  }\n);\n\nconst DOT_TONES = {\n  neutral: \"bg-fg-muted\",\n  accent: \"bg-accent\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n  danger: \"bg-danger\",\n  info: \"bg-info\",\n  outline: \"bg-fg\",\n} as const;\n\nexport interface BadgeProps\n  extends React.ComponentPropsWithRef<\"span\">,\n    VariantProps<typeof badgeVariants> {\n  dot?: boolean;\n  pulse?: boolean;\n}\n\nexport function Badge({\n  className,\n  variant = \"neutral\",\n  size = \"md\",\n  dot = false,\n  pulse = false,\n  children,\n  ...props\n}: BadgeProps) {\n  const dotClass = DOT_TONES[variant ?? \"neutral\"];\n\n  return (\n    <span className={cn(badgeVariants({ variant, size }), className)} {...props}>\n      {dot && (\n        <span className=\"relative flex w-1.5 h-1.5 flex-shrink-0\" aria-hidden=\"true\">\n          {pulse && (\n            <span\n              className={cn(\n                \"animate-ping absolute inline-flex h-full w-full rounded-full opacity-55\",\n                dotClass\n              )}\n            />\n          )}\n          <span className={cn(\"relative inline-flex rounded-full w-1.5 h-1.5\", dotClass)} />\n        </span>\n      )}\n      <span>{children}</span>\n    </span>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "badge",
+    "section": "ui",
+    "code": "U.03",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/badge",
+    "specs": [
+      {
+        "label": "语义色彩",
+        "content": "接入 @theme inline 四态语义色（success/warning/danger/info），浅深双主题对比达标。"
+      },
+      {
+        "label": "动效克制",
+        "content": "呼吸动画自动响应 prefers-reduced-motion，系统减弱动态时自动静止。"
+      },
+      {
+        "label": "零依赖",
+        "content": "纯语义 span 与 Tailwind 令牌实现，适用于列表标签、状态行与卡片头部。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Badge",
+          "kind": "component"
+        },
+        {
+          "name": "badgeVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "BadgeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Badge",
+          "props": [
+            {
+              "name": "dot",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "状态圆点"
+            },
+            {
+              "name": "pulse",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "呼吸动效"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"success\" | \"info\" | \"warning\" | \"danger\" | \"accent\" | \"neutral\" | \"outline\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"neutral\"",
+              "description": "语义"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Badge",
+      "example": "import { Badge } from \"@/components/linyi/badge\";\n\nexport function Example() {\n  return (\n    <Badge />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -8,7 +8,7 @@ export const meta: RegistryMeta = {
   summary: "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
   tier: "free",
   featuredHome: true,
-  dependencies: ["@base-ui/react"],
+  dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],
   params: [
     { key: "range", label: "双端点范围", type: "toggle", defaultValue: false },

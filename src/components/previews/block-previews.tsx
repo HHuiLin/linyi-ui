@@ -1,25 +1,91 @@
 "use client";
 
-import { AIWorkspaceDemo } from "@/registry/blocks/ai-workspace/demo";
-import { DualPricingDemo } from "@/registry/blocks/dual-pricing/demo";
-import { BentoMetricsDemo } from "@/registry/blocks/bento-metrics/demo";
-import { DynamicIslandDemo } from "@/registry/blocks/dynamic-island/demo";
+import dynamic from "next/dynamic";
+import { PreviewFallback } from "./preview-fallback";
 import type { DynamicIslandMode } from "@/registry/blocks/dynamic-island/component";
-import { CommandPaletteBlockDemo } from "@/registry/blocks/command-palette-block/demo";
-import { NotificationStackDemo } from "@/registry/blocks/notification-stack/demo";
-import { ProjectFolderDemo } from "@/registry/blocks/project-folder/demo";
-import { FloatingActionBarDemo } from "@/registry/blocks/floating-action-bar/demo";
-import { FileUploadDemo } from "@/registry/blocks/file-upload/demo";
-import { OtpInputDemo } from "@/registry/blocks/otp-input/demo";
-import { PricingMatrixDemo } from "@/registry/blocks/pricing-matrix/demo";
-import { RoiCalculatorDemo } from "@/registry/blocks/roi-calculator/demo";
-import { HeroSplitDemo } from "@/registry/blocks/hero-split/demo";
-import { FeatureBentoDemo } from "@/registry/blocks/feature-bento/demo";
-import { AuthCardDemo } from "@/registry/blocks/auth-card/demo";
-import { SettingsPanelDemo } from "@/registry/blocks/settings-panel/demo";
-import { TestimonialsWallDemo } from "@/registry/blocks/testimonials-wall/demo";
-import { ChangelogFeedDemo } from "@/registry/blocks/changelog-feed/demo";
-import { BeamFlowDemo } from "@/registry/blocks/beam-flow/demo";
+import type { DataTableDensity } from "@/registry/blocks/data-table/component";
+
+// 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
+const AIWorkspaceDemo = dynamic(
+  () => import("@/registry/blocks/ai-workspace/demo").then((m) => ({ default: m.AIWorkspaceDemo })),
+  { loading: PreviewFallback }
+);
+const DualPricingDemo = dynamic(
+  () => import("@/registry/blocks/dual-pricing/demo").then((m) => ({ default: m.DualPricingDemo })),
+  { loading: PreviewFallback }
+);
+const BentoMetricsDemo = dynamic(
+  () => import("@/registry/blocks/bento-metrics/demo").then((m) => ({ default: m.BentoMetricsDemo })),
+  { loading: PreviewFallback }
+);
+const DynamicIslandDemo = dynamic(
+  () => import("@/registry/blocks/dynamic-island/demo").then((m) => ({ default: m.DynamicIslandDemo })),
+  { loading: PreviewFallback }
+);
+const CommandPaletteBlockDemo = dynamic(
+  () => import("@/registry/blocks/command-palette-block/demo").then((m) => ({ default: m.CommandPaletteBlockDemo })),
+  { loading: PreviewFallback }
+);
+const NotificationStackDemo = dynamic(
+  () => import("@/registry/blocks/notification-stack/demo").then((m) => ({ default: m.NotificationStackDemo })),
+  { loading: PreviewFallback }
+);
+const ProjectFolderDemo = dynamic(
+  () => import("@/registry/blocks/project-folder/demo").then((m) => ({ default: m.ProjectFolderDemo })),
+  { loading: PreviewFallback }
+);
+const FloatingActionBarDemo = dynamic(
+  () => import("@/registry/blocks/floating-action-bar/demo").then((m) => ({ default: m.FloatingActionBarDemo })),
+  { loading: PreviewFallback }
+);
+const FileUploadDemo = dynamic(
+  () => import("@/registry/blocks/file-upload/demo").then((m) => ({ default: m.FileUploadDemo })),
+  { loading: PreviewFallback }
+);
+const OtpInputDemo = dynamic(
+  () => import("@/registry/blocks/otp-input/demo").then((m) => ({ default: m.OtpInputDemo })),
+  { loading: PreviewFallback }
+);
+const PricingMatrixDemo = dynamic(
+  () => import("@/registry/blocks/pricing-matrix/demo").then((m) => ({ default: m.PricingMatrixDemo })),
+  { loading: PreviewFallback }
+);
+const RoiCalculatorDemo = dynamic(
+  () => import("@/registry/blocks/roi-calculator/demo").then((m) => ({ default: m.RoiCalculatorDemo })),
+  { loading: PreviewFallback }
+);
+const HeroSplitDemo = dynamic(
+  () => import("@/registry/blocks/hero-split/demo").then((m) => ({ default: m.HeroSplitDemo })),
+  { loading: PreviewFallback }
+);
+const FeatureBentoDemo = dynamic(
+  () => import("@/registry/blocks/feature-bento/demo").then((m) => ({ default: m.FeatureBentoDemo })),
+  { loading: PreviewFallback }
+);
+const AuthCardDemo = dynamic(
+  () => import("@/registry/blocks/auth-card/demo").then((m) => ({ default: m.AuthCardDemo })),
+  { loading: PreviewFallback }
+);
+const SettingsPanelDemo = dynamic(
+  () => import("@/registry/blocks/settings-panel/demo").then((m) => ({ default: m.SettingsPanelDemo })),
+  { loading: PreviewFallback }
+);
+const TestimonialsWallDemo = dynamic(
+  () => import("@/registry/blocks/testimonials-wall/demo").then((m) => ({ default: m.TestimonialsWallDemo })),
+  { loading: PreviewFallback }
+);
+const ChangelogFeedDemo = dynamic(
+  () => import("@/registry/blocks/changelog-feed/demo").then((m) => ({ default: m.ChangelogFeedDemo })),
+  { loading: PreviewFallback }
+);
+const BeamFlowDemo = dynamic(
+  () => import("@/registry/blocks/beam-flow/demo").then((m) => ({ default: m.BeamFlowDemo })),
+  { loading: PreviewFallback }
+);
+const DataTableDemo = dynamic(
+  () => import("@/registry/blocks/data-table/demo").then((m) => ({ default: m.DataTableDemo })),
+  { loading: PreviewFallback }
+);
 
 export function BlockPreview({
   slug,
@@ -82,6 +148,14 @@ export function BlockPreview({
       return (
         <BeamFlowDemo
           speed={values.speed !== undefined ? Number(values.speed) : 2.4}
+          compact={compact}
+        />
+      );
+    case "data-table":
+      return (
+        <DataTableDemo
+          density={(values.density as DataTableDensity) ?? "default"}
+          loading={Boolean(values.loading)}
           compact={compact}
         />
       );

@@ -1,0 +1,241 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "头像",
+  "description": "基于 Base UI Avatar 原语，支持图片加载失败回退、姓名缩写、状态指示点与多尺寸。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/avatar/component.tsx",
+      "target": "components/linyi/avatar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Avatar as BaseAvatar } from \"@base-ui/react/avatar\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const avatarVariants = cva(\n  \"relative inline-flex shrink-0 items-center justify-center select-none border border-line bg-surface-2 text-fg font-mono-num font-medium\",\n  {\n    variants: {\n      size: {\n        xs: \"size-6 text-[10px]\",\n        sm: \"size-8 text-[11px]\",\n        md: \"size-10 text-xs\",\n        lg: \"size-12 text-sm\",\n        xl: \"size-14 text-base\",\n      },\n      shape: {\n        circle: \"rounded-pill\",\n        rounded: \"rounded-well\",\n      },\n      tone: {\n        surface: \"bg-surface text-fg border-line\",\n        well: \"bg-well text-fg-secondary border-line-well\",\n        accent: \"bg-accent text-accent-fg border-accent\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n      shape: \"circle\",\n      tone: \"surface\",\n    },\n  }\n);\n\nexport const avatarStatusVariants = cva(\n  \"absolute bottom-0 right-0 block rounded-pill ring-2 ring-surface\",\n  {\n    variants: {\n      status: {\n        online: \"bg-success\",\n        busy: \"bg-danger\",\n        away: \"bg-warning\",\n        offline: \"bg-fg-muted\",\n      },\n      size: {\n        xs: \"size-1.5\",\n        sm: \"size-2\",\n        md: \"size-2.5\",\n        lg: \"size-3\",\n        xl: \"size-3.5\",\n      },\n    },\n    defaultVariants: {\n      status: \"online\",\n      size: \"md\",\n    },\n  }\n);\n\nexport interface AvatarProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseAvatar.Root>, \"className\">,\n    VariantProps<typeof avatarVariants> {\n  className?: string;\n}\n\nexport function Avatar({\n  className,\n  size = \"md\",\n  shape = \"circle\",\n  tone = \"surface\",\n  ...props\n}: AvatarProps) {\n  return (\n    <BaseAvatar.Root\n      className={cn(avatarVariants({ size, shape, tone }), className)}\n      {...props}\n    />\n  );\n}\n\nexport interface AvatarImageProps\n  extends Omit<\n    React.ComponentPropsWithRef<typeof BaseAvatar.Image>,\n    \"className\"\n  > {\n  className?: string;\n}\n\nexport function AvatarImage({ className, ...props }: AvatarImageProps) {\n  return (\n    <BaseAvatar.Image\n      className={cn(\n        \"size-full rounded-[inherit] object-cover\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface AvatarFallbackProps\n  extends Omit<\n    React.ComponentPropsWithRef<typeof BaseAvatar.Fallback>,\n    \"className\"\n  > {\n  className?: string;\n}\n\nexport function AvatarFallback({ className, ...props }: AvatarFallbackProps) {\n  return (\n    <BaseAvatar.Fallback\n      className={cn(\n        \"flex size-full items-center justify-center rounded-[inherit] uppercase tracking-tight\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface AvatarStatusProps\n  extends React.ComponentPropsWithRef<\"span\">,\n    VariantProps<typeof avatarStatusVariants> {}\n\nexport function AvatarStatus({\n  className,\n  status = \"online\",\n  size = \"md\",\n  ...props\n}: AvatarStatusProps) {\n  return (\n    <span\n      role=\"img\"\n      aria-label={`状态：${status}`}\n      className={cn(avatarStatusVariants({ status, size }), className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "avatar",
+    "section": "ui",
+    "code": "U.25",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/avatar",
+    "specs": [
+      {
+        "label": "可靠回退",
+        "content": "基于 @base-ui/react/avatar，图片未就绪或加载失败时平滑展示姓名缩写占位，避免破图闪烁。"
+      },
+      {
+        "label": "状态指示点",
+        "content": "内置 AvatarStatus 子组件，支持 online、busy、away 与 offline 四种语义色指示并自动匹配尺寸。"
+      },
+      {
+        "label": "组合兼容",
+        "content": "尺寸与描边体系与存量 AvatarGroup 保持对齐，可直接用于成员列表、评论与消息气泡。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Avatar",
+          "kind": "component"
+        },
+        {
+          "name": "AvatarImage",
+          "kind": "component"
+        },
+        {
+          "name": "AvatarFallback",
+          "kind": "component"
+        },
+        {
+          "name": "AvatarStatus",
+          "kind": "component"
+        },
+        {
+          "name": "avatarVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "avatarStatusVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "AvatarProps",
+          "kind": "type"
+        },
+        {
+          "name": "AvatarImageProps",
+          "kind": "type"
+        },
+        {
+          "name": "AvatarFallbackProps",
+          "kind": "type"
+        },
+        {
+          "name": "AvatarStatusProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Avatar",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "shape",
+              "type": "\"circle\" | \"rounded\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"circle\"",
+              "description": "形状"
+            },
+            {
+              "name": "tone",
+              "type": "\"surface\" | \"well\" | \"accent\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\""
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, AvatarRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AvatarImage",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the image element stays mounted and loads in place instead of being preloaded."
+            },
+            {
+              "name": "onLoadingStatusChange",
+              "type": "((status: ImageLoadingStatus) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the loading status changes."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>, HTMLI…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 286
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AvatarFallback",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "How long to wait before showing the fallback."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, AvatarFallbackState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "AvatarStatus",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "status",
+              "type": "\"online\" | \"busy\" | \"away\" | \"offline\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"online\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Avatar",
+      "example": "// 组合部件：AvatarImage、AvatarFallback、AvatarStatus，完整组合方式参见组件详情页演示源码。\nimport { Avatar } from \"@/components/linyi/avatar\";\n\nexport function Example() {\n  return (\n    <Avatar />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

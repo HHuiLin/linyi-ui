@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { cva, type VariantProps } from "class-variance-authority";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -9,17 +10,27 @@ export const Select = BaseSelect.Root;
 export const SelectGroup = BaseSelect.Group;
 export const SelectValue = BaseSelect.Value;
 
+export const selectTriggerVariants = cva(
+  "inline-flex w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface text-fg transition-colors cursor-pointer outline-none hover:border-fg/30 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20 data-[disabled]:opacity-45 data-[disabled]:pointer-events-none",
+  {
+    variants: {
+      size: {
+        sm: "h-control-sm px-3 text-xs",
+        md: "h-control-md px-3.5 text-xs",
+        lg: "h-control-lg px-4 text-sm",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
 export interface SelectTriggerProps
-  extends React.ComponentPropsWithRef<typeof BaseSelect.Trigger> {
-  size?: "sm" | "md" | "lg";
+  extends React.ComponentPropsWithRef<typeof BaseSelect.Trigger>,
+    VariantProps<typeof selectTriggerVariants> {
   placeholder?: string;
 }
-
-const SIZE_CLASSES: Record<NonNullable<SelectTriggerProps["size"]>, string> = {
-  sm: "h-control-sm px-3 text-xs",
-  md: "h-control-md px-3.5 text-xs",
-  lg: "h-control-lg px-4 text-sm",
-};
 
 export function SelectTrigger({
   className,
@@ -29,13 +40,7 @@ export function SelectTrigger({
 }: SelectTriggerProps) {
   return (
     <BaseSelect.Trigger
-      className={cn(
-        "inline-flex w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface text-fg transition-colors cursor-pointer outline-none",
-        "hover:border-fg/30 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20",
-        "data-[disabled]:opacity-45 data-[disabled]:pointer-events-none",
-        SIZE_CLASSES[size],
-        className
-      )}
+      className={cn(selectTriggerVariants({ size }), className)}
       {...props}
     >
       <span className="truncate text-left">{children}</span>

@@ -8,14 +8,141 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/agents/model-selector/component.tsx",
       "target": "components/linyi/model-selector.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, SlidersHorizontal } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface ModelOption {\n  id: string;\n  name: string;\n  context: string;\n  speed: string;\n  cost: string;\n}\n\nexport interface ModelSelectorProps {\n  models?: ModelOption[];\n  defaultModel?: string;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_MODELS: ModelOption[] = [\n  { id: \"gemini-pro\", name: \"Gemini 2.5 Pro\", context: \"2M\", speed: \"均衡\", cost: \"高\" },\n  { id: \"claude-sonnet\", name: \"Claude Sonnet\", context: \"200K\", speed: \"较快\", cost: \"中\" },\n  { id: \"gemini-flash\", name: \"Gemini Flash\", context: \"1M\", speed: \"极快\", cost: \"低\" },\n];\n\nexport function ModelSelector({\n  models = DEFAULT_MODELS,\n  defaultModel = \"gemini-pro\",\n  compact = false,\n  className,\n}: ModelSelectorProps) {\n  const [selected, setSelected] = React.useState(defaultModel);\n  const [temp, setTemp] = React.useState(0.4);\n  const [maxTokens, setMaxTokens] = React.useState(4096);\n\n  const active = models.find((m) => m.id === selected) ?? models[0];\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\", className)}>\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg truncate\">{active.name}</span>\n          <span className=\"font-mono-num text-accent\">{active.context}</span>\n        </div>\n        <div className=\"flex items-center justify-between font-mono-num text-[10px] text-fg-muted\">\n          <span>temp {temp.toFixed(1)}</span>\n          <span>max {maxTokens}</span>\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-md rounded-panel border border-line bg-surface p-4 space-y-4\", className)}>\n      <div className=\"flex items-center justify-between pb-2.5 border-b border-line\">\n        <span className=\"text-xs font-semibold text-fg\">模型与推理参数</span>\n        <span className=\"inline-flex items-center gap-1 font-mono-num text-[11px] text-fg-muted\">\n          <SlidersHorizontal className=\"h-3 w-3\" />\n          <span>{active.context}</span>\n        </span>\n      </div>\n\n      <div className=\"space-y-1.5\" role=\"radiogroup\" aria-label=\"选择模型\">\n        {models.map((m) => {\n          const isSelected = m.id === selected;\n          return (\n            <button\n              key={m.id}\n              type=\"button\"\n              role=\"radio\"\n              aria-checked={isSelected}\n              onClick={() => setSelected(m.id)}\n              className={cn(\n                \"w-full rounded-[12px] border px-3 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors\",\n                isSelected\n                  ? \"border-accent-border bg-accent-soft/50\"\n                  : \"border-line bg-surface-2 hover:border-line-strong\"\n              )}\n            >\n              <div className=\"flex items-center gap-2 min-w-0\">\n                <span\n                  className={cn(\n                    \"h-4 w-4 rounded-full border flex items-center justify-center flex-shrink-0\",\n                    isSelected ? \"border-accent bg-accent text-accent-fg\" : \"border-line-strong\"\n                  )}\n                >\n                  {isSelected && <Check className=\"h-2.5 w-2.5\" />}\n                </span>\n                <span className=\"text-xs font-medium text-fg truncate\">{m.name}</span>\n              </div>\n              <div className=\"flex items-center gap-2 font-mono-num text-[10px] text-fg-secondary flex-shrink-0\">\n                <span>{m.context}</span>\n                <span>·</span>\n                <span>{m.speed}</span>\n              </div>\n            </button>\n          );\n        })}\n      </div>\n\n      <div className=\"grid grid-cols-2 gap-3 pt-2 border-t border-line\">\n        <div className=\"space-y-1.5\">\n          <div className=\"flex items-center justify-between text-[11px]\">\n            <label htmlFor=\"ms-temp\" className=\"text-fg-secondary\">温度</label>\n            <span className=\"font-mono-num text-fg\">{temp.toFixed(1)}</span>\n          </div>\n          <input\n            id=\"ms-temp\"\n            type=\"range\"\n            min={0}\n            max={1}\n            step={0.1}\n            value={temp}\n            onChange={(e) => setTemp(parseFloat(e.target.value))}\n            className=\"spec-slider w-full\"\n          />\n        </div>\n\n        <div className=\"space-y-1.5\">\n          <div className=\"flex items-center justify-between text-[11px]\">\n            <label htmlFor=\"ms-tokens\" className=\"text-fg-secondary\">输出上限</label>\n            <span className=\"font-mono-num text-fg\">{maxTokens}</span>\n          </div>\n          <input\n            id=\"ms-tokens\"\n            type=\"range\"\n            min={1024}\n            max={16384}\n            step={1024}\n            value={maxTokens}\n            onChange={(e) => setMaxTokens(Number(e.target.value))}\n            className=\"spec-slider w-full\"\n          />\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, SlidersHorizontal } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface ModelOption {\n  id: string;\n  name: string;\n  context: string;\n  speed: string;\n  cost: string;\n}\n\nexport interface ModelSelectorProps {\n  models?: ModelOption[];\n  value?: string;\n  defaultModel?: string;\n  onValueChange?: (modelId: string) => void;\n  temperature?: number;\n  defaultTemperature?: number;\n  onTemperatureChange?: (temperature: number) => void;\n  maxTokens?: number;\n  defaultMaxTokens?: number;\n  onMaxTokensChange?: (maxTokens: number) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nconst DEFAULT_MODELS: ModelOption[] = [\n  { id: \"gemini-pro\", name: \"Gemini 2.5 Pro\", context: \"2M\", speed: \"均衡\", cost: \"高\" },\n  { id: \"claude-sonnet\", name: \"Claude Sonnet\", context: \"200K\", speed: \"较快\", cost: \"中\" },\n  { id: \"gemini-flash\", name: \"Gemini Flash\", context: \"1M\", speed: \"极快\", cost: \"低\" },\n];\n\nexport function ModelSelector({\n  models = DEFAULT_MODELS,\n  value: controlledValue,\n  defaultModel = \"gemini-pro\",\n  onValueChange,\n  temperature: controlledTemp,\n  defaultTemperature = 0.4,\n  onTemperatureChange,\n  maxTokens: controlledMaxTokens,\n  defaultMaxTokens = 4096,\n  onMaxTokensChange,\n  compact = false,\n  className,\n}: ModelSelectorProps) {\n  const uid = React.useId();\n  const [internalSelected, setInternalSelected] = React.useState(defaultModel);\n  const [internalTemp, setInternalTemp] = React.useState(defaultTemperature);\n  const [internalMaxTokens, setInternalMaxTokens] = React.useState(defaultMaxTokens);\n\n  const selected = controlledValue ?? internalSelected;\n  const temp = controlledTemp ?? internalTemp;\n  const maxTokens = controlledMaxTokens ?? internalMaxTokens;\n\n  const active = models.find((m) => m.id === selected) ?? models[0];\n\n  const handleSelect = (id: string) => {\n    if (controlledValue === undefined) setInternalSelected(id);\n    onValueChange?.(id);\n  };\n\n  const handleTempChange = (next: number) => {\n    if (controlledTemp === undefined) setInternalTemp(next);\n    onTemperatureChange?.(next);\n  };\n\n  const handleMaxTokensChange = (next: number) => {\n    if (controlledMaxTokens === undefined) setInternalMaxTokens(next);\n    onMaxTokensChange?.(next);\n  };\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center justify-between text-[10px]\">\n          <span className=\"font-medium text-fg truncate\">{active.name}</span>\n          <span className=\"font-mono-num text-accent\">{active.context}</span>\n        </div>\n        <div className=\"flex items-center justify-between font-mono-num text-[10px] text-fg-muted\">\n          <span>temp {temp.toFixed(1)}</span>\n          <span>max {maxTokens}</span>\n        </div>\n      </div>\n    );\n  }\n\n  const tempId = `${uid}-temp`;\n  const tokensId = `${uid}-tokens`;\n\n  return (\n    <div\n      className={cn(\n        \"w-full max-w-md rounded-panel border border-line bg-surface p-4 space-y-4\",\n        className\n      )}\n    >\n      <div className=\"flex items-center justify-between pb-2.5 border-b border-line\">\n        <span className=\"text-xs font-semibold text-fg\">模型与推理参数</span>\n        <span className=\"inline-flex items-center gap-1 font-mono-num text-[11px] text-fg-muted\">\n          <SlidersHorizontal className=\"h-3 w-3\" aria-hidden=\"true\" />\n          <span>{active.context}</span>\n        </span>\n      </div>\n\n      <div className=\"space-y-1.5\" role=\"radiogroup\" aria-label=\"选择模型\">\n        {models.map((m) => {\n          const isSelected = m.id === selected;\n          return (\n            <button\n              key={m.id}\n              type=\"button\"\n              role=\"radio\"\n              aria-checked={isSelected}\n              onClick={() => handleSelect(m.id)}\n              className={cn(\n                \"w-full rounded-[12px] border px-3 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors\",\n                isSelected\n                  ? \"border-accent-border bg-accent-soft/50\"\n                  : \"border-line bg-surface-2 hover:border-line-strong\"\n              )}\n            >\n              <div className=\"flex items-center gap-2 min-w-0\">\n                <span\n                  className={cn(\n                    \"h-4 w-4 rounded-full border flex items-center justify-center flex-shrink-0\",\n                    isSelected ? \"border-accent bg-accent text-accent-fg\" : \"border-line-strong\"\n                  )}\n                >\n                  {isSelected && <Check className=\"h-2.5 w-2.5\" aria-hidden=\"true\" />}\n                </span>\n                <span className=\"text-xs font-medium text-fg truncate\">{m.name}</span>\n              </div>\n              <div className=\"flex items-center gap-2 font-mono-num text-[10px] text-fg-secondary flex-shrink-0\">\n                <span>{m.context}</span>\n                <span>·</span>\n                <span>{m.speed}</span>\n              </div>\n            </button>\n          );\n        })}\n      </div>\n\n      <div className=\"grid grid-cols-2 gap-3 pt-2 border-t border-line\">\n        <div className=\"space-y-1.5\">\n          <div className=\"flex items-center justify-between text-[11px]\">\n            <label htmlFor={tempId} className=\"text-fg-secondary\">\n              温度\n            </label>\n            <span className=\"font-mono-num text-fg\">{temp.toFixed(1)}</span>\n          </div>\n          <input\n            id={tempId}\n            type=\"range\"\n            min={0}\n            max={1}\n            step={0.1}\n            value={temp}\n            onChange={(e) => handleTempChange(parseFloat(e.target.value))}\n            className=\"spec-slider w-full\"\n          />\n        </div>\n\n        <div className=\"space-y-1.5\">\n          <div className=\"flex items-center justify-between text-[11px]\">\n            <label htmlFor={tokensId} className=\"text-fg-secondary\">\n              输出上限\n            </label>\n            <span className=\"font-mono-num text-fg\">{maxTokens}</span>\n          </div>\n          <input\n            id={tokensId}\n            type=\"range\"\n            min={1024}\n            max={16384}\n            step={1024}\n            value={maxTokens}\n            onChange={(e) => handleMaxTokensChange(Number(e.target.value))}\n            className=\"spec-slider w-full\"\n          />\n        </div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "model-selector",
+    "section": "agents",
+    "code": "A.14",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/agents/model-selector",
+    "specs": [
+      {
+        "label": "单选模型列表",
+        "content": "采用 radiogroup 语义组织模型项，清晰对齐上下文长度与速度档位。"
+      },
+      {
+        "label": "内联参数调节",
+        "content": "底部集成温度（0.0–1.0）与最大输出 Token 滑块，实时回显等宽数值。"
+      },
+      {
+        "label": "紧凑状态回显",
+        "content": "支持在对话输入栏内以紧凑卡片展示当前激活模型与参数。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ModelSelector",
+          "kind": "component"
+        },
+        {
+          "name": "ModelOption",
+          "kind": "type"
+        },
+        {
+          "name": "ModelSelectorProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ModelSelector",
+          "props": [
+            {
+              "name": "models",
+              "type": "ModelOption[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_MODELS"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultModel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"gemini-pro\""
+            },
+            {
+              "name": "onValueChange",
+              "type": "((modelId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "temperature",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultTemperature",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.4"
+            },
+            {
+              "name": "onTemperatureChange",
+              "type": "((temperature: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "maxTokens",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultMaxTokens",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "4096"
+            },
+            {
+              "name": "onMaxTokensChange",
+              "type": "((maxTokens: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ModelSelector",
+      "example": "import { ModelSelector } from \"@/components/linyi/model-selector\";\n\nexport function Example() {\n  return (\n    <ModelSelector />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

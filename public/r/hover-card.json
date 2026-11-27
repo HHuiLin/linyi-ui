@@ -1,0 +1,265 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hover-card",
+  "type": "registry:ui",
+  "title": "悬停预览卡",
+  "description": "基于 Base UI PreviewCard 原语，支持延迟展开、安全指针移入区与链接资料预览。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/hover-card/component.tsx",
+      "target": "components/linyi/hover-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { PreviewCard as BasePreviewCard } from \"@base-ui/react/preview-card\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const HoverCard = BasePreviewCard.Root;\n\nexport const hoverCardContentVariants = cva(\n  [\n    \"relative rounded-[14px] border border-line-strong bg-surface/96 backdrop-blur-md text-fg shadow-popover outline-none\",\n    \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95\",\n    \"data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"w-60 p-3\",\n        md: \"w-72 p-4\",\n        lg: \"w-84 p-4\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nfunction HoverCardArrowSvg() {\n  return (\n    <svg\n      width=\"16\"\n      height=\"8\"\n      viewBox=\"0 0 16 8\"\n      fill=\"none\"\n      aria-hidden=\"true\"\n      className=\"block\"\n    >\n      <path\n        d=\"M1 8L7.29289 1.70711C7.68342 1.31658 8.31658 1.31658 8.70711 1.70711L15 8\"\n        className=\"fill-surface stroke-line-strong\"\n        strokeWidth=\"1\"\n      />\n    </svg>\n  );\n}\n\nexport interface HoverCardTriggerProps\n  extends Omit<BasePreviewCard.Trigger.Props, \"className\"> {\n  className?: string;\n  ref?: React.Ref<HTMLAnchorElement>;\n}\n\nexport function HoverCardTrigger({\n  className,\n  delay = 280,\n  closeDelay = 180,\n  ...props\n}: HoverCardTriggerProps) {\n  return (\n    <BasePreviewCard.Trigger\n      delay={delay}\n      closeDelay={closeDelay}\n      className={cn(\n        \"inline-flex items-center gap-1 font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/35 rounded-[4px]\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface HoverCardContentProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BasePreviewCard.Popup>,\n      \"className\"\n    >,\n    VariantProps<typeof hoverCardContentVariants> {\n  className?: string;\n  side?: React.ComponentProps<typeof BasePreviewCard.Positioner>[\"side\"];\n  align?: React.ComponentProps<typeof BasePreviewCard.Positioner>[\"align\"];\n  sideOffset?: number;\n  showArrow?: boolean;\n}\n\nexport function HoverCardContent({\n  className,\n  size = \"md\",\n  side = \"bottom\",\n  align = \"center\",\n  sideOffset = 8,\n  showArrow = true,\n  children,\n  ...props\n}: HoverCardContentProps) {\n  return (\n    <BasePreviewCard.Portal>\n      <BasePreviewCard.Positioner\n        side={side}\n        align={align}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BasePreviewCard.Popup\n          className={cn(hoverCardContentVariants({ size }), className)}\n          {...props}\n        >\n          {showArrow && (\n            <BasePreviewCard.Arrow className=\"data-[side=bottom]:top-[-7px] data-[side=top]:bottom-[-7px] data-[side=top]:rotate-180 data-[side=left]:right-[-11px] data-[side=left]:rotate-90 data-[side=right]:left-[-11px] data-[side=right]:-rotate-90\">\n              <HoverCardArrowSvg />\n            </BasePreviewCard.Arrow>\n          )}\n          {children}\n        </BasePreviewCard.Popup>\n      </BasePreviewCard.Positioner>\n    </BasePreviewCard.Portal>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "hover-card",
+    "section": "ui",
+    "code": "U.18",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/hover-card",
+    "specs": [
+      {
+        "label": "延迟与安全区",
+        "content": "默认配置 280ms 展开延迟与 180ms 关闭缓冲，指针移入卡片内部时保持稳定停留不闪烁。"
+      },
+      {
+        "label": "键盘可访问",
+        "content": "支持通过 Tab 聚焦链接触发展开，按 Escape 立即关闭，不阻断页面正常浏览节奏。"
+      },
+      {
+        "label": "轻量卡片容器",
+        "content": "复用统一毛玻璃面板与发丝细描边，适合成员名片、文档摘要与组件规格预览。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "HoverCardTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "HoverCardContent",
+          "kind": "component"
+        },
+        {
+          "name": "HoverCard",
+          "kind": "component"
+        },
+        {
+          "name": "hoverCardContentVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "HoverCardTriggerProps",
+          "kind": "type"
+        },
+        {
+          "name": "HoverCardContentProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "HoverCardTrigger",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "closeDelay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "180",
+              "description": "How long to wait before closing the preview card."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "280",
+              "description": "How long to wait before the preview card opens."
+            },
+            {
+              "name": "handle",
+              "type": "PreviewCardHandle<unknown>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the trigger with a preview card."
+            },
+            {
+              "name": "payload",
+              "type": "unknown",
+              "required": false,
+              "source": "base-ui",
+              "description": "A payload to pass to the preview card when it is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<DetailedHTMLProps<AnchorHTMLAttributes<HTMLAnchorElement>, H…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 282
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "HoverCardContent",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "side",
+              "type": "Side",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bottom\"",
+              "description": "方向"
+            },
+            {
+              "name": "align",
+              "type": "Align",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"center\""
+            },
+            {
+              "name": "sideOffset",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8"
+            },
+            {
+              "name": "showArrow",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示箭头"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, PreviewCardPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "HoverCard",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<PreviewCardRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the preview card."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the preview card is initially open."
+            },
+            {
+              "name": "defaultTriggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the preview card is associated with."
+            },
+            {
+              "name": "handle",
+              "type": "PreviewCardHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the preview card with a trigger."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: PreviewCardRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the preview card is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the preview card is opened or closed."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the preview card is currently open."
+            },
+            {
+              "name": "triggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the preview card is associated with."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "HoverCard",
+      "example": "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@/components/linyi/hover-card\";\n\nexport function Example() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger>打开</HoverCardTrigger>\n      <HoverCardContent>内容</HoverCardContent>\n    </HoverCard>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

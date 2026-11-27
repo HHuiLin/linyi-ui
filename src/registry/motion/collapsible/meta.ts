@@ -4,7 +4,7 @@ export const meta: RegistryMeta = {
   slug: "collapsible",
   section: "motion",
   code: "M.11",
-  name: "折叠面板",
+  name: "平滑折叠面板",
   summary: "平滑展开与收起辅助内容，无高度跳动。",
   tier: "free",
   dependencies: ["motion", "lucide-react"],

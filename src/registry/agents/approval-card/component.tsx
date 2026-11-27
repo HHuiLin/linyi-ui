@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, FilePenLine, RotateCcw, ShieldAlert, Terminal, X } from "lucide-react";
+import { Check, ChevronDown, FilePenLine, Loader2, RotateCcw, ShieldAlert, Terminal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
 
@@ -31,11 +31,17 @@ export interface ApprovalCardProps {
   tool?: "run_command" | "write_file" | string;
   risk?: ApprovalRisk;
   command: string;
+  description?: string;
   cwd?: string;
   args?: Record<string, string>;
   status?: ApprovalStatus;
   defaultStatus?: ApprovalStatus;
+  loading?: boolean;
+  allowReset?: boolean;
   onDecision?: (decision: Exclude<ApprovalStatus, "pending">) => void;
+  onApprove?: () => void;
+  onApproveSession?: () => void;
+  onDeny?: () => void;
   onReset?: () => void;
   compact?: boolean;
   className?: string;
@@ -45,11 +51,17 @@ export function ApprovalCard({
   tool = "run_command",
   risk = "medium",
   command,
+  description,
   cwd,
   args,
   status: controlledStatus,
   defaultStatus = "pending",
+  loading = false,
+  allowReset = true,
   onDecision,
+  onApprove,
+  onApproveSession,
+  onDeny,
   onReset,
   compact = false,
   className,
@@ -63,11 +75,16 @@ export function ApprovalCard({
   const ToolIcon = tool === "write_file" ? FilePenLine : Terminal;
 
   const decide = (next: Exclude<ApprovalStatus, "pending">) => {
+    if (loading) return;
     if (controlledStatus === undefined) setUncontrolledStatus(next);
     onDecision?.(next);
+    if (next === "approved") onApprove?.();
+    else if (next === "approved_session") onApproveSession?.();
+    else if (next === "denied") onDeny?.();
   };
 
   const reset = () => {
+    if (loading) return;
     if (controlledStatus === undefined) setUncontrolledStatus("pending");
     onReset?.();
   };
@@ -83,6 +100,7 @@ export function ApprovalCard({
     <motion.div
       layout
       transition={SPRING_SNAPPY}
+      data-status={status}
       className={cn(
         "w-full rounded-[14px] bg-surface border border-line-strong shadow-panel",
         compact ? "p-3 space-y-2.5" : "p-4 space-y-3",
@@ -91,7 +109,7 @@ export function ApprovalCard({
     >
       {/* Header row */}
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] text-fg">
+        <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] text-fg min-w-0">
           <ToolIcon className="w-3.5 h-3.5 text-accent flex-shrink-0" aria-hidden="true" />
           <span className="truncate">{tool}</span>
         </span>
@@ -105,6 +123,10 @@ export function ApprovalCard({
           <span>{compact ? riskInfo.shortLabel : riskInfo.label}</span>
         </span>
       </div>
+
+      {description && !compact && (
+        <p className="m-0 text-xs text-fg-secondary leading-relaxed">{description}</p>
+      )}
 
       {/* Monospace command well */}
       <div className="rounded-control bg-well border border-line-well px-3 py-2 font-mono-num text-[11px] text-fg overflow-x-auto no-scrollbar">
@@ -171,18 +193,24 @@ export function ApprovalCard({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={loading}
                 onClick={() => decide("denied")}
-                className="ui-btn ui-btn-default flex-1 h-8 px-3 text-xs"
+                className="ui-btn ui-btn-default flex-1 h-8 px-3 text-xs disabled:opacity-45"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>拒绝</span>
               </button>
               <button
                 type="button"
+                disabled={loading}
                 onClick={() => decide("approved")}
-                className="ui-btn ui-btn-accent flex-1 h-8 px-3 text-xs"
+                className="ui-btn ui-btn-accent flex-1 h-8 px-3 text-xs disabled:opacity-45"
               >
-                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                {loading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
                 <span>允许</span>
               </button>
             </div>
@@ -190,8 +218,9 @@ export function ApprovalCard({
             {!compact && (
               <button
                 type="button"
+                disabled={loading}
                 onClick={() => decide("approved_session")}
-                className="w-full h-7 rounded-control bg-well/70 hover:bg-well border border-line text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors"
+                className="w-full h-7 rounded-control bg-well/70 hover:bg-well border border-line text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors disabled:opacity-45"
               >
                 本次会话始终允许
               </button>
@@ -200,6 +229,8 @@ export function ApprovalCard({
         ) : (
           <motion.div
             key="decided-status"
+            role="status"
+            aria-live="polite"
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.97 }}
@@ -219,15 +250,18 @@ export function ApprovalCard({
               )}
               <span className="truncate">{statusSummary.label}</span>
             </span>
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-control bg-well hover:bg-well/80 border border-line text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors flex-shrink-0"
-              aria-label="重置审批状态"
-            >
-              <RotateCcw className="w-3 h-3" aria-hidden="true" />
-              <span>重置</span>
-            </button>
+            {allowReset && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={reset}
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-control bg-well hover:bg-well/80 border border-line text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors flex-shrink-0"
+                aria-label="重置审批状态"
+              >
+                <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                <span>重置</span>
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

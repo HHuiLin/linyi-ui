@@ -1,0 +1,878 @@
+/* ============================================================================
+   LINYI UI — PORTABLE COMPONENT PRIMITIVES
+   Safe for consumer applications via linyi-theme.json (zero site-global bleed).
+   ============================================================================ */
+
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Clean hidden scrollbar utility for sidebars and horizontal scrollers */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@layer base {
+  /* Unified accessible keyboard focus indicator (UX + AX) */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Prevent focus ring clipping inside overflow-hidden wells and scroll containers */
+  .inset-well :where(a, button, input, [tabindex]):focus-visible,
+  [data-focus-inset="true"] :where(a, button, input, [tabindex]):focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.font-serif-ed {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.font-kai {
+  font-family: var(--font-kai-stack);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   KEYFRAMES & CSS CUSTOM PROPERTIES FOR COMPONENT PRIMITIVES
+   ============================================================================ */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes linyi-beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+@keyframes linyi-diag-move {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 24px 0;
+  }
+}
+
+/* ============================================================================
+   COMPONENT PRIMITIVES (@layer components so Tailwind utilities win cleanly)
+   ============================================================================ */
+
+@layer components {
+  /* Recessed well container: consumes preset surface/grain tokens cleanly */
+  .inset-well {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--well-surface-bg, var(--bg-well));
+    background-image: var(--paper-grain-image), var(--well-surface-grad, none);
+    background-size: 192px 192px, 100% 100%;
+    background-blend-mode: soft-light, normal;
+    border: 1px solid var(--well-surface-border, var(--line-well));
+    box-shadow: var(--well-surface-shadow, var(--well-shadow));
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  /* ==========================================================================
+     FLAT BUTTON PRIMITIVES (.ui-btn) — Default system (Linear / Apple Notes)
+     Near-flat at rest, 1px hairline borders, restrained scale(0.975) press.
+     ========================================================================== */
+  .ui-btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+    transition:
+      background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 140ms ease;
+  }
+
+  .ui-btn:active:not(:disabled):not([aria-disabled="true"]),
+  .lg-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.975);
+  }
+
+  .ui-btn:disabled,
+  .ui-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .ui-btn-default {
+    background-color: var(--ui-btn-bg);
+    color: var(--fg-primary);
+    box-shadow: var(--ui-btn-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-default:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--ui-btn-bg-hover);
+      box-shadow: var(--ui-btn-shadow-hover);
+    }
+  }
+  .ui-btn-default:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-btn-bg-press);
+    box-shadow: var(--ui-btn-shadow-press);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-solid {
+    background-color: var(--bg-inverse);
+    color: var(--fg-inverse);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-solid:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--ui-solid-hover);
+    }
+  }
+  .ui-btn-solid:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-solid-press);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.30);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-accent {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    box-shadow: var(--og-accent-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-accent-bg-hover);
+      box-shadow: var(--og-accent-shadow-hover);
+    }
+  }
+  .ui-btn-accent:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-accent-bg-press);
+    box-shadow: var(--og-accent-shadow-press);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-ghost {
+    background-color: transparent;
+    color: var(--fg-secondary);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--ui-ghost-hover);
+      color: var(--fg-primary);
+    }
+  }
+  .ui-btn-ghost:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-ghost-press);
+    color: var(--fg-primary);
+    transition-duration: 40ms;
+  }
+
+  .ui-btn-danger {
+    background-color: var(--status-danger-soft);
+    color: var(--status-danger);
+    box-shadow: inset 0 0 0 1px var(--status-danger-border);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-danger:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--status-danger);
+      color: var(--accent-fg);
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+  }
+  .ui-btn-danger:active:not(:disabled):not([aria-disabled="true"]) {
+    filter: brightness(0.92);
+    transition-duration: 40ms;
+  }
+
+  /* ==========================================================================
+     THIN OPTICAL LIQUID GLASS PRIMARY BUTTON (.lg-btn)
+     Reserved for at most 1–2 primary buttons per page & LiquidGlassButton.
+     Near-flat at rest, whisper-quiet pointer specular, optional 1px border beam.
+     ========================================================================== */
+  .lg-btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    backdrop-filter: blur(8px) saturate(145%);
+    -webkit-backdrop-filter: blur(8px) saturate(145%);
+    transition:
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 140ms ease;
+  }
+
+  .lg-btn-rect {
+    border-radius: 12px;
+  }
+
+  /* Pointer-tracked 1px specular rim — quiet at rest, reveals subtly on hover */
+  .lg-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    background: radial-gradient(
+      circle 68px at var(--mx, 50%) var(--my, 0%),
+      var(--rim-hot, var(--og-clear-rim-a)),
+      transparent 72%
+    );
+    -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Ultra-thin surface optical veil — invisible at rest, gentle on hover */
+  .lg-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(
+      circle 74px at var(--mx, 50%) var(--my, 0%),
+      var(--veil-hot, var(--og-specular-veil)),
+      transparent 70%
+    );
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .lg-btn > * {
+    position: relative;
+    z-index: 3;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lg-btn:hover:not(:disabled):not([aria-disabled="true"])::before,
+    .lg-btn:hover:not(:disabled):not([aria-disabled="true"])::after {
+      opacity: 1;
+    }
+  }
+
+  .lg-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transition-duration: 40ms;
+  }
+  .lg-btn:active:not(:disabled):not([aria-disabled="true"])::before,
+  .lg-btn:active:not(:disabled):not([aria-disabled="true"])::after {
+    opacity: 0.38;
+    transition-duration: 40ms;
+  }
+
+  .lg-btn:disabled,
+  .lg-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .lg-clear {
+    background-color: var(--og-clear-bg);
+    color: var(--og-clear-fg);
+    box-shadow: var(--og-clear-shadow);
+    --rim-hot: var(--og-clear-rim-a);
+    --veil-hot: var(--og-specular-clear-veil);
+    --beam-a: var(--beam-clear-a);
+    --beam-b: var(--beam-clear-b);
+    --beam-c: var(--beam-clear-c);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-clear:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-clear-bg-hover);
+      box-shadow: var(--og-clear-shadow-hover);
+    }
+  }
+  .lg-clear:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-clear-bg-press);
+    box-shadow: var(--og-clear-shadow-press);
+  }
+
+  .lg-dark {
+    background-color: var(--og-dark-bg);
+    color: var(--og-dark-fg);
+    box-shadow: var(--og-dark-shadow);
+    --rim-hot: rgba(255, 250, 240, 0.56);
+    --veil-hot: rgba(255, 255, 255, 0.10);
+    --beam-a: var(--beam-dark-a);
+    --beam-b: var(--beam-dark-b);
+    --beam-c: var(--beam-dark-c);
+  }
+  [data-theme="obsidian"] .lg-dark,
+  [data-theme="dark"] .lg-dark {
+    --rim-hot: rgba(31, 28, 24, 0.30);
+    --veil-hot: rgba(255, 255, 255, 0.24);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-dark:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-dark-bg-hover);
+      box-shadow: var(--og-dark-shadow-hover);
+    }
+  }
+  .lg-dark:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-dark-bg-press);
+    box-shadow: var(--og-dark-shadow-press);
+  }
+
+  .lg-accent {
+    background-color: var(--og-accent-bg);
+    color: var(--accent-fg);
+    box-shadow: var(--og-accent-shadow);
+    --rim-hot: rgba(255, 246, 238, 0.62);
+    --veil-hot: var(--og-specular-veil);
+    --beam-a: var(--beam-accent-a);
+    --beam-b: var(--beam-accent-b);
+    --beam-c: var(--beam-accent-c);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-accent-bg-hover);
+      box-shadow: var(--og-accent-shadow-hover);
+    }
+  }
+  .lg-accent:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-accent-bg-press);
+    box-shadow: var(--og-accent-shadow-press);
+  }
+
+  /* 1px Flowing Border Light (.btn-beam — single-accent Linyi palette)
+     Uses @property --beam-angle conic-gradient strictly masked to the 1px border ring. */
+  .btn-beam::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.78;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0%,
+      transparent 62%,
+      var(--beam-a, var(--beam-clear-a)) 74%,
+      var(--beam-b, var(--beam-clear-b)) 84%,
+      var(--beam-c, var(--beam-clear-c)) 91%,
+      transparent 98%
+    );
+    -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+    animation: linyi-beam-spin 4.2s linear infinite;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-beam:hover:not(:disabled):not([aria-disabled="true"])::before {
+      opacity: 1;
+    }
+  }
+  .btn-beam:active:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 0.45;
+    transition-duration: 40ms;
+  }
+
+  /* Backwards-compatible aliases (.lg-ivory / .lg-ink / .lg-gold) flattened to zero-deformation */
+  .lg-ivory {
+    color: var(--fg-primary);
+    background: var(--ui-btn-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--ui-btn-shadow);
+  }
+  .lg-ivory::before,
+  .lg-ivory::after {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-ivory:hover:not(:disabled):not([aria-disabled="true"]) {
+      background: var(--ui-btn-bg-hover);
+      box-shadow: var(--ui-btn-shadow-hover);
+    }
+  }
+  .lg-ivory:active:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--ui-btn-bg-press);
+    box-shadow: var(--ui-btn-shadow-press);
+  }
+
+  .lg-ink {
+    color: var(--fg-inverse);
+    background: var(--bg-inverse);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  }
+  .lg-ink::before,
+  .lg-ink::after {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-ink:hover:not(:disabled):not([aria-disabled="true"]) {
+      background: var(--ui-solid-hover);
+    }
+  }
+  .lg-ink:active:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--ui-solid-press);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.30);
+  }
+
+  .lg-gold {
+    color: var(--accent-fg);
+    background-color: var(--og-accent-bg);
+    box-shadow: var(--og-accent-shadow);
+    --rim-hot: rgba(255, 246, 238, 0.62);
+    --veil-hot: var(--og-specular-veil);
+    --beam-a: var(--beam-accent-a);
+    --beam-b: var(--beam-accent-b);
+    --beam-c: var(--beam-accent-c);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-gold:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--og-accent-bg-hover);
+      box-shadow: var(--og-accent-shadow-hover);
+    }
+  }
+  .lg-gold:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--og-accent-bg-press);
+    box-shadow: var(--og-accent-shadow-press);
+  }
+
+  /* ==========================================================================
+     TACTILE PRIMITIVES — flat hairline controls, zero deformation
+     .tactile        flat hairline chip / secondary control
+     .tactile-accent cinnabar-tinted variant
+     .tactile-ghost  invisible at rest, quiet wash on hover, crisp press
+     .tactile-track  subtle groove for segmented controls
+     ========================================================================== */
+  .tactile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--tactile-bg);
+    border: 1px solid var(--lacquer-edge);
+    box-shadow: var(--tactile-shadow);
+    transition:
+      box-shadow 140ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 140ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 140ms cubic-bezier(0.2, 0, 0, 1),
+      color 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .tactile-accent {
+    background: var(--tactile-accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    box-shadow: var(--tactile-accent-shadow);
+  }
+  :is(a, button, [role="button"]).tactile {
+    cursor: pointer;
+    user-select: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(a, button, [role="button"]).tactile:hover:not(:disabled):not([aria-pressed="true"]) {
+      background: var(--tactile-bg-hover);
+      border-color: var(--lacquer-edge-hover);
+      box-shadow: var(--tactile-shadow-hover);
+      color: var(--fg-primary);
+    }
+    :is(a, button, [role="button"]).tactile-accent:hover:not(:disabled) {
+      background: var(--tactile-accent-bg);
+      border-color: rgba(var(--accent-rgb), 0.50);
+      color: var(--accent);
+    }
+  }
+  :is(a, button, [role="button"]).tactile:active:not(:disabled) {
+    background: var(--groove-bg);
+    box-shadow: var(--tactile-shadow-press);
+    transition-duration: 40ms;
+  }
+  .tactile[aria-pressed="true"],
+  .tactile[data-active="true"] {
+    background: var(--groove-bg);
+    border-color: var(--lacquer-edge-hover);
+    box-shadow: var(--tactile-shadow-press);
+    color: var(--fg-primary);
+  }
+
+  .lacquer-thumb {
+    overflow: hidden;
+    background: var(--tactile-bg);
+    border: 1px solid var(--lacquer-edge);
+    box-shadow: var(--tactile-shadow);
+  }
+
+  .tactile-ghost {
+    position: relative;
+    isolation: isolate;
+    transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .tactile-ghost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--ui-ghost-hover);
+    opacity: 0;
+    transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tactile-ghost:hover::before {
+      opacity: 1;
+    }
+  }
+  .tactile-ghost[aria-current="page"]::before,
+  .tactile-ghost[data-active="true"]::before {
+    opacity: 1;
+  }
+  .tactile-ghost:active::before {
+    background: var(--ui-ghost-press);
+    transition-duration: 40ms;
+  }
+
+  /* Lacquer / Elevated Panel — consumes preset material tokens cleanly */
+  .lacquer-panel {
+    position: relative;
+    --line-subtle: var(--lacquer-line-subtle, rgba(150, 118, 66, 0.16));
+    --line-strong: var(--lacquer-line-strong, rgba(150, 118, 66, 0.32));
+    background: var(--lacquer-surface-grad, var(--bg-surface));
+    background-color: var(--lacquer-surface-bg, var(--bg-surface));
+    border: 1px solid var(--lacquer-surface-border, var(--line-subtle));
+    box-shadow: var(--lacquer-surface-shadow, var(--panel-shadow));
+    transition: border-color 220ms ease, box-shadow 260ms ease, transform 420ms var(--ease-out-soft);
+  }
+  .lacquer-panel::before,
+  .lacquer-panel::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 8px;
+    right: 8px;
+    height: 1px;
+    pointer-events: none;
+    transform: scaleX(0.94);
+    transition: transform 480ms var(--ease-out-soft), opacity 220ms ease;
+  }
+  .lacquer-panel::before {
+    background: var(--gilt-line);
+    box-shadow: var(--lacquer-gilt-shadow, none);
+    opacity: var(--lacquer-gilt-opacity, 0.85);
+  }
+  .lacquer-panel::after {
+    background: linear-gradient(90deg, transparent 0 44%, rgba(255, 248, 224, 1) 50%, transparent 56% 100%) no-repeat;
+    background-size: 320% 100%;
+    background-position: 100% 0;
+    opacity: 0;
+    /* fade out first, then rewind the glint off-screen — no visible snap-back */
+    transition: transform 480ms var(--ease-out-soft), opacity 200ms ease, background-position 0s linear 220ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lacquer-panel:hover {
+      border-color: var(--lacquer-surface-border-hover, var(--line-strong));
+      box-shadow: var(--lacquer-surface-shadow-hover, var(--panel-shadow-hover));
+    }
+    .lacquer-panel:hover::before {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    .lacquer-panel:hover::after {
+      transform: scaleX(1);
+      opacity: 1;
+      background-position: 0 0;
+      transition: transform 480ms var(--ease-out-soft), opacity 200ms ease,
+        background-position 1200ms var(--ease-out-soft);
+    }
+  }
+
+  /* Lacquer groove (漆槽) for segmented controls and sunken pills */
+  .tactile-track {
+    background: var(--groove-bg);
+    border: 1px solid var(--lacquer-edge);
+    box-shadow: var(--track-shadow);
+  }
+
+  /* Directional icon precision glide on hover — zero overshoot */
+  :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost, .group) :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-chevron-right) {
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 140ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-right,
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-chevron-right {
+      transform: translateX(2px);
+    }
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-up-right {
+      transform: translate(1.5px, -1.5px);
+    }
+    :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover .lucide-arrow-left {
+      transform: translateX(-2px);
+    }
+  }
+
+  /* Floating Liquid Glass Navigation Bar */
+  .lg-bar {
+    position: relative;
+    isolation: isolate;
+    background: var(--og-bar-bg);
+    backdrop-filter: blur(14px) saturate(180%) brightness(1.03);
+    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.03);
+    box-shadow: var(--og-clear-shadow);
+  }
+  .lg-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg, var(--og-clear-rim-a) 0%, rgba(255, 255, 255, 0.10) 45%, var(--og-clear-rim-b) 100%);
+    -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+  }
+
+  /* Elastic Liquid Toggle Switch */
+  .lg-switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: 9999px;
+    background: var(--bg-well);
+    border: 1px solid var(--line-strong);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 200ms ease, border-color 200ms ease, opacity 180ms ease;
+  }
+  .lg-switch:disabled,
+  .lg-switch[aria-disabled="true"] {
+    opacity: 0.46;
+    cursor: not-allowed;
+  }
+  .lg-switch[data-on="true"] {
+    background: rgba(var(--accent-rgb), 0.88);
+    border-color: rgba(var(--accent-rgb), 0.95);
+  }
+  .lg-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 20px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), width 140ms ease;
+  }
+  .lg-switch:not(:disabled):active .lg-switch-thumb { width: 28px; }
+  .lg-switch[data-on="true"] .lg-switch-thumb { transform: translateX(16px); }
+  .lg-switch[data-on="true"]:not(:disabled):active .lg-switch-thumb { transform: translateX(12px); }
+
+  /* Precision Range Slider */
+  input[type="range"].spec-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+  input[type="range"].spec-slider:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  input[type="range"].spec-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background: var(--thumb-bg, white);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    transition: transform 140ms ease;
+  }
+  input[type="range"].spec-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+  input[type="range"].spec-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+  input[type="range"].spec-slider::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background: var(--thumb-bg, white);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+  }
+
+  /* 3D Flippable Anodized Metal Card */
+  .metal-scene {
+    perspective: 1000px;
+    width: 100%;
+  }
+  .metal-card-inner {
+    position: relative;
+    width: 100%;
+    height: 172px;
+    transform-style: preserve-3d;
+    transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .metal-card-inner.is-flipped { transform: rotateY(180deg); }
+  .metal-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+  .metal-front {
+    background: var(--metal-front-bg);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 12px 26px -12px rgba(0, 0, 0, 0.48);
+    color: var(--metal-front-fg);
+  }
+  .metal-back {
+    transform: rotateY(180deg);
+    background: var(--metal-back-bg);
+    border: 1px solid rgba(22, 22, 20, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 26px -12px rgba(0, 0, 0, 0.22);
+    color: var(--metal-back-fg);
+  }
+  .metal-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.18) 46%, rgba(var(--accent-rgb), 0.16) 52%, transparent 76%);
+    background-size: 220% 220%;
+    background-position: var(--sx, 50%) var(--sy, 50%);
+    transition: background-position 120ms ease-out;
+  }
+
+  /* Animated diagonal stripes for DownloadButton progress fill */
+  .linyi-diag-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0,
+      transparent 6px,
+      rgba(255, 255, 255, 0.22) 6px,
+      rgba(255, 255, 255, 0.22) 12px
+    );
+    background-size: 24px 24px;
+    animation: linyi-diag-move 0.7s linear infinite;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lg-bar {
+      background: var(--bg-surface);
+    }
+    .lg-clear {
+      background: var(--bg-surface);
+    }
+  }
+}
+
+/* ============================================================================
+   REDUCED MOTION — COMPONENT PRIMITIVES
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    animation-duration: 1ms !important;
+  }
+  .ui-btn,
+  .lg-btn,
+  .lg-btn::before,
+  .lg-btn::after,
+  .btn-beam::before,
+  .lacquer-panel,
+  .lacquer-panel::before,
+  .lacquer-panel::after,
+  .tactile,
+  .tactile-ghost,
+  .tactile-ghost::before,
+  .inset-well,
+  .lg-switch,
+  .lg-switch-thumb,
+  .metal-card-inner,
+  .metal-sheen,
+  :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost, .group)
+    :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-chevron-right) {
+    transition-duration: 1ms !important;
+  }
+  .btn-beam::before,
+  .linyi-diag-stripes {
+    animation: none !important;
+  }
+  .lacquer-panel::after {
+    display: none !important;
+    transition: none !important;
+  }
+  :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover
+    :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-chevron-right) {
+    transform: none !important;
+  }
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce {
+    animation: none !important;
+  }
+}

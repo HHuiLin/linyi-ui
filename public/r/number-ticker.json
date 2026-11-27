@@ -8,14 +8,114 @@
     "motion"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/motion/number-ticker/component.tsx",
       "target": "components/linyi/number-ticker.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useMotionValueEvent, useReducedMotion, useSpring } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface NumberTickerProps {\n  value: number;\n  prefix?: string;\n  suffix?: string;\n  decimals?: number;\n  stiffness?: number;\n  damping?: number;\n  locale?: string;\n  className?: string;\n}\n\nexport function NumberTicker({\n  value,\n  prefix = \"\",\n  suffix = \"\",\n  decimals = 0,\n  stiffness = 120,\n  damping = 20,\n  locale = \"en-US\",\n  className,\n}: NumberTickerProps) {\n  const prefersReducedMotion = useReducedMotion();\n  const [display, setDisplay] = React.useState(value);\n  const springValue = useSpring(value, { stiffness, damping });\n\n  const formatter = React.useMemo(\n    () =>\n      new Intl.NumberFormat(locale, {\n        minimumFractionDigits: decimals,\n        maximumFractionDigits: decimals,\n      }),\n    [locale, decimals]\n  );\n\n  React.useEffect(() => {\n    if (prefersReducedMotion) {\n      springValue.jump(value);\n      setDisplay(value);\n      return;\n    }\n    springValue.set(value);\n  }, [value, prefersReducedMotion, springValue]);\n\n  useMotionValueEvent(springValue, \"change\", (latest) => {\n    if (prefersReducedMotion) return;\n    if (decimals === 0) {\n      setDisplay(Math.round(latest));\n    } else {\n      const factor = 10 ** decimals;\n      setDisplay(Math.round(latest * factor) / factor);\n    }\n  });\n\n  const formattedDisplay = formatter.format(prefersReducedMotion ? value : display);\n  const formattedTarget = `${prefix}${formatter.format(value)}${suffix}`;\n\n  return (\n    <span\n      className={cn(\"inline-flex items-baseline font-mono-num\", className)}\n      aria-label={formattedTarget}\n    >\n      {prefix ? <span aria-hidden=\"true\">{prefix}</span> : null}\n      <span aria-hidden=\"true\">{formattedDisplay}</span>\n      {suffix ? <span aria-hidden=\"true\">{suffix}</span> : null}\n    </span>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useMotionValueEvent, useReducedMotion, useSpring } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface NumberTickerProps {\n  value: number;\n  prefix?: string;\n  suffix?: string;\n  decimals?: number;\n  stiffness?: number;\n  damping?: number;\n  locale?: string;\n  className?: string;\n}\n\nexport function NumberTicker({\n  value,\n  prefix = \"\",\n  suffix = \"\",\n  decimals = 0,\n  stiffness = 120,\n  damping = 20,\n  locale = \"en-US\",\n  className,\n}: NumberTickerProps) {\n  const prefersReducedMotion = useReducedMotion();\n  const [display, setDisplay] = React.useState(value);\n  const springValue = useSpring(value, { stiffness, damping });\n\n  const formatter = React.useMemo(\n    () =>\n      new Intl.NumberFormat(locale, {\n        minimumFractionDigits: decimals,\n        maximumFractionDigits: decimals,\n      }),\n    [locale, decimals]\n  );\n\n  React.useEffect(() => {\n    if (prefersReducedMotion) {\n      springValue.jump(value);\n      setDisplay(value);\n      return;\n    }\n    springValue.set(value);\n  }, [value, prefersReducedMotion, springValue]);\n\n  useMotionValueEvent(springValue, \"change\", (latest) => {\n    if (prefersReducedMotion) return;\n    if (decimals === 0) {\n      setDisplay(Math.round(latest));\n    } else {\n      const factor = 10 ** decimals;\n      setDisplay(Math.round(latest * factor) / factor);\n    }\n  });\n\n  const formattedDisplay = formatter.format(prefersReducedMotion ? value : display);\n  const formattedTarget = `${prefix}${formatter.format(value)}${suffix}`;\n\n  return (\n    <span\n      className={cn(\"inline-flex items-baseline font-mono-num\", className)}\n    >\n      <span className=\"sr-only\">{formattedTarget}</span>\n      {prefix ? <span aria-hidden=\"true\">{prefix}</span> : null}\n      <span aria-hidden=\"true\">{formattedDisplay}</span>\n      {suffix ? <span aria-hidden=\"true\">{suffix}</span> : null}\n    </span>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "number-ticker",
+    "section": "motion",
+    "code": "M.19",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/number-ticker",
+    "specs": [
+      {
+        "label": "弹簧插值",
+        "content": "基于 useSpring 与 useMotionValueEvent 连续计算帧值，支持自定义刚度与阻尼。"
+      },
+      {
+        "label": "等宽对齐",
+        "content": "启用 tabular-nums 等宽数字与千分位格式化，数值跳动时版面宽度完全稳定。"
+      },
+      {
+        "label": "减弱动态",
+        "content": "检测到 prefers-reduced-motion 时直接更新目标值，跳过连续数字滚动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NumberTicker",
+          "kind": "component"
+        },
+        {
+          "name": "NumberTickerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NumberTicker",
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "prefix",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "suffix",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0"
+            },
+            {
+              "name": "stiffness",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "120"
+            },
+            {
+              "name": "damping",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "20"
+            },
+            {
+              "name": "locale",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"en-US\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "NumberTicker",
+      "example": "import { NumberTicker } from \"@/components/linyi/number-ticker\";\n\nexport function Example() {\n  return (\n    <NumberTicker value={0} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -5,17 +5,254 @@
   "title": "滑块",
   "description": "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react",
+    "class-variance-authority"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/ui/slider/component.tsx",
       "target": "components/linyi/slider.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Slider as BaseSlider } from \"@base-ui/react/slider\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface SliderProps extends React.ComponentPropsWithRef<typeof BaseSlider.Root> {\n  label?: string;\n  unit?: string;\n  showValue?: boolean;\n  showTicks?: boolean;\n  tickCount?: number;\n}\n\nexport function Slider({\n  className,\n  label,\n  unit = \"\",\n  showValue = false,\n  showTicks = false,\n  tickCount = 5,\n  value,\n  defaultValue,\n  ...props\n}: SliderProps) {\n  const initialVal = value ?? defaultValue;\n  const thumbCount = Array.isArray(initialVal) ? initialVal.length : 1;\n\n  return (\n    <BaseSlider.Root\n      value={value}\n      defaultValue={defaultValue}\n      className={cn(\"w-full select-none space-y-2\", className)}\n      {...props}\n    >\n      {(label || showValue) && (\n        <div className=\"flex items-center justify-between gap-2 text-xs\">\n          {label ? <span className=\"font-medium text-fg\">{label}</span> : <span />}\n          {showValue && (\n            <BaseSlider.Value className=\"font-mono-num text-accent\">\n              {(formattedValues) =>\n                formattedValues.length > 1\n                  ? `${formattedValues[0]}${unit} – ${formattedValues[1]}${unit}`\n                  : `${formattedValues[0]}${unit}`\n              }\n            </BaseSlider.Value>\n          )}\n        </div>\n      )}\n\n      <BaseSlider.Control className=\"relative flex w-full touch-none items-center py-2 cursor-pointer data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\">\n        <BaseSlider.Track className=\"relative h-1.5 w-full rounded-full bg-well border border-line-well overflow-visible\">\n          <BaseSlider.Indicator className=\"h-full rounded-full bg-accent\" />\n          {Array.from({ length: thumbCount }).map((_, idx) => (\n            <BaseSlider.Thumb\n              key={idx}\n              index={idx}\n              className=\"block w-4 h-4 rounded-full bg-white border-[1.5px] border-accent shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 hover:scale-110 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\"\n            />\n          ))}\n        </BaseSlider.Track>\n      </BaseSlider.Control>\n\n      {showTicks && tickCount >= 2 && (\n        <div className=\"flex items-center justify-between px-0.5\" aria-hidden=\"true\">\n          {Array.from({ length: tickCount }).map((_, idx) => (\n            <span\n              key={idx}\n              className={cn(\n                \"w-px bg-line-strong\",\n                idx === 0 || idx === tickCount - 1 ? \"h-2\" : \"h-1.5 opacity-70\"\n              )}\n            />\n          ))}\n        </div>\n      )}\n    </BaseSlider.Root>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Slider as BaseSlider } from \"@base-ui/react/slider\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const sliderTrackVariants = cva(\n  \"relative w-full rounded-full bg-well border border-line-well overflow-visible\",\n  {\n    variants: {\n      size: {\n        sm: \"h-1\",\n        md: \"h-1.5\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport const sliderThumbVariants = cva(\n  \"block rounded-full bg-white border-[1.5px] border-accent shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 hover:scale-110 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n  {\n    variants: {\n      size: {\n        sm: \"w-3.5 h-3.5\",\n        md: \"w-4 h-4\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SliderProps\n  extends React.ComponentPropsWithRef<typeof BaseSlider.Root>,\n    VariantProps<typeof sliderTrackVariants> {\n  label?: string;\n  unit?: string;\n  showValue?: boolean;\n  showTicks?: boolean;\n  tickCount?: number;\n}\n\nexport function Slider({\n  className,\n  size = \"md\",\n  label,\n  unit = \"\",\n  showValue = false,\n  showTicks = false,\n  tickCount = 5,\n  value,\n  defaultValue,\n  ...props\n}: SliderProps) {\n  const initialVal = value ?? defaultValue;\n  const thumbCount = Array.isArray(initialVal) ? initialVal.length : 1;\n\n  return (\n    <BaseSlider.Root\n      value={value}\n      defaultValue={defaultValue}\n      className={cn(\"w-full select-none space-y-2\", className)}\n      {...props}\n    >\n      {(label || showValue) && (\n        <div className=\"flex items-center justify-between gap-2 text-xs\">\n          {label ? (\n            <BaseSlider.Label className=\"font-medium text-fg\">{label}</BaseSlider.Label>\n          ) : (\n            <span />\n          )}\n          {showValue && (\n            <BaseSlider.Value className=\"font-mono-num text-accent\">\n              {(formattedValues) =>\n                formattedValues.length > 1\n                  ? `${formattedValues[0]}${unit} – ${formattedValues[1]}${unit}`\n                  : `${formattedValues[0]}${unit}`\n              }\n            </BaseSlider.Value>\n          )}\n        </div>\n      )}\n\n      <BaseSlider.Control className=\"relative flex w-full touch-none items-center py-2 cursor-pointer data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\">\n        <BaseSlider.Track className={sliderTrackVariants({ size })}>\n          <BaseSlider.Indicator className=\"h-full rounded-full bg-accent\" />\n          {Array.from({ length: thumbCount }).map((_, idx) => (\n            <BaseSlider.Thumb\n              key={idx}\n              index={idx}\n              className={sliderThumbVariants({ size })}\n            />\n          ))}\n        </BaseSlider.Track>\n      </BaseSlider.Control>\n\n      {showTicks && tickCount >= 2 && (\n        <div className=\"flex items-center justify-between px-0.5\" aria-hidden=\"true\">\n          {Array.from({ length: tickCount }).map((_, idx) => (\n            <span\n              key={idx}\n              className={cn(\n                \"w-px bg-line-strong\",\n                idx === 0 || idx === tickCount - 1 ? \"h-2\" : \"h-1.5 opacity-70\"\n              )}\n            />\n          ))}\n        </div>\n      )}\n    </BaseSlider.Root>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "slider",
+    "section": "ui",
+    "code": "U.06",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/slider",
+    "specs": [
+      {
+        "label": "单双自适应",
+        "content": "传入数值自动渲染单滑块，传入二元数组自动渲染双端点区间滑块。"
+      },
+      {
+        "label": "精确键盘步进",
+        "content": "支持方向键微调、PageUp/PageDown 大步进与 Home/End 快速归端。"
+      },
+      {
+        "label": "等宽读数",
+        "content": "内置 tabular-nums 等宽实时读数，拖动过程中数值宽度不跳动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Slider",
+          "kind": "component"
+        },
+        {
+          "name": "sliderTrackVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "sliderThumbVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SliderProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Slider",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "showValue",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "showTicks",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "标尺刻度"
+            },
+            {
+              "name": "tickCount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "5"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "defaultValue",
+              "type": "number | readonly number[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The uncontrolled value of the slider when it's initially rendered."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the slider should ignore user interaction."
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the form that owns the slider inputs."
+            },
+            {
+              "name": "format",
+              "type": "NumberFormatOptions",
+              "required": false,
+              "source": "base-ui",
+              "description": "Options to format the value."
+            },
+            {
+              "name": "largeStep",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "10",
+              "description": "The granularity with which the slider can step through values when using Page Up/Page Down or Shift + Arrow Up/Arrow Down."
+            },
+            {
+              "name": "locale",
+              "type": "LocalesArgument",
+              "required": false,
+              "source": "base-ui",
+              "description": "The locale used by `Intl.NumberFormat` when formatting the value."
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "100",
+              "description": "The maximum allowed value of the slider."
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "The minimum allowed value of the slider."
+            },
+            {
+              "name": "minStepsBetweenValues",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "The minimum steps between values in a range slider."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the field when a form is submitted."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: number | readonly number[], eventDetails: SliderRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback function that is fired when the slider's value changed."
+            },
+            {
+              "name": "onValueCommitted",
+              "type": "((value: number | readonly number[], eventDetails: SliderRootCommitEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback function that is fired when a value change is committed."
+            },
+            {
+              "name": "orientation",
+              "type": "Orientation",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'horizontal'",
+              "description": "The component orientation."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SliderRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "1",
+              "description": "The granularity with which the slider can step through values."
+            },
+            {
+              "name": "thumbAlignment",
+              "type": "\"center\" | \"edge\" | \"edge-client-only\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'center'",
+              "description": "How the thumb(s) are aligned relative to `Slider.Control` when the value is at `min` or `max`: - `center`: The center of the thumb is aligned with the control edge - `edge`: The thumb is inset within…"
+            },
+            {
+              "name": "thumbCollisionBehavior",
+              "type": "\"none\" | \"push\" | \"swap\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'push'",
+              "description": "Controls how thumbs behave when they collide during pointer interactions."
+            },
+            {
+              "name": "value",
+              "type": "number | readonly number[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value of the slider."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Slider",
+      "example": "import { Slider } from \"@/components/linyi/slider\";\n\nexport function Example() {\n  return (\n    <Slider />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

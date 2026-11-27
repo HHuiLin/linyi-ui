@@ -27,22 +27,36 @@ const COLUMNS: { id: KanbanStatus; label: string; icon: typeof Clock }[] = [
 ];
 
 export interface AgentKanbanProps {
+  tasks?: AgentTaskItem[];
+  defaultTasks?: AgentTaskItem[];
+  onTasksChange?: (tasks: AgentTaskItem[]) => void;
+  onTaskAdvance?: (task: AgentTaskItem, nextStatus: KanbanStatus) => void;
   compact?: boolean;
   className?: string;
 }
 
-export function AgentKanban({ compact = false, className }: AgentKanbanProps) {
-  const [tasks, setTasks] = React.useState<AgentTaskItem[]>(INITIAL_TASKS);
+export function AgentKanban({
+  tasks: controlledTasks,
+  defaultTasks = INITIAL_TASKS,
+  onTasksChange,
+  onTaskAdvance,
+  compact = false,
+  className,
+}: AgentKanbanProps) {
+  const [internalTasks, setInternalTasks] = React.useState<AgentTaskItem[]>(defaultTasks);
+  const tasks = controlledTasks ?? internalTasks;
 
   const advanceTask = (id: string) => {
-    setTasks((prev) =>
-      prev.map((task) => {
-        if (task.id !== id) return task;
-        const next: KanbanStatus =
-          task.status === "queued" ? "running" : task.status === "running" ? "done" : "queued";
-        return { ...task, status: next };
-      })
+    const target = tasks.find((t) => t.id === id);
+    if (!target) return;
+    const nextStatus: KanbanStatus =
+      target.status === "queued" ? "running" : target.status === "running" ? "done" : "queued";
+    const nextTasks = tasks.map((task) =>
+      task.id === id ? { ...task, status: nextStatus } : task
     );
+    if (controlledTasks === undefined) setInternalTasks(nextTasks);
+    onTaskAdvance?.(target, nextStatus);
+    onTasksChange?.(nextTasks);
   };
 
   if (compact) {
@@ -82,6 +96,7 @@ export function AgentKanban({ compact = false, className }: AgentKanbanProps) {
                       ? "text-accent"
                       : "text-fg-muted"
                   )}
+                  aria-hidden="true"
                 />
                 <span>{col.label}</span>
               </span>
@@ -94,12 +109,16 @@ export function AgentKanban({ compact = false, className }: AgentKanbanProps) {
                   key={task.id}
                   type="button"
                   onClick={() => advanceTask(task.id)}
+                  aria-label={`${task.title}（${col.label}），点击流转下一状态`}
                   className="w-full rounded-[10px] border border-line-well bg-surface-2 p-2.5 text-left space-y-2 cursor-pointer transition-colors hover:border-line-strong group"
                 >
                   <div className="text-xs font-medium text-fg leading-snug">{task.title}</div>
                   <div className="flex items-center justify-between text-[10px] text-fg-muted">
                     <span>{task.agent}</span>
-                    <ArrowRight className="h-3 w-3 opacity-40 group-hover:opacity-100 transition-opacity" />
+                    <ArrowRight
+                      className="h-3 w-3 opacity-40 group-hover:opacity-100 transition-opacity"
+                      aria-hidden="true"
+                    />
                   </div>
                 </button>
               ))}

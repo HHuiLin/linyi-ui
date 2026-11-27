@@ -2,9 +2,42 @@
 
 import * as React from "react";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
-export interface SliderProps extends React.ComponentPropsWithRef<typeof BaseSlider.Root> {
+export const sliderTrackVariants = cva(
+  "relative w-full rounded-full bg-well border border-line-well overflow-visible",
+  {
+    variants: {
+      size: {
+        sm: "h-1",
+        md: "h-1.5",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
+export const sliderThumbVariants = cva(
+  "block rounded-full bg-white border-[1.5px] border-accent shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 hover:scale-110 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+  {
+    variants: {
+      size: {
+        sm: "w-3.5 h-3.5",
+        md: "w-4 h-4",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
+export interface SliderProps
+  extends React.ComponentPropsWithRef<typeof BaseSlider.Root>,
+    VariantProps<typeof sliderTrackVariants> {
   label?: string;
   unit?: string;
   showValue?: boolean;
@@ -14,6 +47,7 @@ export interface SliderProps extends React.ComponentPropsWithRef<typeof BaseSlid
 
 export function Slider({
   className,
+  size = "md",
   label,
   unit = "",
   showValue = false,
@@ -35,7 +69,11 @@ export function Slider({
     >
       {(label || showValue) && (
         <div className="flex items-center justify-between gap-2 text-xs">
-          {label ? <span className="font-medium text-fg">{label}</span> : <span />}
+          {label ? (
+            <BaseSlider.Label className="font-medium text-fg">{label}</BaseSlider.Label>
+          ) : (
+            <span />
+          )}
           {showValue && (
             <BaseSlider.Value className="font-mono-num text-accent">
               {(formattedValues) =>
@@ -49,13 +87,13 @@ export function Slider({
       )}
 
       <BaseSlider.Control className="relative flex w-full touch-none items-center py-2 cursor-pointer data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed">
-        <BaseSlider.Track className="relative h-1.5 w-full rounded-full bg-well border border-line-well overflow-visible">
+        <BaseSlider.Track className={sliderTrackVariants({ size })}>
           <BaseSlider.Indicator className="h-full rounded-full bg-accent" />
           {Array.from({ length: thumbCount }).map((_, idx) => (
             <BaseSlider.Thumb
               key={idx}
               index={idx}
-              className="block w-4 h-4 rounded-full bg-white border-[1.5px] border-accent shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 hover:scale-110 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              className={sliderThumbVariants({ size })}
             />
           ))}
         </BaseSlider.Track>

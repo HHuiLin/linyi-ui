@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
 
@@ -48,7 +48,18 @@ export function NacreMirrorStage({
   compact = false,
   className,
 }: NacreMirrorStageProps) {
-  const [glint, setGlint] = React.useState({ gx: 42, gy: 36, active: false });
+  // 贝母光晕坐标属于逐帧高频数据：SVG 渐变中心直接写入属性，
+  // 反向高光层用 MotionValue 直驱 transform 与 opacity，均绕过 React 重渲染
+  const fieldRef = React.useRef<SVGRadialGradientElement>(null);
+  const glintX = useMotionValue(42);
+  const glintY = useMotionValue(36);
+  const glintOpacity = useMotionValue(0.45 * intensity);
+  const counterTx = useTransform(glintX, (v) => `${50 - v}%`);
+  const counterTy = useTransform(glintY, (v) => `${50 - v}%`);
+
+  React.useEffect(() => {
+    glintOpacity.set(0.45 * intensity);
+  }, [intensity, glintOpacity]);
   const uid = React.useId().replace(/:/g, "");
   const tone = NACRE_PALETTES[iridescence];
 
@@ -57,6 +68,16 @@ export function NacreMirrorStage({
   const rotateX = useSpring(rawRx, SPRING_SMOOTH);
   const rotateY = useSpring(rawRy, SPRING_SMOOTH);
 
+  const writeGlint = (gx: number, gy: number) => {
+    glintX.set(gx);
+    glintY.set(gy);
+    const field = fieldRef.current;
+    if (field) {
+      field.setAttribute("cx", `${gx.toFixed(1)}%`);
+      field.setAttribute("cy", `${gy.toFixed(1)}%`);
+    }
+  };
+
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
@@ -64,17 +85,15 @@ export function NacreMirrorStage({
     const py = (e.clientY - r.top) / r.height;
     rawRx.set((0.5 - py) * 16);
     rawRy.set((px - 0.5) * 16);
-    setGlint({
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
-      active: true,
-    });
+    writeGlint(px * 100, py * 100);
+    glintOpacity.set(0.85 * intensity);
   };
 
   const handleLeave = () => {
     rawRx.set(0);
     rawRy.set(0);
-    setGlint({ gx: 42, gy: 36, active: false });
+    writeGlint(42, 36);
+    glintOpacity.set(0.45 * intensity);
   };
 
   return (
@@ -104,7 +123,7 @@ export function NacreMirrorStage({
               <stop offset="56%" stopColor="#151417" />
               <stop offset="100%" stopColor="#0C0B0D" />
             </radialGradient>
-            <radialGradient id={`nacre-field-${uid}`} cx={`${glint.gx}%`} cy={`${glint.gy}%`} r="58%">
+            <radialGradient ref={fieldRef} id={`nacre-field-${uid}`} cx="42%" cy="36%" r="58%">
               <stop
                 offset="0%"
                 stopColor={iridescence === "champagne" ? "#EED09B" : iridescence === "indigo" ? "#9C96E4" : "#9CDCD0"}
@@ -132,13 +151,20 @@ export function NacreMirrorStage({
         </svg>
 
         {/* Secondary counter-shifting mother-of-pearl specular */}
-        <div
-          className="pointer-events-none absolute inset-6 rounded-full transition-opacity duration-300"
-          style={{
-            opacity: glint.active ? 0.85 * intensity : 0.45 * intensity,
-            background: `radial-gradient(circle 72px at ${100 - glint.gx}% ${100 - glint.gy}%, ${tone.stops})`,
-          }}
-        />
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-6 overflow-hidden rounded-full transition-opacity duration-300"
+          style={{ opacity: glintOpacity }}
+        >
+          <motion.div
+            className="absolute inset-0"
+            style={{
+              x: counterTx,
+              y: counterTy,
+              background: `radial-gradient(circle 72px at 50% 50%, ${tone.stops})`,
+            }}
+          />
+        </motion.div>
 
         <div className="relative z-10 text-center text-[#F3EFE6] pointer-events-none">
           <div className={cn("font-serif tracking-[0.26em] pl-[0.26em]", compact ? "text-base" : "text-xl")}>

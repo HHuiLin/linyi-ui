@@ -8,14 +8,120 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/agents/prompt-library/component.tsx",
       "target": "components/linyi/prompt-library.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Copy } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface PromptTemplate {\n  id: string;\n  name: string;\n  category: string;\n  template: string;\n}\n\nconst DEFAULT_TEMPLATES: PromptTemplate[] = [\n  {\n    id: \"review\",\n    name: \"代码审查\",\n    category: \"研发\",\n    template: \"检查 {{target}} 中的类型定义与边界条件，按 {{tone}} 语气列出修改清单。\",\n  },\n  {\n    id: \"component\",\n    name: \"组件生成\",\n    category: \"界面\",\n    template: \"基于 Base UI 生成 {{target}} 组件，保持 1px 描边并以 {{tone}} 风格编写文档。\",\n  },\n  {\n    id: \"release\",\n    name: \"发版记录\",\n    category: \"交付\",\n    template: \"整理 {{target}} 的变更日志，用 {{tone}} 表达拆分为新增、优化与修复三类。\",\n  },\n];\n\nexport interface PromptLibraryProps {\n  templates?: PromptTemplate[];\n  compact?: boolean;\n  className?: string;\n}\n\nexport function PromptLibrary({\n  templates = DEFAULT_TEMPLATES,\n  compact = false,\n  className,\n}: PromptLibraryProps) {\n  const [activeId, setActiveId] = React.useState(templates[0].id);\n  const [target, setTarget] = React.useState(\"pricing-matrix.tsx\");\n  const [tone, setTone] = React.useState(\"平实简洁\");\n  const [copied, setCopied] = React.useState(false);\n\n  const current = templates.find((t) => t.id === activeId) ?? templates[0];\n  const assembled = current.template\n    .replaceAll(\"{{target}}\", target || \"目标文件\")\n    .replaceAll(\"{{tone}}\", tone || \"中性\");\n\n  const handleCopy = async () => {\n    try {\n      await navigator.clipboard.writeText(assembled);\n    } catch {\n      // ignore\n    }\n    setCopied(true);\n    setTimeout(() => setCopied(false), 1400);\n  };\n\n  if (compact) {\n    return (\n      <div className={cn(\"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\", className)}>\n        <div className=\"flex items-center gap-1.5\">\n          {templates.map((t) => (\n            <span\n              key={t.id}\n              className={cn(\n                \"rounded-pill px-2 py-0.5 text-[9px] border\",\n                t.id === activeId\n                  ? \"border-accent-border bg-accent-soft text-accent\"\n                  : \"border-line bg-surface-2 text-fg-muted\"\n              )}\n            >\n              {t.name}\n            </span>\n          ))}\n        </div>\n        <div className=\"text-[10px] text-fg-secondary line-clamp-2 leading-relaxed\">\n          {assembled}\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={cn(\"w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-4\", className)}>\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        {templates.map((t) => {\n          const active = t.id === current.id;\n          return (\n            <button\n              key={t.id}\n              type=\"button\"\n              onClick={() => setActiveId(t.id)}\n              className={cn(\n                \"rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors\",\n                active\n                  ? \"border-accent-border bg-accent-soft text-accent font-medium\"\n                  : \"border-line bg-surface-2 text-fg-secondary hover:border-line-strong\"\n              )}\n            >\n              {t.name}\n            </button>\n          );\n        })}\n      </div>\n\n      <div className=\"grid grid-cols-2 gap-3\">\n        <label className=\"space-y-1 text-[11px] text-fg-secondary\">\n          <span>target</span>\n          <input\n            type=\"text\"\n            value={target}\n            onChange={(e) => setTarget(e.target.value)}\n            className=\"w-full h-8 rounded-control border border-line-strong bg-well px-2.5 font-mono-num text-xs text-fg outline-none focus:border-accent\"\n          />\n        </label>\n        <label className=\"space-y-1 text-[11px] text-fg-secondary\">\n          <span>tone</span>\n          <input\n            type=\"text\"\n            value={tone}\n            onChange={(e) => setTone(e.target.value)}\n            className=\"w-full h-8 rounded-control border border-line-strong bg-well px-2.5 text-xs text-fg outline-none focus:border-accent\"\n          />\n        </label>\n      </div>\n\n      <div className=\"rounded-well border border-line-well bg-well p-3.5 flex items-start justify-between gap-3\">\n        <p className=\"text-xs leading-relaxed text-fg\">{assembled}</p>\n        <button\n          type=\"button\"\n          onClick={handleCopy}\n          className=\"ui-btn ui-btn-solid h-8 px-3 text-[11px] flex-shrink-0\"\n        >\n          {copied ? <Check className=\"h-3.5 w-3.5\" /> : <Copy className=\"h-3.5 w-3.5\" />}\n          <span>{copied ? \"已复制\" : \"复制\"}</span>\n        </button>\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Copy, ArrowRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface PromptTemplate {\n  id: string;\n  name: string;\n  category: string;\n  template: string;\n}\n\nconst DEFAULT_TEMPLATES: PromptTemplate[] = [\n  {\n    id: \"review\",\n    name: \"代码审查\",\n    category: \"研发\",\n    template: \"检查 {{target}} 中的类型定义与边界条件，按 {{tone}} 语气列出修改清单。\",\n  },\n  {\n    id: \"component\",\n    name: \"组件生成\",\n    category: \"界面\",\n    template: \"基于 Base UI 生成 {{target}} 组件，保持 1px 描边并以 {{tone}} 风格编写文档。\",\n  },\n  {\n    id: \"release\",\n    name: \"发版记录\",\n    category: \"交付\",\n    template: \"整理 {{target}} 的变更日志，用 {{tone}} 表达拆分为新增、优化与修复三类。\",\n  },\n];\n\nexport interface PromptLibraryProps {\n  templates?: PromptTemplate[];\n  activeId?: string;\n  onActiveIdChange?: (id: string) => void;\n  variables?: Record<string, string>;\n  onVariablesChange?: (vars: Record<string, string>) => void;\n  onApply?: (assembled: string, template: PromptTemplate) => void;\n  onCopy?: (assembled: string) => void;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function PromptLibrary({\n  templates = DEFAULT_TEMPLATES,\n  activeId: controlledActiveId,\n  onActiveIdChange,\n  variables: controlledVars,\n  onVariablesChange,\n  onApply,\n  onCopy,\n  compact = false,\n  className,\n}: PromptLibraryProps) {\n  const [internalActiveId, setInternalActiveId] = React.useState(templates[0]?.id ?? \"\");\n  const [internalVars, setInternalVars] = React.useState<Record<string, string>>({\n    target: \"pricing-matrix.tsx\",\n    tone: \"平实简洁\",\n  });\n  const [copied, setCopied] = React.useState(false);\n  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  React.useEffect(() => {\n    return () => {\n      if (timerRef.current) clearTimeout(timerRef.current);\n    };\n  }, []);\n\n  const activeId = controlledActiveId ?? internalActiveId;\n  const vars = controlledVars ?? internalVars;\n  const current = templates.find((t) => t.id === activeId) ?? templates[0];\n\n  const variableKeys = React.useMemo(() => {\n    const matches = Array.from(current.template.matchAll(/\\{\\{(\\w+)\\}\\}/g)).map((m) => m[1]);\n    return Array.from(new Set(matches.length > 0 ? matches : [\"target\", \"tone\"]));\n  }, [current.template]);\n\n  const assembled = React.useMemo(() => {\n    let text = current.template;\n    for (const key of variableKeys) {\n      text = text.replaceAll(`{{${key}}}`, vars[key] || key);\n    }\n    return text;\n  }, [current.template, variableKeys, vars]);\n\n  const selectTemplate = (id: string) => {\n    if (controlledActiveId === undefined) setInternalActiveId(id);\n    onActiveIdChange?.(id);\n  };\n\n  const updateVar = (key: string, value: string) => {\n    const next = { ...vars, [key]: value };\n    if (controlledVars === undefined) setInternalVars(next);\n    onVariablesChange?.(next);\n  };\n\n  const handleCopy = async () => {\n    try {\n      await navigator.clipboard.writeText(assembled);\n    } catch {\n      // ignore\n    }\n    onCopy?.(assembled);\n    setCopied(true);\n    if (timerRef.current) clearTimeout(timerRef.current);\n    timerRef.current = setTimeout(() => setCopied(false), 1400);\n  };\n\n  if (compact) {\n    return (\n      <div\n        className={cn(\n          \"w-full max-w-[260px] rounded-well border border-line bg-surface p-3 space-y-2\",\n          className\n        )}\n      >\n        <div className=\"flex items-center gap-1.5 flex-wrap\">\n          {templates.map((t) => (\n            <span\n              key={t.id}\n              className={cn(\n                \"rounded-pill px-2 py-0.5 text-[9px] border\",\n                t.id === current.id\n                  ? \"border-accent-border bg-accent-soft text-accent\"\n                  : \"border-line bg-surface-2 text-fg-muted\"\n              )}\n            >\n              {t.name}\n            </span>\n          ))}\n        </div>\n        <div className=\"text-[10px] text-fg-secondary line-clamp-2 leading-relaxed\">\n          {assembled}\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div\n      className={cn(\n        \"w-full max-w-lg rounded-panel border border-line bg-surface p-4 space-y-4\",\n        className\n      )}\n    >\n      <div className=\"flex flex-wrap items-center gap-1.5\" role=\"tablist\" aria-label=\"提示词模板\">\n        {templates.map((t) => {\n          const active = t.id === current.id;\n          return (\n            <button\n              key={t.id}\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={active}\n              onClick={() => selectTemplate(t.id)}\n              className={cn(\n                \"rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors\",\n                active\n                  ? \"border-accent-border bg-accent-soft text-accent font-medium\"\n                  : \"border-line bg-surface-2 text-fg-secondary hover:border-line-strong\"\n              )}\n            >\n              {t.name}\n            </button>\n          );\n        })}\n      </div>\n\n      <div className=\"grid grid-cols-1 sm:grid-cols-2 gap-3\">\n        {variableKeys.map((key) => (\n          <label key={key} className=\"space-y-1 text-[11px] text-fg-secondary\">\n            <span className=\"font-mono-num\">{key}</span>\n            <input\n              type=\"text\"\n              value={vars[key] ?? \"\"}\n              onChange={(e) => updateVar(key, e.target.value)}\n              className=\"w-full h-8 rounded-control border border-line-strong bg-well px-2.5 font-mono-num text-xs text-fg outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30\"\n            />\n          </label>\n        ))}\n      </div>\n\n      <div className=\"rounded-well border border-line-well bg-well p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3\">\n        <p className=\"text-xs leading-relaxed text-fg\">{assembled}</p>\n        <div className=\"flex items-center gap-1.5 flex-shrink-0\">\n          {onApply && (\n            <button\n              type=\"button\"\n              onClick={() => onApply(assembled, current)}\n              className=\"ui-btn ui-btn-accent h-8 px-3 text-[11px]\"\n            >\n              <span>填入</span>\n              <ArrowRight className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n            </button>\n          )}\n          <button\n            type=\"button\"\n            onClick={handleCopy}\n            className=\"ui-btn ui-btn-solid h-8 px-3 text-[11px]\"\n          >\n            {copied ? (\n              <Check className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n            ) : (\n              <Copy className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n            )}\n            <span>{copied ? \"已复制\" : \"复制\"}</span>\n          </button>\n        </div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "prompt-library",
+    "section": "agents",
+    "code": "A.18",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/agents/prompt-library",
+    "specs": [
+      {
+        "label": "变量实时替换",
+        "content": "编辑 target 与 tone 输入框时即时拼装完整指令文本。"
+      },
+      {
+        "label": "分类模板切换",
+        "content": "内置代码审查、组件生成与发版记录三套常用模板，可扩展自定义列表。"
+      },
+      {
+        "label": "一键复制输出",
+        "content": "底部内嵌槽集成液态玻璃复制按钮与已复制状态反馈。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "PromptLibrary",
+          "kind": "component"
+        },
+        {
+          "name": "PromptTemplate",
+          "kind": "type"
+        },
+        {
+          "name": "PromptLibraryProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PromptLibrary",
+          "props": [
+            {
+              "name": "templates",
+              "type": "PromptTemplate[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_TEMPLATES"
+            },
+            {
+              "name": "activeId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onActiveIdChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "variables",
+              "type": "Record<string, string>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onVariablesChange",
+              "type": "((vars: Record<string, string>) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onApply",
+              "type": "((assembled: string, template: PromptTemplate) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCopy",
+              "type": "((assembled: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "PromptLibrary",
+      "example": "import { PromptLibrary } from \"@/components/linyi/prompt-library\";\n\nexport function Example() {\n  return (\n    <PromptLibrary />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -31,7 +31,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 md:hidden flex"
+            className="fixed inset-0 z-[var(--z-modal)] md:hidden flex"
             style={{ background: "rgba(14,14,13,0.45)" }}
             onClick={(e) => {
               if (e.target === e.currentTarget) setMobileNavOpen(false);
@@ -43,7 +43,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={SPRING_SNAPPY}
-              className="w-72 max-w-[82vw] h-full p-4 overflow-y-auto no-scrollbar overscroll-contain flex flex-col justify-between gap-4"
+              className="w-72 max-w-[82vw] h-full p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] overflow-y-auto no-scrollbar overscroll-contain flex flex-col justify-between gap-4"
               style={{ background: "var(--bg-canvas)", borderRight: "1px solid var(--line-subtle)" }}
             >
               <div>

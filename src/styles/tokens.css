@@ -1,0 +1,183 @@
+@custom-variant dark (&:where([data-theme=obsidian], [data-theme=obsidian] *, [data-theme=dark], [data-theme=dark] *));
+
+/* ============================================================================
+   LINYI UI — TAILWIND V4 @theme inline SEMANTIC TOKENS
+   Exposes every design token directly as Tailwind utility classes (bg-surface,
+   text-fg-secondary, border-line, rounded-panel, h-control-md, etc.)
+   ============================================================================ */
+
+@theme inline {
+  /* Typography */
+  --font-sans: var(--font-sans-stack);
+  --font-serif: var(--font-serif-stack);
+  --font-mono: var(--font-mono-stack);
+
+  /* Surface & Canvas */
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-2: var(--bg-surface-2);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-well: var(--bg-well);
+  --color-inverse: var(--bg-inverse);
+
+  /* Foreground */
+  --color-fg: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-inverse: var(--fg-inverse);
+
+  /* Hairline Borders */
+  --color-line: var(--line-subtle);
+  --color-line-strong: var(--line-strong);
+  --color-line-well: var(--line-well);
+
+  /* Ink Five Tones (墨分五色: 焦 浓 重 淡 清) + seal ink */
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-ink-5: var(--ink-5);
+  --color-ink-paper: var(--ink-paper);
+  --color-seal: var(--seal-ink);
+  --font-kai: var(--font-kai-stack);
+
+  /* Single Accent (Industrial Vermilion) */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-accent-fg: var(--accent-fg);
+
+  /* Semantic Status Colors */
+  --color-success: var(--status-success);
+  --color-success-soft: var(--status-success-soft);
+  --color-success-border: var(--status-success-border);
+  --color-warning: var(--status-warning);
+  --color-warning-soft: var(--status-warning-soft);
+  --color-warning-border: var(--status-warning-border);
+  --color-danger: var(--status-danger);
+  --color-danger-soft: var(--status-danger-soft);
+  --color-danger-border: var(--status-danger-border);
+  --color-info: var(--status-info);
+  --color-info-soft: var(--status-info-soft);
+  --color-info-border: var(--status-info-border);
+
+  /* Data Visualization Palette (8-color calibrated low-saturation scale) */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  /* Concentric Radius Ladder */
+  --radius-panel: var(--radius-panel-val);
+  --radius-well: var(--radius-well-val);
+  --radius-control: var(--radius-control-val);
+  --radius-badge: var(--radius-badge-val);
+  --radius-pill: 9999px;
+
+  /* Unified Control Height & Density Spacing Ladder */
+  --spacing-control-sm: var(--control-h-sm);
+  --spacing-control-md: var(--control-h-md);
+  --spacing-control-lg: var(--control-h-lg);
+  --spacing-density-card: var(--density-pad-card);
+  --spacing-density-cell-x: var(--density-pad-cell-x);
+  --spacing-density-cell-y: var(--density-pad-cell-y);
+  --spacing-density-gap: var(--density-gap);
+  --spacing-density-row: var(--density-row-h);
+
+  /* Elevation & Shadows (restrained, hairline-first) */
+  --shadow-panel: var(--elevation-panel);
+  --shadow-popover: var(--elevation-popover);
+  --shadow-dialog: var(--elevation-dialog);
+
+  /* Z-Index Scale
+     浮层必须高于模态层：对话框 / 抽屉内打开的下拉、选择、气泡与右键菜单
+     会被传送到 body 末尾，若低于模态层会被遮挡。文字提示再高一级，
+     保证浮层内部的提示也可见；全局通知始终位于最顶层。 */
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-modal: 60;
+  --z-popover: 80;
+  --z-tooltip: 90;
+  --z-toast: 100;
+}
+
+/* ============================================================================
+   SHARED STRUCTURAL TOKENS (Typography, Concentric Geometry, Control Scale)
+   ============================================================================ */
+
+:root {
+  --font-sans-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-serif-stack: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", "New York", "Iowan Old Style", "Baskerville", Georgia, serif;
+  --font-kai-stack: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  --font-mono-stack: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Geometry & Control Scale (Default Density) */
+  --radius-panel-val: 20px;
+  --radius-well-val: 12px;
+  --radius-control-val: 10px;
+  --radius-badge-val: 6px;
+  --control-h-sm: 2rem;          /* 32px */
+  --control-h-md: 2.25rem;       /* 36px */
+  --control-h-lg: 2.625rem;      /* 42px */
+  --density-pad-card: 1.25rem;   /* 20px */
+  --density-pad-cell-x: 0.75rem; /* 12px */
+  --density-pad-cell-y: 0.625rem;/* 10px */
+  --density-gap: 0.75rem;        /* 12px */
+  --density-row-h: 2.75rem;      /* 44px */
+  --leading-density: 1.5;
+
+  /* Typography Scale */
+  --type-display-size: clamp(2rem, 4vw, 3.25rem);
+  --type-heading-size: 1.5rem;
+  --type-subheading-size: 1.125rem;
+  --type-body-size: 0.875rem;
+  --type-caption-size: 0.75rem;
+  --type-micro-size: 0.6875rem;
+
+  /* Overrideable Oriental Mineral Pigment Defaults (可覆盖矿物颜料默认令牌) */
+  --oriental-cinnabar: #C23B26;
+  --oriental-jade-mutton: #E6E2D6;
+  --oriental-jade-celadon: #C8D6CA;
+  --oriental-jade-spinach: #3E584B;
+  --oriental-celadon: #AFC4C1;
+  --oriental-gold: #D4B475;
+  --oriental-lacquer-red: #8F2519;
+  --oriental-lacquer-black: #1B120E;
+  --oriental-bronze: #4C6B5C;
+
+  /* Easing Tokens */
+  --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Information Density Presets: compact (tables/admin) · default · comfortable (editorial/touch) */
+[data-density="compact"] {
+  --control-h-sm: 1.75rem;       /* 28px */
+  --control-h-md: 2rem;          /* 32px */
+  --control-h-lg: 2.25rem;       /* 36px */
+  --density-pad-card: 0.875rem;  /* 14px */
+  --density-pad-cell-x: 0.625rem;/* 10px */
+  --density-pad-cell-y: 0.375rem;/* 6px */
+  --density-gap: 0.5rem;         /* 8px */
+  --density-row-h: 2.125rem;     /* 34px */
+  --leading-density: 1.375;
+}
+
+[data-density="comfortable"] {
+  --control-h-sm: 2.25rem;       /* 36px */
+  --control-h-md: 2.625rem;      /* 42px */
+  --control-h-lg: 3rem;          /* 48px */
+  --density-pad-card: 1.5rem;    /* 24px */
+  --density-pad-cell-x: 1rem;    /* 16px */
+  --density-pad-cell-y: 0.875rem;/* 14px */
+  --density-gap: 1rem;           /* 16px */
+  --density-row-h: 3.25rem;      /* 52px */
+  --leading-density: 1.6;
+}

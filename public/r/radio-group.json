@@ -1,0 +1,400 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "单选组",
+  "description": "基于 Base UI RadioGroup 与 Radio 原语，支持列表态、卡片单选态与方向键切换。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/radio-group/component.tsx",
+      "target": "components/linyi/radio-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { RadioGroup as BaseRadioGroup } from \"@base-ui/react/radio-group\";\nimport { Radio as BaseRadio } from \"@base-ui/react/radio\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\ninterface RadioGroupContextValue {\n  invalid?: boolean;\n}\n\nconst RadioGroupContext = React.createContext<RadioGroupContextValue>({});\n\nexport const radioGroupVariants = cva(\"flex\", {\n  variants: {\n    orientation: {\n      vertical: \"flex-col gap-2.5\",\n      horizontal: \"flex-row flex-wrap items-center gap-4\",\n    },\n  },\n  defaultVariants: {\n    orientation: \"vertical\",\n  },\n});\n\nexport const radioItemVariants = cva(\n  [\n    \"relative inline-flex shrink-0 items-center justify-center rounded-pill border cursor-pointer select-none outline-none\",\n    \"bg-surface border-line-strong text-accent-fg\",\n    \"transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"hover:not([data-disabled]):border-fg/40\",\n    \"active:not([data-disabled]):scale-[0.94]\",\n    \"focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n    \"data-[checked]:border-accent data-[checked]:bg-accent\",\n    \"data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"size-4\",\n        md: \"size-[18px]\",\n        lg: \"size-5\",\n      },\n      invalid: {\n        true: \"border-danger hover:not([data-disabled]):border-danger focus-visible:ring-danger/30 data-[checked]:border-danger data-[checked]:bg-danger\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nexport const radioIndicatorVariants = cva(\n  [\n    \"block rounded-pill bg-current pointer-events-none\",\n    \"transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"data-[starting-style]:opacity-0 data-[starting-style]:scale-50\",\n    \"data-[ending-style]:opacity-0 data-[ending-style]:scale-50\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"size-1.5\",\n        md: \"size-[7px]\",\n        lg: \"size-2\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport const radioCardVariants = cva(\n  [\n    \"flex items-start gap-3 rounded-well border px-3.5 py-3 cursor-pointer select-none\",\n    \"transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"has-[[data-checked]]:border-accent has-[[data-checked]]:bg-accent-soft/55\",\n    \"has-[[data-disabled]]:opacity-50 has-[[data-disabled]]:cursor-not-allowed\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface border-line hover:border-line-strong\",\n        well: \"bg-well border-line-well hover:border-line-strong\",\n      },\n      invalid: {\n        true: \"border-danger hover:border-danger has-[[data-checked]]:border-danger has-[[data-checked]]:bg-danger-soft/55\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      invalid: false,\n    },\n  }\n);\n\nexport interface RadioGroupProps<Value = string>\n  extends Omit<\n      BaseRadioGroup.Props<Value>,\n      \"className\"\n    >,\n    VariantProps<typeof radioGroupVariants> {\n  className?: string;\n  invalid?: boolean;\n  ref?: React.Ref<HTMLDivElement>;\n}\n\nexport function RadioGroup<Value = string>({\n  className,\n  orientation = \"vertical\",\n  invalid = false,\n  ...props\n}: RadioGroupProps<Value>) {\n  return (\n    <RadioGroupContext.Provider value={{ invalid }}>\n      <BaseRadioGroup<Value>\n        aria-invalid={invalid || undefined}\n        data-invalid={invalid ? \"true\" : undefined}\n        data-orientation={orientation ?? \"vertical\"}\n        className={cn(radioGroupVariants({ orientation }), className)}\n        {...props}\n      />\n    </RadioGroupContext.Provider>\n  );\n}\n\nexport interface RadioGroupItemProps<Value = string>\n  extends Omit<BaseRadio.Root.Props<Value>, \"className\">,\n    VariantProps<typeof radioItemVariants> {\n  className?: string;\n  ref?: React.Ref<HTMLSpanElement>;\n}\n\nexport function RadioGroupItem<Value = string>({\n  className,\n  size = \"md\",\n  invalid,\n  ...props\n}: RadioGroupItemProps<Value>) {\n  const ctx = React.useContext(RadioGroupContext);\n  const isInvalid = invalid ?? ctx.invalid ?? false;\n\n  return (\n    <BaseRadio.Root<Value>\n      aria-invalid={isInvalid || undefined}\n      data-invalid={isInvalid ? \"true\" : undefined}\n      className={cn(radioItemVariants({ size, invalid: isInvalid }), className)}\n      {...props}\n    >\n      <BaseRadio.Indicator className={radioIndicatorVariants({ size })} />\n    </BaseRadio.Root>\n  );\n}\n\nexport interface RadioGroupCardProps<Value = string>\n  extends RadioGroupItemProps<Value>,\n    VariantProps<typeof radioCardVariants> {\n  label: React.ReactNode;\n  description?: React.ReactNode;\n  trailing?: React.ReactNode;\n  cardClassName?: string;\n}\n\nexport function RadioGroupCard<Value = string>({\n  label,\n  description,\n  trailing,\n  variant = \"surface\",\n  invalid,\n  size = \"md\",\n  cardClassName,\n  className,\n  ...props\n}: RadioGroupCardProps<Value>) {\n  const ctx = React.useContext(RadioGroupContext);\n  const isInvalid = invalid ?? ctx.invalid ?? false;\n\n  return (\n    <label\n      className={cn(\n        radioCardVariants({ variant, invalid: isInvalid }),\n        cardClassName\n      )}\n    >\n      <RadioGroupItem<Value>\n        size={size}\n        invalid={isInvalid}\n        className={cn(\"mt-0.5\", className)}\n        {...props}\n      />\n      <span className=\"flex-1 min-w-0\">\n        <span className=\"block text-xs font-medium text-fg leading-snug\">\n          {label}\n        </span>\n        {description && (\n          <span className=\"mt-0.5 block text-[11px] text-fg-secondary leading-relaxed\">\n            {description}\n          </span>\n        )}\n      </span>\n      {trailing && (\n        <span className=\"shrink-0 text-[11px] font-mono-num text-fg-muted\">\n          {trailing}\n        </span>\n      )}\n    </label>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "radio-group",
+    "section": "ui",
+    "code": "U.12",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/radio-group",
+    "specs": [
+      {
+        "label": "底层原语",
+        "content": "基于 @base-ui/react/radio-group 与 radio 构建，完整支持方向键循环导航与受控/非受控值绑定。"
+      },
+      {
+        "label": "列表与卡片",
+        "content": "同时提供轻量化 RadioGroupItem 与带标题说明的 RadioGroupCard，适配表单设置与方案切换。"
+      },
+      {
+        "label": "语义状态",
+        "content": "统一消费表面、描边与朱砂强调令牌，错误态与禁用态从容器自动透传至子项。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "RadioGroup",
+          "kind": "component"
+        },
+        {
+          "name": "RadioGroupItem",
+          "kind": "component"
+        },
+        {
+          "name": "RadioGroupCard",
+          "kind": "component"
+        },
+        {
+          "name": "radioGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "radioItemVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "radioIndicatorVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "radioCardVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "RadioGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "RadioGroupItemProps",
+          "kind": "type"
+        },
+        {
+          "name": "RadioGroupCardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "RadioGroup",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验错误"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\"",
+              "description": "排列"
+            },
+            {
+              "name": "defaultValue",
+              "type": "Value",
+              "required": false,
+              "source": "base-ui",
+              "description": "The uncontrolled value of the radio button that should be initially selected."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the form that owns the radio inputs."
+            },
+            {
+              "name": "inputRef",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to access the hidden input element."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the field when a form is submitted."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: Value, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isProp…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the value changes."
+            },
+            {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user should be unable to select a different radio button in the group."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, RadioGroupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user must choose a value before submitting a form."
+            },
+            {
+              "name": "value",
+              "type": "Value",
+              "required": false,
+              "source": "base-ui",
+              "description": "The controlled value of the radio item that should be currently selected."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "RadioGroupItem",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验错误"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "inputRef",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to access the hidden input element."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the user should be unable to select the radio button."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, RadioRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the user must choose a value before submitting a form."
+            },
+            {
+              "name": "value",
+              "type": "Value",
+              "required": true,
+              "source": "base-ui",
+              "description": "The unique identifying value of the radio in a group."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "RadioGroupCard",
+          "props": [
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "trailing",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "cardClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验错误"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "形态"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "inputRef",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to access the hidden input element."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the user should be unable to select the radio button."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, RadioRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the user must choose a value before submitting a form."
+            },
+            {
+              "name": "value",
+              "type": "Value",
+              "required": true,
+              "source": "base-ui",
+              "description": "The unique identifying value of the radio in a group."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "RadioGroup",
+      "example": "// 组合部件：RadioGroupItem、RadioGroupCard，完整组合方式参见组件详情页演示源码。\nimport { RadioGroup } from \"@/components/linyi/radio-group\";\n\nexport function Example() {\n  return (\n    <RadioGroup />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

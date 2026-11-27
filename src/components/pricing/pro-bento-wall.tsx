@@ -9,6 +9,7 @@ import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
+import { LazyStage } from "@/components/ui/lazy-stage";
 
 const FEATURED_PRO_SLUGS = [
   "rubbing-reveal",
@@ -102,9 +103,9 @@ export function ProBentoWall({
             const sec = SECTION_META[item.section as CatalogSection];
             return (
               <article key={`${item.section}-${item.slug}`} className="specimen-panel lift flex flex-col">
-                <div className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden">
+                <LazyStage className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden">
                   <CatalogPreview section={item.section} slug={item.slug} compact />
-                </div>
+                </LazyStage>
 
                 <Link
                   href={`/components/${item.section}/${item.slug}`}

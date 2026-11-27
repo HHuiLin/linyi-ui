@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 
@@ -23,20 +23,20 @@ const LACQUER_SPECS: Record<
 > = {
   cinnabar: {
     label: "剔红朱漆",
-    outerBg: "linear-gradient(155deg, #8F251A 0%, #63160F 56%, #450D08 100%)",
+    outerBg: "linear-gradient(155deg, var(--oriental-lacquer-red, #8F251A) 0%, #63160F 56%, #450D08 100%)",
     innerBg: "radial-gradient(125% 100% at 28% 14%, #A52E22 0%, #781D14 58%, #52110B 100%)",
     rim: "rgba(255, 214, 194, 0.28)",
     sheen: "rgba(255, 228, 212, 0.34)",
-    accent: "#F3D3A0",
+    accent: "var(--oriental-gold, #F3D3A0)",
     note: "百道大漆层层堆厚，色沉如丹，触目温润。",
   },
   black: {
     label: "黑推光漆",
-    outerBg: "linear-gradient(155deg, #24211E 0%, #141210 58%, #0A0908 100%)",
+    outerBg: "linear-gradient(155deg, #24211E 0%, var(--oriental-lacquer-black, #141210) 58%, #0A0908 100%)",
     innerBg: "radial-gradient(125% 100% at 26% 16%, #2C2925 0%, #161412 58%, #0E0D0C 100%)",
     rim: "rgba(242, 224, 186, 0.22)",
     sheen: "rgba(248, 238, 218, 0.24)",
-    accent: "#DA523B",
+    accent: "var(--oriental-cinnabar, #DA523B)",
     note: "掌心推光成镜，暗黑中泛暖金包浆微光。",
   },
   xipi: {
@@ -46,7 +46,7 @@ const LACQUER_SPECS: Record<
       "radial-gradient(64% 58% at 28% 28%, rgba(186, 118, 54, 0.42), transparent 65%), radial-gradient(58% 52% at 76% 72%, rgba(168, 48, 32, 0.38), transparent 64%), linear-gradient(155deg, #2D1D14 0%, #19100B 100%)",
     rim: "rgba(226, 184, 122, 0.30)",
     sheen: "rgba(248, 218, 166, 0.30)",
-    accent: "#E2BA78",
+    accent: "var(--oriental-gold, #E2BA78)",
     note: "红黄黑三色起伏打磨，显现云霞斑斓漆理。",
   },
 };
@@ -63,7 +63,16 @@ export function CarvedLacquerCard({
   className,
 }: CarvedLacquerCardProps) {
   const [internal, setInternal] = React.useState<LacquerCraft>(lacquer ?? "cinnabar");
-  const [glint, setGlint] = React.useState({ x: 32, y: 22, active: false });
+  // 高光跟随属于逐帧高频数据：用 MotionValue 直驱 transform 与 opacity，绕过 React 重渲染
+  const glintX = useMotionValue(32);
+  const glintY = useMotionValue(22);
+  const glintOpacity = useMotionValue(0.45 * polish);
+  const glintTx = useTransform(glintX, (v) => `${v - 50}%`);
+  const glintTy = useTransform(glintY, (v) => `${v - 50}%`);
+
+  React.useEffect(() => {
+    glintOpacity.set(0.45 * polish);
+  }, [polish, glintOpacity]);
 
   React.useEffect(() => {
     if (lacquer) setInternal(lacquer);
@@ -81,11 +90,13 @@ export function CarvedLacquerCard({
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    setGlint({
-      x: Math.round(((e.clientX - r.left) / r.width) * 100),
-      y: Math.round(((e.clientY - r.top) / r.height) * 100),
-      active: true,
-    });
+    glintX.set(((e.clientX - r.left) / r.width) * 100);
+    glintY.set(((e.clientY - r.top) / r.height) * 100);
+    glintOpacity.set(polish);
+  };
+
+  const handleLeave = () => {
+    glintOpacity.set(0.45 * polish);
   };
 
   return (
@@ -103,7 +114,7 @@ export function CarvedLacquerCard({
         }
       }}
       onPointerMove={handleMove}
-      onPointerLeave={() => setGlint((g) => ({ ...g, active: false }))}
+      onPointerLeave={handleLeave}
       aria-label={`漆器层卡，当前：${st.label}，点击切换漆面`}
       className={cn(
         "relative w-full rounded-[20px] p-2 cursor-pointer select-none transition-[background,box-shadow] duration-500 outline-none focus-visible:ring-2 focus-visible:ring-accent",
@@ -119,7 +130,7 @@ export function CarvedLacquerCard({
       {/* Inner stepped lacquer bezel */}
       <div
         className={cn(
-          "relative overflow-hidden rounded-[13px] text-[#F7F1E8] transition-all duration-500 flex flex-col justify-between",
+          "relative overflow-hidden rounded-[13px] text-[#F7F1E8] transition-[background,border-color,box-shadow] duration-500 flex flex-col justify-between",
           compact ? "min-h-[144px] p-4" : "min-h-[186px] p-5"
         )}
         style={{
@@ -129,11 +140,14 @@ export function CarvedLacquerCard({
         }}
       >
         {/* Hand-polished mirror lacquer highlight */}
-        <div
+        <motion.div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            opacity: (glint.active ? 1 : 0.45) * polish,
-            background: `radial-gradient(circle 140px at ${glint.x}% ${glint.y}%, ${st.sheen} 0%, transparent 70%)`,
+            x: glintTx,
+            y: glintTy,
+            opacity: glintOpacity,
+            background: `radial-gradient(circle 140px at 50% 50%, ${st.sheen} 0%, transparent 70%)`,
           }}
         />
 

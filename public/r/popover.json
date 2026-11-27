@@ -1,0 +1,382 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "type": "registry:ui",
+  "title": "气泡浮层",
+  "description": "基于 Base UI Popover 原语，支持四向锚点定位、可选箭头、平滑缩放与 Escape 关闭。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/popover/component.tsx",
+      "target": "components/linyi/popover.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Popover as BasePopover } from \"@base-ui/react/popover\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const Popover = BasePopover.Root;\nexport const PopoverTrigger = BasePopover.Trigger;\nexport const PopoverClose = BasePopover.Close;\n\nexport const popoverContentVariants = cva(\n  [\n    \"relative rounded-[14px] border border-line-strong bg-surface/96 backdrop-blur-md text-fg shadow-popover outline-none\",\n    \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95\",\n    \"data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"w-56 p-3\",\n        md: \"w-72 p-4\",\n        lg: \"w-88 p-5\",\n        auto: \"w-auto p-3.5\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nfunction PopoverArrowSvg() {\n  return (\n    <svg\n      width=\"16\"\n      height=\"8\"\n      viewBox=\"0 0 16 8\"\n      fill=\"none\"\n      aria-hidden=\"true\"\n      className=\"block\"\n    >\n      <path\n        d=\"M1 8L7.29289 1.70711C7.68342 1.31658 8.31658 1.31658 8.70711 1.70711L15 8\"\n        className=\"fill-surface stroke-line-strong\"\n        strokeWidth=\"1\"\n      />\n    </svg>\n  );\n}\n\nexport interface PopoverContentProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BasePopover.Popup>,\n      \"className\"\n    >,\n    VariantProps<typeof popoverContentVariants> {\n  className?: string;\n  side?: React.ComponentProps<typeof BasePopover.Positioner>[\"side\"];\n  align?: React.ComponentProps<typeof BasePopover.Positioner>[\"align\"];\n  sideOffset?: number;\n  showArrow?: boolean;\n}\n\nexport function PopoverContent({\n  className,\n  size = \"md\",\n  side = \"bottom\",\n  align = \"center\",\n  sideOffset = 8,\n  showArrow = true,\n  children,\n  ...props\n}: PopoverContentProps) {\n  return (\n    <BasePopover.Portal>\n      <BasePopover.Positioner\n        side={side}\n        align={align}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BasePopover.Popup\n          className={cn(popoverContentVariants({ size }), className)}\n          {...props}\n        >\n          {showArrow && (\n            <BasePopover.Arrow className=\"data-[side=bottom]:top-[-7px] data-[side=top]:bottom-[-7px] data-[side=top]:rotate-180 data-[side=left]:right-[-11px] data-[side=left]:rotate-90 data-[side=right]:left-[-11px] data-[side=right]:-rotate-90\">\n              <PopoverArrowSvg />\n            </BasePopover.Arrow>\n          )}\n          {children}\n        </BasePopover.Popup>\n      </BasePopover.Positioner>\n    </BasePopover.Portal>\n  );\n}\n\nexport function PopoverTitle({\n  className,\n  ...props\n}: Omit<React.ComponentPropsWithRef<typeof BasePopover.Title>, \"className\"> & {\n  className?: string;\n}) {\n  return (\n    <BasePopover.Title\n      className={cn(\"text-xs font-semibold tracking-tight text-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function PopoverDescription({\n  className,\n  ...props\n}: Omit<\n  React.ComponentPropsWithRef<typeof BasePopover.Description>,\n  \"className\"\n> & {\n  className?: string;\n}) {\n  return (\n    <BasePopover.Description\n      className={cn(\"mt-1 text-[11px] leading-relaxed text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "popover",
+    "section": "ui",
+    "code": "U.16",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/popover",
+    "specs": [
+      {
+        "label": "锚点定位",
+        "content": "自动感知视口边界并完成翻转与偏移避让，保证浮层在边缘区域仍完整可见。"
+      },
+      {
+        "label": "焦点回退",
+        "content": "按下 Escape 或点击外部区域关闭后，键盘焦点自动回退至触发按钮，符合无障碍规范。"
+      },
+      {
+        "label": "合成层过渡",
+        "content": "仅对 opacity 与 scale 执行 150ms 平滑过渡，避免重排并兼容减弱动效。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "PopoverContent",
+          "kind": "component"
+        },
+        {
+          "name": "PopoverTitle",
+          "kind": "component"
+        },
+        {
+          "name": "PopoverDescription",
+          "kind": "component"
+        },
+        {
+          "name": "Popover",
+          "kind": "component"
+        },
+        {
+          "name": "PopoverTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "PopoverClose",
+          "kind": "component"
+        },
+        {
+          "name": "popoverContentVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "PopoverContentProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PopoverContent",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "side",
+              "type": "Side",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bottom\"",
+              "description": "方向"
+            },
+            {
+              "name": "align",
+              "type": "Align",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"center\""
+            },
+            {
+              "name": "sideOffset",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8"
+            },
+            {
+              "name": "showArrow",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示箭头"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "finalFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the popover is closed."
+            },
+            {
+              "name": "initialFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((openType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the popover is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, PopoverPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "PopoverTitle",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, PopoverTitleState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "PopoverDescription",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, PopoverDescriptionState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "Popover",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<PopoverRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the popover."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the popover is initially open."
+            },
+            {
+              "name": "defaultTriggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the popover is associated with."
+            },
+            {
+              "name": "handle",
+              "type": "PopoverHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the popover with a trigger."
+            },
+            {
+              "name": "modal",
+              "type": "boolean | \"trap-focus\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Determines if the popover enters a modal state when open."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: PopoverRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the popover is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the popover is opened or closed."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the popover is currently open."
+            },
+            {
+              "name": "triggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the popover is associated with."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "PopoverTrigger",
+          "props": [
+            {
+              "name": "closeDelay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "How long to wait before closing the popover that was opened on hover."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "300",
+              "description": "How long to wait before the popover may be opened on hover."
+            },
+            {
+              "name": "handle",
+              "type": "PopoverHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the trigger with a popover."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "openOnHover",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the popover should also open when the trigger is hovered."
+            },
+            {
+              "name": "payload",
+              "type": "Payload",
+              "required": false,
+              "source": "base-ui",
+              "description": "A payload to pass to the popover when it is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, PopoverTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 285
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "PopoverClose",
+          "props": [
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, PopoverCloseState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 285
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Popover",
+      "example": "import { Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription } from \"@/components/linyi/popover\";\n\nexport function Example() {\n  return (\n    <Popover>\n      <PopoverTrigger>打开</PopoverTrigger>\n      <PopoverContent>\n        <PopoverTitle>标题</PopoverTitle>\n        <PopoverDescription>说明文字</PopoverDescription>\n      </PopoverContent>\n    </Popover>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

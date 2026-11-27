@@ -3,20 +3,115 @@
   "name": "button",
   "type": "registry:ui",
   "title": "按钮",
-  "description": "默认无材质、1px 细描边与零形变色阶反馈的基础按钮。",
+  "description": "默认 1px 细描边平面触感按钮，支持克制按压微收缩与 Base UI render 多态渲染。",
   "dependencies": [
+    "@base-ui/react",
     "class-variance-authority",
     "lucide-react"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/ui/button/component.tsx",
       "target": "components/linyi/button.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const buttonVariants = cva(\n  \"ui-btn outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45\",\n  {\n    variants: {\n      variant: {\n        surface: \"ui-btn-default\",\n        dark: \"ui-btn-solid\",\n        accent: \"ui-btn-accent\",\n        clear: \"ui-btn-default bg-transparent\",\n        ghost: \"ui-btn-ghost\",\n        danger: \"ui-btn-danger\",\n      },\n      size: {\n        sm: \"h-control-sm px-3 text-xs\",\n        md: \"h-control-md px-4 text-xs\",\n        lg: \"h-control-lg px-5 text-sm\",\n        \"icon-sm\": \"h-control-sm w-control-sm p-0\",\n        icon: \"h-control-md w-control-md p-0\",\n      },\n      radius: {\n        rect: \"rounded-[8px]\",\n        pill: \"rounded-pill\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      radius: \"rect\",\n    },\n  }\n);\n\nexport interface ButtonProps\n  extends React.ComponentPropsWithRef<\"button\">,\n    VariantProps<typeof buttonVariants> {\n  loading?: boolean;\n}\n\nexport function Button({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  radius = \"rect\",\n  loading = false,\n  disabled,\n  type = \"button\",\n  children,\n  ...props\n}: ButtonProps) {\n  return (\n    <button\n      type={type}\n      disabled={disabled || loading}\n      aria-busy={loading || undefined}\n      className={cn(buttonVariants({ variant, size, radius }), className)}\n      {...props}\n    >\n      {loading && <Loader2 className=\"w-3.5 h-3.5 animate-spin flex-shrink-0\" aria-hidden=\"true\" />}\n      {children}\n    </button>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const buttonVariants = cva(\n  \"ui-btn outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45\",\n  {\n    variants: {\n      variant: {\n        surface: \"ui-btn-default\",\n        dark: \"ui-btn-solid\",\n        accent: \"ui-btn-accent\",\n        clear: \"ui-btn-default bg-transparent\",\n        ghost: \"ui-btn-ghost\",\n        danger: \"ui-btn-danger\",\n      },\n      size: {\n        sm: \"h-control-sm px-3 text-xs\",\n        md: \"h-control-md px-4 text-xs\",\n        lg: \"h-control-lg px-5 text-sm\",\n        \"icon-sm\": \"h-control-sm w-control-sm p-0\",\n        icon: \"h-control-md w-control-md p-0\",\n      },\n      radius: {\n        rect: \"rounded-[8px]\",\n        pill: \"rounded-pill\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      radius: \"rect\",\n    },\n  }\n);\n\nexport interface ButtonProps\n  extends useRender.ComponentProps<\"button\">,\n    VariantProps<typeof buttonVariants> {\n  loading?: boolean;\n}\n\nexport function Button({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  radius = \"rect\",\n  loading = false,\n  disabled,\n  type,\n  render,\n  ref,\n  children,\n  ...props\n}: ButtonProps) {\n  const isDisabled = Boolean(disabled || loading);\n\n  const content =\n    loading || children !== undefined ? (\n      <>\n        {loading && (\n          <Loader2 className=\"w-3.5 h-3.5 animate-spin flex-shrink-0\" aria-hidden=\"true\" />\n        )}\n        {children}\n      </>\n    ) : undefined;\n\n  const defaultProps: useRender.ElementProps<\"button\"> = {\n    type: render ? type : (type ?? \"button\"),\n    disabled: render ? undefined : isDisabled,\n    \"aria-disabled\": isDisabled || undefined,\n    \"aria-busy\": loading || undefined,\n    className: cn(buttonVariants({ variant, size, radius }), className),\n    ...(content !== undefined ? { children: content } : {}),\n  };\n\n  return useRender({\n    defaultTagName: \"button\",\n    render,\n    ref,\n    props: mergeProps<\"button\">(defaultProps, props),\n  });\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "button",
+    "section": "ui",
+    "code": "U.01",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/button",
+    "specs": [
+      {
+        "label": "变体体系",
+        "content": "默认 1px 细描边纯平材质，涵盖默认、墨色、朱砂、描边、轻量与危险 6 种变体及 5 种尺寸，并导出 buttonVariants。"
+      },
+      {
+        "label": "触感与多态",
+        "content": "按压提供克制的 scale(0.975) 物理微收缩；支持 Base UI render 属性无缝渲染为链接或自定义组件。"
+      },
+      {
+        "label": "职责分离",
+        "content": "常规界面操作默认使用本组件；薄液态玻璃与 1px 边框流光统一收口至 LiquidGlassButton 用于少量主按钮。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Button",
+          "kind": "component"
+        },
+        {
+          "name": "buttonVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Button",
+          "props": [
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "加载态"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "样式"
+            },
+            {
+              "name": "radius",
+              "type": "\"rect\" | \"pill\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"rect\"",
+              "description": "圆角"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Button",
+      "example": "import { Button } from \"@/components/linyi/button\";\n\nexport function Example() {\n  return (\n    <Button />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

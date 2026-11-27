@@ -2,8 +2,24 @@
 
 import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { cva, type VariantProps } from "class-variance-authority";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
+
+export const dropdownMenuItemVariants = cva(
+  "relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+  {
+    variants: {
+      destructive: {
+        true: "text-danger data-[highlighted]:bg-danger-soft",
+        false: "text-fg data-[highlighted]:bg-well",
+      },
+    },
+    defaultVariants: {
+      destructive: false,
+    },
+  }
+);
 
 export const DropdownMenu = BaseMenu.Root;
 export const DropdownMenuTrigger = BaseMenu.Trigger;
@@ -58,9 +74,9 @@ export function DropdownMenuLabel({
   );
 }
 
-export interface DropdownMenuItemProps extends React.ComponentPropsWithRef<typeof BaseMenu.Item> {
-  destructive?: boolean;
-}
+export interface DropdownMenuItemProps
+  extends React.ComponentPropsWithRef<typeof BaseMenu.Item>,
+    VariantProps<typeof dropdownMenuItemVariants> {}
 
 export function DropdownMenuItem({
   className,
@@ -69,13 +85,7 @@ export function DropdownMenuItem({
 }: DropdownMenuItemProps) {
   return (
     <BaseMenu.Item
-      className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
-        destructive
-          ? "text-danger data-[highlighted]:bg-danger-soft"
-          : "text-fg data-[highlighted]:bg-well",
-        className
-      )}
+      className={cn(dropdownMenuItemVariants({ destructive }), className)}
       {...props}
     />
   );

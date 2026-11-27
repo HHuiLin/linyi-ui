@@ -9,14 +9,184 @@
     "class-variance-authority"
   ],
   "registryDependencies": [
-    "cn"
+    "cn",
+    "linyi-theme"
   ],
   "files": [
     {
       "path": "src/registry/ui/switch/component.tsx",
       "target": "components/linyi/switch.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as BaseSwitch } from \"@base-ui/react/switch\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nconst switchRootVariants = cva(\n  \"group relative inline-flex items-center flex-shrink-0 rounded-pill border border-line-strong bg-well shadow-[inset_0_1px_2px_rgba(0,0,0,0.10)] cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[checked]:bg-accent data-[checked]:border-accent data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      size: {\n        sm: \"w-9 h-5 p-[2px]\",\n        md: \"w-[46px] h-[26px] p-[2px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nconst switchThumbVariants = cva(\n  \"block rounded-pill bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_#ffffff] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]\",\n  {\n    variants: {\n      size: {\n        sm: \"w-4 h-3.5 group-[:active:not([data-disabled])]:w-5 data-[checked]:translate-x-[14px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[10px]\",\n        md: \"w-6 h-5 group-[:active:not([data-disabled])]:w-7 data-[checked]:translate-x-[16px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[12px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SwitchProps\n  extends React.ComponentPropsWithRef<typeof BaseSwitch.Root>,\n    VariantProps<typeof switchRootVariants> {}\n\nexport function Switch({ className, size = \"md\", ...props }: SwitchProps) {\n  return (\n    <BaseSwitch.Root className={cn(switchRootVariants({ size }), className)} {...props}>\n      <BaseSwitch.Thumb className={switchThumbVariants({ size })} />\n    </BaseSwitch.Root>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as BaseSwitch } from \"@base-ui/react/switch\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const switchRootVariants = cva(\n  \"group relative inline-flex items-center flex-shrink-0 rounded-pill border border-line-strong bg-well shadow-[inset_0_1px_2px_rgba(0,0,0,0.10)] cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[checked]:bg-accent data-[checked]:border-accent data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      size: {\n        sm: \"w-9 h-5 p-[2px]\",\n        md: \"w-[46px] h-[26px] p-[2px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport const switchThumbVariants = cva(\n  \"block rounded-pill bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_rgba(255,255,255,0.98)] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]\",\n  {\n    variants: {\n      size: {\n        sm: \"w-4 h-3.5 group-[:active:not([data-disabled])]:w-5 data-[checked]:translate-x-[14px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[10px]\",\n        md: \"w-6 h-5 group-[:active:not([data-disabled])]:w-7 data-[checked]:translate-x-[16px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[12px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SwitchProps\n  extends React.ComponentPropsWithRef<typeof BaseSwitch.Root>,\n    VariantProps<typeof switchRootVariants> {}\n\nexport function Switch({ className, size = \"md\", ...props }: SwitchProps) {\n  return (\n    <BaseSwitch.Root className={cn(switchRootVariants({ size }), className)} {...props}>\n      <BaseSwitch.Thumb className={switchThumbVariants({ size })} />\n    </BaseSwitch.Root>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "switch",
+    "section": "ui",
+    "code": "U.04",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/switch",
+    "specs": [
+      {
+        "label": "底层原语",
+        "content": "基于 @base-ui/react/switch，内置 role=switch、空格切换与原生表单提交值。"
+      },
+      {
+        "label": "弹性手感",
+        "content": "按压时滑块横向延展，松手后通过弹性曲线回弹至目标端点。"
+      },
+      {
+        "label": "双态一致",
+        "content": "支持受控与非受控模式，禁用态自动禁止延展并降低透明度。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Switch",
+          "kind": "component"
+        },
+        {
+          "name": "switchRootVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "switchThumbVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SwitchProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Switch",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "checked",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the switch is currently active."
+            },
+            {
+              "name": "defaultChecked",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the switch is initially active."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the form that owns the hidden input."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "The id of the hidden input element."
+            },
+            {
+              "name": "inputRef",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to access the hidden `<input>` element."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Identifies the field when a form is submitted."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "onCheckedChange",
+              "type": "((checked: boolean, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; is…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the switch is activated or deactivated."
+            },
+            {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user should be unable to activate or deactivate the switch."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SwitchRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the user must activate the switch before submitting a form."
+            },
+            {
+              "name": "uncheckedValue",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value submitted with the form when the switch is off."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value submitted with the form when the switch is on."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Switch",
+      "example": "import { Switch } from \"@/components/linyi/switch\";\n\nexport function Example() {\n  return (\n    <Switch />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

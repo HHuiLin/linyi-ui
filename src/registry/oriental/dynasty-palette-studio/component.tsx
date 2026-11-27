@@ -120,6 +120,14 @@ export function DynastyPaletteStudio({
   const uid = React.useId();
   const [internal, setInternal] = React.useState<DynastyKey>(dynasty ?? "song");
   const [copied, setCopied] = React.useState(false);
+  // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
+  const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
 
   React.useEffect(() => {
     if (dynasty) setInternal(dynasty);
@@ -137,7 +145,8 @@ export function DynastyPaletteStudio({
     try {
       await navigator.clipboard.writeText(active.tokens);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => setCopied(false), 1600);
     } catch {
       // ignore
     }
@@ -147,7 +156,7 @@ export function DynastyPaletteStudio({
     return (
       <div className={cn("w-full max-w-[272px] space-y-2", className)}>
         <div
-          className="rounded-[14px] p-3.5 transition-all duration-400"
+          className="rounded-[14px] p-3.5 transition duration-400"
           style={{
             background: active.bg,
             color: active.fg,
@@ -168,7 +177,11 @@ export function DynastyPaletteStudio({
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-1 rounded-pill border border-line bg-surface p-1">
+        <div
+          role="tablist"
+          aria-label="朝代材质预设"
+          className="flex items-center justify-between gap-1 rounded-pill border border-line bg-surface p-1"
+        >
           {DYNASTY_ORDER.map((key) => {
             const item = DYNASTIES[key];
             const on = key === activeKey;
@@ -176,6 +189,9 @@ export function DynastyPaletteStudio({
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={on}
+                aria-label={item.label}
                 onClick={() => selectDynasty(key)}
                 className="relative flex-1 rounded-pill py-1 flex items-center justify-center gap-1 text-[10px] font-serif cursor-pointer transition-colors"
                 style={{
@@ -202,7 +218,7 @@ export function DynastyPaletteStudio({
   return (
     <div className={cn("w-full max-w-[640px] grid grid-cols-1 md:grid-cols-12 gap-3", className)}>
       {/* Dynasty Selector List */}
-      <div className="md:col-span-5 flex flex-col gap-1.5">
+      <div role="tablist" aria-label="历代东方材质列表" className="md:col-span-5 flex flex-col gap-1.5">
         {DYNASTY_ORDER.map((key) => {
           const item = DYNASTIES[key];
           const on = key === activeKey;
@@ -210,6 +226,8 @@ export function DynastyPaletteStudio({
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={on}
               onClick={() => selectDynasty(key)}
               className={cn(
                 "relative w-full rounded-[11px] border px-3 py-2.5 flex items-center justify-between text-xs cursor-pointer transition-colors",
@@ -240,7 +258,7 @@ export function DynastyPaletteStudio({
 
       {/* Live Tactile Material Specimen */}
       <div
-        className="md:col-span-7 rounded-[16px] p-5 flex flex-col justify-between transition-all duration-500 overflow-hidden"
+        className="md:col-span-7 rounded-[16px] p-5 flex flex-col justify-between transition duration-500 overflow-hidden"
         style={{
           background: active.bg,
           color: active.fg,

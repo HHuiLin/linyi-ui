@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "文字提示",
   summary: "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
   tier: "free",
-  dependencies: ["@base-ui/react"],
+  dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],
   params: [
     {

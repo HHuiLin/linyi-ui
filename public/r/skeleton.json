@@ -1,0 +1,91 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "骨架屏",
+  "description": "轻量语义化加载占位原语，支持文本行、圆角块与圆形头像占位并遵循减弱动效偏好。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/skeleton/component.tsx",
+      "target": "components/linyi/skeleton.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const skeletonVariants = cva(\"block bg-well border border-line/40\", {\n  variants: {\n    shape: {\n      line: \"h-3 w-full rounded-[6px]\",\n      rect: \"h-24 w-full rounded-well\",\n      circle: \"size-10 rounded-pill\",\n    },\n    animated: {\n      true: \"animate-pulse motion-reduce:animate-none\",\n      false: \"\",\n    },\n  },\n  defaultVariants: {\n    shape: \"line\",\n    animated: true,\n  },\n});\n\nexport interface SkeletonProps\n  extends React.ComponentPropsWithRef<\"div\">,\n    VariantProps<typeof skeletonVariants> {}\n\nexport function Skeleton({\n  className,\n  shape = \"line\",\n  animated = true,\n  ...props\n}: SkeletonProps) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      className={cn(skeletonVariants({ shape, animated }), className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "skeleton",
+    "section": "ui",
+    "code": "U.28",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/skeleton",
+    "specs": [
+      {
+        "label": "三种基础形状",
+        "content": "内置 line、rect 与 circle 变体，可自由组合卡片、列表与表格加载骨架结构。"
+      },
+      {
+        "label": "无障碍静默",
+        "content": "默认标记 aria-hidden，避免屏幕阅读器重复播报无意义的占位节点。"
+      },
+      {
+        "label": "减弱动效兼容",
+        "content": "脉动动画仅调整透明度，并在系统开启减弱动效时自动停止闪烁。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Skeleton",
+          "kind": "component"
+        },
+        {
+          "name": "skeletonVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SkeletonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Skeleton",
+          "props": [
+            {
+              "name": "shape",
+              "type": "\"circle\" | \"line\" | \"rect\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"line\""
+            },
+            {
+              "name": "animated",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "呼吸脉动"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Skeleton",
+      "example": "import { Skeleton } from \"@/components/linyi/skeleton\";\n\nexport function Example() {\n  return (\n    <Skeleton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

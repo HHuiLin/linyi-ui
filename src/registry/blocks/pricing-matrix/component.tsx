@@ -24,24 +24,47 @@ export interface PricingSelection {
   totalPrice: number;
 }
 
+export interface PricingMatrixPrices {
+  uiYearly: number;
+  uiLifetime: number;
+  orientalLifetime: number;
+  aiLifetime: number;
+  bundleLifetime: number;
+}
+
 export interface PricingMatrixProps {
+  title?: string;
+  currencySymbol?: string;
+  prices?: Partial<PricingMatrixPrices>;
   uiProCount?: number;
   orientalProCount?: number;
   aiProCount?: number;
+  orientalTotalCount?: number;
+  aiTotalCount?: number;
   freeComponents?: number;
   proUnlocked?: boolean;
+  audience?: PricingAudience;
+  defaultAudience?: PricingAudience;
+  onAudienceChange?: (audience: PricingAudience) => void;
+  uiCycle?: UiPlanCycle;
+  defaultUiCycle?: UiPlanCycle;
+  onUiCycleChange?: (cycle: UiPlanCycle) => void;
+  seats?: number;
+  defaultSeats?: number;
+  onSeatsChange?: (seats: number) => void;
+  selectedSku?: PricingSkuId | null;
   onSelectPlan?: (selection: PricingSelection) => void;
   compact?: boolean;
   className?: string;
 }
 
-const BASE_PRICES = {
+const DEFAULT_BASE_PRICES: PricingMatrixPrices = {
   uiYearly: 299,
   uiLifetime: 499,
   orientalLifetime: 399,
   aiLifetime: 399,
   bundleLifetime: 699,
-} as const;
+};
 
 const SEAT_TIERS = [
   { min: 2, max: 4, discount: 0.2, label: "2–4 席", badge: "8 折" },
@@ -56,20 +79,60 @@ function getTeamDiscount(seats: number): number {
 }
 
 export function PricingMatrix({
+  title = "授权方案",
+  currencySymbol = "¥",
+  prices,
   uiProCount = 17,
   orientalProCount = 13,
   aiProCount = 10,
+  orientalTotalCount = 22,
+  aiTotalCount = 19,
   freeComponents = 52,
   proUnlocked = false,
+  audience: controlledAudience,
+  defaultAudience = "individual",
+  onAudienceChange,
+  uiCycle: controlledUiCycle,
+  defaultUiCycle = "lifetime",
+  onUiCycleChange,
+  seats: controlledSeats,
+  defaultSeats = 5,
+  onSeatsChange,
+  selectedSku: controlledSelectedSku,
   onSelectPlan,
   compact = false,
   className,
 }: PricingMatrixProps) {
   const uid = React.useId();
-  const [audience, setAudience] = React.useState<PricingAudience>("individual");
-  const [uiCycle, setUiCycle] = React.useState<UiPlanCycle>("lifetime");
-  const [seats, setSeats] = React.useState<number>(5);
-  const [selectedSku, setSelectedSku] = React.useState<PricingSkuId | null>(null);
+  const [internalAudience, setInternalAudience] = React.useState<PricingAudience>(defaultAudience);
+  const [internalUiCycle, setInternalUiCycle] = React.useState<UiPlanCycle>(defaultUiCycle);
+  const [internalSeats, setInternalSeats] = React.useState<number>(defaultSeats);
+  const [internalSelectedSku, setInternalSelectedSku] = React.useState<PricingSkuId | null>(null);
+
+  const audience = controlledAudience ?? internalAudience;
+  const uiCycle = controlledUiCycle ?? internalUiCycle;
+  const seats = controlledSeats ?? internalSeats;
+  const selectedSku = controlledSelectedSku !== undefined ? controlledSelectedSku : internalSelectedSku;
+
+  const resolvedPrices: PricingMatrixPrices = {
+    ...DEFAULT_BASE_PRICES,
+    ...prices,
+  };
+
+  const setAudience = (next: PricingAudience) => {
+    if (controlledAudience === undefined) setInternalAudience(next);
+    onAudienceChange?.(next);
+  };
+
+  const setUiCycle = (next: UiPlanCycle) => {
+    if (controlledUiCycle === undefined) setInternalUiCycle(next);
+    onUiCycleChange?.(next);
+  };
+
+  const setSeats = (next: number) => {
+    if (controlledSeats === undefined) setInternalSeats(next);
+    onSeatsChange?.(next);
+  };
 
   const clampedSeats = Math.max(2, Math.min(50, seats));
   const multiplier = audience === "team" ? 1 - getTeamDiscount(clampedSeats) : 1;
@@ -80,15 +143,18 @@ export function PricingMatrix({
     return { unit, total: unit * activeSeats };
   };
 
-  const uiPrice = calc(uiCycle === "yearly" ? BASE_PRICES.uiYearly : BASE_PRICES.uiLifetime);
-  const bundlePrice = calc(BASE_PRICES.bundleLifetime);
-  const orientalPrice = calc(BASE_PRICES.orientalLifetime);
-  const aiPrice = calc(BASE_PRICES.aiLifetime);
-  const separateTotal = calc(BASE_PRICES.uiLifetime).total + orientalPrice.total + aiPrice.total;
+  const uiPrice = calc(
+    uiCycle === "yearly" ? resolvedPrices.uiYearly : resolvedPrices.uiLifetime
+  );
+  const bundlePrice = calc(resolvedPrices.bundleLifetime);
+  const orientalPrice = calc(resolvedPrices.orientalLifetime);
+  const aiPrice = calc(resolvedPrices.aiLifetime);
+  const separateTotal =
+    calc(resolvedPrices.uiLifetime).total + orientalPrice.total + aiPrice.total;
   const bundleDiff = Math.max(0, separateTotal - bundlePrice.total);
 
   const handleSelect = (sku: PricingSkuId, unitPrice: number, totalPrice: number) => {
-    setSelectedSku(sku);
+    if (controlledSelectedSku === undefined) setInternalSelectedSku(sku);
     onSelectPlan?.({
       sku,
       audience,
@@ -130,7 +196,7 @@ export function PricingMatrix({
   return (
     <div className={cn("w-full space-y-5", className)}>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl font-semibold tracking-tight text-fg">授权方案</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-fg">{title}</h2>
 
         <div
           role="tablist"
@@ -180,7 +246,7 @@ export function PricingMatrix({
             transition={EASE_OUT}
             className="overflow-hidden"
           >
-            <div className="specimen-panel p-4 sm:p-5 space-y-4">
+            <div className="lacquer-panel rounded-panel p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <label htmlFor="team-seat-count" className="text-xs font-medium text-fg">
@@ -248,7 +314,7 @@ export function PricingMatrix({
       {/* 4 Paid Product SKUs */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
         {/* SKU 1: UI & Blocks (With In-Card Yearly / Lifetime Switch) */}
-        <div className="specimen-panel flex flex-col">
+        <div className="lacquer-panel rounded-panel p-2 flex flex-col">
           <div className="flex flex-1 flex-col justify-between rounded-well border border-line-well bg-surface-2 p-5 sm:p-6">
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-2">
@@ -257,7 +323,7 @@ export function PricingMatrix({
                 <div
                   role="tablist"
                   aria-label="UI 版周期"
-                  className="inline-flex items-center rounded-pill border border-line bg-well p-0.5 text-[10px]"
+                  className="inline-flex items-center rounded-pill border border-line bg-well p-0.5 text-[11px]"
                 >
                   {(
                     [
@@ -274,7 +340,7 @@ export function PricingMatrix({
                         aria-selected={active}
                         onClick={() => setUiCycle(opt.id)}
                         className={cn(
-                          "relative rounded-pill px-2.5 py-1 font-medium cursor-pointer transition-colors",
+                          "relative inline-flex h-7 items-center rounded-pill px-3 font-medium cursor-pointer transition-colors",
                           active ? "text-fg" : "text-fg-secondary hover:text-fg"
                         )}
                       >
@@ -294,7 +360,7 @@ export function PricingMatrix({
 
               <div className="flex items-baseline gap-2 border-b border-line pb-5">
                 <span className="font-mono-num text-4xl font-semibold tracking-tight text-fg">
-                  ¥{uiPrice.total.toLocaleString()}
+                  {currencySymbol}{uiPrice.total.toLocaleString()}
                 </span>
                 <span className="font-mono-num text-xs text-fg-muted">
                   {uiCycle === "yearly"
@@ -356,23 +422,12 @@ export function PricingMatrix({
           </div>
         </div>
 
-        {/* SKU 2: All-Access Pro Bundle (Center Warm Obsidian Featured Card) */}
+        {/* SKU 2: All-Access Pro Bundle (Center Obsidian Featured Card) */}
         <div
           data-theme="obsidian"
-          className="relative rounded-panel p-2 flex flex-col overflow-hidden"
-          style={{
-            background: "#0C0C0B",
-            border: "1px solid rgba(218, 82, 59, 0.42)",
-          }}
+          className="relative rounded-panel border border-accent-border bg-well p-2 flex flex-col overflow-hidden"
         >
-          <div
-            className="relative flex flex-1 flex-col justify-between rounded-well p-5 sm:p-6 overflow-hidden"
-            style={{
-              background: "#141412",
-              color: "#F3EFE6",
-              border: "1px solid rgba(255, 252, 245, 0.11)",
-            }}
-          >
+          <div className="relative flex flex-1 flex-col justify-between rounded-well border border-line bg-surface text-fg p-5 sm:p-6 overflow-hidden">
             <div
               className="pointer-events-none absolute inset-0 opacity-25"
               style={{
@@ -386,14 +441,7 @@ export function PricingMatrix({
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-sm font-semibold">
                   <span>Pro 全量合集</span>
-                  <span
-                    className="font-mono-num rounded-[5px] px-1.5 py-[2px] text-[10px] font-medium"
-                    style={{
-                      background: "rgba(218, 82, 59, 0.16)",
-                      color: "#DA523B",
-                      border: "1px solid rgba(218, 82, 59, 0.36)",
-                    }}
-                  >
+                  <span className="font-mono-num rounded-[5px] border border-accent-border bg-accent-soft px-1.5 py-[2px] text-[10px] font-medium text-accent">
                     UI + 东方 + AI
                   </span>
                 </span>
@@ -403,10 +451,7 @@ export function PricingMatrix({
                 </span>
               </div>
 
-              <div
-                className="flex items-baseline gap-2.5 pb-5"
-                style={{ borderBottom: "1px solid rgba(255,252,245,0.10)" }}
-              >
+              <div className="flex items-baseline gap-2.5 border-b border-line pb-5">
                 <span className="font-mono-num text-4xl font-semibold tracking-tight">
                   ¥{bundlePrice.total.toLocaleString()}
                 </span>
@@ -431,8 +476,7 @@ export function PricingMatrix({
                 ].map((feat) => (
                   <li key={feat} className="flex items-start gap-2.5">
                     <Check
-                      className="mt-0.5 h-3.5 w-3.5 flex-shrink-0"
-                      style={{ color: "#DA523B" }}
+                      className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-accent"
                       aria-hidden="true"
                     />
                     <span>{feat}</span>
@@ -459,7 +503,7 @@ export function PricingMatrix({
         </div>
 
         {/* SKU 3: Oriental Craft Kit (Differentiated Flagship Pack) */}
-        <div className="specimen-panel flex flex-col">
+        <div className="lacquer-panel rounded-panel p-2 flex flex-col">
           <div className="flex flex-1 flex-col justify-between rounded-well border border-line-well bg-surface-2 p-5 sm:p-6">
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-2">
@@ -478,7 +522,7 @@ export function PricingMatrix({
 
               <ul className="space-y-2.5 text-xs text-fg-secondary">
                 {[
-                  `全部 22 个东方雅集组件（含 ${orientalProCount} 个 Pro 源码）`,
+                  `全部 ${orientalTotalCount} 个东方雅集组件（含 ${orientalProCount} 个 Pro 源码）`,
                   "金石拓片、汉简简册、唐镜螺钿与藻井同心罗盘",
                   "点茶涟漪、宋画烟岚首屏、和田玉透光与苏绣丝光",
                   "堆朱大漆、多宝格展柜与五朝代材质 Token 工坊",
@@ -516,7 +560,7 @@ export function PricingMatrix({
         </div>
 
         {/* SKU 4: AI Agent Kit (Vertical Standalone Pack) */}
-        <div className="specimen-panel flex flex-col">
+        <div className="lacquer-panel rounded-panel p-2 flex flex-col">
           <div className="flex flex-1 flex-col justify-between rounded-well border border-line-well bg-surface-2 p-5 sm:p-6">
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-2">
@@ -535,7 +579,7 @@ export function PricingMatrix({
 
               <ul className="space-y-2.5 text-xs text-fg-secondary">
                 {[
-                  `全部 18 个 AI 代理组件（含 ${aiProCount} 个 Pro 源码）`,
+                  `全部 ${aiTotalCount} 个 AI 代理组件（含 ${aiProCount} 个 Pro 源码）`,
                   "推理过程树、模型切换器、产物分屏与 RAG 检索",
                   "语音球、文件 Diff、多代理看板与提示词模板库",
                   "含「AI 代理工作台」整站模板源码",

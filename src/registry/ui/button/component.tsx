@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -38,7 +40,7 @@ export const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ComponentPropsWithRef<"button">,
+  extends useRender.ComponentProps<"button">,
     VariantProps<typeof buttonVariants> {
   loading?: boolean;
 }
@@ -50,20 +52,37 @@ export function Button({
   radius = "rect",
   loading = false,
   disabled,
-  type = "button",
+  type,
+  render,
+  ref,
   children,
   ...props
 }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className={cn(buttonVariants({ variant, size, radius }), className)}
-      {...props}
-    >
-      {loading && <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" aria-hidden="true" />}
-      {children}
-    </button>
-  );
+  const isDisabled = Boolean(disabled || loading);
+
+  const content =
+    loading || children !== undefined ? (
+      <>
+        {loading && (
+          <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" aria-hidden="true" />
+        )}
+        {children}
+      </>
+    ) : undefined;
+
+  const defaultProps: useRender.ElementProps<"button"> = {
+    type: render ? type : (type ?? "button"),
+    disabled: render ? undefined : isDisabled,
+    "aria-disabled": isDisabled || undefined,
+    "aria-busy": loading || undefined,
+    className: cn(buttonVariants({ variant, size, radius }), className),
+    ...(content !== undefined ? { children: content } : {}),
+  };
+
+  return useRender({
+    defaultTagName: "button",
+    render,
+    ref,
+    props: mergeProps<"button">(defaultProps, props),
+  });
 }

@@ -15,6 +15,7 @@ import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
+import { LazyStage } from "@/components/ui/lazy-stage";
 import { useApp } from "@/components/app-provider";
 
 const VALID_SECTIONS = new Set<CatalogSection>(["ui", "motion", "oriental", "agents", "blocks"]);
@@ -88,7 +89,8 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <article className="specimen-panel lift flex flex-col h-[296px]">
-              <div
+              <LazyStage
+                eager
                 className="inset-well flex-1 flex items-center justify-center overflow-hidden"
                 style={{
                   color: "var(--fg-primary)",
@@ -100,7 +102,7 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
                   compact
                   forcedTheme={theme}
                 />
-              </div>
+              </LazyStage>
 
                 <Link
                   href={`/components/${newItem.section}/${newItem.slug}`}
@@ -137,7 +139,8 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
           >
             {gridItems.map((item) => (
               <article key={item.slug} className="specimen-panel lift flex flex-col">
-                <div
+                {/* 整类目录最多一次性渲染 30+ 实时组件：进入视口才挂载，并隔离每张卡片的重绘 */}
+                <LazyStage
                   className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden"
                   style={{
                     color: "var(--fg-primary)",
@@ -149,7 +152,7 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
                     compact
                     forcedTheme={theme}
                   />
-                </div>
+                </LazyStage>
 
                 <Link
                   href={`/components/${item.section}/${item.slug}`}

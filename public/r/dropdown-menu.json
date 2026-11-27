@@ -6,10 +6,12 @@
   "description": "基于 Base UI Menu 原语，支持 Portal 防裁切、勾选条目与键盘高亮。",
   "dependencies": [
     "@base-ui/react",
+    "class-variance-authority",
     "lucide-react"
   ],
   "registryDependencies": [
     "cn",
+    "linyi-theme",
     "button"
   ],
   "files": [
@@ -17,7 +19,587 @@
       "path": "src/registry/ui/dropdown-menu/component.tsx",
       "target": "components/linyi/dropdown-menu.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Menu as BaseMenu } from \"@base-ui/react/menu\";\nimport { Check } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const DropdownMenu = BaseMenu.Root;\nexport const DropdownMenuTrigger = BaseMenu.Trigger;\nexport const DropdownMenuGroup = BaseMenu.Group;\n\nexport interface DropdownMenuContentProps\n  extends React.ComponentPropsWithRef<typeof BaseMenu.Popup> {\n  side?: React.ComponentProps<typeof BaseMenu.Positioner>[\"side\"];\n  align?: React.ComponentProps<typeof BaseMenu.Positioner>[\"align\"];\n  sideOffset?: number;\n}\n\nexport function DropdownMenuContent({\n  className,\n  side = \"bottom\",\n  align = \"start\",\n  sideOffset = 6,\n  children,\n  ...props\n}: DropdownMenuContentProps) {\n  return (\n    <BaseMenu.Portal>\n      <BaseMenu.Positioner\n        side={side}\n        align={align}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BaseMenu.Popup\n          className={cn(\n            \"min-w-[196px] rounded-[14px] p-1.5 bg-surface/95 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n            className\n          )}\n          {...props}\n        >\n          {children}\n        </BaseMenu.Popup>\n      </BaseMenu.Positioner>\n    </BaseMenu.Portal>\n  );\n}\n\nexport function DropdownMenuLabel({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseMenu.GroupLabel>) {\n  return (\n    <BaseMenu.GroupLabel\n      className={cn(\"px-2.5 py-1.5 font-mono-num text-[10px] text-fg-muted select-none\", className)}\n      {...props}\n    />\n  );\n}\n\nexport interface DropdownMenuItemProps extends React.ComponentPropsWithRef<typeof BaseMenu.Item> {\n  destructive?: boolean;\n}\n\nexport function DropdownMenuItem({\n  className,\n  destructive = false,\n  ...props\n}: DropdownMenuItemProps) {\n  return (\n    <BaseMenu.Item\n      className={cn(\n        \"relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none\",\n        destructive\n          ? \"text-danger data-[highlighted]:bg-danger-soft\"\n          : \"text-fg data-[highlighted]:bg-well\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function DropdownMenuCheckboxItem({\n  className,\n  children,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseMenu.CheckboxItem>) {\n  return (\n    <BaseMenu.CheckboxItem\n      className={cn(\n        \"relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none\",\n        className\n      )}\n      {...props}\n    >\n      <span>{children}</span>\n      <span className=\"w-4 h-4 rounded-[5px] border border-line-strong flex items-center justify-center\">\n        <BaseMenu.CheckboxItemIndicator>\n          <Check className=\"w-3 h-3 text-accent\" />\n        </BaseMenu.CheckboxItemIndicator>\n      </span>\n    </BaseMenu.CheckboxItem>\n  );\n}\n\nexport function DropdownMenuSeparator({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseMenu.Separator>) {\n  return <BaseMenu.Separator className={cn(\"my-1 h-px bg-line\", className)} {...props} />;\n}\n\nexport function DropdownMenuShortcut({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"kbd\">) {\n  return (\n    <kbd\n      className={cn(\"ml-auto font-mono-num text-[10px] text-fg-muted tracking-wide\", className)}\n      {...props}\n    />\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Menu as BaseMenu } from \"@base-ui/react/menu\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Check } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const dropdownMenuItemVariants = cva(\n  \"relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none\",\n  {\n    variants: {\n      destructive: {\n        true: \"text-danger data-[highlighted]:bg-danger-soft\",\n        false: \"text-fg data-[highlighted]:bg-well\",\n      },\n    },\n    defaultVariants: {\n      destructive: false,\n    },\n  }\n);\n\nexport const DropdownMenu = BaseMenu.Root;\nexport const DropdownMenuTrigger = BaseMenu.Trigger;\nexport const DropdownMenuGroup = BaseMenu.Group;\n\nexport interface DropdownMenuContentProps\n  extends React.ComponentPropsWithRef<typeof BaseMenu.Popup> {\n  side?: React.ComponentProps<typeof BaseMenu.Positioner>[\"side\"];\n  align?: React.ComponentProps<typeof BaseMenu.Positioner>[\"align\"];\n  sideOffset?: number;\n}\n\nexport function DropdownMenuContent({\n  className,\n  side = \"bottom\",\n  align = \"start\",\n  sideOffset = 6,\n  children,\n  ...props\n}: DropdownMenuContentProps) {\n  return (\n    <BaseMenu.Portal>\n      <BaseMenu.Positioner\n        side={side}\n        align={align}\n        sideOffset={sideOffset}\n        className=\"z-[var(--z-popover)] outline-none\"\n      >\n        <BaseMenu.Popup\n          className={cn(\n            \"min-w-[196px] rounded-[14px] p-1.5 bg-surface/95 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95\",\n            className\n          )}\n          {...props}\n        >\n          {children}\n        </BaseMenu.Popup>\n      </BaseMenu.Positioner>\n    </BaseMenu.Portal>\n  );\n}\n\nexport function DropdownMenuLabel({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseMenu.GroupLabel>) {\n  return (\n    <BaseMenu.GroupLabel\n      className={cn(\"px-2.5 py-1.5 font-mono-num text-[10px] text-fg-muted select-none\", className)}\n      {...props}\n    />\n  );\n}\n\nexport interface DropdownMenuItemProps\n  extends React.ComponentPropsWithRef<typeof BaseMenu.Item>,\n    VariantProps<typeof dropdownMenuItemVariants> {}\n\nexport function DropdownMenuItem({\n  className,\n  destructive = false,\n  ...props\n}: DropdownMenuItemProps) {\n  return (\n    <BaseMenu.Item\n      className={cn(dropdownMenuItemVariants({ destructive }), className)}\n      {...props}\n    />\n  );\n}\n\nexport function DropdownMenuCheckboxItem({\n  className,\n  children,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseMenu.CheckboxItem>) {\n  return (\n    <BaseMenu.CheckboxItem\n      className={cn(\n        \"relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none\",\n        className\n      )}\n      {...props}\n    >\n      <span>{children}</span>\n      <span className=\"w-4 h-4 rounded-[5px] border border-line-strong flex items-center justify-center\">\n        <BaseMenu.CheckboxItemIndicator>\n          <Check className=\"w-3 h-3 text-accent\" />\n        </BaseMenu.CheckboxItemIndicator>\n      </span>\n    </BaseMenu.CheckboxItem>\n  );\n}\n\nexport function DropdownMenuSeparator({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseMenu.Separator>) {\n  return <BaseMenu.Separator className={cn(\"my-1 h-px bg-line\", className)} {...props} />;\n}\n\nexport function DropdownMenuShortcut({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"kbd\">) {\n  return (\n    <kbd\n      className={cn(\"ml-auto font-mono-num text-[10px] text-fg-muted tracking-wide\", className)}\n      {...props}\n    />\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "dropdown-menu",
+    "section": "ui",
+    "code": "U.08",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/dropdown-menu",
+    "specs": [
+      {
+        "label": "智能防裁切",
+        "content": "Portal + Positioner 自动计算屏幕边界与翻转方向，告别卡片内裁切。"
+      },
+      {
+        "label": "完整菜单原语",
+        "content": "涵盖分组标题、分隔线、CheckboxItem 勾选项、危险项与等宽快捷键。"
+      },
+      {
+        "label": "键盘交互",
+        "content": "支持上下方向键高亮、首字母匹配检索、回车触发与 Esc 还原焦点。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DropdownMenuContent",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuLabel",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuItem",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuCheckboxItem",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuSeparator",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuShortcut",
+          "kind": "component"
+        },
+        {
+          "name": "dropdownMenuItemVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "DropdownMenu",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuGroup",
+          "kind": "component"
+        },
+        {
+          "name": "DropdownMenuContentProps",
+          "kind": "type"
+        },
+        {
+          "name": "DropdownMenuItemProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DropdownMenuContent",
+          "props": [
+            {
+              "name": "side",
+              "type": "Side",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bottom\""
+            },
+            {
+              "name": "align",
+              "type": "Align",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"start\"",
+              "description": "对齐"
+            },
+            {
+              "name": "sideOffset",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "6"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "finalFocus",
+              "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | void | HTMLElement | null)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Determines the element to focus when the menu is closed."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, MenuPopupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenuLabel",
+          "props": [
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, MenuGroupLabelState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenuItem",
+          "props": [
+            {
+              "name": "destructive",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "closeOnClick",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether to close the menu when the item is clicked."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Overrides the text used for keyboard text navigation and filtering."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "onClick",
+              "type": "((event: BaseUIEvent<MouseEvent<HTMLDivElement, MouseEvent>>) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "The click handler for the menu item."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, MenuItemState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenuCheckboxItem",
+          "props": [
+            {
+              "name": "checked",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the checkbox item is currently ticked."
+            },
+            {
+              "name": "closeOnClick",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to close the menu when the item is clicked."
+            },
+            {
+              "name": "defaultChecked",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the checkbox item is initially ticked."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "base-ui",
+              "description": "Overrides the text used for keyboard text navigation and filtering."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "onCheckedChange",
+              "type": "((checked: boolean, eventDetails: MenuRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the checkbox item is ticked or unticked."
+            },
+            {
+              "name": "onClick",
+              "type": "((event: BaseUIEvent<MouseEvent<HTMLDivElement, MouseEvent>>) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "The click handler for the menu item."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, MenuCheckboxItemState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenuSeparator",
+          "props": [
+            {
+              "name": "orientation",
+              "type": "Orientation",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'horizontal'",
+              "description": "The orientation of the separator."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenuShortcut",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenu",
+          "props": [
+            {
+              "name": "actionsRef",
+              "type": "RefObject<MenuRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the menu."
+            },
+            {
+              "name": "closeParentOnEsc",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "When in a submenu, determines whether pressing the Escape key closes the entire menu, or only the current child menu."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the menu is initially open."
+            },
+            {
+              "name": "defaultTriggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the menu is associated with."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "handle",
+              "type": "MenuHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the menu with a trigger."
+            },
+            {
+              "name": "highlightItemOnHover",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether moving the pointer over items should highlight them."
+            },
+            {
+              "name": "loopFocus",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether to loop keyboard focus back to the first item when the end of the list is reached while using the arrow keys."
+            },
+            {
+              "name": "modal",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Determines if the menu enters a modal state when open."
+            },
+            {
+              "name": "onItemHighlighted",
+              "type": "((highlightedItem: HTMLElement | undefined, eventDetails: MenuRootHighlightEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when an item is highlighted or unhighlighted."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean, eventDetails: MenuRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called when the menu is opened or closed."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the menu is opened or closed."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the menu is currently open."
+            },
+            {
+              "name": "orientation",
+              "type": "MenuRootOrientation",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'vertical'",
+              "description": "The visual orientation of the menu."
+            },
+            {
+              "name": "triggerId",
+              "type": "string | null",
+              "required": false,
+              "source": "base-ui",
+              "description": "ID of the trigger that the menu is associated with."
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "DropdownMenuTrigger",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui"
+            },
+            {
+              "name": "closeDelay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "How long to wait before closing the menu that was opened on hover."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "100",
+              "description": "How long to wait before the menu may be opened on hover."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "handle",
+              "type": "MenuHandle<Payload>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A handle to associate the trigger with a menu."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "openOnHover",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "description": "Whether the menu should also open when the trigger is hovered."
+            },
+            {
+              "name": "payload",
+              "type": "Payload",
+              "required": false,
+              "source": "base-ui",
+              "description": "A payload to pass to the menu when it is opened."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, MenuTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 283
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "DropdownMenuGroup",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "base-ui",
+              "description": "The content of the component."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, MenuGroupState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "DropdownMenu",
+      "example": "import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from \"@/components/linyi/dropdown-menu\";\n\nexport function Example() {\n  return (\n    <DropdownMenu>\n      <DropdownMenuTrigger>打开</DropdownMenuTrigger>\n      <DropdownMenuContent>\n        <DropdownMenuItem>选项一</DropdownMenuItem>\n      </DropdownMenuContent>\n    </DropdownMenu>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

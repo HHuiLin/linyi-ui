@@ -10,7 +10,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -19,5 +20,93 @@
       "type": "registry:block",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, AnimatePresence } from \"motion/react\";\nimport { Copy, Archive, Trash2, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface FloatingActionBarProps {\n  selectedCount: number;\n  onCopy?: () => void;\n  onArchive?: () => void;\n  onDelete?: () => void;\n  onClear?: () => void;\n  compact?: boolean;\n  className?: string;\n}\n\nexport function FloatingActionBar({\n  selectedCount,\n  onCopy,\n  onArchive,\n  onDelete,\n  onClear,\n  compact = false,\n  className,\n}: FloatingActionBarProps) {\n  return (\n    <AnimatePresence>\n      {selectedCount > 0 && (\n        <motion.div\n          role=\"toolbar\"\n          aria-label=\"批量操作栏\"\n          initial={{ opacity: 0, y: 14, scale: 0.96 }}\n          animate={{ opacity: 1, y: 0, scale: 1 }}\n          exit={{ opacity: 0, y: 12, scale: 0.96 }}\n          transition={SPRING_SNAPPY}\n          className={cn(\n            \"lg-bar inline-flex items-center rounded-pill\",\n            compact ? \"gap-1.5 px-3 py-1.5\" : \"gap-2 px-3.5 py-2\",\n            className\n          )}\n        >\n          <div className=\"flex items-center gap-1.5 pl-1 pr-1.5\">\n            <span className=\"h-1.5 w-1.5 rounded-full bg-accent\" aria-hidden=\"true\" />\n            <span className=\"font-mono-num text-xs font-medium text-fg\">\n              已选 {selectedCount} 项\n            </span>\n          </div>\n\n          <span className=\"h-4 w-px bg-line-strong\" aria-hidden=\"true\" />\n\n          <div className=\"flex items-center gap-1.5\">\n            {onCopy && (\n              <button\n                type=\"button\"\n                onClick={onCopy}\n                className={cn(\n                  \"ui-btn ui-btn-ghost text-xs\",\n                  compact ? \"h-7 w-7 p-0\" : \"h-control-sm px-3\"\n                )}\n                aria-label=\"复制选中项\"\n              >\n                <Copy className=\"h-3.5 w-3.5\" />\n                {!compact && <span>复制</span>}\n              </button>\n            )}\n\n            {onArchive && (\n              <button\n                type=\"button\"\n                onClick={onArchive}\n                className={cn(\n                  \"ui-btn ui-btn-ghost text-xs\",\n                  compact ? \"h-7 w-7 p-0\" : \"h-control-sm px-3\"\n                )}\n                aria-label=\"归档选中项\"\n              >\n                <Archive className=\"h-3.5 w-3.5\" />\n                {!compact && <span>归档</span>}\n              </button>\n            )}\n\n            {onDelete && (\n              <button\n                type=\"button\"\n                onClick={onDelete}\n                className={cn(\n                  \"lg-btn lg-accent btn-beam text-xs\",\n                  compact ? \"h-7 w-7 p-0\" : \"h-control-sm px-3\"\n                )}\n                aria-label=\"删除选中项\"\n              >\n                <Trash2 className=\"h-3.5 w-3.5\" />\n                {!compact && <span>删除</span>}\n              </button>\n            )}\n          </div>\n\n          {onClear && (\n            <button\n              type=\"button\"\n              onClick={onClear}\n              aria-label=\"取消选择\"\n              className=\"ml-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg\"\n            >\n              <X className=\"h-3.5 w-3.5\" />\n            </button>\n          )}\n        </motion.div>\n      )}\n    </AnimatePresence>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "floating-action-bar",
+    "section": "blocks",
+    "code": "B.08",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/floating-action-bar",
+    "specs": [
+      {
+        "label": "液态玻璃浮层",
+        "content": "采用 .lg-bar 背板与轻量工具按钮，仅主操作保留薄液态玻璃与 1px 边框流光。"
+      },
+      {
+        "label": "条件弹簧浮现",
+        "content": "通过 AnimatePresence 监听选中数量，大于 0 时自底部弹入，归零时平滑收起。"
+      },
+      {
+        "label": "批量操作集成",
+        "content": "完整支持复制、归档、删除与取消选择回调，直接配合表格或列表多选状态使用。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "FloatingActionBar",
+          "kind": "component"
+        },
+        {
+          "name": "FloatingActionBarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FloatingActionBar",
+          "props": [
+            {
+              "name": "selectedCount",
+              "type": "number",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "onCopy",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onArchive",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDelete",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onClear",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "FloatingActionBar",
+      "example": "import { FloatingActionBar } from \"@/components/linyi/floating-action-bar\";\n\nexport function Example() {\n  return (\n    <FloatingActionBar selectedCount={0} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

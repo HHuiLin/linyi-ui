@@ -1,0 +1,179 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "滚动容器",
+  "description": "基于 Base UI ScrollArea 原语，提供克制的细滚动条与纵向、横向、双向滚动支持。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/scroll-area/component.tsx",
+      "target": "components/linyi/scroll-area.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ScrollArea as BaseScrollArea } from \"@base-ui/react/scroll-area\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const scrollAreaVariants = cva(\"relative overflow-hidden\", {\n  variants: {\n    variant: {\n      plain: \"\",\n      surface: \"rounded-well border border-line bg-surface\",\n      well: \"rounded-well border border-line-well bg-well\",\n    },\n  },\n  defaultVariants: {\n    variant: \"plain\",\n  },\n});\n\nexport const scrollBarVariants = cva(\n  [\n    \"flex touch-none select-none p-0.5 transition-opacity duration-200 motion-reduce:transition-none\",\n    \"opacity-0 pointer-events-none data-[hovering]:opacity-100 data-[hovering]:pointer-events-auto data-[scrolling]:opacity-100 data-[scrolling]:pointer-events-auto\",\n  ].join(\" \"),\n  {\n    variants: {\n      orientation: {\n        vertical: \"w-2 m-0.5\",\n        horizontal: \"h-2 m-0.5 flex-col\",\n      },\n    },\n    defaultVariants: {\n      orientation: \"vertical\",\n    },\n  }\n);\n\nexport interface ScrollBarProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseScrollArea.Scrollbar>,\n      \"className\" | \"orientation\"\n    >,\n    VariantProps<typeof scrollBarVariants> {\n  className?: string;\n}\n\nexport function ScrollBar({\n  className,\n  orientation = \"vertical\",\n  ...props\n}: ScrollBarProps) {\n  const resolvedOrientation = orientation ?? \"vertical\";\n  return (\n    <BaseScrollArea.Scrollbar\n      orientation={resolvedOrientation}\n      className={cn(\n        scrollBarVariants({ orientation: resolvedOrientation }),\n        className\n      )}\n      {...props}\n    >\n      <BaseScrollArea.Thumb className=\"relative flex-1 rounded-pill bg-fg-muted/40 hover:bg-fg-muted/65 transition-colors\" />\n    </BaseScrollArea.Scrollbar>\n  );\n}\n\nexport interface ScrollAreaProps\n  extends Omit<\n      React.ComponentPropsWithRef<typeof BaseScrollArea.Root>,\n      \"className\"\n    >,\n    VariantProps<typeof scrollAreaVariants> {\n  className?: string;\n  viewportClassName?: string;\n  contentClassName?: string;\n  orientation?: \"vertical\" | \"horizontal\" | \"both\";\n}\n\nexport function ScrollArea({\n  className,\n  viewportClassName,\n  contentClassName,\n  variant = \"plain\",\n  orientation = \"vertical\",\n  children,\n  ...props\n}: ScrollAreaProps) {\n  const showVertical = orientation === \"vertical\" || orientation === \"both\";\n  const showHorizontal = orientation === \"horizontal\" || orientation === \"both\";\n\n  return (\n    <BaseScrollArea.Root\n      className={cn(scrollAreaVariants({ variant }), className)}\n      {...props}\n    >\n      <BaseScrollArea.Viewport\n        className={cn(\n          \"h-full w-full overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35\",\n          viewportClassName\n        )}\n      >\n        <BaseScrollArea.Content className={cn(\"min-w-full\", contentClassName)}>\n          {children}\n        </BaseScrollArea.Content>\n      </BaseScrollArea.Viewport>\n      {showVertical && <ScrollBar orientation=\"vertical\" />}\n      {showHorizontal && <ScrollBar orientation=\"horizontal\" />}\n      {showVertical && showHorizontal && <BaseScrollArea.Corner />}\n    </BaseScrollArea.Root>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "scroll-area",
+    "section": "ui",
+    "code": "U.23",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/scroll-area",
+    "specs": [
+      {
+        "label": "克制细滑块",
+        "content": "静止时自动隐匿不占布局空间，仅在指针悬停或滚动过程中柔和浮现，跨平台视觉一致。"
+      },
+      {
+        "label": "多方向支持",
+        "content": "支持纵向、横向与双向同时滚动，并自动保留原生惯性滚动与触控板手势体验。"
+      },
+      {
+        "label": "滚动隔离",
+        "content": "默认启用 overscroll-contain，防止嵌套滚动面板触底时意外带动外层页面滚动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ScrollBar",
+          "kind": "component"
+        },
+        {
+          "name": "ScrollArea",
+          "kind": "component"
+        },
+        {
+          "name": "scrollAreaVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "scrollBarVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ScrollBarProps",
+          "kind": "type"
+        },
+        {
+          "name": "ScrollAreaProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ScrollBar",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\"",
+              "description": "滚动方向"
+            },
+            {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to keep the HTML element in the DOM when the viewport isn't scrollable."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ScrollAreaScrollbarState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ScrollArea",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "viewportClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"both\" | \"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\"",
+              "description": "滚动方向"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"plain\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"plain\"",
+              "description": "容器表面"
+            },
+            {
+              "name": "overflowEdgeThreshold",
+              "type": "number | Partial<{ xStart: number; xEnd: number; yStart: number; yEnd: number; }>",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "0",
+              "description": "The threshold in pixels that must be passed before the overflow edge attributes are applied."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ScrollAreaRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "ScrollArea",
+      "example": "import { ScrollArea } from \"@/components/linyi/scroll-area\";\n\nexport function Example() {\n  return (\n    <ScrollArea />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -10,7 +10,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -19,5 +20,99 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport type AnimatedAlertTone = \"info\" | \"success\" | \"warning\" | \"danger\";\n\nexport interface AnimatedAlertProps {\n  tone?: AnimatedAlertTone;\n  title: string;\n  description?: string;\n  dismissible?: boolean;\n  onDismiss?: () => void;\n  compact?: boolean;\n  className?: string;\n}\n\nconst TONE_CONFIG: Record<\n  AnimatedAlertTone,\n  {\n    container: string;\n    iconColor: string;\n    Icon: React.ComponentType<{ className?: string }>;\n  }\n> = {\n  info: {\n    container: \"bg-info-soft border-info-border\",\n    iconColor: \"text-info\",\n    Icon: Info,\n  },\n  success: {\n    container: \"bg-success-soft border-success-border\",\n    iconColor: \"text-success\",\n    Icon: CheckCircle2,\n  },\n  warning: {\n    container: \"bg-warning-soft border-warning-border\",\n    iconColor: \"text-warning\",\n    Icon: AlertTriangle,\n  },\n  danger: {\n    container: \"bg-danger-soft border-danger-border\",\n    iconColor: \"text-danger\",\n    Icon: AlertCircle,\n  },\n};\n\nexport function AnimatedAlert({\n  tone = \"info\",\n  title,\n  description,\n  dismissible = false,\n  onDismiss,\n  compact = false,\n  className,\n}: AnimatedAlertProps) {\n  const { container, iconColor, Icon } = TONE_CONFIG[tone];\n  const role = tone === \"danger\" || tone === \"warning\" ? \"alert\" : \"status\";\n\n  return (\n    <motion.div\n      role={role}\n      initial={{ opacity: 0, y: 6, scale: 0.97 }}\n      animate={{ opacity: 1, y: 0, scale: 1 }}\n      exit={{ opacity: 0, y: -6, scale: 0.97 }}\n      transition={SPRING_SNAPPY}\n      className={cn(\n        \"w-full rounded-well border flex items-start gap-2.5\",\n        compact ? \"px-3 py-2\" : \"px-3.5 py-3\",\n        container,\n        className\n      )}\n    >\n      <Icon className={cn(\"w-4 h-4 flex-shrink-0 mt-0.5\", iconColor)} />\n\n      <div className=\"min-w-0 flex-1\">\n        <div className=\"text-xs font-medium text-fg leading-snug truncate\">\n          {title}\n        </div>\n        {description && !compact && (\n          <p className=\"text-[11px] text-fg-secondary leading-relaxed mt-0.5\">\n            {description}\n          </p>\n        )}\n      </div>\n\n      {dismissible && onDismiss && (\n        <button\n          type=\"button\"\n          onClick={onDismiss}\n          aria-label=\"关闭提示\"\n          className=\"flex-shrink-0 w-6 h-6 -mr-1 -mt-0.5 rounded-badge flex items-center justify-center text-fg-muted hover:text-fg hover:bg-surface/60 transition-colors cursor-pointer\"\n        >\n          <X className=\"w-3.5 h-3.5\" />\n        </button>\n      )}\n    </motion.div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "animated-alert",
+    "section": "motion",
+    "code": "M.10",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/animated-alert",
+    "specs": [
+      {
+        "label": "语义色彩",
+        "content": "直接映射 Tailwind v4 语义令牌（info / success / warning / danger），浅深双主题自动校准对比度。"
+      },
+      {
+        "label": "弹簧切换",
+        "content": "提示条进出场采用轻阻尼弹簧过渡，支持单行紧凑态、标题详情态与可关闭操作。"
+      },
+      {
+        "label": "实时播报",
+        "content": "按严重程度自动区分 role=status 与 role=alert，保障屏幕阅读器及时感知状态变化。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AnimatedAlert",
+          "kind": "component"
+        },
+        {
+          "name": "AnimatedAlertTone",
+          "kind": "type"
+        },
+        {
+          "name": "AnimatedAlertProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AnimatedAlert",
+          "props": [
+            {
+              "name": "tone",
+              "type": "AnimatedAlertTone",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"info\""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "dismissible",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onDismiss",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "AnimatedAlert",
+      "example": "import { AnimatedAlert } from \"@/components/linyi/animated-alert\";\n\nexport function Example() {\n  return (\n    <AnimatedAlert title=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -63,17 +63,17 @@ export function VoiceOrb({
 
   const orbBackground =
     state === "idle"
-      ? "radial-gradient(circle at 32% 28%, #737067 0%, #373632 58%, #1C1C1A 100%)"
+      ? "radial-gradient(circle at 32% 28%, var(--fg-muted) 0%, var(--fg-secondary) 56%, var(--bg-inverse) 100%)"
       : state === "thinking"
-        ? "radial-gradient(circle at 32% 28%, #F4A261 0%, #D96B27 56%, #6B2A10 100%)"
-        : "radial-gradient(circle at 32% 28%, #E67B67 0%, #C23B26 56%, #742013 100%)";
+        ? "radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--status-warning) 72%, white) 0%, var(--status-warning) 56%, color-mix(in srgb, var(--status-warning) 55%, black) 100%)"
+        : "radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--accent) 68%, white) 0%, var(--accent) 56%, color-mix(in srgb, var(--accent) 58%, black) 100%)";
 
   const orbShadow =
     state === "idle"
-      ? "inset 0 2px 3px rgba(255,255,255,0.22), 0 8px 18px -8px rgba(20,20,18,0.34)"
+      ? "inset 0 2px 3px rgba(255,255,255,0.22), 0 8px 18px -8px rgba(0,0,0,0.34)"
       : state === "thinking"
-        ? "inset 0 2px 3px rgba(255,255,255,0.42), 0 12px 26px -6px rgba(217,107,39,0.42)"
-        : "inset 0 2px 3px rgba(255,255,255,0.48), 0 14px 30px -6px rgba(194,59,38,0.48)";
+        ? "inset 0 2px 3px rgba(255,255,255,0.42), 0 12px 26px -6px color-mix(in srgb, var(--status-warning) 44%, transparent)"
+        : "inset 0 2px 3px rgba(255,255,255,0.48), 0 14px 30px -6px rgba(var(--accent-rgb), 0.48)";
 
   return (
     <div className={cn("inline-flex flex-col items-center gap-2.5", className)}>

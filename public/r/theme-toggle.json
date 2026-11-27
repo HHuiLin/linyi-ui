@@ -10,7 +10,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -19,5 +20,100 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Monitor, Moon, Sun } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport type ThemeToggleValue = \"paper\" | \"obsidian\" | \"system\";\n\nconst THEME_OPTIONS: Array<{\n  id: ThemeToggleValue;\n  label: string;\n  Icon: React.ComponentType<{ className?: string }>;\n}> = [\n  { id: \"paper\", label: \"浅色\", Icon: Sun },\n  { id: \"obsidian\", label: \"深色\", Icon: Moon },\n  { id: \"system\", label: \"系统\", Icon: Monitor },\n];\n\nexport interface ThemeToggleProps {\n  value?: ThemeToggleValue;\n  defaultValue?: ThemeToggleValue;\n  onChange?: (value: ThemeToggleValue) => void;\n  size?: \"sm\" | \"md\";\n  showLabels?: boolean;\n  ariaLabel?: string;\n  className?: string;\n}\n\nexport function ThemeToggle({\n  value,\n  defaultValue = \"paper\",\n  onChange,\n  size = \"md\",\n  showLabels = false,\n  ariaLabel = \"主题切换\",\n  className,\n}: ThemeToggleProps) {\n  const [internalVal, setInternalVal] = React.useState<ThemeToggleValue>(defaultValue);\n  const uid = React.useId();\n  const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);\n\n  const current = value ?? internalVal;\n\n  const selectIndex = (idx: number, focus = false) => {\n    const opt = THEME_OPTIONS[idx];\n    if (!opt) return;\n    if (value === undefined) {\n      setInternalVal(opt.id);\n    }\n    onChange?.(opt.id);\n    if (focus) {\n      buttonRefs.current[idx]?.focus();\n    }\n  };\n\n  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {\n    const count = THEME_OPTIONS.length;\n    if (e.key === \"ArrowRight\" || e.key === \"ArrowDown\") {\n      e.preventDefault();\n      selectIndex((idx + 1) % count, true);\n    } else if (e.key === \"ArrowLeft\" || e.key === \"ArrowUp\") {\n      e.preventDefault();\n      selectIndex((idx - 1 + count) % count, true);\n    } else if (e.key === \"Home\") {\n      e.preventDefault();\n      selectIndex(0, true);\n    } else if (e.key === \"End\") {\n      e.preventDefault();\n      selectIndex(count - 1, true);\n    }\n  };\n\n  const isSmall = size === \"sm\";\n\n  return (\n    <div\n      role=\"radiogroup\"\n      aria-label={ariaLabel}\n      className={cn(\n        \"inline-flex items-center rounded-pill border border-line bg-well p-1\",\n        className\n      )}\n    >\n      {THEME_OPTIONS.map(({ id, label, Icon }, idx) => {\n        const active = id === current;\n\n        return (\n          <button\n            key={id}\n            ref={(el) => {\n              buttonRefs.current[idx] = el;\n            }}\n            type=\"button\"\n            role=\"radio\"\n            aria-checked={active}\n            aria-label={label}\n            tabIndex={active ? 0 : -1}\n            onClick={() => selectIndex(idx)}\n            onKeyDown={(e) => handleKeyDown(e, idx)}\n            className={cn(\n              \"relative inline-flex items-center justify-center gap-1.5 rounded-pill cursor-pointer select-none transition-colors\",\n              showLabels\n                ? isSmall\n                  ? \"h-7 px-2.5 text-[11px]\"\n                  : \"h-8 px-3 text-xs\"\n                : isSmall\n                  ? \"h-7 w-7\"\n                  : \"h-8 w-8\",\n              active ? \"text-fg font-medium\" : \"text-fg-muted hover:text-fg-secondary\"\n            )}\n          >\n            {active && (\n              <motion.span\n                layoutId={`theme-toggle-pill-${uid}`}\n                transition={SPRING_SNAPPY}\n                aria-hidden=\"true\"\n                className=\"absolute inset-0 rounded-pill border border-line bg-surface shadow-[var(--tab-pill-shadow)]\"\n              />\n            )}\n            <Icon\n              className={cn(\n                \"relative z-10\",\n                isSmall ? \"h-3.5 w-3.5\" : \"h-3.5 w-3.5\"\n              )}\n            />\n            {showLabels && <span className=\"relative z-10\">{label}</span>}\n          </button>\n        );\n      })}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "theme-toggle",
+    "section": "motion",
+    "code": "M.24",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/theme-toggle",
+    "specs": [
+      {
+        "label": "三态模式",
+        "content": "支持 paper（浅色）、obsidian（深色）与 system（跟随系统）三种主题态。"
+      },
+      {
+        "label": "滑移胶囊",
+        "content": "共享 layoutId 驱动激活滑块在三个选项间弹性滑移，支持纯图标或图文双态。"
+      },
+      {
+        "label": "键盘可达",
+        "content": "采用 radiogroup/radio 与 roving tabindex，支持左右方向键及 Home/End 切换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ThemeToggle",
+          "kind": "component"
+        },
+        {
+          "name": "ThemeToggleValue",
+          "kind": "type"
+        },
+        {
+          "name": "ThemeToggleProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ThemeToggle",
+          "props": [
+            {
+              "name": "value",
+              "type": "ThemeToggleValue",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "ThemeToggleValue",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"paper\""
+            },
+            {
+              "name": "onChange",
+              "type": "((value: ThemeToggleValue) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "showLabels",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"主题切换\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ThemeToggle",
+      "example": "import { ThemeToggle } from \"@/components/linyi/theme-toggle\";\n\nexport function Example() {\n  return (\n    <ThemeToggle />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -1,0 +1,217 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker",
+  "type": "registry:ui",
+  "title": "日期选择器",
+  "description": "基于 Base UI Popover 与 Calendar 组合，支持单日、范围选择、常用快捷区间与一键清空。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "calendar"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/date-picker/component.tsx",
+      "target": "components/linyi/date-picker.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Popover as BasePopover } from \"@base-ui/react/popover\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Calendar as CalendarIcon, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  Calendar,\n  addDays,\n  formatDateISO,\n  normalizeDate,\n  type DateRange,\n} from \"@/components/linyi/calendar\";\n\nexport interface DatePreset {\n  label: string;\n  getValue: () => Date | DateRange;\n}\n\nexport const datePickerTriggerVariants = cva(\n  [\n    \"inline-flex w-full items-center justify-between gap-2 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer outline-none\",\n    \"focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20\",\n    \"disabled:opacity-45 disabled:pointer-events-none\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        surface: \"border-line-strong bg-surface hover:border-fg/30\",\n        well: \"border-line-well bg-well hover:border-line-strong\",\n      },\n      size: {\n        sm: \"h-control-sm px-2.5 text-xs\",\n        md: \"h-control-md px-3 text-xs\",\n        lg: \"h-control-lg px-3.5 text-sm\",\n      },\n      invalid: {\n        true: \"border-danger focus-visible:border-danger focus-visible:ring-danger/20\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nfunction getDefaultRangePresets(): DatePreset[] {\n  return [\n    {\n      label: \"今天\",\n      getValue: () => {\n        const t = normalizeDate(new Date());\n        return { from: t, to: t };\n      },\n    },\n    {\n      label: \"近 7 天\",\n      getValue: () => {\n        const t = normalizeDate(new Date());\n        return { from: addDays(t, -6), to: t };\n      },\n    },\n    {\n      label: \"近 30 天\",\n      getValue: () => {\n        const t = normalizeDate(new Date());\n        return { from: addDays(t, -29), to: t };\n      },\n    },\n    {\n      label: \"本月\",\n      getValue: () => {\n        const t = normalizeDate(new Date());\n        return { from: new Date(t.getFullYear(), t.getMonth(), 1), to: t };\n      },\n    },\n  ];\n}\n\nfunction getDefaultSinglePresets(): DatePreset[] {\n  return [\n    { label: \"今天\", getValue: () => normalizeDate(new Date()) },\n    { label: \"明天\", getValue: () => addDays(normalizeDate(new Date()), 1) },\n    { label: \"7 天后\", getValue: () => addDays(normalizeDate(new Date()), 7) },\n  ];\n}\n\nexport interface DatePickerProps\n  extends Omit<\n      React.ComponentPropsWithRef<\"button\">,\n      \"value\" | \"defaultValue\" | \"onChange\"\n    >,\n    VariantProps<typeof datePickerTriggerVariants> {\n  mode?: \"single\" | \"range\";\n  value?: Date | null;\n  defaultValue?: Date | null;\n  onValueChange?: (date: Date | null) => void;\n  rangeValue?: DateRange;\n  defaultRangeValue?: DateRange;\n  onRangeValueChange?: (range: DateRange) => void;\n  placeholder?: string;\n  showPresets?: boolean;\n  presets?: DatePreset[];\n  weekStartsOn?: 0 | 1;\n  minDate?: Date;\n  maxDate?: Date;\n  disabledDates?: (date: Date) => boolean;\n  clearable?: boolean;\n  align?: React.ComponentProps<typeof BasePopover.Positioner>[\"align\"];\n  side?: React.ComponentProps<typeof BasePopover.Positioner>[\"side\"];\n}\n\nexport function DatePicker({\n  mode = \"single\",\n  value,\n  defaultValue = null,\n  onValueChange,\n  rangeValue,\n  defaultRangeValue = { from: null, to: null },\n  onRangeValueChange,\n  placeholder,\n  showPresets = true,\n  presets,\n  weekStartsOn = 1,\n  minDate,\n  maxDate,\n  disabledDates,\n  clearable = true,\n  variant = \"surface\",\n  size = \"md\",\n  invalid = false,\n  disabled = false,\n  align = \"start\",\n  side = \"bottom\",\n  className,\n  ...props\n}: DatePickerProps) {\n  const [open, setOpen] = React.useState(false);\n  const [viewMonth, setViewMonth] = React.useState<Date>(() =>\n    normalizeDate(new Date())\n  );\n\n  const isSingleControlled = value !== undefined;\n  const [internalSingle, setInternalSingle] = React.useState<Date | null>(\n    defaultValue ? normalizeDate(defaultValue) : null\n  );\n  const currentSingle = isSingleControlled ? value : internalSingle;\n\n  const isRangeControlled = rangeValue !== undefined;\n  const [internalRange, setInternalRange] =\n    React.useState<DateRange>(defaultRangeValue);\n  const currentRange = isRangeControlled ? rangeValue : internalRange;\n\n  const resolvedPresets = React.useMemo(\n    () =>\n      presets ??\n      (mode === \"range\"\n        ? getDefaultRangePresets()\n        : getDefaultSinglePresets()),\n    [presets, mode]\n  );\n\n  const handleSingleChange = (next: Date | null) => {\n    if (!isSingleControlled) setInternalSingle(next);\n    onValueChange?.(next);\n    if (next) setOpen(false);\n  };\n\n  const handleRangeChange = (next: DateRange) => {\n    if (!isRangeControlled) setInternalRange(next);\n    onRangeValueChange?.(next);\n    if (next.from && next.to) setOpen(false);\n  };\n\n  const applyPreset = (preset: DatePreset) => {\n    const val = preset.getValue();\n    if (mode === \"range\" && val && typeof val === \"object\" && \"from\" in val) {\n      handleRangeChange(val);\n      if (val.from) setViewMonth(val.from);\n    } else if (mode === \"single\" && val instanceof Date) {\n      handleSingleChange(val);\n      setViewMonth(val);\n    }\n  };\n\n  const hasValue =\n    mode === \"single\"\n      ? currentSingle !== null\n      : currentRange.from !== null || currentRange.to !== null;\n\n  const displayText = React.useMemo(() => {\n    if (mode === \"single\") {\n      return currentSingle ? formatDateISO(currentSingle) : \"\";\n    }\n    if (!currentRange.from && !currentRange.to) return \"\";\n    if (currentRange.from && currentRange.to) {\n      return `${formatDateISO(currentRange.from)} ~ ${formatDateISO(currentRange.to)}`;\n    }\n    return `${formatDateISO(currentRange.from)} ~ 选择结束日期`;\n  }, [mode, currentSingle, currentRange]);\n\n  const fallbackPlaceholder =\n    placeholder ?? (mode === \"range\" ? \"选择开始与结束日期\" : \"选择日期\");\n\n  return (\n    <BasePopover.Root open={open} onOpenChange={setOpen}>\n      <div className=\"relative flex w-full items-center\">\n        <BasePopover.Trigger\n          disabled={disabled}\n          aria-invalid={invalid || undefined}\n          className={cn(\n            datePickerTriggerVariants({ variant, size, invalid }),\n            clearable && hasValue && !disabled && \"pr-8\",\n            className\n          )}\n          {...props}\n        >\n          <span className=\"flex min-w-0 items-center gap-2\">\n            <CalendarIcon\n              className=\"h-3.5 w-3.5 flex-shrink-0 text-fg-muted\"\n              aria-hidden=\"true\"\n            />\n            <span\n              className={cn(\n                \"truncate font-mono-num\",\n                hasValue ? \"text-fg\" : \"font-sans text-fg-muted\"\n              )}\n            >\n              {displayText || fallbackPlaceholder}\n            </span>\n          </span>\n        </BasePopover.Trigger>\n\n        {clearable && hasValue && !disabled && (\n          <button\n            type=\"button\"\n            aria-label=\"清空已选日期\"\n            onClick={(e) => {\n              e.stopPropagation();\n              if (mode === \"single\") {\n                if (!isSingleControlled) setInternalSingle(null);\n                onValueChange?.(null);\n              } else {\n                const empty: DateRange = { from: null, to: null };\n                if (!isRangeControlled) setInternalRange(empty);\n                onRangeValueChange?.(empty);\n              }\n            }}\n            className=\"absolute right-2 inline-flex h-5 w-5 items-center justify-center rounded-[5px] text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg\"\n          >\n            <X className=\"h-3 w-3\" aria-hidden=\"true\" />\n          </button>\n        )}\n      </div>\n\n      <BasePopover.Portal>\n        <BasePopover.Positioner\n          side={side}\n          align={align}\n          sideOffset={6}\n          className=\"z-[var(--z-popover)] outline-none\"\n        >\n          <BasePopover.Popup\n            className={cn(\n              \"max-w-[calc(100vw-24px)] rounded-[16px] border border-line-strong bg-surface/96 p-3 text-fg shadow-popover backdrop-blur-md outline-none\",\n              \"origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n              \"data-[starting-style]:opacity-0 data-[starting-style]:scale-95\",\n              \"data-[ending-style]:opacity-0 data-[ending-style]:scale-95\"\n            )}\n          >\n            <div className=\"flex flex-col gap-3 sm:flex-row\">\n              {showPresets && resolvedPresets.length > 0 && (\n                <div className=\"flex flex-row flex-wrap gap-1 border-b border-line pb-2.5 sm:w-[104px] sm:flex-col sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2.5\">\n                  <span className=\"hidden px-2 pb-1 text-[10px] font-mono-num text-fg-muted sm:block\">\n                    快捷区间\n                  </span>\n                  {resolvedPresets.map((preset) => (\n                    <button\n                      key={preset.label}\n                      type=\"button\"\n                      onClick={() => applyPreset(preset)}\n                      className=\"rounded-[8px] px-2.5 py-1.5 text-left text-xs text-fg-secondary transition-colors cursor-pointer hover:bg-well hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30\"\n                    >\n                      {preset.label}\n                    </button>\n                  ))}\n                </div>\n              )}\n\n              <Calendar\n                mode={mode}\n                variant=\"plain\"\n                month={viewMonth}\n                onMonthChange={setViewMonth}\n                weekStartsOn={weekStartsOn}\n                minDate={minDate}\n                maxDate={maxDate}\n                disabledDates={disabledDates}\n                value={currentSingle}\n                onValueChange={handleSingleChange}\n                rangeValue={currentRange}\n                onRangeValueChange={handleRangeChange}\n              />\n            </div>\n          </BasePopover.Popup>\n        </BasePopover.Positioner>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "date-picker",
+    "section": "ui",
+    "code": "U.33",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/date-picker",
+    "specs": [
+      {
+        "label": "快捷预设区间",
+        "content": "内置今天、近 7 天、近 30 天、本月等常用快捷选项，并支持传入自定义业务预设列表。"
+      },
+      {
+        "label": "浮层定位与响应式",
+        "content": "依托 Base UI Popover 自动翻转防溢出，窄屏下快捷预设与日历面板自动转为上下排布。"
+      },
+      {
+        "label": "完整受控与校验态",
+        "content": "支持受控/非受控值、一键清除、边界日期禁用、错误态描边与 Escape 键关闭回焦。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DatePicker",
+          "kind": "component"
+        },
+        {
+          "name": "DatePreset",
+          "kind": "type"
+        },
+        {
+          "name": "datePickerTriggerVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "DatePickerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DatePicker",
+          "props": [
+            {
+              "name": "mode",
+              "type": "\"single\" | \"range\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"single\"",
+              "description": "选择模式"
+            },
+            {
+              "name": "value",
+              "type": "Date | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "Date | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((date: Date | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rangeValue",
+              "type": "DateRange",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultRangeValue",
+              "type": "DateRange",
+              "required": false,
+              "source": "own",
+              "defaultValue": "{ from: null, to: null }"
+            },
+            {
+              "name": "onRangeValueChange",
+              "type": "((range: DateRange) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "showPresets",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "快捷区间"
+            },
+            {
+              "name": "presets",
+              "type": "DatePreset[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "weekStartsOn",
+              "type": "0 | 1",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1"
+            },
+            {
+              "name": "minDate",
+              "type": "Date",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "maxDate",
+              "type": "Date",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "disabledDates",
+              "type": "((date: Date) => boolean)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "clearable",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true"
+            },
+            {
+              "name": "align",
+              "type": "Align",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"start\""
+            },
+            {
+              "name": "side",
+              "type": "Side",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bottom\""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 285
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "DatePicker",
+      "example": "import { DatePicker } from \"@/components/linyi/date-picker\";\n\nexport function Example() {\n  return (\n    <DatePicker />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

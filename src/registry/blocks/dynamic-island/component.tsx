@@ -142,8 +142,13 @@ export function DynamicIsland({
       transition={SPRING_SMOOTH}
       role="region"
       aria-label="灵动岛状态面板"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+        }
+      }}
       className={cn(
-        "overflow-hidden border border-white/12 bg-[#141412] text-[#F5F4EF] shadow-dialog",
+        "overflow-hidden border border-white/12 bg-[var(--code-surface-bg)] text-[var(--code-surface-fg)] shadow-dialog",
         className
       )}
     >
@@ -213,7 +218,14 @@ export function DynamicIsland({
                   </span>
                   <span>{cancelled ? "0%" : `${progress}%`}</span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/12">
+                <div
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={cancelled ? 0 : progress}
+                  aria-label="当前任务进度"
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-white/12"
+                >
                   <motion.div
                     animate={{ scaleX: cancelled ? 0 : progress / 100 }}
                     transition={SPRING_PROGRESS}

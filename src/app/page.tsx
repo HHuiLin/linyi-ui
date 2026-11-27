@@ -56,7 +56,7 @@ const FAQS = [
   },
   {
     q: "支持哪些 AI 编码代理？",
-    a: "提供标准 /llms.txt、/AGENTS.md 与 /r/registry.json，原生适配 Claude Code、OpenAI Codex、Google Gemini、xAI Grok 与 shadcn CLI，可直接检索并写入组件源码。",
+    a: "提供标准 /llms.txt、/llms-full.txt 完整接口契约、/AGENTS.md、/r/registry.json 与原生 MCP 服务（search_components、get_component、get_design_rules、list_presets），原生适配 Claude Code、OpenAI Codex、Google Gemini、xAI Grok 与 shadcn CLI，可直接检索并写入组件源码。",
   },
 ];
 
@@ -146,14 +146,14 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs">
-              <span style={{ color: "var(--fg-muted)" }}>适配</span>
+            <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+              <span className="pr-0.5" style={{ color: "var(--fg-muted)" }}>适配</span>
               {SUPPORTED_AGENTS.map(({ id, label, Icon }) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => handleSelectAgent(id)}
-                  className="inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150 hover:text-[var(--fg-primary)] active:scale-[0.97]"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-pill px-1.5 cursor-pointer transition-colors duration-150 hover:text-[var(--fg-primary)] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   style={{ color: "var(--fg-secondary)" }}
                 >
                   <Icon className="w-3.5 h-3.5 flex-shrink-0 text-[var(--fg-primary)] opacity-85" />

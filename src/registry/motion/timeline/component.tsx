@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { EASE_OUT, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_OUT, SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface TimelineItem {
   version: string;
@@ -77,54 +77,60 @@ export function Timeline({
 
   return (
     <div className={cn("w-full space-y-4", className)}>
-      <div
-        role="tablist"
-        aria-label={ariaLabel}
-        className="relative flex items-center justify-between px-1"
-      >
-        <div className="absolute left-5 right-5 top-1/2 -translate-y-1/2 h-[2px] rounded-pill bg-line">
+      <div className="relative px-1">
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+          aria-label={`${ariaLabel}进度`}
+          className="absolute left-5 right-5 top-1/2 -translate-y-1/2 h-[2px] rounded-pill bg-line overflow-hidden"
+        >
           <motion.div
-            animate={{ width: `${progress}%` }}
-            transition={SPRING_SMOOTH}
-            className="h-full rounded-pill bg-accent"
+            initial={false}
+            animate={{ scaleX: progress / 100 }}
+            transition={SPRING_PROGRESS}
+            className="h-full w-full origin-left rounded-pill bg-accent"
           />
         </div>
 
-        {items.map((item, i) => {
-          const active = i === currentIndex;
-          const reached = i <= currentIndex;
-          return (
-            <button
-              key={`${item.version}-${i}`}
-              ref={(el) => {
-                nodeRefs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              tabIndex={active ? 0 : -1}
-              onClick={() => selectIndex(i)}
-              onKeyDown={(e) => handleKeyDown(e, i)}
-              className={cn(
-                "relative z-10 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
-                active
-                  ? "bg-accent text-white border border-transparent"
-                  : reached
-                  ? "bg-surface text-fg border border-line-strong"
-                  : "bg-surface text-fg-muted border border-line-strong"
-              )}
-            >
-              {active && (
-                <motion.span
-                  layoutId={`tl-ring-${uid}`}
-                  transition={SPRING_SNAPPY}
-                  className="absolute -inset-1 rounded-pill pointer-events-none border-[1.5px] border-accent-border"
-                />
-              )}
-              <span>{item.version}</span>
-            </button>
-          );
-        })}
+        <div role="tablist" aria-label={ariaLabel} className="relative flex items-center justify-between">
+          {items.map((item, i) => {
+            const active = i === currentIndex;
+            const reached = i <= currentIndex;
+            return (
+              <button
+                key={`${item.version}-${i}`}
+                ref={(el) => {
+                  nodeRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                onClick={() => selectIndex(i)}
+                onKeyDown={(e) => handleKeyDown(e, i)}
+                className={cn(
+                  "relative z-10 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+                  active
+                    ? "bg-accent text-white border border-transparent"
+                    : reached
+                    ? "bg-surface text-fg border border-line-strong"
+                    : "bg-surface text-fg-muted border border-line-strong"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={`tl-ring-${uid}`}
+                    transition={SPRING_SNAPPY}
+                    className="absolute -inset-1 rounded-pill pointer-events-none border-[1.5px] border-accent-border"
+                  />
+                )}
+                <span>{item.version}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {currentItem &&

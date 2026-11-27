@@ -14,7 +14,103 @@
       "path": "src/registry/oriental/brush-reveal/component.tsx",
       "target": "components/linyi/brush-reveal.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\n/* Solid on the left, ragged brush edge with dry-brush hairs on the right (white = visible). */\nconst BRUSH_MASK =\n  \"url(\\\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'><path d='M0 0H105C108 8 103 13 107 21C111 29 104 35 108 43C112 51 105 58 109 66C113 74 106 81 110 88C113 95 108 98 111 100H0Z' fill='white'/><path d='M105 9H118M107 26H125M106 39H114M108 55H128M107 70H117M109 83H126M108 94H115' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>\\\")\";\n\nconst HIDDEN = 135; // mask-position % where the stroke sits fully off the content\nconst ease = (t: number) => 1 - Math.pow(1 - t, 3.2);\n\nexport interface BrushRevealProps extends React.ComponentPropsWithoutRef<\"div\"> {\n  /** When to paint: on scroll into view, on mount, or only when `replayKey` changes. */\n  trigger?: \"view\" | \"mount\" | \"manual\";\n  /** Seconds. */\n  duration?: number;\n  /** Seconds. */\n  delay?: number;\n  /** Change this value to paint the stroke again. */\n  replayKey?: number | string;\n  /** Clicking the content paints it again. */\n  replayOnClick?: boolean;\n  onRevealed?: () => void;\n}\n\n/**\n * 墨迹显现 —— content is revealed by a brush stroke sweeping left to right.\n * Animates only `mask-position` on a CSS variable (no layout); the mask is removed once painted.\n * Respects prefers-reduced-motion by showing the content immediately.\n */\nexport function BrushReveal({\n  trigger = \"view\",\n  duration = 1.2,\n  delay = 0,\n  replayKey,\n  replayOnClick = false,\n  onRevealed,\n  className,\n  style,\n  onClick,\n  children,\n  ...props\n}: BrushRevealProps) {\n  const ref = React.useRef<HTMLDivElement>(null);\n  const [masked, setMasked] = React.useState(true);\n  const raf = React.useRef(0);\n  const onRevealedRef = React.useRef(onRevealed);\n  onRevealedRef.current = onRevealed;\n\n  const paint = React.useCallback(() => {\n    const el = ref.current;\n    if (!el) return;\n    cancelAnimationFrame(raf.current);\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      setMasked(false);\n      onRevealedRef.current?.();\n      return;\n    }\n    setMasked(true);\n    el.style.setProperty(\"--brush\", String(HIDDEN));\n    const start = performance.now() + delay * 1000;\n    const step = (now: number) => {\n      const t = Math.min(1, Math.max(0, (now - start) / (duration * 1000)));\n      el.style.setProperty(\"--brush\", String(HIDDEN * (1 - ease(t))));\n      if (t < 1) raf.current = requestAnimationFrame(step);\n      else {\n        setMasked(false);\n        onRevealedRef.current?.();\n      }\n    };\n    raf.current = requestAnimationFrame(step);\n  }, [delay, duration]);\n\n  React.useEffect(() => {\n    const el = ref.current;\n    if (!el || trigger === \"manual\") return;\n    if (trigger === \"mount\") {\n      paint();\n      return;\n    }\n    const io = new IntersectionObserver(\n      ([entry]) => {\n        if (entry.isIntersecting) {\n          paint();\n          io.disconnect();\n        }\n      },\n      { rootMargin: \"0px 0px -12% 0px\" }\n    );\n    io.observe(el);\n    return () => io.disconnect();\n  }, [trigger, paint]);\n\n  const first = React.useRef(true);\n  React.useEffect(() => {\n    if (first.current) {\n      first.current = false;\n      if (trigger !== \"manual\") return;\n    }\n    if (replayKey !== undefined) paint();\n  }, [replayKey, paint, trigger]);\n\n  React.useEffect(() => () => cancelAnimationFrame(raf.current), []);\n\n  const maskStyle: React.CSSProperties = masked\n    ? ({\n        \"--brush\": HIDDEN,\n        WebkitMaskImage: BRUSH_MASK,\n        maskImage: BRUSH_MASK,\n        WebkitMaskSize: \"200% 100%\",\n        maskSize: \"200% 100%\",\n        WebkitMaskRepeat: \"no-repeat\",\n        maskRepeat: \"no-repeat\",\n        WebkitMaskPosition: \"calc(var(--brush) * 1%) 0\",\n        maskPosition: \"calc(var(--brush) * 1%) 0\",\n      } as React.CSSProperties)\n    : {};\n\n  return (\n    <div\n      ref={ref}\n      className={cn(replayOnClick && \"cursor-pointer\", className)}\n      style={{ ...maskStyle, ...style }}\n      onClick={(e) => {\n        if (replayOnClick) paint();\n        onClick?.(e);\n      }}\n      {...props}\n    >\n      {children}\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\n/* Solid on the left, ragged brush edge with dry-brush hairs on the right (white = visible). */\nconst BRUSH_MASK =\n  \"url(\\\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'><path d='M0 0H105C108 8 103 13 107 21C111 29 104 35 108 43C112 51 105 58 109 66C113 74 106 81 110 88C113 95 108 98 111 100H0Z' fill='white'/><path d='M105 9H118M107 26H125M106 39H114M108 55H128M107 70H117M109 83H126M108 94H115' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>\\\")\";\n\nconst HIDDEN = 135; // mask-position % where the stroke sits fully off the content\nconst ease = (t: number) => 1 - Math.pow(1 - t, 3.2);\n\nexport interface BrushRevealProps extends React.ComponentPropsWithoutRef<\"div\"> {\n  /** When to paint: on scroll into view, on mount, or only when `replayKey` changes. */\n  trigger?: \"view\" | \"mount\" | \"manual\";\n  /** Seconds. */\n  duration?: number;\n  /** Seconds. */\n  delay?: number;\n  /** Change this value to paint the stroke again. */\n  replayKey?: number | string;\n  /** Clicking the content paints it again. */\n  replayOnClick?: boolean;\n  onRevealed?: () => void;\n}\n\n/**\n * 墨迹显现 —— content is revealed by a brush stroke sweeping left to right.\n * Animates only `mask-position` on a CSS variable (no layout); the mask is removed once painted.\n * Respects prefers-reduced-motion by showing the content immediately.\n */\nexport function BrushReveal({\n  trigger = \"view\",\n  duration = 1.2,\n  delay = 0,\n  replayKey,\n  replayOnClick = false,\n  onRevealed,\n  className,\n  style,\n  onClick,\n  children,\n  ...props\n}: BrushRevealProps) {\n  const ref = React.useRef<HTMLDivElement>(null);\n  const [masked, setMasked] = React.useState(true);\n  const raf = React.useRef(0);\n  const onRevealedRef = React.useRef(onRevealed);\n  onRevealedRef.current = onRevealed;\n\n  const paint = React.useCallback(() => {\n    const el = ref.current;\n    if (!el) return;\n    cancelAnimationFrame(raf.current);\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      setMasked(false);\n      onRevealedRef.current?.();\n      return;\n    }\n    setMasked(true);\n    el.style.setProperty(\"--brush\", String(HIDDEN));\n    const start = performance.now() + delay * 1000;\n    const step = (now: number) => {\n      const t = Math.min(1, Math.max(0, (now - start) / (duration * 1000)));\n      el.style.setProperty(\"--brush\", String(HIDDEN * (1 - ease(t))));\n      if (t < 1) raf.current = requestAnimationFrame(step);\n      else {\n        setMasked(false);\n        onRevealedRef.current?.();\n      }\n    };\n    raf.current = requestAnimationFrame(step);\n  }, [delay, duration]);\n\n  React.useEffect(() => {\n    const el = ref.current;\n    if (!el || trigger === \"manual\") return;\n    if (trigger === \"mount\") {\n      paint();\n      return;\n    }\n    const io = new IntersectionObserver(\n      ([entry]) => {\n        if (entry.isIntersecting) {\n          paint();\n          io.disconnect();\n        }\n      },\n      { rootMargin: \"0px 0px -12% 0px\" }\n    );\n    io.observe(el);\n    return () => io.disconnect();\n  }, [trigger, paint]);\n\n  const first = React.useRef(true);\n  React.useEffect(() => {\n    if (first.current) {\n      first.current = false;\n      if (trigger !== \"manual\") return;\n    }\n    if (replayKey !== undefined) paint();\n  }, [replayKey, paint, trigger]);\n\n  React.useEffect(() => () => cancelAnimationFrame(raf.current), []);\n\n  const maskStyle: React.CSSProperties = masked\n    ? ({\n        \"--brush\": HIDDEN,\n        WebkitMaskImage: BRUSH_MASK,\n        maskImage: BRUSH_MASK,\n        WebkitMaskSize: \"200% 100%\",\n        maskSize: \"200% 100%\",\n        WebkitMaskRepeat: \"no-repeat\",\n        maskRepeat: \"no-repeat\",\n        WebkitMaskPosition: \"calc(var(--brush) * 1%) 0\",\n        maskPosition: \"calc(var(--brush) * 1%) 0\",\n      } as React.CSSProperties)\n    : {};\n\n  return (\n    <div\n      ref={ref}\n      role={replayOnClick ? \"button\" : undefined}\n      tabIndex={replayOnClick ? 0 : undefined}\n      aria-label={replayOnClick ? \"点击重绘墨迹\" : undefined}\n      className={cn(replayOnClick && \"cursor-pointer\", className)}\n      style={{ ...maskStyle, ...style }}\n      onClick={(e) => {\n        if (replayOnClick) paint();\n        onClick?.(e);\n      }}\n      onKeyDown={(e) => {\n        if (replayOnClick && (e.key === \"Enter\" || e.key === \" \")) {\n          e.preventDefault();\n          paint();\n        }\n        props.onKeyDown?.(e);\n      }}\n      {...props}\n    >\n      {children}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "brush-reveal",
+    "section": "oriental",
+    "code": "E.19",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/brush-reveal",
+    "specs": [
+      {
+        "label": "触发",
+        "content": "进入视口、挂载时或由 replayKey 手动触发；可开启点击重放。"
+      },
+      {
+        "label": "性能",
+        "content": "只驱动遮罩位置的 CSS 变量，不触发布局；写完即移除遮罩，不留额外合成层。"
+      },
+      {
+        "label": "无障碍",
+        "content": "系统开启减少动态效果时直接显示内容；文字始终在文档中，可被读屏与搜索读取。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BrushReveal",
+          "kind": "component"
+        },
+        {
+          "name": "BrushRevealProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BrushReveal",
+          "props": [
+            {
+              "name": "trigger",
+              "type": "\"view\" | \"manual\" | \"mount\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"view\"",
+              "description": "When to paint: on scroll into view, on mount, or only when `replayKey` changes."
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1.2",
+              "description": "Seconds."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "Seconds."
+            },
+            {
+              "name": "replayKey",
+              "type": "string | number",
+              "required": false,
+              "source": "own",
+              "description": "Change this value to paint the stroke again."
+            },
+            {
+              "name": "replayOnClick",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "Clicking the content paints it again."
+            },
+            {
+              "name": "onRevealed",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": false,
+          "description": "墨迹显现 —— content is revealed by a brush stroke sweeping left to right."
+        }
+      ],
+      "primary": "BrushReveal",
+      "example": "import { BrushReveal } from \"@/components/linyi/brush-reveal\";\n\nexport function Example() {\n  return (\n    <BrushReveal />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

@@ -103,6 +103,14 @@ export function SongMistHero({
 }: SongMistHeroProps) {
   const [internalMood, setInternalMood] = React.useState<SongHeroMood>(mood ?? "morning");
   const [actionHint, setActionHint] = React.useState<string | null>(null);
+  // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
+  const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
   const uid = React.useId().replace(/:/g, "");
 
   const rawX = useMotionValue(0);
@@ -137,7 +145,8 @@ export function SongMistHero({
     const nextMood = MOOD_KEYS[(MOOD_KEYS.indexOf(activeMood) + 1) % MOOD_KEYS.length];
     selectMood(nextMood);
     setActionHint(`已切换画境：${MOOD_STYLES[nextMood].label}`);
-    window.setTimeout(() => setActionHint(null), 1800);
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => setActionHint(null), 1800);
   };
 
   const handleSecondary = () => {
@@ -146,7 +155,8 @@ export function SongMistHero({
       return;
     }
     setActionHint(`当前三远雾度 ${Math.round(mistDensity * 100)}% · ${st.label}`);
-    window.setTimeout(() => setActionHint(null), 2000);
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => setActionHint(null), 2000);
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -166,7 +176,7 @@ export function SongMistHero({
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       className={cn(
-        "relative w-full overflow-hidden rounded-[18px] border border-line-strong transition-all duration-500 select-none",
+        "relative w-full overflow-hidden rounded-[18px] border border-line-strong transition duration-500 select-none",
         compact ? "max-w-[274px] min-h-[186px] p-4" : "max-w-[680px] min-h-[300px] p-6 sm:p-8",
         "flex flex-col justify-between",
         className

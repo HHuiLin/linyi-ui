@@ -9,6 +9,7 @@
   ],
   "registryDependencies": [
     "cn",
+    "linyi-theme",
     "dropdown-menu"
   ],
   "files": [
@@ -16,7 +17,235 @@
       "path": "src/registry/agents/prompt-input/component.tsx",
       "target": "components/linyi/prompt-input.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, ChevronDown, Code2, Globe, Send } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuLabel,\n  DropdownMenuTrigger,\n} from \"@/components/linyi/dropdown-menu\";\n\nexport interface PromptModelOption {\n  id: string;\n  label: string;\n  description?: string;\n}\n\nexport interface PromptContextOption {\n  id: string;\n  label: string;\n  compactLabel?: string;\n}\n\nexport interface PromptSubmitPayload {\n  prompt: string;\n  model: string;\n  contexts: string[];\n}\n\nexport const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [\n  { id: \"linyi-4.0\", label: \"Linyi-4.0\", description: \"综合推理\" },\n  { id: \"linyi-code\", label: \"Linyi-Code\", description: \"代码工程\" },\n  { id: \"linyi-fast\", label: \"Linyi-Fast\", description: \"低延迟响应\" },\n];\n\nexport const DEFAULT_CONTEXT_OPTIONS: PromptContextOption[] = [\n  { id: \"codebase\", label: \"附带代码库\", compactLabel: \"代码库\" },\n  { id: \"web\", label: \"联网检索\", compactLabel: \"联网\" },\n];\n\nexport interface PromptInputProps {\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  model?: string;\n  defaultModel?: string;\n  onModelChange?: (modelId: string) => void;\n  models?: PromptModelOption[];\n  contextOptions?: PromptContextOption[];\n  defaultContexts?: string[];\n  onSubmit?: (payload: PromptSubmitPayload) => void;\n  placeholder?: string;\n  maxLength?: number;\n  compact?: boolean;\n  disabled?: boolean;\n  className?: string;\n}\n\nexport function PromptInput({\n  value: controlledValue,\n  defaultValue = \"\",\n  onValueChange,\n  model: controlledModel,\n  defaultModel = DEFAULT_PROMPT_MODELS[0].id,\n  onModelChange,\n  models = DEFAULT_PROMPT_MODELS,\n  contextOptions = DEFAULT_CONTEXT_OPTIONS,\n  defaultContexts = [\"codebase\"],\n  onSubmit,\n  placeholder = \"输入组件需求，Enter 发送，Shift+Enter 换行...\",\n  maxLength = 400,\n  compact = false,\n  disabled = false,\n  className,\n}: PromptInputProps) {\n  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);\n  const [uncontrolledModel, setUncontrolledModel] = React.useState(defaultModel);\n  const [activeContexts, setActiveContexts] = React.useState<string[]>(defaultContexts);\n  const [justSent, setJustSent] = React.useState(false);\n\n  const textareaRef = React.useRef<HTMLTextAreaElement>(null);\n  const sentTimerRef = React.useRef<number | null>(null);\n\n  const value = controlledValue ?? uncontrolledValue;\n  const currentModelId = controlledModel ?? uncontrolledModel;\n  const activeModel = models.find((m) => m.id === currentModelId) ?? models[0];\n\n  React.useEffect(() => {\n    return () => {\n      if (sentTimerRef.current !== null) window.clearTimeout(sentTimerRef.current);\n    };\n  }, []);\n\n  React.useEffect(() => {\n    const el = textareaRef.current;\n    if (!el) return;\n    el.style.height = \"auto\";\n    const maxHeight = compact ? 52 : 128;\n    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;\n  }, [value, compact]);\n\n  const updateValue = (next: string) => {\n    const clipped = maxLength ? next.slice(0, maxLength) : next;\n    if (controlledValue === undefined) setUncontrolledValue(clipped);\n    onValueChange?.(clipped);\n  };\n\n  const selectModel = (id: string) => {\n    if (controlledModel === undefined) setUncontrolledModel(id);\n    onModelChange?.(id);\n  };\n\n  const toggleContext = (id: string) => {\n    setActiveContexts((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));\n  };\n\n  const handleSubmit = () => {\n    if (disabled) return;\n    const trimmed = value.trim();\n    if (!trimmed) return;\n    onSubmit?.({\n      prompt: trimmed,\n      model: activeModel.id,\n      contexts: activeContexts,\n    });\n    updateValue(\"\");\n    setJustSent(true);\n    if (sentTimerRef.current !== null) window.clearTimeout(sentTimerRef.current);\n    sentTimerRef.current = window.setTimeout(() => setJustSent(false), 1200);\n  };\n\n  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {\n    if (e.key === \"Enter\" && !e.shiftKey && !e.nativeEvent.isComposing) {\n      e.preventDefault();\n      handleSubmit();\n    }\n  };\n\n  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {\n    const rect = e.currentTarget.getBoundingClientRect();\n    if (rect.width > 0 && rect.height > 0) {\n      e.currentTarget.style.setProperty(\"--mx\", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);\n      e.currentTarget.style.setProperty(\"--my\", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);\n    }\n  };\n\n  const visibleContexts = compact ? contextOptions.slice(0, 1) : contextOptions;\n  const canSend = value.trim().length > 0 && !disabled;\n\n  return (\n    <div\n      className={cn(\n        \"w-full rounded-[16px] bg-surface border border-line-strong shadow-panel transition-colors focus-within:border-accent-border\",\n        compact ? \"p-2.5 space-y-2\" : \"p-3 space-y-2.5\",\n        className\n      )}\n    >\n      <textarea\n        ref={textareaRef}\n        rows={compact ? 1 : 2}\n        value={value}\n        disabled={disabled}\n        onChange={(e) => updateValue(e.target.value)}\n        onKeyDown={handleKeyDown}\n        placeholder={compact ? \"输入组件需求...\" : placeholder}\n        aria-label=\"指令输入\"\n        className={cn(\n          \"w-full resize-none bg-transparent text-fg placeholder:text-fg-muted outline-none leading-relaxed block\",\n          compact ? \"text-xs px-1 py-0.5 min-h-[26px]\" : \"text-[13px] px-1.5 py-1 min-h-[46px]\"\n        )}\n      />\n\n      <div className=\"flex items-center justify-between gap-2 flex-wrap\">\n        <div className=\"flex items-center gap-1.5 flex-wrap min-w-0\">\n          <DropdownMenu>\n            <DropdownMenuTrigger\n              render={\n                <button\n                  type=\"button\"\n                  disabled={disabled}\n                  className=\"inline-flex items-center gap-1 h-7 px-2.5 rounded-pill bg-well hover:bg-well/80 border border-line font-mono-num text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors\"\n                >\n                  <span className=\"truncate max-w-[92px]\">{activeModel.label}</span>\n                  <ChevronDown className=\"w-3 h-3 opacity-70 flex-shrink-0\" aria-hidden=\"true\" />\n                </button>\n              }\n            />\n            <DropdownMenuContent align=\"start\" sideOffset={6} className=\"min-w-[180px]\">\n              <DropdownMenuGroup>\n                <DropdownMenuLabel>选择推理模型</DropdownMenuLabel>\n                {models.map((item) => {\n                  const selected = item.id === activeModel.id;\n                  return (\n                    <DropdownMenuItem key={item.id} onClick={() => selectModel(item.id)}>\n                      <span className=\"flex flex-col\">\n                        <span className=\"font-mono-num text-xs text-fg\">{item.label}</span>\n                        {item.description && (\n                          <span className=\"text-[10px] text-fg-muted\">{item.description}</span>\n                        )}\n                      </span>\n                      {selected && <Check className=\"w-3.5 h-3.5 text-accent flex-shrink-0\" aria-hidden=\"true\" />}\n                    </DropdownMenuItem>\n                  );\n                })}\n              </DropdownMenuGroup>\n            </DropdownMenuContent>\n          </DropdownMenu>\n\n          {visibleContexts.map((opt) => {\n            const active = activeContexts.includes(opt.id);\n            const Icon = opt.id === \"web\" ? Globe : Code2;\n            return (\n              <button\n                key={opt.id}\n                type=\"button\"\n                aria-pressed={active}\n                disabled={disabled}\n                onClick={() => toggleContext(opt.id)}\n                className={cn(\n                  \"inline-flex items-center gap-1 h-7 px-2.5 rounded-pill border text-[11px] cursor-pointer transition-colors\",\n                  active\n                    ? \"bg-accent-soft text-accent border-accent-border\"\n                    : \"bg-transparent text-fg-secondary border-line hover:border-line-strong hover:text-fg\"\n                )}\n              >\n                <Icon className=\"w-3 h-3 flex-shrink-0\" aria-hidden=\"true\" />\n                <span>{compact ? opt.compactLabel ?? opt.label : opt.label}</span>\n              </button>\n            );\n          })}\n        </div>\n\n        <div className=\"flex items-center gap-2 ml-auto\">\n          {!compact && (\n            <span className=\"font-mono-num text-[10px] text-fg-muted\">\n              {value.length}/{maxLength}\n            </span>\n          )}\n          <button\n            type=\"button\"\n            disabled={!canSend && !justSent}\n            onClick={handleSubmit}\n            onPointerMove={handlePointerMove}\n            className=\"ui-btn ui-btn-accent h-7 px-3 text-[11px]\"\n          >\n            {justSent ? <Check className=\"w-3 h-3\" aria-hidden=\"true\" /> : <Send className=\"w-3 h-3\" aria-hidden=\"true\" />}\n            <span>{justSent ? \"已发送\" : \"发送\"}</span>\n          </button>\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AlertCircle,\n  Check,\n  ChevronDown,\n  Code2,\n  Globe,\n  Paperclip,\n  Send,\n  Square,\n  X,\n} from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuLabel,\n  DropdownMenuTrigger,\n} from \"@/components/linyi/dropdown-menu\";\n\nexport type PromptStatus = \"idle\" | \"streaming\" | \"done\" | \"error\";\n\nexport interface PromptModelOption {\n  id: string;\n  label: string;\n  description?: string;\n}\n\nexport interface PromptContextOption {\n  id: string;\n  label: string;\n  compactLabel?: string;\n  icon?: React.ReactNode;\n}\n\nexport interface PromptAttachment {\n  id: string;\n  name: string;\n  sizeLabel?: string;\n}\n\nexport interface PromptSubmitPayload {\n  prompt: string;\n  model: string;\n  contexts: string[];\n  attachments?: PromptAttachment[];\n}\n\nexport const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [\n  { id: \"linyi-4.0\", label: \"Linyi-4.0\", description: \"综合推理\" },\n  { id: \"linyi-code\", label: \"Linyi-Code\", description: \"代码工程\" },\n  { id: \"linyi-fast\", label: \"Linyi-Fast\", description: \"低延迟响应\" },\n];\n\nexport const DEFAULT_CONTEXT_OPTIONS: PromptContextOption[] = [\n  { id: \"codebase\", label: \"附带代码库\", compactLabel: \"代码库\" },\n  { id: \"web\", label: \"联网检索\", compactLabel: \"联网\" },\n];\n\nexport interface PromptInputProps {\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  model?: string;\n  defaultModel?: string;\n  onModelChange?: (modelId: string) => void;\n  models?: PromptModelOption[];\n  contextOptions?: PromptContextOption[];\n  contexts?: string[];\n  defaultContexts?: string[];\n  onContextsChange?: (contexts: string[]) => void;\n  attachments?: PromptAttachment[];\n  onRemoveAttachment?: (id: string) => void;\n  attachmentSlot?: React.ReactNode;\n  leadingActions?: React.ReactNode;\n  status?: PromptStatus;\n  errorMessage?: string | null;\n  onSubmit?: (payload: PromptSubmitPayload) => void;\n  onStop?: () => void;\n  placeholder?: string;\n  maxLength?: number;\n  compact?: boolean;\n  disabled?: boolean;\n  className?: string;\n}\n\nexport function PromptInput({\n  value: controlledValue,\n  defaultValue = \"\",\n  onValueChange,\n  model: controlledModel,\n  defaultModel = DEFAULT_PROMPT_MODELS[0].id,\n  onModelChange,\n  models = DEFAULT_PROMPT_MODELS,\n  contextOptions = DEFAULT_CONTEXT_OPTIONS,\n  contexts: controlledContexts,\n  defaultContexts = [\"codebase\"],\n  onContextsChange,\n  attachments = [],\n  onRemoveAttachment,\n  attachmentSlot,\n  leadingActions,\n  status = \"idle\",\n  errorMessage,\n  onSubmit,\n  onStop,\n  placeholder = \"输入组件需求，Enter 发送，Shift+Enter 换行...\",\n  maxLength = 400,\n  compact = false,\n  disabled = false,\n  className,\n}: PromptInputProps) {\n  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);\n  const [uncontrolledModel, setUncontrolledModel] = React.useState(defaultModel);\n  const [uncontrolledContexts, setUncontrolledContexts] =\n    React.useState<string[]>(defaultContexts);\n  const [justSent, setJustSent] = React.useState(false);\n\n  const textareaRef = React.useRef<HTMLTextAreaElement>(null);\n  const sentTimerRef = React.useRef<number | null>(null);\n\n  const value = controlledValue ?? uncontrolledValue;\n  const currentModelId = controlledModel ?? uncontrolledModel;\n  const activeContexts = controlledContexts ?? uncontrolledContexts;\n  const activeModel = models.find((m) => m.id === currentModelId) ?? models[0];\n  const isStreaming = status === \"streaming\";\n\n  React.useEffect(() => {\n    return () => {\n      if (sentTimerRef.current !== null) window.clearTimeout(sentTimerRef.current);\n    };\n  }, []);\n\n  React.useEffect(() => {\n    const el = textareaRef.current;\n    if (!el) return;\n    el.style.height = \"auto\";\n    const maxHeight = compact ? 52 : 128;\n    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;\n  }, [value, compact]);\n\n  const updateValue = (next: string) => {\n    const clipped = maxLength ? next.slice(0, maxLength) : next;\n    if (controlledValue === undefined) setUncontrolledValue(clipped);\n    onValueChange?.(clipped);\n  };\n\n  const selectModel = (id: string) => {\n    if (controlledModel === undefined) setUncontrolledModel(id);\n    onModelChange?.(id);\n  };\n\n  const toggleContext = (id: string) => {\n    const next = activeContexts.includes(id)\n      ? activeContexts.filter((item) => item !== id)\n      : [...activeContexts, id];\n    if (controlledContexts === undefined) setUncontrolledContexts(next);\n    onContextsChange?.(next);\n  };\n\n  const handleSubmit = () => {\n    if (disabled || isStreaming) return;\n    const trimmed = value.trim();\n    if (!trimmed) return;\n    onSubmit?.({\n      prompt: trimmed,\n      model: activeModel.id,\n      contexts: activeContexts,\n      attachments,\n    });\n    updateValue(\"\");\n    setJustSent(true);\n    if (sentTimerRef.current !== null) window.clearTimeout(sentTimerRef.current);\n    sentTimerRef.current = window.setTimeout(() => setJustSent(false), 1200);\n  };\n\n  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {\n    if (e.key === \"Enter\" && !e.shiftKey && !e.nativeEvent.isComposing) {\n      e.preventDefault();\n      handleSubmit();\n    }\n  };\n\n  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {\n    const rect = e.currentTarget.getBoundingClientRect();\n    if (rect.width > 0 && rect.height > 0) {\n      e.currentTarget.style.setProperty(\n        \"--mx\",\n        `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`\n      );\n      e.currentTarget.style.setProperty(\n        \"--my\",\n        `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`\n      );\n    }\n  };\n\n  const visibleContexts = compact ? contextOptions.slice(0, 1) : contextOptions;\n  const canSend = value.trim().length > 0 && !disabled && !isStreaming;\n\n  return (\n    <div\n      data-status={status}\n      className={cn(\n        \"w-full rounded-[16px] bg-surface border shadow-panel transition-colors focus-within:border-accent-border\",\n        status === \"error\" ? \"border-danger-border\" : \"border-line-strong\",\n        compact ? \"p-2.5 space-y-2\" : \"p-3 space-y-2.5\",\n        className\n      )}\n    >\n      {/* Attachment Chips or Custom Attachment Slot */}\n      {!compact && (attachments.length > 0 || attachmentSlot) && (\n        <div className=\"flex flex-wrap items-center gap-1.5 px-1\">\n          {attachments.map((att) => (\n            <span\n              key={att.id}\n              className=\"inline-flex items-center gap-1.5 rounded-pill border border-line bg-well px-2.5 py-0.5 text-[11px] text-fg-secondary\"\n            >\n              <Paperclip className=\"h-3 w-3 text-fg-muted flex-shrink-0\" aria-hidden=\"true\" />\n              <span className=\"max-w-[140px] truncate\">{att.name}</span>\n              {att.sizeLabel && (\n                <span className=\"font-mono-num text-[10px] text-fg-muted\">{att.sizeLabel}</span>\n              )}\n              {onRemoveAttachment && (\n                <button\n                  type=\"button\"\n                  onClick={() => onRemoveAttachment(att.id)}\n                  aria-label={`移除附件：${att.name}`}\n                  className=\"ml-0.5 inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-fg-muted hover:bg-surface hover:text-fg\"\n                >\n                  <X className=\"h-2.5 w-2.5\" aria-hidden=\"true\" />\n                </button>\n              )}\n            </span>\n          ))}\n          {attachmentSlot}\n        </div>\n      )}\n\n      <textarea\n        ref={textareaRef}\n        rows={compact ? 1 : 2}\n        value={value}\n        disabled={disabled}\n        onChange={(e) => updateValue(e.target.value)}\n        onKeyDown={handleKeyDown}\n        placeholder={compact ? \"输入组件需求...\" : placeholder}\n        aria-label=\"指令输入\"\n        className={cn(\n          \"w-full resize-none bg-transparent text-fg placeholder:text-fg-muted outline-none leading-relaxed block\",\n          compact ? \"text-xs px-1 py-0.5 min-h-[26px]\" : \"text-[13px] px-1.5 py-1 min-h-[46px]\"\n        )}\n      />\n\n      {status === \"error\" && errorMessage && !compact && (\n        <div\n          role=\"alert\"\n          className=\"flex items-center gap-1.5 rounded-control border border-danger-border bg-danger-soft px-2.5 py-1.5 text-[11px] text-danger\"\n        >\n          <AlertCircle className=\"h-3.5 w-3.5 flex-shrink-0\" aria-hidden=\"true\" />\n          <span>{errorMessage}</span>\n        </div>\n      )}\n\n      <div className=\"flex items-center justify-between gap-2 flex-wrap\">\n        <div className=\"flex items-center gap-1.5 flex-wrap min-w-0\">\n          {leadingActions}\n          <DropdownMenu>\n            <DropdownMenuTrigger\n              render={\n                <button\n                  type=\"button\"\n                  disabled={disabled}\n                  className=\"inline-flex items-center gap-1 h-7 px-2.5 rounded-pill bg-well hover:bg-well/80 border border-line font-mono-num text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors\"\n                >\n                  <span className=\"truncate max-w-[92px]\">{activeModel.label}</span>\n                  <ChevronDown className=\"w-3 h-3 opacity-70 flex-shrink-0\" aria-hidden=\"true\" />\n                </button>\n              }\n            />\n            <DropdownMenuContent align=\"start\" sideOffset={6} className=\"min-w-[180px]\">\n              <DropdownMenuGroup>\n                <DropdownMenuLabel>选择推理模型</DropdownMenuLabel>\n                {models.map((item) => {\n                  const selected = item.id === activeModel.id;\n                  return (\n                    <DropdownMenuItem key={item.id} onClick={() => selectModel(item.id)}>\n                      <span className=\"flex flex-col\">\n                        <span className=\"font-mono-num text-xs text-fg\">{item.label}</span>\n                        {item.description && (\n                          <span className=\"text-[10px] text-fg-muted\">{item.description}</span>\n                        )}\n                      </span>\n                      {selected && (\n                        <Check className=\"w-3.5 h-3.5 text-accent flex-shrink-0\" aria-hidden=\"true\" />\n                      )}\n                    </DropdownMenuItem>\n                  );\n                })}\n              </DropdownMenuGroup>\n            </DropdownMenuContent>\n          </DropdownMenu>\n\n          {visibleContexts.map((opt) => {\n            const active = activeContexts.includes(opt.id);\n            const DefaultIcon = opt.id === \"web\" ? Globe : Code2;\n            return (\n              <button\n                key={opt.id}\n                type=\"button\"\n                aria-pressed={active}\n                disabled={disabled}\n                onClick={() => toggleContext(opt.id)}\n                className={cn(\n                  \"inline-flex items-center gap-1 h-7 px-2.5 rounded-pill border text-[11px] cursor-pointer transition-colors\",\n                  active\n                    ? \"bg-accent-soft text-accent border-accent-border\"\n                    : \"bg-transparent text-fg-secondary border-line hover:border-line-strong hover:text-fg\"\n                )}\n              >\n                {opt.icon ?? <DefaultIcon className=\"w-3 h-3 flex-shrink-0\" aria-hidden=\"true\" />}\n                <span>{compact ? (opt.compactLabel ?? opt.label) : opt.label}</span>\n              </button>\n            );\n          })}\n        </div>\n\n        <div className=\"flex items-center gap-2 ml-auto\">\n          {!compact && (\n            <span className=\"font-mono-num text-[10px] text-fg-muted\">\n              {value.length}/{maxLength}\n            </span>\n          )}\n          {isStreaming ? (\n            <button\n              type=\"button\"\n              onClick={onStop}\n              className=\"inline-flex items-center gap-1 h-7 px-3 rounded-pill bg-danger-soft text-danger border border-danger-border text-[11px] font-medium cursor-pointer transition-opacity hover:opacity-90\"\n            >\n              <Square className=\"w-2.5 h-2.5 fill-current\" aria-hidden=\"true\" />\n              <span>停止生成</span>\n            </button>\n          ) : (\n            <button\n              type=\"button\"\n              disabled={!canSend && !justSent}\n              onClick={handleSubmit}\n              onPointerMove={handlePointerMove}\n              className=\"ui-btn ui-btn-accent h-7 px-3 text-[11px]\"\n            >\n              {justSent ? (\n                <Check className=\"w-3 h-3\" aria-hidden=\"true\" />\n              ) : (\n                <Send className=\"w-3 h-3\" aria-hidden=\"true\" />\n              )}\n              <span>{justSent ? \"已发送\" : \"发送\"}</span>\n            </button>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "prompt-input",
+    "section": "agents",
+    "code": "A.03",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/prompt-input",
+    "specs": [
+      {
+        "label": "智能多行输入",
+        "content": "自动根据内容扩展高度，支持 Enter 直接提交与 Shift+Enter 换行。"
+      },
+      {
+        "label": "可切换模型菜单",
+        "content": "复用 Base UI Portal 下拉菜单切换模型，在卡片内展开也不会被裁切。"
+      },
+      {
+        "label": "上下文开关",
+        "content": "提供代码库与联网检索切换胶囊、实时字数统计及液态玻璃发送按钮。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "PromptInput",
+          "kind": "component"
+        },
+        {
+          "name": "PromptStatus",
+          "kind": "type"
+        },
+        {
+          "name": "PromptModelOption",
+          "kind": "type"
+        },
+        {
+          "name": "PromptContextOption",
+          "kind": "type"
+        },
+        {
+          "name": "PromptAttachment",
+          "kind": "type"
+        },
+        {
+          "name": "PromptSubmitPayload",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_PROMPT_MODELS",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_CONTEXT_OPTIONS",
+          "kind": "constant"
+        },
+        {
+          "name": "PromptInputProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PromptInput",
+          "props": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultModel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_PROMPT_MODELS[0].id"
+            },
+            {
+              "name": "onModelChange",
+              "type": "((modelId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "models",
+              "type": "PromptModelOption[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_PROMPT_MODELS"
+            },
+            {
+              "name": "contextOptions",
+              "type": "PromptContextOption[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CONTEXT_OPTIONS"
+            },
+            {
+              "name": "contexts",
+              "type": "string[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultContexts",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[\"codebase\"]"
+            },
+            {
+              "name": "onContextsChange",
+              "type": "((contexts: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "attachments",
+              "type": "PromptAttachment[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onRemoveAttachment",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "attachmentSlot",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "leadingActions",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "status",
+              "type": "PromptStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"idle\""
+            },
+            {
+              "name": "errorMessage",
+              "type": "string | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSubmit",
+              "type": "((payload: PromptSubmitPayload) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onStop",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"输入组件需求，Enter 发送，Shift+Enter 换行...\""
+            },
+            {
+              "name": "maxLength",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "400"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "PromptInput",
+      "example": "import { PromptInput } from \"@/components/linyi/prompt-input\";\n\nexport function Example() {\n  return (\n    <PromptInput />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

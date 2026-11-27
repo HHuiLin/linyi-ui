@@ -57,19 +57,24 @@ const THEME_INIT_SCRIPT = `
   try {
     var pref = localStorage.getItem("linyi-theme-pref");
     var hasDarkMQ = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var resolved = pref === "obsidian" || pref === "paper"
-      ? pref
+    var resolved = pref === "obsidian" || pref === "dark"
+      ? "obsidian"
+      : pref === "paper" || pref === "light"
+      ? "paper"
       : (pref === "system" && hasDarkMQ ? "obsidian" : "paper");
     document.documentElement.dataset.theme = resolved;
+    var preset = localStorage.getItem("linyi-theme-preset");
+    document.documentElement.dataset.preset = preset === "neutral" ? "neutral" : "xuan";
   } catch (e) {
     document.documentElement.dataset.theme = "paper";
+    document.documentElement.dataset.preset = "xuan";
   }
 })();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" data-theme="paper" suppressHydrationWarning>
+    <html lang="zh-CN" data-theme="paper" data-preset="xuan" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

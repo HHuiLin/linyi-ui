@@ -9,7 +9,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -18,5 +19,114 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface SegmentedControlOption {\n  value: string;\n  label: string;\n}\n\nexport interface SegmentedControlProps {\n  options: (string | SegmentedControlOption)[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  pillRadius?: number;\n  showDot?: boolean;\n  size?: \"sm\" | \"md\";\n  ariaLabel?: string;\n  className?: string;\n}\n\nfunction normalizeOptions(options: (string | SegmentedControlOption)[]): SegmentedControlOption[] {\n  return options.map((opt) =>\n    typeof opt === \"string\" ? { value: opt, label: opt } : opt\n  );\n}\n\nexport function SegmentedControl({\n  options,\n  value,\n  defaultValue,\n  onValueChange,\n  pillRadius = 32,\n  showDot = true,\n  size = \"md\",\n  ariaLabel = \"液态分段滑块\",\n  className,\n}: SegmentedControlProps) {\n  const normalized = React.useMemo(() => normalizeOptions(options), [options]);\n  const [internalValue, setInternalValue] = React.useState(\n    defaultValue ?? normalized[0]?.value ?? \"\"\n  );\n  const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);\n  const uid = React.useId();\n\n  const isControlled = value !== undefined;\n  const activeValue = isControlled ? value : internalValue;\n  const activeIndex = Math.max(\n    0,\n    normalized.findIndex((item) => item.value === activeValue)\n  );\n\n  const radius = pillRadius >= 30 ? \"9999px\" : `${pillRadius}px`;\n  const outerRadius = pillRadius >= 30 ? \"9999px\" : `${pillRadius + 4}px`;\n\n  const selectByIndex = (nextIdx: number, moveFocus = false) => {\n    const target = normalized[nextIdx];\n    if (!target) return;\n    if (!isControlled) {\n      setInternalValue(target.value);\n    }\n    onValueChange?.(target.value);\n    if (moveFocus) {\n      tabRefs.current[nextIdx]?.focus();\n    }\n  };\n\n  return (\n    <div\n      role=\"tablist\"\n      aria-label={ariaLabel}\n      className={cn(\"inset-well p-1 inline-flex items-center relative\", className)}\n      style={{ borderRadius: outerRadius }}\n    >\n      {normalized.map((opt, i) => {\n        const active = i === activeIndex;\n        return (\n          <button\n            key={opt.value}\n            ref={(el) => {\n              tabRefs.current[i] = el;\n            }}\n            type=\"button\"\n            role=\"tab\"\n            aria-selected={active}\n            tabIndex={active ? 0 : -1}\n            onClick={() => selectByIndex(i)}\n            onKeyDown={(e) => {\n              if (!normalized.length) return;\n              if (e.key === \"ArrowRight\") {\n                e.preventDefault();\n                selectByIndex((i + 1) % normalized.length, true);\n              } else if (e.key === \"ArrowLeft\") {\n                e.preventDefault();\n                selectByIndex((i - 1 + normalized.length) % normalized.length, true);\n              } else if (e.key === \"Home\") {\n                e.preventDefault();\n                selectByIndex(0, true);\n              } else if (e.key === \"End\") {\n                e.preventDefault();\n                selectByIndex(normalized.length - 1, true);\n              }\n            }}\n            style={{ borderRadius: radius }}\n            className={cn(\n              \"relative cursor-pointer select-none flex items-center justify-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors hover:text-fg\",\n              size === \"sm\" ? \"px-2.5 min-h-[30px] text-[11px]\" : \"px-3.5 min-h-[34px] text-xs\"\n            )}\n          >\n            {active && (\n              <motion.span\n                layoutId={`seg-pill-${uid}`}\n                transition={SPRING_SNAPPY}\n                className=\"absolute inset-0 pointer-events-none border border-line\"\n                style={{\n                  borderRadius: radius,\n                  background: \"var(--og-clear-bg)\",\n                  boxShadow: \"var(--og-clear-shadow)\",\n                }}\n              />\n            )}\n            {showDot && (\n              <span className=\"relative z-10 w-1.5 h-1.5 flex items-center justify-center flex-shrink-0\">\n                {active && (\n                  <motion.span\n                    layoutId={`seg-dot-${uid}`}\n                    transition={SPRING_SNAPPY}\n                    className=\"w-1.5 h-1.5 rounded-pill bg-accent\"\n                  />\n                )}\n              </span>\n            )}\n            <span\n              className={cn(\n                \"relative z-10 transition-colors whitespace-nowrap\",\n                active ? \"text-fg font-medium\" : \"text-fg-secondary font-normal\"\n              )}\n            >\n              {opt.label}\n            </span>\n          </button>\n        );\n      })}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "segmented-control",
+    "section": "motion",
+    "code": "M.07",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/segmented-control",
+    "specs": [
+      {
+        "label": "零跳动槽位",
+        "content": "状态点占用固定宽度槽位，切换选项时文字重心完全静止，无水平抖动。"
+      },
+      {
+        "label": "同心圆角",
+        "content": "外轨道圆角随滑块圆角自动增加 4px 差值，保持 12px/16px 到全胶囊的视觉同心。"
+      },
+      {
+        "label": "键盘漫游",
+        "content": "基于 tablist / tab 语义，支持左右方向键与 Home / End 同步切换焦点与激活态。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SegmentedControl",
+          "kind": "component"
+        },
+        {
+          "name": "SegmentedControlOption",
+          "kind": "type"
+        },
+        {
+          "name": "SegmentedControlProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SegmentedControl",
+          "props": [
+            {
+              "name": "options",
+              "type": "(string | SegmentedControlOption)[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "pillRadius",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "32",
+              "description": "圆角"
+            },
+            {
+              "name": "showDot",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "状态点"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"液态分段滑块\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "SegmentedControl",
+      "example": "import { SegmentedControl } from \"@/components/linyi/segmented-control\";\n\nexport function Example() {\n  return (\n    <SegmentedControl options={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }

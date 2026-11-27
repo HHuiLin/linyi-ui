@@ -64,29 +64,31 @@ export function ToastStack({
         : baseCardHeight + Math.min(visible.length - 1, 2) * collapsedOffset;
 
   return (
-    <div
+    <section
       role="region"
       aria-label="通知堆叠"
-      tabIndex={0}
-      onMouseEnter={() => setExpanded(true)}
-      onMouseLeave={() => setExpanded(false)}
-      onFocus={() => setExpanded(true)}
-      onBlur={(e) => {
+      aria-live="polite"
+      // 仅精确指针（鼠标 / 触控板）走悬停展开；触屏轻点由内部按钮切换，
+      // 避免模拟的 mouseenter 先展开、紧接着 click 又把它收起。
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setExpanded(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setExpanded(false);
+      }}
+      onFocusCapture={() => setExpanded(true)}
+      onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setExpanded(false);
         }
       }}
-      onClick={() => setExpanded(!isExpanded)}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setExpanded(!isExpanded);
-        } else if (e.key === "Escape") {
+        if (e.key === "Escape") {
           setExpanded(false);
         }
       }}
       className={cn(
-        "relative select-none cursor-pointer rounded-well transition-[height] duration-200",
+        "relative select-none rounded-well transition-[height] duration-200",
         compact ? "w-52" : "w-72",
         className
       )}
@@ -113,6 +115,7 @@ export function ToastStack({
             return (
               <motion.div
                 key={item.id}
+                role="status"
                 initial={{ opacity: 0, y: -12, scale: 0.94 }}
                 animate={{
                   y: isExpanded ? i * rowStep : Math.min(i, 2) * collapsedOffset,
@@ -127,15 +130,21 @@ export function ToastStack({
                 )}
                 style={{ zIndex: visible.length - i }}
               >
-                <div className="flex min-w-0 items-center gap-2">
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpanded(!isExpanded)}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
                   <span
+                    aria-hidden="true"
                     className={cn(
                       "h-1.5 w-1.5 flex-shrink-0 rounded-full",
                       TONE_DOT[tone]
                     )}
                   />
                   <span className="truncate font-medium text-fg">{item.title}</span>
-                </div>
+                </button>
 
                 <div className="flex flex-shrink-0 items-center gap-1.5">
                   {!compact && item.timestamp && !isExpanded && (
@@ -147,14 +156,11 @@ export function ToastStack({
                   {isExpanded && onDismiss && (
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDismiss(item.id);
-                      }}
+                      onClick={() => onDismiss(item.id)}
                       aria-label={`关闭：${item.title}`}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg cursor-pointer"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg cursor-pointer"
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-3 w-3" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -163,6 +169,6 @@ export function ToastStack({
           })
         )}
       </AnimatePresence>
-    </div>
+    </section>
   );
 }

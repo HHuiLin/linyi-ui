@@ -82,7 +82,7 @@ export function RoiCalculator({
   }
 
   return (
-    <div className={cn("specimen-panel p-4 sm:p-6", className)}>
+    <div className={cn("lacquer-panel rounded-panel p-4 sm:p-6", className)}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left: Controls & Bars */}
         <div className="lg:col-span-7 flex flex-col justify-between gap-6">
@@ -202,9 +202,10 @@ export function RoiCalculator({
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-well overflow-hidden p-[1px]">
                   <motion.div
-                    animate={{ width: `${row.pct}%` }}
+                    initial={false}
+                    animate={{ clipPath: `inset(0% ${100 - row.pct}% 0% 0% round 9999px)` }}
                     transition={SPRING_SMOOTH}
-                    className={cn("h-full rounded-full", row.barClass)}
+                    className={cn("h-full w-full", row.barClass)}
                   />
                 </div>
               </div>
@@ -215,20 +216,12 @@ export function RoiCalculator({
         {/* Right: Numeric Summary */}
         <div
           data-theme="obsidian"
-          className="lg:col-span-5 rounded-well p-5 sm:p-6 flex flex-col justify-between gap-6"
-          style={{
-            background: "#141412",
-            color: "#F3F1EC",
-            border: "1px solid rgba(255, 252, 245, 0.12)",
-          }}
+          className="lg:col-span-5 rounded-well border border-line bg-surface text-fg p-5 sm:p-6 flex flex-col justify-between gap-6"
         >
           <div className="space-y-5">
             <div>
               <div className="text-xs opacity-65">与从零实现差额</div>
-              <div
-                className="mt-1 font-mono-num text-4xl font-semibold tracking-tight"
-                style={{ color: "#DA523B" }}
-              >
+              <div className="mt-1 font-mono-num text-4xl font-semibold tracking-tight text-accent">
                 ¥{diffScratch.toLocaleString()}
               </div>
             </div>

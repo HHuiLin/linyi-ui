@@ -1,0 +1,34 @@
+{
+  "name": "@linyi-ui/mcp",
+  "version": "0.1.0",
+  "description": "Linyi UI 原生 MCP 服务：为编码代理提供组件检索、源码与属性契约、设计规范与主题预设查询。",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "linyi-ui-mcp": "src/index.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "homepage": "https://linyiui.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HHuiLin/linyi-ui.git",
+    "directory": "packages/mcp"
+  }
+}

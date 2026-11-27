@@ -1,0 +1,152 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "空状态",
+  "description": "结构化空态容器原语，组合图标、标题、说明与引导操作，适配列表筛选无结果与初始化视图。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/empty-state/component.tsx",
+      "target": "components/linyi/empty-state.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const emptyStateVariants = cva(\n  \"flex w-full flex-col items-center justify-center text-center\",\n  {\n    variants: {\n      variant: {\n        surface: \"rounded-panel border border-line bg-surface\",\n        well: \"rounded-panel border border-dashed border-line-strong bg-well/60\",\n        plain: \"bg-transparent\",\n      },\n      size: {\n        sm: \"px-4 py-6 gap-2\",\n        md: \"px-6 py-10 gap-2.5\",\n        lg: \"px-8 py-14 gap-3\",\n      },\n    },\n    defaultVariants: {\n      variant: \"well\",\n      size: \"md\",\n    },\n  }\n);\n\nexport interface EmptyStateProps\n  extends React.ComponentPropsWithRef<\"div\">,\n    VariantProps<typeof emptyStateVariants> {}\n\nexport function EmptyState({\n  className,\n  variant = \"well\",\n  size = \"md\",\n  ...props\n}: EmptyStateProps) {\n  return (\n    <div\n      className={cn(emptyStateVariants({ variant, size }), className)}\n      {...props}\n    />\n  );\n}\n\nexport function EmptyStateIcon({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      className={cn(\n        \"mb-1 inline-flex size-10 items-center justify-center rounded-well border border-line bg-surface text-fg-secondary\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function EmptyStateTitle({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"h3\">) {\n  return (\n    <h3\n      className={cn(\"text-sm font-semibold tracking-tight text-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function EmptyStateDescription({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"p\">) {\n  return (\n    <p\n      className={cn(\"max-w-xs text-xs leading-relaxed text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function EmptyStateActions({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      className={cn(\"mt-2 flex flex-wrap items-center justify-center gap-2\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "empty-state",
+    "section": "ui",
+    "code": "U.29",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/empty-state",
+    "specs": [
+      {
+        "label": "克制结构",
+        "content": "将空态拆分为图标、标题、说明与操作区四个插槽，保持视觉克制并给出明确下一步动作。"
+      },
+      {
+        "label": "三档密度",
+        "content": "提供 sm、md、lg 三种留白尺度，可嵌入侧栏列表、数据表格或整页空画布。"
+      },
+      {
+        "label": "表面一致",
+        "content": "复用同心圆角与语义描边令牌，在四套主题预设下均具有清晰层次。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "EmptyState",
+          "kind": "component"
+        },
+        {
+          "name": "EmptyStateIcon",
+          "kind": "component"
+        },
+        {
+          "name": "EmptyStateTitle",
+          "kind": "component"
+        },
+        {
+          "name": "EmptyStateDescription",
+          "kind": "component"
+        },
+        {
+          "name": "EmptyStateActions",
+          "kind": "component"
+        },
+        {
+          "name": "emptyStateVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "EmptyStateProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "EmptyState",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"plain\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"well\"",
+              "description": "容器表面"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "EmptyStateIcon",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "EmptyStateTitle",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "EmptyStateDescription",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "EmptyStateActions",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "EmptyState",
+      "example": "// 组合部件：EmptyStateIcon、EmptyStateTitle、EmptyStateDescription、EmptyStateActions，完整组合方式参见组件详情页演示源码。\nimport { EmptyState } from \"@/components/linyi/empty-state\";\n\nexport function Example() {\n  return (\n    <EmptyState />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

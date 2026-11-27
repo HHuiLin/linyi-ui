@@ -1,0 +1,224 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calendar",
+  "type": "registry:ui",
+  "title": "日历网格",
+  "description": "零第三方日期库依赖的日历原语，支持单选、区间选择、中文周一首列、年月快切与方向键网格导航。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/calendar/component.tsx",
+      "target": "components/linyi/calendar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ChevronLeft, ChevronRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface DateRange {\n  from: Date | null;\n  to: Date | null;\n}\n\nexport const calendarVariants = cva(\n  \"w-full max-w-[308px] rounded-[16px] border p-3 text-fg select-none\",\n  {\n    variants: {\n      variant: {\n        surface: \"border-line-strong bg-surface shadow-panel\",\n        well: \"border-line-well bg-well\",\n        plain: \"border-transparent bg-transparent p-0 shadow-none\",\n      },\n      size: {\n        sm: \"max-w-[268px] p-2.5\",\n        md: \"max-w-[308px] p-3\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n    },\n  }\n);\n\nexport function normalizeDate(date: Date): Date {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nexport function isSameDay(a: Date | null | undefined, b: Date | null | undefined): boolean {\n  if (!a || !b) return false;\n  return (\n    a.getFullYear() === b.getFullYear() &&\n    a.getMonth() === b.getMonth() &&\n    a.getDate() === b.getDate()\n  );\n}\n\nexport function addDays(date: Date, amount: number): Date {\n  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);\n  return normalizeDate(next);\n}\n\nexport function addMonths(date: Date, amount: number): Date {\n  const targetYear = date.getFullYear();\n  const targetMonth = date.getMonth() + amount;\n  const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();\n  return new Date(targetYear, targetMonth, Math.min(date.getDate(), maxDay));\n}\n\nexport function formatDateISO(date: Date | null | undefined): string {\n  if (!date) return \"\";\n  const y = date.getFullYear();\n  const m = String(date.getMonth() + 1).padStart(2, \"0\");\n  const d = String(date.getDate()).padStart(2, \"0\");\n  return `${y}-${m}-${d}`;\n}\n\nexport function formatDateCN(date: Date | null | undefined): string {\n  if (!date) return \"\";\n  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;\n}\n\nfunction startOfCalendarGrid(year: number, month: number, weekStartsOn: 0 | 1): Date {\n  const firstOfMonth = new Date(year, month, 1);\n  const dayOfWeek = firstOfMonth.getDay();\n  const diff = (dayOfWeek - weekStartsOn + 7) % 7;\n  return addDays(firstOfMonth, -diff);\n}\n\nconst WEEKDAY_LABELS_MON = [\"一\", \"二\", \"三\", \"四\", \"五\", \"六\", \"日\"];\nconst WEEKDAY_LABELS_SUN = [\"日\", \"一\", \"二\", \"三\", \"四\", \"五\", \"六\"];\nconst MONTH_LABELS = [\n  \"1月\",\n  \"2月\",\n  \"3月\",\n  \"4月\",\n  \"5月\",\n  \"6月\",\n  \"7月\",\n  \"8月\",\n  \"9月\",\n  \"10月\",\n  \"11月\",\n  \"12月\",\n];\n\nexport interface CalendarProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"defaultValue\">,\n    VariantProps<typeof calendarVariants> {\n  mode?: \"single\" | \"range\";\n  value?: Date | null;\n  defaultValue?: Date | null;\n  onValueChange?: (date: Date | null) => void;\n  rangeValue?: DateRange;\n  defaultRangeValue?: DateRange;\n  onRangeValueChange?: (range: DateRange) => void;\n  month?: Date;\n  defaultMonth?: Date;\n  onMonthChange?: (month: Date) => void;\n  weekStartsOn?: 0 | 1;\n  minDate?: Date;\n  maxDate?: Date;\n  disabledDates?: (date: Date) => boolean;\n  showTodayButton?: boolean;\n  yearSpan?: number;\n}\n\nexport function Calendar({\n  mode = \"single\",\n  value,\n  defaultValue = null,\n  onValueChange,\n  rangeValue,\n  defaultRangeValue = { from: null, to: null },\n  onRangeValueChange,\n  month,\n  defaultMonth,\n  onMonthChange,\n  weekStartsOn = 1,\n  minDate,\n  maxDate,\n  disabledDates,\n  showTodayButton = true,\n  yearSpan = 20,\n  variant = \"surface\",\n  size = \"md\",\n  className,\n  ...props\n}: CalendarProps) {\n  const today = React.useMemo(() => normalizeDate(new Date()), []);\n\n  const isSingleControlled = value !== undefined;\n  const [internalSingle, setInternalSingle] = React.useState<Date | null>(\n    defaultValue ? normalizeDate(defaultValue) : null\n  );\n  const selectedSingle = isSingleControlled\n    ? value\n      ? normalizeDate(value)\n      : null\n    : internalSingle;\n\n  const isRangeControlled = rangeValue !== undefined;\n  const [internalRange, setInternalRange] = React.useState<DateRange>({\n    from: defaultRangeValue.from ? normalizeDate(defaultRangeValue.from) : null,\n    to: defaultRangeValue.to ? normalizeDate(defaultRangeValue.to) : null,\n  });\n  // 受控模式下以时间戳作为依赖，避免每次渲染新建日期对象导致下游回调与缓存失效\n  const rangeFromTs = rangeValue?.from ? normalizeDate(rangeValue.from).getTime() : null;\n  const rangeToTs = rangeValue?.to ? normalizeDate(rangeValue.to).getTime() : null;\n  const selectedRange = React.useMemo<DateRange>(\n    () =>\n      isRangeControlled\n        ? {\n            from: rangeFromTs !== null ? new Date(rangeFromTs) : null,\n            to: rangeToTs !== null ? new Date(rangeToTs) : null,\n          }\n        : internalRange,\n    [isRangeControlled, rangeFromTs, rangeToTs, internalRange]\n  );\n\n  const initialMonth = React.useMemo(() => {\n    const seed =\n      month ??\n      defaultMonth ??\n      (mode === \"range\" ? selectedRange.from : selectedSingle) ??\n      today;\n    return new Date(seed.getFullYear(), seed.getMonth(), 1);\n  }, []); // eslint-disable-line react-hooks/exhaustive-deps\n\n  const isMonthControlled = month !== undefined;\n  const [internalMonth, setInternalMonth] = React.useState<Date>(initialMonth);\n  const controlledMonthTs = month\n    ? new Date(month.getFullYear(), month.getMonth(), 1).getTime()\n    : null;\n  const viewMonth = React.useMemo(\n    () => (controlledMonthTs !== null ? new Date(controlledMonthTs) : internalMonth),\n    [controlledMonthTs, internalMonth]\n  );\n\n  const [focusedDate, setFocusedDate] = React.useState<Date>(\n    (mode === \"range\" ? selectedRange.from : selectedSingle) ?? today\n  );\n  const [hoveredDate, setHoveredDate] = React.useState<Date | null>(null);\n  const cellRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());\n\n  const setViewMonth = React.useCallback(\n    (next: Date) => {\n      const normalized = new Date(next.getFullYear(), next.getMonth(), 1);\n      if (!isMonthControlled) {\n        setInternalMonth(normalized);\n      }\n      onMonthChange?.(normalized);\n    },\n    [isMonthControlled, onMonthChange]\n  );\n\n  const isDateDisabled = React.useCallback(\n    (date: Date): boolean => {\n      const d = normalizeDate(date).getTime();\n      if (minDate && d < normalizeDate(minDate).getTime()) return true;\n      if (maxDate && d > normalizeDate(maxDate).getTime()) return true;\n      if (disabledDates && disabledDates(date)) return true;\n      return false;\n    },\n    [minDate, maxDate, disabledDates]\n  );\n\n  const weeks = React.useMemo(() => {\n    const start = startOfCalendarGrid(\n      viewMonth.getFullYear(),\n      viewMonth.getMonth(),\n      weekStartsOn\n    );\n    const grid: Date[][] = [];\n    for (let w = 0; w < 6; w++) {\n      const row: Date[] = [];\n      for (let d = 0; d < 7; d++) {\n        row.push(addDays(start, w * 7 + d));\n      }\n      grid.push(row);\n    }\n    return grid;\n  }, [viewMonth, weekStartsOn]);\n\n  const years = React.useMemo(() => {\n    const centerYear = viewMonth.getFullYear();\n    const minY = minDate ? minDate.getFullYear() : centerYear - yearSpan;\n    const maxY = maxDate ? maxDate.getFullYear() : centerYear + yearSpan;\n    const list: number[] = [];\n    for (let y = minY; y <= maxY; y++) {\n      list.push(y);\n    }\n    return list;\n  }, [viewMonth, minDate, maxDate, yearSpan]);\n\n  const handleSelectDate = React.useCallback(\n    (date: Date) => {\n      if (isDateDisabled(date)) return;\n      const clean = normalizeDate(date);\n      setFocusedDate(clean);\n\n      if (\n        clean.getMonth() !== viewMonth.getMonth() ||\n        clean.getFullYear() !== viewMonth.getFullYear()\n      ) {\n        setViewMonth(clean);\n      }\n\n      if (mode === \"single\") {\n        if (!isSingleControlled) setInternalSingle(clean);\n        onValueChange?.(clean);\n        return;\n      }\n\n      // Range selection logic\n      const { from, to } = selectedRange;\n      let nextRange: DateRange;\n      if (!from || (from && to)) {\n        nextRange = { from: clean, to: null };\n      } else if (clean.getTime() < from.getTime()) {\n        nextRange = { from: clean, to: from };\n      } else {\n        nextRange = { from, to: clean };\n      }\n      if (!isRangeControlled) setInternalRange(nextRange);\n      onRangeValueChange?.(nextRange);\n    },\n    [\n      isDateDisabled,\n      viewMonth,\n      setViewMonth,\n      mode,\n      isSingleControlled,\n      onValueChange,\n      selectedRange,\n      isRangeControlled,\n      onRangeValueChange,\n    ]\n  );\n\n  const moveFocus = React.useCallback(\n    (target: Date) => {\n      const clean = normalizeDate(target);\n      setFocusedDate(clean);\n      if (\n        clean.getMonth() !== viewMonth.getMonth() ||\n        clean.getFullYear() !== viewMonth.getFullYear()\n      ) {\n        setViewMonth(clean);\n      }\n      const key = formatDateISO(clean);\n      window.requestAnimationFrame(() => {\n        cellRefs.current.get(key)?.focus();\n      });\n    },\n    [viewMonth, setViewMonth]\n  );\n\n  const handleCellKeyDown = (\n    e: React.KeyboardEvent<HTMLButtonElement>,\n    date: Date\n  ) => {\n    switch (e.key) {\n      case \"ArrowLeft\":\n        e.preventDefault();\n        moveFocus(addDays(date, -1));\n        break;\n      case \"ArrowRight\":\n        e.preventDefault();\n        moveFocus(addDays(date, 1));\n        break;\n      case \"ArrowUp\":\n        e.preventDefault();\n        moveFocus(addDays(date, -7));\n        break;\n      case \"ArrowDown\":\n        e.preventDefault();\n        moveFocus(addDays(date, 7));\n        break;\n      case \"Home\": {\n        e.preventDefault();\n        const offset = (date.getDay() - weekStartsOn + 7) % 7;\n        moveFocus(addDays(date, -offset));\n        break;\n      }\n      case \"End\": {\n        e.preventDefault();\n        const offset = 6 - ((date.getDay() - weekStartsOn + 7) % 7);\n        moveFocus(addDays(date, offset));\n        break;\n      }\n      case \"PageUp\":\n        e.preventDefault();\n        moveFocus(addMonths(date, e.shiftKey ? -12 : -1));\n        break;\n      case \"PageDown\":\n        e.preventDefault();\n        moveFocus(addMonths(date, e.shiftKey ? 12 : 1));\n        break;\n      case \"Enter\":\n      case \" \":\n        e.preventDefault();\n        handleSelectDate(date);\n        break;\n      default:\n        break;\n    }\n  };\n\n  // Compute effective range preview when hovering after picking `from`\n  const effectiveRange = React.useMemo(() => {\n    if (mode !== \"range\") return { start: null, end: null };\n    const { from, to } = selectedRange;\n    if (!from) return { start: null, end: null };\n    if (to) return { start: from, end: to };\n    if (hoveredDate) {\n      return hoveredDate.getTime() < from.getTime()\n        ? { start: hoveredDate, end: from }\n        : { start: from, end: hoveredDate };\n    }\n    return { start: from, end: null };\n  }, [mode, selectedRange, hoveredDate]);\n\n  const weekdayLabels =\n    weekStartsOn === 1 ? WEEKDAY_LABELS_MON : WEEKDAY_LABELS_SUN;\n\n  // Determine which date inside the visible grid gets tabIndex=0\n  const visibleFocusKey = React.useMemo(() => {\n    const focusedKey = formatDateISO(focusedDate);\n    const flatKeys = weeks.flat().map(formatDateISO);\n    if (flatKeys.includes(focusedKey)) return focusedKey;\n    return formatDateISO(\n      new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1)\n    );\n  }, [focusedDate, weeks, viewMonth]);\n\n  return (\n    <div\n      className={cn(calendarVariants({ variant, size }), className)}\n      {...props}\n    >\n      {/* Header: prev/next + quick year/month select */}\n      <div className=\"mb-2.5 flex items-center justify-between gap-1\">\n        <button\n          type=\"button\"\n          onClick={() => setViewMonth(addMonths(viewMonth, -1))}\n          aria-label=\"上个月\"\n          className=\"inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-line bg-surface-2/60 text-fg-secondary transition-colors cursor-pointer hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30\"\n        >\n          <ChevronLeft className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n        </button>\n\n        <div className=\"flex items-center gap-1\">\n          <select\n            aria-label=\"选择年份\"\n            value={viewMonth.getFullYear()}\n            onChange={(e) =>\n              setViewMonth(new Date(Number(e.target.value), viewMonth.getMonth(), 1))\n            }\n            className=\"h-7 rounded-[7px] border border-transparent bg-transparent px-1.5 font-mono-num text-xs font-medium text-fg transition-colors cursor-pointer hover:border-line hover:bg-surface-2 focus-visible:border-accent focus-visible:outline-none\"\n          >\n            {years.map((y) => (\n              <option key={y} value={y} className=\"bg-surface text-fg\">\n                {y}年\n              </option>\n            ))}\n          </select>\n\n          <select\n            aria-label=\"选择月份\"\n            value={viewMonth.getMonth()}\n            onChange={(e) =>\n              setViewMonth(new Date(viewMonth.getFullYear(), Number(e.target.value), 1))\n            }\n            className=\"h-7 rounded-[7px] border border-transparent bg-transparent px-1.5 font-mono-num text-xs font-medium text-fg transition-colors cursor-pointer hover:border-line hover:bg-surface-2 focus-visible:border-accent focus-visible:outline-none\"\n          >\n            {MONTH_LABELS.map((label, idx) => (\n              <option key={label} value={idx} className=\"bg-surface text-fg\">\n                {label}\n              </option>\n            ))}\n          </select>\n        </div>\n\n        <button\n          type=\"button\"\n          onClick={() => setViewMonth(addMonths(viewMonth, 1))}\n          aria-label=\"下个月\"\n          className=\"inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-line bg-surface-2/60 text-fg-secondary transition-colors cursor-pointer hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30\"\n        >\n          <ChevronRight className=\"h-3.5 w-3.5\" aria-hidden=\"true\" />\n        </button>\n      </div>\n\n      {/* Calendar grid */}\n      <table\n        role=\"grid\"\n        aria-label={`${viewMonth.getFullYear()}年${viewMonth.getMonth() + 1}月日历`}\n        className=\"w-full border-collapse\"\n        onMouseLeave={() => setHoveredDate(null)}\n      >\n        <thead>\n          <tr role=\"row\">\n            {weekdayLabels.map((label) => (\n              <th\n                key={label}\n                scope=\"col\"\n                className=\"pb-1.5 text-center text-[11px] font-normal text-fg-muted\"\n              >\n                {label}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody>\n          {weeks.map((week, wIdx) => (\n            <tr key={wIdx} role=\"row\">\n              {week.map((day) => {\n                const key = formatDateISO(day);\n                const outside = day.getMonth() !== viewMonth.getMonth();\n                const disabled = isDateDisabled(day);\n                const isToday = isSameDay(day, today);\n\n                const isSingleSelected =\n                  mode === \"single\" && isSameDay(day, selectedSingle);\n                const isRangeStart =\n                  mode === \"range\" && isSameDay(day, effectiveRange.start);\n                const isRangeEnd =\n                  mode === \"range\" && isSameDay(day, effectiveRange.end);\n                const isInRange =\n                  mode === \"range\" &&\n                  effectiveRange.start !== null &&\n                  effectiveRange.end !== null &&\n                  day.getTime() > effectiveRange.start.getTime() &&\n                  day.getTime() < effectiveRange.end.getTime();\n                const isSelected =\n                  isSingleSelected || isRangeStart || isRangeEnd;\n\n                return (\n                  <td\n                    key={key}\n                    role=\"gridcell\"\n                    aria-selected={isSelected || isInRange || undefined}\n                    className=\"p-[1px] text-center\"\n                  >\n                    <button\n                      ref={(el) => {\n                        if (el) cellRefs.current.set(key, el);\n                        else cellRefs.current.delete(key);\n                      }}\n                      type=\"button\"\n                      disabled={disabled}\n                      tabIndex={key === visibleFocusKey ? 0 : -1}\n                      aria-label={formatDateCN(day)}\n                      aria-current={isToday ? \"date\" : undefined}\n                      onClick={() => handleSelectDate(day)}\n                      onFocus={() => setFocusedDate(day)}\n                      onMouseEnter={() => {\n                        if (mode === \"range\" && !disabled) setHoveredDate(day);\n                      }}\n                      onKeyDown={(e) => handleCellKeyDown(e, day)}\n                      className={cn(\n                        \"relative mx-auto inline-flex w-full items-center justify-center font-mono-num text-xs transition-colors outline-none cursor-pointer\",\n                        size === \"sm\" ? \"h-8\" : \"h-9\",\n                        \"focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent/40\",\n                        isSelected\n                          ? \"rounded-[8px] bg-accent font-medium text-accent-fg\"\n                          : isInRange\n                            ? \"rounded-[4px] bg-accent-soft text-accent font-medium\"\n                            : outside\n                              ? \"rounded-[8px] text-fg-muted/55 hover:bg-well/70 hover:text-fg-secondary\"\n                              : \"rounded-[8px] text-fg hover:bg-well\",\n                        isToday &&\n                          !isSelected &&\n                          \"ring-1 ring-inset ring-accent/55 font-medium text-accent\",\n                        disabled &&\n                          \"pointer-events-none opacity-30 line-through\"\n                      )}\n                    >\n                      {day.getDate()}\n                    </button>\n                  </td>\n                );\n              })}\n            </tr>\n          ))}\n        </tbody>\n      </table>\n\n      {showTodayButton && (\n        <div className=\"mt-2 flex items-center justify-between border-t border-line pt-2 text-[11px]\">\n          <span className=\"font-mono-num text-fg-muted\">\n            方向键跨周/月切换\n          </span>\n          <button\n            type=\"button\"\n            onClick={() => {\n              setViewMonth(today);\n              setFocusedDate(today);\n              if (mode === \"single\" && !isDateDisabled(today)) {\n                handleSelectDate(today);\n              }\n            }}\n            className=\"rounded-badge px-2 py-0.5 text-[11px] font-medium text-accent transition-colors cursor-pointer hover:bg-accent-soft\"\n          >\n            回到今天\n          </button>\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "calendar",
+    "section": "ui",
+    "code": "U.32",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/calendar",
+    "specs": [
+      {
+        "label": "键盘网格导航",
+        "content": "支持方向键跨周跨月移动焦点、PageUp/PageDown 翻月、Home/End 跳周首尾及回车选中。"
+      },
+      {
+        "label": "单日与范围双模式",
+        "content": "原生支持单日与起止范围双态选择，范围态提供悬停预览与自动序位归一化。"
+      },
+      {
+        "label": "年月快切与边界",
+        "content": "顶栏内置年月快捷切换与返回今日按钮，支持最小/最大日期及自定义禁用断言。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "normalizeDate",
+          "kind": "function"
+        },
+        {
+          "name": "isSameDay",
+          "kind": "function"
+        },
+        {
+          "name": "addDays",
+          "kind": "function"
+        },
+        {
+          "name": "addMonths",
+          "kind": "function"
+        },
+        {
+          "name": "formatDateISO",
+          "kind": "function"
+        },
+        {
+          "name": "formatDateCN",
+          "kind": "function"
+        },
+        {
+          "name": "Calendar",
+          "kind": "component"
+        },
+        {
+          "name": "DateRange",
+          "kind": "type"
+        },
+        {
+          "name": "calendarVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "CalendarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Calendar",
+          "props": [
+            {
+              "name": "mode",
+              "type": "\"single\" | \"range\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"single\"",
+              "description": "选择模式"
+            },
+            {
+              "name": "value",
+              "type": "Date | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "Date | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((date: Date | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rangeValue",
+              "type": "DateRange",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultRangeValue",
+              "type": "DateRange",
+              "required": false,
+              "source": "own",
+              "defaultValue": "{ from: null, to: null }"
+            },
+            {
+              "name": "onRangeValueChange",
+              "type": "((range: DateRange) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "month",
+              "type": "Date",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultMonth",
+              "type": "Date",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMonthChange",
+              "type": "((month: Date) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "weekStartsOn",
+              "type": "0 | 1",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1",
+              "description": "周首日"
+            },
+            {
+              "name": "minDate",
+              "type": "Date",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "maxDate",
+              "type": "Date",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "disabledDates",
+              "type": "((date: Date) => boolean)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "showTodayButton",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true"
+            },
+            {
+              "name": "yearSpan",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "20"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"plain\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "表面材质"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Calendar",
+      "example": "import { Calendar } from \"@/components/linyi/calendar\";\n\nexport function Example() {\n  return (\n    <Calendar />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

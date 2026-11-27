@@ -9,7 +9,8 @@
   ],
   "registryDependencies": [
     "cn",
-    "motion"
+    "motion",
+    "linyi-theme"
   ],
   "files": [
     {
@@ -18,5 +19,98 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_SMOOTH, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface ArcPickerOption {\n  value: string;\n  label: string;\n  display?: string;\n  hint?: string;\n}\n\nexport interface ArcPickerProps {\n  options: ArcPickerOption[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  radius?: number;\n  ariaLabel?: string;\n  className?: string;\n}\n\nexport function ArcPicker({\n  options,\n  value,\n  defaultValue,\n  onValueChange,\n  radius = 96,\n  ariaLabel = \"弧形选择器\",\n  className,\n}: ArcPickerProps) {\n  const [internalValue, setInternalValue] = React.useState(\n    defaultValue ?? options[Math.floor(options.length / 2)]?.value ?? options[0]?.value ?? \"\"\n  );\n  const stopRefs = React.useRef<(HTMLButtonElement | null)[]>([]);\n  const uid = React.useId();\n\n  const isControlled = value !== undefined;\n  const activeValue = isControlled ? value : internalValue;\n  const activeIndex = Math.max(\n    0,\n    options.findIndex((o) => o.value === activeValue)\n  );\n  const currentOption = options[activeIndex];\n\n  const paddingX = 28;\n  const paddingTop = 24;\n  const width = radius * 2 + paddingX * 2;\n  const height = radius + paddingTop + 34;\n  const cx = width / 2;\n  const cy = radius + paddingTop;\n\n  const arcPath = `M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`;\n  const progressRatio = options.length > 1 ? activeIndex / (options.length - 1) : 1;\n\n  const selectIndex = (nextIdx: number, moveFocus = false) => {\n    if (!options.length) return;\n    const clamped = ((nextIdx % options.length) + options.length) % options.length;\n    const target = options[clamped];\n    if (!target) return;\n    if (!isControlled) {\n      setInternalValue(target.value);\n    }\n    onValueChange?.(target.value);\n    if (moveFocus) {\n      stopRefs.current[clamped]?.focus();\n    }\n  };\n\n  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {\n    if (!options.length) return;\n    if (e.key === \"ArrowRight\" || e.key === \"ArrowUp\") {\n      e.preventDefault();\n      selectIndex(idx + 1, true);\n    } else if (e.key === \"ArrowLeft\" || e.key === \"ArrowDown\") {\n      e.preventDefault();\n      selectIndex(idx - 1, true);\n    } else if (e.key === \"Home\") {\n      e.preventDefault();\n      selectIndex(0, true);\n    } else if (e.key === \"End\") {\n      e.preventDefault();\n      selectIndex(options.length - 1, true);\n    }\n  };\n\n  return (\n    <div\n      role=\"radiogroup\"\n      aria-label={ariaLabel}\n      style={{ width, height }}\n      className={cn(\"relative select-none\", className)}\n    >\n      <svg\n        className=\"absolute inset-0 w-full h-full pointer-events-none\"\n        viewBox={`0 0 ${width} ${height}`}\n        aria-hidden=\"true\"\n      >\n        <path\n          d={arcPath}\n          fill=\"none\"\n          stroke=\"var(--line-strong)\"\n          strokeWidth=\"1.5\"\n          strokeDasharray=\"3 4\"\n        />\n        <motion.path\n          d={arcPath}\n          fill=\"none\"\n          stroke=\"var(--accent)\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          initial={false}\n          animate={{ pathLength: progressRatio }}\n          transition={SPRING_SMOOTH}\n        />\n      </svg>\n\n      {options.map((opt, i) => {\n        const angle =\n          options.length > 1\n            ? Math.PI - (i / (options.length - 1)) * Math.PI\n            : Math.PI / 2;\n        const x = cx + Math.cos(angle) * radius;\n        const y = cy - Math.sin(angle) * radius;\n        const active = i === activeIndex;\n\n        return (\n          <motion.button\n            key={opt.value}\n            ref={(el) => {\n              stopRefs.current[i] = el;\n            }}\n            type=\"button\"\n            role=\"radio\"\n            aria-checked={active}\n            aria-label={opt.display ?? opt.label}\n            tabIndex={active ? 0 : -1}\n            onClick={() => selectIndex(i)}\n            onKeyDown={(e) => handleKeyDown(e, i)}\n            whileTap={{ scale: 0.9 }}\n            className={cn(\n              \"absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n              active ? \"text-white font-semibold\" : \"text-fg-secondary\"\n            )}\n            style={{ left: x, top: y }}\n          >\n            {active ? (\n              <motion.span\n                layoutId={`arc-orb-${uid}`}\n                transition={SPRING_SNAPPY}\n                className=\"absolute inset-0 rounded-pill bg-accent\"\n                style={{\n                  boxShadow: \"0 6px 16px -4px rgba(var(--accent-rgb), 0.55)\",\n                }}\n              />\n            ) : (\n              <span className=\"absolute inset-1 rounded-pill bg-surface border border-line-strong\" />\n            )}\n            <span className=\"relative z-10\">{opt.label}</span>\n          </motion.button>\n        );\n      })}\n\n      {currentOption && (\n        <div className=\"absolute inset-x-0 bottom-1 flex flex-col items-center pointer-events-none\">\n          <AnimatePresence mode=\"wait\" initial={false}>\n            <motion.div\n              key={currentOption.value}\n              initial={{ opacity: 0, y: 4 }}\n              animate={{ opacity: 1, y: 0 }}\n              exit={{ opacity: 0, y: -4 }}\n              transition={EASE_OUT}\n              className=\"text-center\"\n            >\n              <div className=\"font-mono-num text-sm font-semibold text-fg\">\n                {currentOption.display ?? currentOption.label}\n              </div>\n              {currentOption.hint && (\n                <div className=\"text-[10px] text-fg-muted mt-0.5\">\n                  {currentOption.hint}\n                </div>\n              )}\n            </motion.div>\n          </AnimatePresence>\n        </div>\n      )}\n    </div>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "slug": "arc-picker",
+    "section": "motion",
+    "code": "M.12",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/motion/arc-picker",
+    "specs": [
+      {
+        "label": "极坐标排布",
+        "content": "按半圆极坐标均分刻度节点，SVG 虚线底轨配合实线进度弧实时映射选中位置。"
+      },
+      {
+        "label": "焦点光球",
+        "content": "朱砂色激活球体通过 layoutId 在圆弧节点间弹性跃迁，下方同步刷新等宽读数。"
+      },
+      {
+        "label": "无障碍操作",
+        "content": "采用 radiogroup / radio 语义与漫游 tabindex，支持左右方向键与 Home / End 快速调档。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ArcPicker",
+          "kind": "component"
+        },
+        {
+          "name": "ArcPickerOption",
+          "kind": "type"
+        },
+        {
+          "name": "ArcPickerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ArcPicker",
+          "props": [
+            {
+              "name": "options",
+              "type": "ArcPickerOption[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "radius",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "96"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"弧形选择器\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "ArcPicker",
+      "example": "import { ArcPicker } from \"@/components/linyi/arc-picker\";\n\nexport function Example() {\n  return (\n    <ArcPicker options={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
 }
