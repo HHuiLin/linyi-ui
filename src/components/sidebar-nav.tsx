@@ -72,20 +72,15 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
                   href={meta.href}
                   aria-current={isSectionIndexActive ? "page" : undefined}
                   onClick={onNavigate}
-                  className="flex items-center justify-between px-2.5 min-h-[32px] rounded-[8px] text-xs font-semibold transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05] mb-1"
+                  className="tactile-ghost flex items-center justify-between px-2.5 min-h-[32px] rounded-[8px] text-xs font-semibold mb-1 hover:text-[var(--fg-primary)]"
                   style={{
                     color: isSectionIndexActive ? "var(--fg-primary)" : "var(--fg-secondary)",
-                    background: isSectionIndexActive ? "var(--bg-surface)" : undefined,
-                    border: isSectionIndexActive
-                      ? "1px solid var(--line-subtle)"
-                      : "1px solid transparent",
                   }}
                 >
                   <span>{meta.label}</span>
                   <span
-                    className="font-mono-num text-[10px] font-normal px-1.5 py-0.5 rounded-full"
+                    className="tactile-track font-mono-num text-[10px] font-normal px-1.5 py-0.5 rounded-full"
                     style={{
-                      background: "var(--bg-well)",
                       color: isSectionIndexActive ? "var(--accent)" : "var(--fg-muted)",
                     }}
                   >
@@ -116,12 +111,10 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
                           href={href}
                           aria-current={active ? "page" : undefined}
                           onClick={onNavigate}
-                          className="flex items-center justify-between gap-2 px-2.5 min-h-[32px] rounded-[8px] text-xs transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.04]"
+                          className="tactile-ghost flex items-center justify-between gap-2 px-2.5 min-h-[32px] rounded-[8px] text-xs hover:text-[var(--fg-primary)]"
                           style={{
-                            background: active ? "var(--bg-surface)" : undefined,
                             color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                             fontWeight: active ? 500 : 400,
-                            boxShadow: active ? "0 1px 2px rgba(0,0,0,0.04)" : undefined,
                           }}
                         >
                           <span className="truncate">{item.name}</span>

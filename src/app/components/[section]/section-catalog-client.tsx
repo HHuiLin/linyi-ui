@@ -88,7 +88,7 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
             NEW
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <article className="specimen-panel flex flex-col h-[296px]">
+            <article className="specimen-panel lift flex flex-col h-[296px]">
               <div
                 className="inset-well flex-1 flex items-center justify-center overflow-hidden"
                 style={{
@@ -105,7 +105,7 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
 
               <Link
                 href={`/components/${newItem.section}/${newItem.slug}`}
-                className="mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.04] group"
+                className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -138,9 +138,9 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
             className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 auto-rows-[282px]"
           >
             {gridItems.map((item) => (
-              <article key={item.slug} className="specimen-panel flex flex-col">
+              <article key={item.slug} className="specimen-panel lift flex flex-col">
                 <div
-                  className="inset-well arch-grid flex-1 flex items-center justify-center p-3 overflow-hidden"
+                  className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden"
                   style={{
                     color: "var(--fg-primary)",
                   }}
@@ -155,7 +155,7 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
 
                 <Link
                   href={`/components/${item.section}/${item.slug}`}
-                  className="mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.04] group"
+                  className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 group"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

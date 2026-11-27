@@ -34,8 +34,7 @@ export function TechnicalPillars() {
       <h2 className="text-2xl font-semibold tracking-tight">技术规格</h2>
 
       <div
-        className="grid grid-cols-1 md:grid-cols-2 rounded-panel overflow-hidden border border-line"
-        style={{ background: "var(--bg-surface)" }}
+        className="lacquer-panel grid grid-cols-1 md:grid-cols-2 rounded-panel overflow-hidden"
       >
         {PILLARS.map((item, idx) => {
           const Icon = item.icon;
@@ -172,10 +171,9 @@ export function ValuePropsSplit() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveId(item.id)}
-                className={`w-full rounded-[14px] px-3.5 min-h-[48px] text-left transition-colors cursor-pointer border flex items-center gap-2.5 ${
-                  active
-                    ? "bg-surface border-line-strong"
-                    : "bg-transparent border-line hover:bg-surface/60"
+                aria-pressed={active}
+                className={`w-full rounded-[14px] px-3.5 min-h-[48px] text-left flex items-center gap-2.5 ${
+                  active ? "tactile !bg-[image:var(--tactile-bg-hover)] !shadow-[var(--tactile-shadow-hover)] !border-[var(--line-strong)]" : "tactile-ghost border border-transparent"
                 }`}
               >
                 <Icon

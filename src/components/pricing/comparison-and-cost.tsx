@@ -1,7 +1,11 @@
 "use client";
 
+import { useState } from "react";
+import { motion } from "motion/react";
 import { Check, Minus } from "lucide-react";
 import type { PricingSkuId } from "@/registry/blocks/pricing-matrix/component";
+import { SpringTabs } from "@/components/ui/spring-tabs";
+import { EASE_OUT } from "@/lib/motion";
 
 const COST_BENCHMARKS = [
   { item: "外包单页视觉与动效定制", cost: "¥8,000" },
@@ -83,6 +87,28 @@ function renderCell(val: CellVal, accent = false) {
   );
 }
 
+type PlanKey = "uiYearly" | "uiLifetime" | "orientalKit" | "aiKit" | "bundle";
+
+interface PlanColumn {
+  key: PlanKey;
+  sku: Exclude<PricingSkuId, "free">;
+  name: string;
+  short: string;
+  price: string;
+  btn: "lg-ivory" | "lg-ink" | "lg-gold";
+  featured?: boolean;
+}
+
+/** Single source of truth for both the desktop table and the mobile focus view. */
+const PLANS: PlanColumn[] = [
+  { key: "uiYearly", sku: "ui-yearly", name: "UI 年度", short: "UI 年度", price: "¥299/年", btn: "lg-ivory" },
+  { key: "uiLifetime", sku: "ui-lifetime", name: "UI 买断", short: "UI 买断", price: "¥499", btn: "lg-ivory" },
+  { key: "orientalKit", sku: "oriental-kit", name: "东方雅集", short: "东方", price: "¥399", btn: "lg-ivory" },
+  { key: "aiKit", sku: "ai-kit", name: "AI 套件", short: "AI", price: "¥399", btn: "lg-ink" },
+  { key: "bundle", sku: "bundle", name: "Pro 全量", short: "全量", price: "¥699", btn: "lg-gold", featured: true },
+];
+const BUNDLE = PLANS[PLANS.length - 1];
+
 export interface LicenseComparisonTableProps {
   uiProCount: number;
   orientalProCount: number;
@@ -96,6 +122,9 @@ export function LicenseComparisonTable({
   aiProCount,
   onSelectPlan,
 }: LicenseComparisonTableProps) {
+  const [focus, setFocus] = useState<PlanKey>("uiLifetime");
+  const focusPlan = PLANS.find((p) => p.key === focus) ?? BUNDLE;
+
   const groups: MatrixGroup[] = [
     {
       title: "组件与区块目录",
@@ -201,126 +230,134 @@ export function LicenseComparisonTable({
     <section className="space-y-5">
       <h2 className="text-2xl font-semibold tracking-tight">SKU 对比</h2>
 
-      <div className="rounded-panel border border-line bg-surface overflow-x-auto">
-        <div className="min-w-[820px]">
-          <div className="grid grid-cols-14 border-b border-line text-xs">
-            <div className="col-span-4 px-5 py-4 font-medium text-fg-secondary flex items-end">
-              能力项
-            </div>
-            <div className="col-span-2 px-3 py-4 text-center space-y-1">
-              <div className="font-semibold text-fg">UI 年度</div>
-              <div className="font-mono-num text-[11px] text-fg-muted">¥299/年</div>
-            </div>
-            <div className="col-span-2 px-3 py-4 text-center space-y-1">
-              <div className="font-semibold text-fg">UI 买断</div>
-              <div className="font-mono-num text-[11px] text-fg-muted">¥499</div>
-            </div>
-            <div className="col-span-2 px-3 py-4 text-center space-y-1">
-              <div className="font-semibold text-fg">东方雅集</div>
-              <div className="font-mono-num text-[11px] text-fg-muted">¥399</div>
-            </div>
-            <div className="col-span-2 px-3 py-4 text-center space-y-1">
-              <div className="font-semibold text-fg">AI 套件</div>
-              <div className="font-mono-num text-[11px] text-fg-muted">¥399</div>
-            </div>
+      {/* ≥ md: full comparison table, fits without horizontal scrolling */}
+      <div className="lacquer-panel rounded-panel overflow-hidden hidden md:block">
+        <div className="grid grid-cols-14 border-b border-line text-xs">
+          <div className="col-span-4 px-5 py-4 font-medium text-fg-secondary flex items-end">能力项</div>
+          {PLANS.map((plan) => (
             <div
-              className="col-span-2 px-3 py-4 text-center space-y-1 border-l border-accent-border"
-              style={{ background: "var(--accent-soft)" }}
+              key={plan.key}
+              className={`col-span-2 px-2 py-4 text-center space-y-1 ${plan.featured ? "border-l border-accent-border" : ""}`}
+              style={plan.featured ? { background: "var(--accent-soft)" } : undefined}
             >
-              <div className="font-semibold text-accent">Pro 全量</div>
-              <div className="font-mono-num text-[11px] text-fg">¥699</div>
+              <div className={`font-semibold ${plan.featured ? "text-accent" : "text-fg"}`}>{plan.name}</div>
+              <div className={`font-mono-num text-[11px] ${plan.featured ? "text-fg" : "text-fg-muted"}`}>{plan.price}</div>
             </div>
-          </div>
+          ))}
+        </div>
 
+        {groups.map((group) => (
+          <div key={group.title}>
+            <div
+              className="px-5 py-2 font-mono-num text-[11px] font-medium border-b border-line"
+              style={{ background: "var(--bg-surface-2)", color: "var(--fg-secondary)" }}
+            >
+              {group.title}
+            </div>
+            {group.rows.map((row) => (
+              <div key={row.feature} className="grid grid-cols-14 items-stretch text-xs border-b border-line">
+                <div className="col-span-4 px-5 py-3.5 text-fg flex items-center">{row.feature}</div>
+                {PLANS.map((plan) => (
+                  <div
+                    key={plan.key}
+                    className={`col-span-2 px-2 py-3.5 text-center flex items-center justify-center ${plan.featured ? "border-l border-accent-border" : ""}`}
+                    style={plan.featured ? { background: "var(--accent-soft)" } : undefined}
+                  >
+                    {renderCell(row[plan.key], plan.featured)}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+
+        <div className="grid grid-cols-14 items-stretch text-xs">
+          <div className="col-span-4 px-5 py-4" />
+          {PLANS.map((plan) => (
+            <div
+              key={plan.key}
+              className={`col-span-2 px-2 py-4 flex items-center justify-center ${plan.featured ? "border-l border-accent-border" : ""}`}
+              style={plan.featured ? { background: "var(--accent-soft)" } : undefined}
+            >
+              <button
+                type="button"
+                onClick={() => onSelectPlan?.(plan.sku)}
+                className={`lg-btn ${plan.btn} h-8 px-3.5 text-[11px]`}
+                aria-label={`选择${plan.name}`}
+              >
+                <span>选择</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* < md: pick one plan, compare it against Pro 全量 — no horizontal scrolling */}
+      <div className="lacquer-panel rounded-panel overflow-hidden md:hidden">
+        <div className="p-3 border-b border-line">
+          <SpringTabs
+            layoutId="sku-mobile-plan"
+            ariaLabel="选择要对比的方案"
+            variant="segmented"
+            options={PLANS.map((p) => ({ id: p.key, label: p.short }))}
+            value={focus}
+            onChange={setFocus}
+          />
+        </div>
+
+        <div className="flex items-end gap-2 px-4 py-3 border-b border-line text-xs">
+          <div className="flex-1 font-medium text-fg-secondary">能力项</div>
+          <div className="w-[76px] text-center space-y-0.5">
+            <div className="font-semibold text-fg">{focusPlan.name}</div>
+            <div className="font-mono-num text-[10px] text-fg-muted">{focusPlan.price}</div>
+          </div>
+          {!focusPlan.featured && (
+            <div className="w-[76px] text-center space-y-0.5">
+              <div className="font-semibold text-accent">{BUNDLE.name}</div>
+              <div className="font-mono-num text-[10px] text-fg">{BUNDLE.price}</div>
+            </div>
+          )}
+        </div>
+
+        <motion.div key={focus} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={EASE_OUT}>
           {groups.map((group) => (
             <div key={group.title}>
               <div
-                className="px-5 py-2 font-mono-num text-[11px] font-medium border-b border-line"
+                className="px-4 py-2 font-mono-num text-[11px] font-medium border-b border-line"
                 style={{ background: "var(--bg-surface-2)", color: "var(--fg-secondary)" }}
               >
                 {group.title}
               </div>
-
               {group.rows.map((row) => (
-                <div
-                  key={row.feature}
-                  className="grid grid-cols-14 items-center text-xs border-b border-line"
-                >
-                  <div className="col-span-4 px-5 py-3.5 text-fg">{row.feature}</div>
-                  <div className="col-span-2 px-3 py-3.5 text-center">
-                    {renderCell(row.uiYearly)}
-                  </div>
-                  <div className="col-span-2 px-3 py-3.5 text-center">
-                    {renderCell(row.uiLifetime)}
-                  </div>
-                  <div className="col-span-2 px-3 py-3.5 text-center">
-                    {renderCell(row.orientalKit)}
-                  </div>
-                  <div className="col-span-2 px-3 py-3.5 text-center">
-                    {renderCell(row.aiKit)}
-                  </div>
-                  <div
-                    className="col-span-2 px-3 py-3.5 text-center border-l border-accent-border h-full flex items-center justify-center"
-                    style={{ background: "var(--accent-soft)" }}
-                  >
-                    {renderCell(row.bundle, true)}
-                  </div>
+                <div key={row.feature} className="flex items-center gap-2 px-4 py-3 text-xs border-b border-line">
+                  <div className="flex-1 min-w-0 text-fg leading-relaxed">{row.feature}</div>
+                  <div className="w-[76px] flex-shrink-0 text-center">{renderCell(row[focusPlan.key], focusPlan.featured)}</div>
+                  {!focusPlan.featured && (
+                    <div className="w-[76px] flex-shrink-0 text-center">{renderCell(row.bundle, true)}</div>
+                  )}
                 </div>
               ))}
             </div>
           ))}
+        </motion.div>
 
-          <div className="grid grid-cols-14 items-center text-xs">
-            <div className="col-span-4 px-5 py-4" />
-            <div className="col-span-2 px-3 py-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() => onSelectPlan?.("ui-yearly")}
-                className="lg-btn lg-clear h-8 px-3.5 text-[11px]"
-              >
-                <span>选择</span>
-              </button>
-            </div>
-            <div className="col-span-2 px-3 py-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() => onSelectPlan?.("ui-lifetime")}
-                className="lg-btn lg-clear h-8 px-3.5 text-[11px]"
-              >
-                <span>选择</span>
-              </button>
-            </div>
-            <div className="col-span-2 px-3 py-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() => onSelectPlan?.("oriental-kit")}
-                className="lg-btn lg-clear h-8 px-3.5 text-[11px]"
-              >
-                <span>选择</span>
-              </button>
-            </div>
-            <div className="col-span-2 px-3 py-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() => onSelectPlan?.("ai-kit")}
-                className="lg-btn lg-dark h-8 px-3.5 text-[11px]"
-              >
-                <span>选择</span>
-              </button>
-            </div>
-            <div
-              className="col-span-2 px-3 py-4 flex justify-center border-l border-accent-border"
-              style={{ background: "var(--accent-soft)" }}
+        <div className="flex gap-2 p-3">
+          <button
+            type="button"
+            onClick={() => onSelectPlan?.(focusPlan.sku)}
+            className={`lg-btn ${focusPlan.btn} flex-1 h-control-md text-xs`}
+          >
+            <span>选择{focusPlan.name}</span>
+          </button>
+          {!focusPlan.featured && (
+            <button
+              type="button"
+              onClick={() => onSelectPlan?.(BUNDLE.sku)}
+              className={`lg-btn ${BUNDLE.btn} flex-1 h-control-md text-xs`}
             >
-              <button
-                type="button"
-                onClick={() => onSelectPlan?.("bundle")}
-                className="lg-btn lg-accent h-8 px-3.5 text-[11px]"
-              >
-                <span>选择</span>
-              </button>
-            </div>
-          </div>
+              <span>选择{BUNDLE.name}</span>
+            </button>
+          )}
         </div>
       </div>
     </section>

@@ -2432,6 +2432,287 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "ink-tones",
+    "section": "oriental",
+    "code": "E.17",
+    "name": "墨分五色",
+    "summary": "焦、浓、重、淡、清五级墨色主题令牌，浅色为宣纸上的墨，深色反转为端砚上的月白，文字与描边层级都从中取色。",
+    "tier": "free",
+    "dependencies": [],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "specimen",
+        "label": "文字层级示例",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "令牌",
+        "content": "--ink-1 至 --ink-5 与 --ink-paper 写入主题，Tailwind 可直接用 text-ink-1、bg-ink-5、border-ink-3。"
+      },
+      {
+        "label": "双主题",
+        "content": "浅色从焦墨到清墨逐级变浅；深色整体反转为月白色阶，层级关系保持不变。"
+      },
+      {
+        "label": "用法",
+        "content": "焦墨做标题与主操作，浓墨做正文，重墨做次要文字与描边，淡墨做说明，清墨做分隔与底纹。"
+      }
+    ]
+  },
+  {
+    "slug": "ink-button",
+    "section": "oriental",
+    "code": "E.18",
+    "name": "墨键",
+    "summary": "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
+    "tier": "free",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "deposition",
+        "label": "边缘积墨",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      }
+    ],
+    "specs": [
+      {
+        "label": "边缘积墨",
+        "content": "中心略透、边缘更深，模拟墨干后在边缘沉积；可关闭作平涂对照。"
+      },
+      {
+        "label": "墨迹擦过",
+        "content": "带毛边与飞白的笔触遮罩只做位移动画，键盘聚焦同样触发；减少动态效果时直接切换。"
+      },
+      {
+        "label": "双主题",
+        "content": "颜色全部取自墨分五色令牌，深色主题下自动反转为月白墨。"
+      }
+    ]
+  },
+  {
+    "slug": "brush-reveal",
+    "section": "oriental",
+    "code": "E.19",
+    "name": "墨迹显现",
+    "summary": "一笔带毛边与飞白的墨迹从左向右扫开，显现标题、图片或任意内容，滚动进入视口时自动书写。",
+    "tier": "free",
+    "dependencies": [],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "duration",
+        "label": "书写时长",
+        "type": "range",
+        "min": 0.6,
+        "max": 2.4,
+        "step": 0.1,
+        "unit": "s",
+        "defaultValue": 1.2
+      }
+    ],
+    "specs": [
+      {
+        "label": "触发",
+        "content": "进入视口、挂载时或由 replayKey 手动触发；可开启点击重放。"
+      },
+      {
+        "label": "性能",
+        "content": "只驱动遮罩位置的 CSS 变量，不触发布局；写完即移除遮罩，不留额外合成层。"
+      },
+      {
+        "label": "无障碍",
+        "content": "系统开启减少动态效果时直接显示内容；文字始终在文档中，可被读屏与搜索读取。"
+      }
+    ]
+  },
+  {
+    "slug": "seal-badge",
+    "section": "oriental",
+    "code": "E.20",
+    "name": "朱印徽标",
+    "summary": "以篆刻印章表达状态、等级与价格的徽标：方章、圆章、条章，朱文白文两种刻法，可点击盖章。",
+    "tier": "free",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "variant",
+        "label": "刻法",
+        "type": "select",
+        "options": [
+          {
+            "value": "bai",
+            "label": "白文（红底）"
+          },
+          {
+            "value": "zhu",
+            "label": "朱文（红字）"
+          }
+        ],
+        "defaultValue": "bai"
+      }
+    ],
+    "specs": [
+      {
+        "label": "印泥质感",
+        "content": "SVG 位移滤镜做出刀刻毛边，低频噪点做出印泥不匀，只在首次渲染时计算。"
+      },
+      {
+        "label": "排字",
+        "content": "四字章按右列先读排布，三字章右一左二，条章适合价格与等级文字。"
+      },
+      {
+        "label": "盖章",
+        "content": "可选点击盖章：放大后弹簧落下并带 2° 手工偏角；默认作为静态徽标并提供读屏标签。"
+      }
+    ]
+  },
+  {
+    "slug": "ink-ring",
+    "section": "oriental",
+    "code": "E.21",
+    "name": "墨圈",
+    "summary": "一笔墨画成的加载圈，墨头浓、墨尾带飞白，旋转时墨尾随之呼吸。",
+    "tier": "free",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "range",
+        "min": 24,
+        "max": 72,
+        "step": 2,
+        "unit": "px",
+        "defaultValue": 44
+      }
+    ],
+    "specs": [
+      {
+        "label": "笔触",
+        "content": "SVG 位移滤镜让圆环边缘带毛笔的粗糙感，墨尾用断续虚线表现飞白。"
+      },
+      {
+        "label": "性能",
+        "content": "只做旋转与虚线偏移动画，滤镜为静态计算，不随帧重算。"
+      },
+      {
+        "label": "无障碍",
+        "content": "带 role=status 与可读标签；减少动态效果时停止旋转。"
+      }
+    ]
+  },
+  {
+    "slug": "ink-paper",
+    "section": "oriental",
+    "code": "E.22",
+    "name": "宣纸洇墨",
+    "summary": "实时物理模拟的宣纸画布：墨沿纸纤维洇开，干后边缘积墨，运笔越快越长越见飞白，支持鼠标、触屏与压感笔。",
+    "tier": "pro",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "brush",
+        "label": "笔法",
+        "type": "select",
+        "options": [
+          {
+            "value": "wet",
+            "label": "湿笔"
+          },
+          {
+            "value": "dry",
+            "label": "干笔飞白"
+          }
+        ],
+        "defaultValue": "wet"
+      },
+      {
+        "key": "ink",
+        "label": "墨色",
+        "type": "select",
+        "options": [
+          {
+            "value": "dark",
+            "label": "浓墨"
+          },
+          {
+            "value": "light",
+            "label": "淡墨"
+          }
+        ],
+        "defaultValue": "dark"
+      },
+      {
+        "key": "quantize",
+        "label": "墨分五色",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "物理过程",
+        "content": "水沿纤维毛细扩散，墨随水走并就地沉积，湿区前沿积墨更深；墨量随笔迹变长而耗尽，收笔见飞白。"
+      },
+      {
+        "label": "兼容与性能",
+        "content": "WebGL1 + 8 位双缓冲纹理，Safari 与手机可用；离开视口或切到后台即暂停，模拟分辨率上限 640。"
+      },
+      {
+        "label": "输入",
+        "content": "鼠标、触屏与压感笔统一用 Pointer Events；笔压控制笔触粗细，落笔时笔锋由细变粗。"
+      }
+    ]
+  },
+  {
     "slug": "voice-orb",
     "section": "agents",
     "code": "A.01",

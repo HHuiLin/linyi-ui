@@ -67,16 +67,13 @@ export function SpringTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${fullWidth || isStacked || isSegmented ? "grid w-full" : "inline-flex"} items-center p-[3px] relative ${className}`}
+      className={`tactile-track ${fullWidth || isStacked || isSegmented ? "grid w-full" : "inline-flex"} items-center p-[3px] relative ${className}`}
       style={{
         gridTemplateColumns:
           fullWidth || isStacked || isSegmented
             ? `repeat(${options.length}, minmax(0, 1fr))`
             : undefined,
         borderRadius: outerRadius,
-        background: "var(--bg-well)",
-        border: "1px solid var(--line-subtle)",
-        boxShadow: "inset 0 1px 2px rgba(0, 0, 0, 0.035)",
       }}
     >
       {options.map((opt, idx) => {
@@ -95,11 +92,11 @@ export function SpringTabs<T extends string>({
             tabIndex={active || (activeIdx === -1 && idx === 0) ? 0 : -1}
             onClick={() => onChange(opt.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative flex items-center justify-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors hover:text-[var(--fg-primary)] ${
+            className={`relative flex items-center justify-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-[color,transform] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.94] active:duration-75 hover:text-[var(--fg-primary)] ${
               isStacked
                 ? "min-h-[50px] px-1 py-1.5 text-[11px]"
                 : isSegmented
-                ? "min-h-[30px] px-2 py-1 text-[11px]"
+                ? "min-h-[30px] px-1 py-1 text-[11px] whitespace-nowrap"
                 : isIconOnly
                 ? "w-8 h-8"
                 : size === "sm"
@@ -116,13 +113,8 @@ export function SpringTabs<T extends string>({
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  borderRadius: innerRadius,
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--line-subtle)",
-                  boxShadow: "var(--tab-pill-shadow)",
-                }}
+                className="lacquer-thumb absolute inset-0 pointer-events-none"
+                style={{ borderRadius: innerRadius }}
               />
             )}
             <span

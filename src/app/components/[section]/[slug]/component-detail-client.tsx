@@ -89,7 +89,6 @@ export function ComponentDetailClient({
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() =>
     item ? getDefaultParams(item) : {}
   );
-  const [showGrid, setShowGrid] = useState(true);
   const [viewport, setViewport] = useState<StageViewport>("desktop");
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -137,7 +136,7 @@ export function ComponentDetailClient({
     return (
       <div className="specimen-panel p-8 text-center space-y-4">
         <div className="text-sm font-medium">未找到该组件</div>
-        <Link href="/components/ui" className="lg-btn lg-clear px-4 py-2 text-xs">
+        <Link href="/components/ui" className="lg-btn lg-ivory px-4 py-2 text-xs">
           <span>返回组件库</span>
         </Link>
       </div>
@@ -176,7 +175,7 @@ export function ComponentDetailClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <Link href={sectionMeta.href} className="lg-btn lg-clear px-3.5 min-h-[34px] text-xs">
+          <Link href={sectionMeta.href} className="lg-btn lg-ivory px-3.5 min-h-[34px] text-xs">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{sectionMeta.label}</span>
           </Link>
@@ -218,7 +217,7 @@ export function ComponentDetailClient({
           <button
             type="button"
             onClick={() => setStudioOpen(true)}
-            className="lg-btn lg-dark px-3.5 min-h-[34px] text-xs"
+            className="lg-btn lg-ink px-3.5 min-h-[34px] text-xs"
             title="快捷键 P"
           >
             <Video className="w-3.5 h-3.5" aria-hidden="true" />
@@ -233,25 +232,10 @@ export function ComponentDetailClient({
           <div
             className={`${
               hasParams && inspectorOpen ? "lg:col-span-8" : "lg:col-span-12"
-            } inset-well min-h-[360px] flex flex-col justify-between transition-all ${
-              showGrid ? "arch-grid" : ""
-            }`}
-            style={{
-              backgroundColor: "var(--bg-canvas)",
-              color: "var(--fg-primary)",
-            }}
+            } inset-well min-h-[360px] flex flex-col justify-between transition-all`}
+            style={{ color: "var(--fg-primary)" }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 p-3 relative z-10">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowGrid((g) => !g)}
-                  className="lg-btn lg-clear px-3 min-h-[32px] text-[11px]"
-                >
-                  <span>{showGrid ? "网格开" : "网格关"}</span>
-                </button>
-              </div>
-
+            <div className="flex flex-wrap items-center justify-end gap-2 p-3 relative z-10">
               <div className="flex items-center gap-2">
                 <SpringTabs
                   layoutId={`stage-viewport-${item.slug}`}
@@ -267,7 +251,7 @@ export function ComponentDetailClient({
                     type="button"
                     aria-expanded={inspectorOpen}
                     onClick={() => setInspectorOpen((o) => !o)}
-                    className="lg-btn lg-clear px-3 min-h-[32px] text-[11px]"
+                    className="lg-btn lg-ivory px-3 min-h-[32px] text-[11px]"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span>{inspectorOpen ? "收起参数" : "参数"}</span>
@@ -324,7 +308,7 @@ export function ComponentDetailClient({
                   <button
                     type="button"
                     onClick={() => setValues(getDefaultParams(item))}
-                    className="lg-btn lg-clear px-3 min-h-[30px] text-[11px]"
+                    className="lg-btn lg-ivory px-3 min-h-[30px] text-[11px]"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>重置</span>
@@ -505,7 +489,7 @@ export function ComponentDetailClient({
                             color: "#F3F1EC",
                           }}
                         />
-                        <button type="button" onClick={handleUnlock} className="lg-btn lg-accent px-4 min-h-[34px] text-xs">
+                        <button type="button" onClick={handleUnlock} className="lg-btn lg-gold px-4 min-h-[34px] text-xs">
                           <span>解锁</span>
                         </button>
                       </div>
@@ -637,7 +621,7 @@ export function ComponentDetailClient({
         {prevItem ? (
           <Link
             href={`/components/${prevItem.section}/${prevItem.slug}`}
-            className="lg-btn lg-clear px-4 min-h-[38px] text-xs"
+            className="lg-btn lg-ivory px-4 min-h-[38px] text-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{prevItem.name}</span>
@@ -648,7 +632,7 @@ export function ComponentDetailClient({
         {nextItem ? (
           <Link
             href={`/components/${nextItem.section}/${nextItem.slug}`}
-            className="lg-btn lg-clear px-4 min-h-[38px] text-xs"
+            className="lg-btn lg-ivory px-4 min-h-[38px] text-xs"
           >
             <span>{nextItem.name}</span>
             <ArrowRight className="w-3.5 h-3.5" />

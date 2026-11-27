@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, RefreshCw } from "lucide-react";
 import {
   CATALOG_ITEMS,
   SECTION_META,
@@ -18,6 +18,8 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { StyleCompare } from "@/components/style-compare";
 import { SiteFooter } from "@/components/site-footer";
+import { Reveal } from "@/components/ui/reveal";
+import { CountUp } from "@/components/ui/count-up";
 
 type PM = "bun" | "npm" | "pnpm" | "yarn";
 
@@ -76,7 +78,7 @@ export default function HomePage() {
   const agentCount = getItemsBySection("agents").length;
   const blockCount = getItemsBySection("blocks").length;
 
-  const slug = CLI_DEMOS[cliIdx];
+  const slug = CLI_DEMOS[cliIdx % CLI_DEMOS.length];
   const cliCommand =
     pm === "bun"
       ? `bunx --bun shadcn@latest add @linyi-ui/${slug}`
@@ -104,60 +106,35 @@ export default function HomePage() {
     <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-20">
       {/* 1. CENTERED HERO */}
       <section className="max-w-2xl mx-auto text-center space-y-6">
-        <div className="inline-flex flex-wrap items-center justify-center gap-2">
-          <Link
-            href="/components/ui"
-            className="px-3.5 min-h-[32px] rounded-full text-xs font-mono-num inline-flex items-center gap-1.5 transition-colors border border-[var(--line-subtle)] hover:border-[var(--line-strong)]"
-            style={{
-              background: "var(--bg-surface)",
-              color: "var(--fg-secondary)",
-            }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--accent)" }} />
-            <span>{uiCount} 基础</span>
-          </Link>
-          <Link
-            href="/components/motion"
-            className="px-3.5 min-h-[32px] rounded-full text-xs font-mono-num inline-flex items-center gap-1.5 transition-colors border border-[var(--line-subtle)] hover:border-[var(--line-strong)]"
-            style={{
-              background: "var(--bg-surface)",
-              color: "var(--fg-secondary)",
-            }}
-          >
-            <span>{motionCount} 组件</span>
-          </Link>
-          <Link
-            href="/components/oriental"
-            className="px-3.5 min-h-[32px] rounded-full text-xs font-mono-num inline-flex items-center gap-1.5 transition-colors border border-[var(--accent-border)] hover:border-[var(--accent)]"
-            style={{
-              background: "var(--accent-soft)",
-              color: "var(--accent)",
-            }}
-          >
-            <span>{orientalCount} 东方雅集</span>
-          </Link>
-          <Link
-            href="/components/agents"
-            className="px-3.5 min-h-[32px] rounded-full text-xs font-mono-num inline-flex items-center gap-1.5 transition-colors border border-[var(--line-subtle)] hover:border-[var(--line-strong)]"
-            style={{
-              background: "var(--bg-surface)",
-              color: "var(--fg-secondary)",
-            }}
-          >
-            <span>{agentCount} AI 代理</span>
-          </Link>
-          <Link
-            href="/components/blocks"
-            className="px-3.5 min-h-[32px] rounded-full text-xs font-mono-num inline-flex items-center gap-1.5 transition-colors border border-[var(--line-subtle)] hover:border-[var(--line-strong)]"
-            style={{
-              background: "var(--bg-surface)",
-              color: "var(--fg-secondary)",
-            }}
-          >
-            <span>{blockCount} 区块</span>
-          </Link>
-        </div>
+        <Reveal className="inline-flex flex-wrap items-center justify-center gap-2" y={8}>
+          {[
+            { href: "/components/ui", label: `${uiCount} 基础`, dot: true },
+            { href: "/components/motion", label: `${motionCount} 组件` },
+            { href: "/components/oriental", label: `${orientalCount} 东方雅集`, accent: true },
+            { href: "/components/agents", label: `${agentCount} AI 代理` },
+            { href: "/components/blocks", label: `${blockCount} 区块` },
+          ].map((chip) => (
+            <Link
+              key={chip.href}
+              href={chip.href}
+              className={`tactile ${chip.accent ? "tactile-accent" : ""} px-3.5 min-h-[32px] rounded-full text-xs font-mono-num inline-flex items-center gap-1.5`}
+              style={chip.accent ? undefined : { color: "var(--fg-secondary)" }}
+            >
+              {chip.dot && (
+                <span className="relative flex w-1.5 h-1.5" aria-hidden="true">
+                  <span
+                    className="absolute inset-0 rounded-full animate-ping opacity-60"
+                    style={{ background: "var(--accent)", animationDuration: "2.4s" }}
+                  />
+                  <span className="relative w-1.5 h-1.5 rounded-full" style={{ background: "var(--accent)" }} />
+                </span>
+              )}
+              <span>{chip.label}</span>
+            </Link>
+          ))}
+        </Reveal>
 
+        <Reveal delay={0.06}>
         <h1 className="text-4xl sm:text-[52px] font-semibold tracking-[-0.035em] leading-[1.12]">
           光学液态玻璃与
           <span className="font-serif-ed font-normal mx-1.5" style={{ color: "var(--accent)" }}>
@@ -165,19 +142,21 @@ export default function HomePage() {
           </span>
           React 组件库
         </h1>
+        </Reveal>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <Link href="/components/motion" className="lg-btn lg-accent px-6 min-h-[42px] text-xs">
+        <Reveal delay={0.12} className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <Link href="/components/motion" className="lg-btn lg-gold px-6 min-h-[42px] text-xs">
             <span>浏览全部组件</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <Link href="/pro" className="lg-btn lg-clear px-6 min-h-[42px] text-xs">
+          <Link href="/pro" className="lg-btn lg-ivory px-6 min-h-[42px] text-xs">
             <span>探索 Linyi Pro</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
-        </div>
+        </Reveal>
 
         {/* CLI Install Widget with SpringTabs */}
-        <div className="max-w-xl mx-auto pt-2 text-left">
+        <Reveal delay={0.18} className="max-w-xl mx-auto pt-2 text-left">
           <div className="specimen-panel p-2">
             <div className="flex items-center justify-between px-1 pb-2 gap-2">
               <SpringTabs
@@ -191,51 +170,77 @@ export default function HomePage() {
 
               <button
                 type="button"
-                onClick={() => setCliIdx((i) => (i + 1) % CLI_DEMOS.length)}
-                className="font-mono-num text-[11px] px-2.5 min-h-[30px] rounded-full cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+                onClick={() => setCliIdx((i) => i + 1)}
+                className="tactile-ghost font-mono-num text-[11px] px-2.5 min-h-[30px] rounded-full cursor-pointer inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)]"
                 style={{ color: "var(--fg-secondary)" }}
               >
+                <motion.span
+                  aria-hidden="true"
+                  className="inline-flex"
+                  animate={{ rotate: cliIdx * 180 }}
+                  transition={SPRING_SNAPPY}
+                >
+                  <RefreshCw className="w-3 h-3" />
+                </motion.span>
                 切换示例
               </button>
             </div>
 
             <div className="inset-well px-3.5 py-2 flex items-center justify-between gap-3">
-              <code className="font-mono-num text-xs truncate">
-                <span style={{ color: "var(--fg-muted)" }}>$ </span>
-                {cliCommand}
+              <code className="font-mono-num text-xs relative flex items-center min-w-0 flex-1 overflow-hidden">
+                <span className="flex-shrink-0 whitespace-pre" style={{ color: "var(--fg-muted)" }}>$ </span>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={cliCommand}
+                    className="block min-w-0 truncate"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={EASE_OUT}
+                  >
+                    {cliCommand}
+                  </motion.span>
+                </AnimatePresence>
               </code>
               <CopyButton text={cliCommand} label="复制" toastMessage="已复制安装命令" />
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 2. 4-COLUMN METRICS BAR */}
-      <section
-        className="grid grid-cols-2 lg:grid-cols-4 rounded-[18px] overflow-hidden border border-[var(--line-subtle)]"
-        style={{ background: "var(--bg-surface)" }}
-      >
+      <Reveal>
+      <section className="lacquer-panel grid grid-cols-2 lg:grid-cols-4 rounded-[18px] overflow-hidden">
         {[
-          { value: String(CATALOG_ITEMS.length), label: "可交互组件与区块" },
-          { value: String(uiCount), label: "Base UI 基础原语" },
-          { value: String(motionCount), label: "光学与动效组件" },
+          { value: CATALOG_ITEMS.length, label: "可交互组件与区块" },
+          { value: uiCount, label: "Base UI 基础原语" },
+          { value: motionCount, label: "光学与动效组件" },
           { value: "MIT", label: "基础库开源商用" },
         ].map((stat, idx) => (
           <div
             key={stat.label}
-            className={`p-5 sm:p-6 flex flex-col gap-1 border-[var(--line-subtle)] ${
+            className={`group p-5 sm:p-6 flex flex-col gap-1 border-[var(--line-subtle)] transition-colors duration-300 hover:bg-black/[0.018] dark:hover:bg-white/[0.02] ${
               idx % 2 === 0 ? "border-r" : "lg:border-r"
             } ${idx < 2 ? "border-b lg:border-b-0" : ""} ${idx === 3 ? "lg:border-r-0" : ""}`}
           >
-            <span className="font-mono-num text-2xl font-semibold tracking-tight">{stat.value}</span>
+            <span className="font-mono-num text-2xl font-semibold tracking-tight inline-flex items-baseline gap-1.5">
+              {typeof stat.value === "number" ? <CountUp value={stat.value} /> : stat.value}
+              <span
+                className="w-1 h-1 rounded-full opacity-0 -translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0"
+                style={{ background: "var(--accent)" }}
+                aria-hidden="true"
+              />
+            </span>
             <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
               {stat.label}
             </span>
           </div>
         ))}
       </section>
+      </Reveal>
 
       {/* 3. EXPLORE SHOWCASE GRID (4x2 Live Grid with SpringTabs) */}
+      <Reveal>
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight">组件预览</h2>
@@ -265,15 +270,15 @@ export default function HomePage() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 auto-rows-[254px]"
           >
             {featuredItems.map((item) => (
-              <article key={`${item.section}-${item.slug}`} className="specimen-panel flex flex-col">
-                <div className="inset-well arch-grid flex-1 flex items-center justify-center p-3 overflow-hidden">
+              <article key={`${item.section}-${item.slug}`} className="specimen-panel lift flex flex-col">
+                <div className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden">
                   <CatalogPreview section={item.section} slug={item.slug} compact />
                 </div>
 
                 {/* Full-width generous clickable footer link */}
                 <Link
                   href={`/components/${item.section}/${item.slug}`}
-                  className="mt-1.5 px-2.5 min-h-[40px] rounded-[10px] flex items-center justify-between gap-2 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.04] group"
+                  className="tactile-ghost mt-1.5 px-2.5 min-h-[40px] rounded-[10px] flex items-center justify-between gap-2 group"
                 >
                   <span className="text-xs font-medium flex items-center gap-1.5 truncate">
                     <span className="truncate">{item.name}</span>
@@ -287,7 +292,7 @@ export default function HomePage() {
         </AnimatePresence>
 
         <div className="flex justify-center pt-2">
-          <Link href={activeSectionMeta.href} className="lg-btn lg-clear px-5 min-h-[40px] text-xs">
+          <Link href={activeSectionMeta.href} className="lg-btn lg-ivory px-5 min-h-[40px] text-xs">
             <span>
               查看全部 {activeSectionCount} 个{activeSectionMeta.label}
             </span>
@@ -295,18 +300,19 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      </Reveal>
 
       {/* 4. INTERACTIVE STYLE COMPARISON */}
-      <StyleCompare />
+      <Reveal>
+        <StyleCompare />
+      </Reveal>
 
       {/* 5. FREE VS PRO COMPARISON TABLE */}
+      <Reveal>
       <section className="space-y-5">
         <h2 className="text-2xl font-semibold tracking-tight">Free 与 Pro 对比</h2>
 
-        <div
-          className="rounded-[20px] overflow-hidden"
-          style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
-        >
+        <div className="lacquer-panel rounded-[20px] overflow-hidden">
           <div
             className="grid grid-cols-12 px-5 py-3.5 text-xs font-medium"
             style={{ borderBottom: "1px solid var(--line-subtle)", color: "var(--fg-secondary)" }}
@@ -321,7 +327,7 @@ export default function HomePage() {
           {COMPARISON_ROWS.map((row) => (
             <div
               key={row.feature}
-              className="grid grid-cols-12 px-5 py-3.5 text-xs items-center"
+              className="grid grid-cols-12 px-5 py-3.5 text-xs items-center transition-colors duration-200 hover:bg-black/[0.02] dark:hover:bg-white/[0.025]"
               style={{ borderBottom: "1px solid var(--line-subtle)" }}
             >
               <div className="col-span-6">{row.feature}</div>
@@ -333,7 +339,9 @@ export default function HomePage() {
                 )}
               </div>
               <div className="col-span-3 flex justify-center">
-                <Check className="w-4 h-4" style={{ color: "var(--accent)" }} />
+                <span className="tactile tactile-accent w-6 h-6 rounded-full inline-flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
+                </span>
               </div>
             </div>
           ))}
@@ -343,20 +351,22 @@ export default function HomePage() {
               ¥0 / ¥399–¥699 买断
             </div>
             <div className="col-span-3 flex justify-center">
-              <Link href="/components/motion" className="lg-btn lg-clear px-4 min-h-[34px] text-xs">
+              <Link href="/components/motion" className="lg-btn lg-ivory px-4 min-h-[34px] text-xs">
                 <span>浏览</span>
               </Link>
             </div>
             <div className="col-span-3 flex justify-center">
-              <Link href="/pricing" className="lg-btn lg-accent px-4 min-h-[34px] text-xs">
+              <Link href="/pricing" className="lg-btn lg-gold px-4 min-h-[34px] text-xs">
                 <span>获取 Pro</span>
               </Link>
             </div>
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* 6. FAQ ACCORDION (Smooth Spring Height) */}
+      <Reveal>
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-4">
           <h2 className="text-2xl font-semibold tracking-tight">常见问题</h2>
@@ -368,18 +378,23 @@ export default function HomePage() {
             return (
               <div
                 key={item.q}
-                className="rounded-[14px] overflow-hidden"
-                style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
+                className="lacquer-panel rounded-[14px] overflow-hidden hover:border-[var(--line-strong)]"
+                style={open ? { borderColor: "var(--line-strong)" } : undefined}
               >
                 <button
                   type="button"
                   aria-expanded={open}
                   onClick={() => setOpenFaq(open ? null : idx)}
-                  className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between text-left text-xs font-medium cursor-pointer"
+                  className="group w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 text-left text-xs font-medium cursor-pointer transition-transform duration-100 active:scale-[0.995]"
                 >
                   <span>{item.q}</span>
-                  <motion.span animate={{ rotate: open ? 180 : 0 }} transition={SPRING_SNAPPY}>
-                    <ChevronDown className="w-4 h-4 flex-shrink-0" style={{ color: "var(--fg-muted)" }} />
+                  <motion.span
+                    animate={{ rotate: open ? 180 : 0 }}
+                    transition={SPRING_SNAPPY}
+                    className="tactile w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0 group-hover:border-[var(--line-strong)]"
+                    style={open ? { color: "var(--accent)" } : { color: "var(--fg-muted)" }}
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
                   </motion.span>
                 </button>
                 <AnimatePresence initial={false}>
@@ -405,6 +420,7 @@ export default function HomePage() {
           })}
         </div>
       </section>
+      </Reveal>
     </main>
 
     <SiteFooter />

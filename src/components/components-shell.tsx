@@ -52,7 +52,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => setMobileNavOpen(false)}
-                    className="lg-btn lg-clear w-8 h-8"
+                    className="lg-btn lg-ivory w-8 h-8"
                     aria-label="关闭目录"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -114,11 +114,11 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               包含全部 Pro 光学动效、东方雅集、AI 代理与整页区块源码及后续更新。
             </p>
             <div className="space-y-2">
-              <Link href="/pricing" className="lg-btn lg-accent w-full py-2.5 text-xs">
+              <Link href="/pricing" className="lg-btn lg-gold w-full py-2.5 text-xs">
                 <span>{proUnlocked ? "管理 Pro 授权" : "定价与授权"}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <Link href="/pro" className="lg-btn lg-clear w-full py-2 text-[11px]">
+              <Link href="/pro" className="lg-btn lg-ivory w-full py-2 text-[11px]">
                 <span>全部 Pro 组件</span>
               </Link>
             </div>

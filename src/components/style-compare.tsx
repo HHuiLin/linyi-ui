@@ -45,7 +45,7 @@ export function StyleCompare() {
       <div className="flex items-center justify-between px-1 pb-3">
         <h2 className="text-xs font-semibold">样式对比</h2>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setAll(false)} className="lg-btn lg-clear text-xs px-3.5 min-h-[32px]">
+          <button type="button" onClick={() => setAll(false)} className="lg-btn lg-ivory text-xs px-3.5 min-h-[32px]">
             <span>还原</span>
           </button>
           <button type="button" onClick={() => setAll(true)} className="lg-btn lg-accent text-xs px-3.5 min-h-[32px]">
@@ -55,7 +55,7 @@ export function StyleCompare() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        <div className="lg:col-span-7 inset-well arch-grid p-6 flex items-center justify-center min-h-[280px]">
+        <div className="lg:col-span-7 inset-well p-6 flex items-center justify-center min-h-[280px]">
           <div
             className="w-full max-w-[320px] p-5 transition-all duration-300"
             style={{
@@ -129,7 +129,7 @@ export function StyleCompare() {
               <button
                 type="button"
                 onClick={() => router.push("/pricing")}
-                className={`lg-btn ${singleAccent ? "lg-dark" : "lg-clear"} w-full py-2.5 text-xs`}
+                className={`lg-btn ${singleAccent ? "lg-ink" : "lg-ivory"} w-full py-2.5 text-xs`}
               >
                 <span>立即获取</span>
               </button>
@@ -165,10 +165,7 @@ export function StyleCompare() {
                 role="switch"
                 aria-checked={on}
                 onClick={() => toggle(item.key)}
-                className="w-full min-h-[48px] rounded-[12px] px-3.5 py-2.5 flex items-center justify-between text-left cursor-pointer transition-colors border border-[var(--line-subtle)] hover:border-[var(--line-strong)]"
-                style={{
-                  background: "var(--bg-canvas)",
-                }}
+                className="tactile w-full min-h-[48px] rounded-[12px] px-3.5 py-2.5 flex items-center justify-between text-left"
               >
                 <span className="text-xs font-medium">{item.label}</span>
                 <span className="lg-switch pointer-events-none" data-on={String(on)} aria-hidden="true">

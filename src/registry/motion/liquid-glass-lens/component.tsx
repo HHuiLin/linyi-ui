@@ -591,7 +591,7 @@ export function LiquidGlassLens({
     return (
       <div
         className={cn(
-          "relative w-full select-none overflow-hidden rounded-well border border-line arch-grid flex flex-col items-center justify-center gap-4 px-5",
+          "relative w-full select-none overflow-hidden rounded-well border border-line flex flex-col items-center justify-center gap-4 px-5",
           className
         )}
         style={{

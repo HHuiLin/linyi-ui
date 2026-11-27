@@ -31,6 +31,15 @@ import type { CabinetTone } from "@/registry/oriental/duobaoge-bento/component";
 import { DuobaogeBentoDemo } from "@/registry/oriental/duobaoge-bento/demo";
 import type { DynastyKey } from "@/registry/oriental/dynasty-palette-studio/component";
 import { DynastyPaletteStudioDemo } from "@/registry/oriental/dynasty-palette-studio/demo";
+import { InkTonesDemo } from "@/registry/oriental/ink-tones/demo";
+import type { InkButtonSize } from "@/registry/oriental/ink-button/component";
+import { InkButtonDemo } from "@/registry/oriental/ink-button/demo";
+import { BrushRevealDemo } from "@/registry/oriental/brush-reveal/demo";
+import type { SealVariant } from "@/registry/oriental/seal-badge/component";
+import { SealBadgeDemo } from "@/registry/oriental/seal-badge/demo";
+import { InkRingDemo } from "@/registry/oriental/ink-ring/demo";
+import type { InkPaperBrush, InkPaperInk } from "@/registry/oriental/ink-paper/component";
+import { InkPaperDemo } from "@/registry/oriental/ink-paper/demo";
 
 export function OrientalPreview({
   slug,
@@ -158,6 +167,31 @@ export function OrientalPreview({
       return (
         <DynastyPaletteStudioDemo
           dynasty={(values.dynasty as DynastyKey) ?? "song"}
+          compact={compact}
+        />
+      );
+    case "ink-tones":
+      return <InkTonesDemo specimen={values.specimen !== false} compact={compact} />;
+    case "ink-button":
+      return (
+        <InkButtonDemo
+          deposition={values.deposition !== false}
+          size={(values.size as InkButtonSize) ?? "md"}
+          compact={compact}
+        />
+      );
+    case "brush-reveal":
+      return <BrushRevealDemo duration={Number(values.duration ?? 1.2)} compact={compact} />;
+    case "seal-badge":
+      return <SealBadgeDemo variant={(values.variant as SealVariant) ?? "bai"} compact={compact} />;
+    case "ink-ring":
+      return <InkRingDemo size={Number(values.size ?? 44)} compact={compact} />;
+    case "ink-paper":
+      return (
+        <InkPaperDemo
+          brush={(values.brush as InkPaperBrush) ?? "wet"}
+          ink={(values.ink as InkPaperInk) ?? "dark"}
+          quantize={values.quantize === true}
           compact={compact}
         />
       );

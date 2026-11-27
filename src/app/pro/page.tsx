@@ -14,6 +14,7 @@ import { TemplatesShowcase } from "@/components/templates/templates-showcase";
 import { TechnicalPillars, ValuePropsSplit } from "@/components/pricing/value-props-split";
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
 import { SiteFooter } from "@/components/site-footer";
+import { CountUp } from "@/components/ui/count-up";
 
 export default function ProPage() {
   const router = useRouter();
@@ -76,11 +77,11 @@ export default function ProPage() {
             </h1>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a href="#pro-plans" className="lg-btn lg-accent px-6 h-control-lg text-xs">
+              <a href="#pro-plans" className="lg-btn lg-gold px-6 h-control-lg text-xs">
                 <span>{proUnlocked ? "查看已激活状态" : "获取 Pro 全量 · ¥699"}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
-              <Link href="/pricing" className="lg-btn lg-clear px-6 h-control-lg text-xs">
+              <Link href="/pricing" className="lg-btn lg-ivory px-6 h-control-lg text-xs">
                 <span>查看完整定价页</span>
               </Link>
             </div>
@@ -92,15 +93,12 @@ export default function ProPage() {
         </section>
 
         {/* 2. PRO ASSET METRICS BAR */}
-        <section
-          className="grid grid-cols-2 lg:grid-cols-4 rounded-[18px] overflow-hidden border border-line"
-          style={{ background: "var(--bg-surface)" }}
-        >
+        <section className="lacquer-panel grid grid-cols-2 lg:grid-cols-4 rounded-[18px] overflow-hidden">
           {[
-            { value: String(stats.pro), label: "Pro 组件与区块" },
-            { value: String(stats.orientalPro), label: "东方雅集 Pro" },
-            { value: String(stats.agentPro), label: "AI 代理 Pro" },
-            { value: String(stats.uiPro), label: "动效与区块 Pro" },
+            { value: stats.pro, label: "Pro 组件与区块" },
+            { value: stats.orientalPro, label: "东方雅集 Pro" },
+            { value: stats.agentPro, label: "AI 代理 Pro" },
+            { value: stats.uiPro, label: "动效与区块 Pro" },
           ].map((stat, idx) => (
             <div
               key={stat.label}
@@ -108,7 +106,7 @@ export default function ProPage() {
                 idx % 2 === 0 ? "border-r" : "lg:border-r"
               } ${idx < 2 ? "border-b lg:border-b-0" : ""} ${idx === 3 ? "lg:border-r-0" : ""}`}
             >
-              <span className="font-mono-num text-2xl font-semibold tracking-tight">{stat.value}</span>
+              <CountUp value={stat.value} className="font-mono-num text-2xl font-semibold tracking-tight" />
               <span className="text-xs text-fg-secondary">{stat.label}</span>
             </div>
           ))}

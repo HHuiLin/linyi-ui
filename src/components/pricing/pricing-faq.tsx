@@ -49,7 +49,7 @@ export function PricingFaq() {
         <h2 className="text-2xl font-semibold tracking-tight">常见问题</h2>
       </div>
 
-      <div className="lg:col-span-8 rounded-panel border border-line bg-surface overflow-hidden divide-y divide-line">
+      <div className="lacquer-panel lg:col-span-8 rounded-panel overflow-hidden divide-y divide-line">
         {PRICING_FAQS.map((item, idx) => {
           const open = openIdx === idx;
           return (
@@ -58,11 +58,15 @@ export function PricingFaq() {
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenIdx(open ? null : idx)}
-                className="w-full min-h-[52px] px-5 py-3.5 flex items-center justify-between gap-4 text-left text-xs font-medium cursor-pointer transition-colors hover:bg-surface-2"
+                className="group w-full min-h-[52px] px-5 py-3.5 flex items-center justify-between gap-4 text-left text-xs font-medium cursor-pointer transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.025]"
               >
                 <span>{item.q}</span>
-                <motion.span animate={{ rotate: open ? 180 : 0 }} transition={SPRING_SNAPPY}>
-                  <ChevronDown className="w-4 h-4 flex-shrink-0 text-fg-muted" aria-hidden="true" />
+                <motion.span
+                  animate={{ rotate: open ? 180 : 0 }}
+                  transition={SPRING_SNAPPY}
+                  className={`tactile w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0 group-hover:border-[var(--line-strong)] ${open ? "text-accent" : "text-fg-muted"}`}
+                >
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 </motion.span>
               </button>
 

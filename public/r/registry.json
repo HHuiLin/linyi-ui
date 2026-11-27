@@ -1045,6 +1045,120 @@
       ]
     },
     {
+      "name": "ink-tones",
+      "type": "registry:ui",
+      "title": "墨分五色",
+      "description": "焦、浓、重、淡、清五级墨色主题令牌，浅色为宣纸上的墨，深色反转为端砚上的月白，文字与描边层级都从中取色。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/ink-tones/component.tsx",
+          "target": "components/linyi/ink-tones.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ink-button",
+      "type": "registry:ui",
+      "title": "墨键",
+      "description": "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/ink-button/component.tsx",
+          "target": "components/linyi/ink-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "brush-reveal",
+      "type": "registry:ui",
+      "title": "墨迹显现",
+      "description": "一笔带毛边与飞白的墨迹从左向右扫开，显现标题、图片或任意内容，滚动进入视口时自动书写。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/brush-reveal/component.tsx",
+          "target": "components/linyi/brush-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "seal-badge",
+      "type": "registry:ui",
+      "title": "朱印徽标",
+      "description": "以篆刻印章表达状态、等级与价格的徽标：方章、圆章、条章，朱文白文两种刻法，可点击盖章。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/seal-badge/component.tsx",
+          "target": "components/linyi/seal-badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ink-ring",
+      "type": "registry:ui",
+      "title": "墨圈",
+      "description": "一笔墨画成的加载圈，墨头浓、墨尾带飞白，旋转时墨尾随之呼吸。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/ink-ring/component.tsx",
+          "target": "components/linyi/ink-ring.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ink-paper",
+      "type": "registry:ui",
+      "title": "宣纸洇墨",
+      "description": "实时物理模拟的宣纸画布：墨沿纸纤维洇开，干后边缘积墨，运笔越快越长越见飞白，支持鼠标、触屏与压感笔。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/ink-paper/component.tsx",
+          "target": "components/linyi/ink-paper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "voice-orb",
       "type": "registry:ui",
       "title": "语音光球",

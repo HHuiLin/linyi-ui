@@ -37,10 +37,9 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
                 key={t.slug}
                 type="button"
                 onClick={() => setIdx(tIdx)}
-                className={`rounded-pill border px-3 py-1 text-xs cursor-pointer transition-colors ${
-                  tIdx === idx
-                    ? "border-line-strong bg-surface font-medium text-fg"
-                    : "border-line bg-transparent text-fg-secondary hover:text-fg"
+                aria-pressed={tIdx === idx}
+                className={`tactile rounded-pill px-3 py-1 text-xs ${
+                  tIdx === idx ? "font-medium text-fg" : "text-fg-secondary"
                 }`}
               >
                 {t.name}
@@ -52,7 +51,7 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
             type="button"
             onClick={prev}
             aria-label="上一个模板"
-            className="lg-btn lg-clear w-8 h-8"
+            className="lg-btn lg-ivory w-8 h-8"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -60,11 +59,11 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
             type="button"
             onClick={next}
             aria-label="下一个模板"
-            className="lg-btn lg-clear w-8 h-8"
+            className="lg-btn lg-ivory w-8 h-8"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
-          <Link href="/templates" className="lg-btn lg-clear h-8 px-3 text-xs">
+          <Link href="/templates" className="lg-btn lg-ivory h-8 px-3 text-xs">
             <span>全部模板</span>
           </Link>
         </div>
@@ -75,11 +74,11 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
         <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-fg/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-fg/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-fg/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-fg/15 shadow-[inset_0_1px_1px_rgba(0,0,0,0.18)]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-fg/15 shadow-[inset_0_1px_1px_rgba(0,0,0,0.18)]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-fg/15 shadow-[inset_0_1px_1px_rgba(0,0,0,0.18)]" />
             </div>
-            <span className="rounded-pill border border-line bg-well px-3 py-0.5 font-mono-num text-[11px] text-fg-secondary truncate">
+            <span className="tactile-track rounded-pill px-3 py-0.5 font-mono-num text-[11px] text-fg-secondary truncate">
               {current.demoHost}
             </span>
             <ProBadge />
@@ -91,7 +90,7 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
             </span>
             <Link
               href={`/templates/${current.slug}`}
-              className="lg-btn lg-dark h-8 px-3.5 text-xs"
+              className="lg-btn lg-ink h-8 px-3.5 text-xs"
             >
               <span>全屏预览</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

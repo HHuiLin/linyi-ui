@@ -28,7 +28,6 @@ const RATIO_OPTIONS = [
 export function StudioOverlay({ open, onClose, section, slug, title, values }: StudioOverlayProps) {
   const [ratio, setRatio] = useState<AspectRatio>("16:9");
   const [surface, setSurface] = useState<ThemeMode>("paper");
-  const [showGrid, setShowGrid] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -76,23 +75,15 @@ export function StudioOverlay({ open, onClose, section, slug, title, values }: S
               <button
                 type="button"
                 onClick={() => setSurface((s) => (s === "paper" ? "obsidian" : "paper"))}
-                className="lg-btn lg-clear px-3.5 min-h-[34px] text-xs"
+                className="lg-btn lg-ivory px-3.5 min-h-[34px] text-xs"
               >
                 <span>{surface === "paper" ? "素宣" : "端砚"}</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setShowGrid((g) => !g)}
-                className="lg-btn lg-clear px-3.5 min-h-[34px] text-xs"
-              >
-                <span>{showGrid ? "隐藏网格" : "显示网格"}</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={onClose}
-                className="lg-btn lg-dark px-3.5 min-h-[34px] text-xs font-mono-num"
+                className="lg-btn lg-ink px-3.5 min-h-[34px] text-xs font-mono-num"
               >
                 <span>退出 (P)</span>
               </button>
@@ -103,9 +94,7 @@ export function StudioOverlay({ open, onClose, section, slug, title, values }: S
             layout
             transition={SPRING_SMOOTH}
             data-theme={surface}
-            className={`rounded-[24px] p-6 flex items-center justify-center relative overflow-hidden ${
-              showGrid ? "arch-grid" : ""
-            }`}
+            className="rounded-[24px] p-6 flex items-center justify-center relative overflow-hidden"
             style={{
               ...frameStyle,
               backgroundColor: "var(--bg-canvas)",

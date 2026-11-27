@@ -13,6 +13,12 @@ interface CopyButtonProps {
   className?: string;
 }
 
+const VARIANT_CLASS = {
+  clear: "lg-ivory",
+  dark: "lg-ink",
+  accent: "lg-accent",
+} as const;
+
 /**
  * Reusable clipboard copy trigger with in-app WebView fallback and unified toast feedback.
  */
@@ -42,7 +48,7 @@ export function CopyButton({
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "已复制" : label}
-      className={`lg-btn lg-${variant} px-3.5 min-h-[34px] text-xs flex-shrink-0 ${className}`}
+      className={`lg-btn ${VARIANT_CLASS[variant]} px-3.5 min-h-[34px] text-xs flex-shrink-0 ${className}`}
     >
       {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
       <span>{copied ? "已复制" : label}</span>

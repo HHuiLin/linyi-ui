@@ -15,7 +15,7 @@ export function StaticRedirect({ to, label = "前往目标页面" }: { to: strin
     <main className="max-w-md mx-auto px-4 py-24 text-center space-y-4">
       <meta httpEquiv="refresh" content={`0;url=${to}`} />
       <p className="text-xs text-fg-secondary">正在跳转…</p>
-      <Link href={to} className="lg-btn lg-clear px-4 h-control-md text-xs">
+      <Link href={to} className="lg-btn lg-ivory px-4 h-control-md text-xs">
         <span>{label}</span>
       </Link>
     </main>

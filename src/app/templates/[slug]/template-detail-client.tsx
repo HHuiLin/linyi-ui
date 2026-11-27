@@ -25,7 +25,7 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
     return (
       <main className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
         <div className="text-sm font-semibold">未找到该模板</div>
-        <Link href="/templates" className="lg-btn lg-clear px-4 h-9 text-xs">
+        <Link href="/templates" className="lg-btn lg-ivory px-4 h-9 text-xs">
           <span>返回模板列表</span>
         </Link>
       </main>
@@ -39,7 +39,7 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
     <main className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <Link href="/templates" className="lg-btn lg-clear h-9 px-3.5 text-xs">
+          <Link href="/templates" className="lg-btn lg-ivory h-9 px-3.5 text-xs">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>模板</span>
           </Link>
@@ -77,7 +77,7 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
             onChange={setViewport}
           />
 
-          <Link href="/pricing" className="lg-btn lg-accent h-9 px-4 text-xs">
+          <Link href="/pricing" className="lg-btn lg-gold h-9 px-4 text-xs">
             <span>获取授权</span>
           </Link>
         </div>

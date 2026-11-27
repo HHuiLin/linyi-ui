@@ -6,6 +6,7 @@ import { TEMPLATES } from "@/data/templates";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
 import { SiteFooter } from "@/components/site-footer";
+import { Reveal } from "@/components/ui/reveal";
 
 export default function TemplatesPage() {
   return (
@@ -19,7 +20,7 @@ export default function TemplatesPage() {
             <h1 className="text-3xl font-semibold tracking-tight">完整模板</h1>
           </div>
 
-          <Link href="/pricing" className="lg-btn lg-accent px-5 h-control-md text-xs">
+          <Link href="/pricing" className="lg-btn lg-gold px-5 h-control-md text-xs">
             <span>查看 Pro 授权方案</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
@@ -27,7 +28,8 @@ export default function TemplatesPage() {
 
         <div className="space-y-10">
           {TEMPLATES.map((tpl) => (
-            <article key={tpl.slug} className="specimen-panel p-3 space-y-3">
+            <Reveal key={tpl.slug}>
+            <article className="specimen-panel p-3 space-y-3">
               <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <span className="font-mono-num text-xs text-fg-muted">{tpl.code}</span>
@@ -40,7 +42,7 @@ export default function TemplatesPage() {
 
                 <Link
                   href={`/templates/${tpl.slug}`}
-                  className="lg-btn lg-dark h-8 px-4 text-xs"
+                  className="lg-btn lg-ink h-8 px-4 text-xs"
                 >
                   <span>全屏交互预览</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -57,7 +59,7 @@ export default function TemplatesPage() {
                   {tpl.sections.map((sec) => (
                     <span
                       key={sec}
-                      className="rounded-pill border border-line bg-well px-2.5 py-0.5 text-[11px] text-fg-secondary"
+                      className="tactile rounded-pill px-2.5 py-0.5 text-[11px] text-fg-secondary"
                     >
                       {sec}
                     </span>
@@ -65,6 +67,7 @@ export default function TemplatesPage() {
                 </div>
               </div>
             </article>
+            </Reveal>
           ))}
         </div>
       </main>

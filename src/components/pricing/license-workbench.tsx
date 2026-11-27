@@ -75,7 +75,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/components/motion/liquid-glass-lens"
-                className="lg-btn lg-dark px-4 h-control-md text-xs"
+                className="lg-btn lg-ink px-4 h-control-md text-xs"
               >
                 <span>查看 Pro 源码</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
               <button
                 type="button"
                 onClick={resetPro}
-                className="lg-btn lg-clear px-3.5 h-control-md text-xs"
+                className="lg-btn lg-ivory px-3.5 h-control-md text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>重置</span>
@@ -99,7 +99,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
                 aria-label="Pro 激活码"
                 className="flex-1 md:w-56 text-xs font-mono-num px-3.5 h-control-md rounded-pill outline-none border border-line-strong bg-well text-fg focus:border-accent"
               />
-              <button type="submit" className="lg-btn lg-accent px-5 h-control-md text-xs flex-shrink-0">
+              <button type="submit" className="lg-btn lg-gold px-5 h-control-md text-xs flex-shrink-0">
                 <span>解锁</span>
               </button>
             </form>
@@ -123,7 +123,7 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
                   key={item.code}
                   type="button"
                   onClick={() => quickActivate(item.code)}
-                  className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface-2 px-3 py-1 text-[11px] hover:border-line-strong cursor-pointer transition-colors"
+                  className="tactile inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[11px]"
                 >
                   <span className="font-mono-num font-medium text-fg">{item.code}</span>
                   <span className="text-fg-muted">{item.label}</span>

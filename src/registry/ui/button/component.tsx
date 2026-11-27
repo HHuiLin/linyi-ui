@@ -6,19 +6,17 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none cursor-pointer transition-all outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45",
+  "inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
         clear: "lg-btn lg-clear",
         dark: "lg-btn lg-dark",
         accent: "lg-btn lg-accent",
-        surface:
-          "bg-surface text-fg border border-line hover:border-line-strong hover:bg-surface-2 active:scale-[0.98] shadow-panel",
-        ghost:
-          "bg-transparent text-fg-secondary hover:text-fg hover:bg-well/80 active:scale-[0.98]",
+        surface: "tactile text-fg",
+        ghost: "tactile-ghost bg-transparent text-fg-secondary hover:text-fg",
         danger:
-          "bg-danger-soft text-danger border border-danger-border hover:bg-danger hover:text-accent-fg active:scale-[0.98]",
+          "bg-danger-soft text-danger border border-danger-border shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_1px_2px_rgba(0,0,0,0.06)] hover:bg-danger hover:text-accent-fg hover:-translate-y-px active:translate-y-0 active:scale-[0.975] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)] transition-all duration-200",
       },
       size: {
         sm: "h-control-sm px-3 text-xs",

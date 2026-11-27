@@ -82,7 +82,7 @@ export function ProBentoWall({
             onChange={setFilter}
           />
         ) : (
-          <Link href="/pro" className="lg-btn lg-clear px-4 h-control-md text-xs self-start sm:self-auto">
+          <Link href="/pro" className="lg-btn lg-ivory px-4 h-control-md text-xs self-start sm:self-auto">
             <span>全部 {allProItems.length} 个 Pro</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
@@ -101,14 +101,14 @@ export function ProBentoWall({
           {visibleItems.map((item) => {
             const sec = SECTION_META[item.section as CatalogSection];
             return (
-              <article key={`${item.section}-${item.slug}`} className="specimen-panel flex flex-col">
-                <div className="inset-well arch-grid flex-1 flex items-center justify-center p-3 overflow-hidden">
+              <article key={`${item.section}-${item.slug}`} className="specimen-panel lift flex flex-col">
+                <div className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden">
                   <CatalogPreview section={item.section} slug={item.slug} compact />
                 </div>
 
                 <Link
                   href={`/components/${item.section}/${item.slug}`}
-                  className="mt-1.5 px-2.5 py-2 min-h-[54px] rounded-[10px] flex items-center justify-between gap-2.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.04] group"
+                  className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[54px] rounded-[10px] flex items-center justify-between gap-2.5 group"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">

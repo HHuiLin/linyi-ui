@@ -66,20 +66,30 @@ export function SiteHeader() {
             type="button"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
             aria-expanded={mobileNavOpen}
-            className="lg:hidden lg-btn lg-clear w-9 h-9 flex-shrink-0"
+            className="lg:hidden lg-btn lg-ivory w-9 h-9 flex-shrink-0"
             aria-label={mobileNavOpen ? "关闭导航" : "打开导航"}
           >
             {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
 
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 py-1.5 whitespace-nowrap">
+          <Link href="/" className="group flex items-center gap-2 sm:gap-2.5 flex-shrink-0 py-1.5 whitespace-nowrap">
             <span
-              className="w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0"
-              style={{ background: "var(--bg-inverse)", color: "var(--fg-inverse)" }}
+              className="w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-active:scale-90"
+              style={{
+                background: "var(--bg-inverse)",
+                color: "var(--fg-inverse)",
+                boxShadow: "0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.3)",
+              }}
             >
               <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
-                <circle cx="10.2" cy="3.8" r="1.8" style={{ fill: "var(--accent)" }} />
+                <circle
+                  cx="10.2"
+                  cy="3.8"
+                  r="1.8"
+                  className="origin-center [transform-box:fill-box] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.35]"
+                  style={{ fill: "var(--accent)" }}
+                />
               </svg>
             </span>
             <span className="text-[15px] font-semibold tracking-tight">Linyi UI</span>
@@ -93,7 +103,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className="relative px-2.5 xl:px-3 py-1.5 rounded-full transition-colors whitespace-nowrap flex-shrink-0 hover:text-[var(--fg-primary)]"
+                  className="tactile-ghost relative px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap flex-shrink-0 hover:text-[var(--fg-primary)]"
                   style={{
                     color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                     fontWeight: active ? 500 : 400,
@@ -104,7 +114,11 @@ export function SiteHeader() {
                       layoutId="top-nav-pill"
                       transition={SPRING_SNAPPY}
                       className="absolute inset-0 rounded-full pointer-events-none"
-                      style={{ background: "var(--bg-well)" }}
+                      style={{
+                        background: "var(--groove-bg)",
+                        border: "1px solid var(--lacquer-edge)",
+                        boxShadow: "var(--track-shadow)",
+                      }}
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
@@ -119,7 +133,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="lg-btn lg-clear h-9 w-9 xl:w-36 xl:px-3 text-xs justify-center xl:justify-between whitespace-nowrap"
+            className="lg-btn lg-ivory h-9 w-9 xl:w-36 xl:px-3 text-xs justify-center xl:justify-between whitespace-nowrap"
             aria-label="搜索组件"
           >
             <span className="flex items-center gap-1.5 opacity-75">
@@ -142,7 +156,7 @@ export function SiteHeader() {
 
           <Link
             href="/pro"
-            className={`lg-btn ${proUnlocked ? "lg-clear" : "lg-accent"} h-9 px-3 sm:px-3.5 lg:px-4 text-xs whitespace-nowrap`}
+            className={`lg-btn ${proUnlocked ? "lg-ivory" : "lg-gold"} h-9 px-3 sm:px-3.5 lg:px-4 text-xs whitespace-nowrap`}
           >
             <span>
               {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "Linyi Pro"}
@@ -169,9 +183,8 @@ export function SiteHeader() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileNavOpen(false)}
-                  className="block px-3.5 py-2.5 rounded-[10px] text-xs font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  className="tactile-ghost block px-3.5 py-2.5 rounded-[10px] text-xs font-medium"
                   style={{
-                    background: active ? "var(--bg-well)" : undefined,
                     color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                   }}
                 >

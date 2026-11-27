@@ -8,15 +8,15 @@ export default function NotFound() {
         <div className="font-mono-num text-xs text-fg-muted">404</div>
         <h1 className="text-2xl font-semibold tracking-tight">页面不存在</h1>
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-          <Link href="/" className="lg-btn lg-dark px-5 h-control-md text-xs">
+          <Link href="/" className="lg-btn lg-ink px-5 h-control-md text-xs">
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>返回首页</span>
           </Link>
-          <Link href="/components/ui" className="lg-btn lg-clear px-5 h-control-md text-xs">
+          <Link href="/components/ui" className="lg-btn lg-ivory px-5 h-control-md text-xs">
             <span>组件目录</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
-          <Link href="/pricing" className="lg-btn lg-clear px-5 h-control-md text-xs">
+          <Link href="/pricing" className="lg-btn lg-ivory px-5 h-control-md text-xs">
             <span>定价</span>
           </Link>
         </div>

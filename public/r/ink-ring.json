@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ink-ring",
+  "type": "registry:ui",
+  "title": "墨圈",
+  "description": "一笔墨画成的加载圈，墨头浓、墨尾带飞白，旋转时墨尾随之呼吸。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/oriental/ink-ring/component.tsx",
+      "target": "components/linyi/ink-ring.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface InkRingProps {\n  /** px */\n  size?: number;\n  /** dense 浓墨 · light 淡墨 */\n  tone?: \"dense\" | \"light\";\n  /** Accessible label. */\n  label?: string;\n  className?: string;\n}\n\n/**\n * 墨圈 —— a loading ring drawn with one brush stroke and a dry-brush tail.\n */\nexport function InkRing({ size = 44, tone = \"dense\", label = \"加载中\", className }: InkRingProps) {\n  const id = React.useId().replace(/:/g, \"\");\n  const reduce = useReducedMotion();\n  const head = tone === \"dense\" ? \"var(--ink-1)\" : \"var(--ink-3)\";\n  const tail = tone === \"dense\" ? \"var(--ink-3)\" : \"var(--ink-4)\";\n\n  return (\n    <span role=\"status\" aria-label={label} className={cn(\"inline-flex\", className)}>\n      <svg width={size} height={size} viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n        <defs>\n          <filter id={`ring-${id}`} x=\"-10%\" y=\"-10%\" width=\"120%\" height=\"120%\">\n            <feTurbulence type=\"fractalNoise\" baseFrequency=\"1.1\" numOctaves=\"2\" seed=\"2\" />\n            <feDisplacementMap in=\"SourceGraphic\" scale=\"1.8\" xChannelSelector=\"R\" yChannelSelector=\"G\" />\n          </filter>\n        </defs>\n        <motion.g\n          animate={reduce ? undefined : { rotate: 360 }}\n          transition={{ duration: 1.6, ease: \"linear\", repeat: Infinity }}\n        >\n          <g filter={`url(#ring-${id})`} fill=\"none\" strokeLinecap=\"round\">\n            <circle cx=\"24\" cy=\"24\" r=\"17\" stroke={head} strokeWidth=\"4.2\" strokeDasharray=\"72 35\" />\n            <motion.circle\n              cx=\"24\"\n              cy=\"24\"\n              r=\"17\"\n              stroke={tail}\n              strokeWidth=\"2\"\n              strokeDasharray=\"1.5 3 1 4 0.8 6\"\n              opacity={0.8}\n              initial={{ strokeDashoffset: -74 }}\n              animate={reduce ? undefined : { strokeDashoffset: [-74, -56, -74] }}\n              transition={{ duration: 1.6, ease: \"easeInOut\", repeat: Infinity }}\n            />\n          </g>\n        </motion.g>\n      </svg>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

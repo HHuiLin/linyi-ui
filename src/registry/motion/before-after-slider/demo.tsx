@@ -23,7 +23,7 @@ export function BeforeAfterSliderDemo({ compact = false }: BeforeAfterSliderDemo
   );
 
   const afterSurface = (
-    <div className="w-full h-full arch-grid bg-surface text-fg p-3.5 flex flex-col justify-end items-end">
+    <div className="w-full h-full bg-surface text-fg p-3.5 flex flex-col justify-end items-end">
       <div className="text-xs font-semibold">Linyi UI</div>
       <div className="font-mono-num text-[10px] text-fg-muted">1px · 12px</div>
     </div>

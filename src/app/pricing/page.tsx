@@ -21,6 +21,7 @@ import { CostReplacementCard, LicenseComparisonTable } from "@/components/pricin
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
 import { SiteFooter } from "@/components/site-footer";
+import { Reveal } from "@/components/ui/reveal";
 
 const SKU_NAMES: Record<Exclude<PricingSkuId, "free">, string> = {
   "ui-yearly": "UI 与区块版（年度）",
@@ -82,19 +83,19 @@ export default function PricingPage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex flex-wrap items-center gap-2">
-              <span className="px-3 min-h-[30px] rounded-full text-xs font-mono-num inline-flex items-center border border-line bg-surface text-fg-secondary">
+              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {counts.freeCount} Free
               </span>
-              <span className="px-3 min-h-[30px] rounded-full text-xs font-mono-num inline-flex items-center border border-line bg-surface text-fg-secondary">
+              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {counts.uiProCount} UI Pro
               </span>
-              <span className="px-3 min-h-[30px] rounded-full text-xs font-mono-num inline-flex items-center border border-accent-border bg-accent-soft text-accent">
+              <span className="px-3 min-h-[30px] tactile tactile-accent rounded-full text-xs font-mono-num inline-flex items-center">
                 {counts.orientalProCount} 东方雅集 Pro
               </span>
-              <span className="px-3 min-h-[30px] rounded-full text-xs font-mono-num inline-flex items-center border border-line bg-surface text-fg-secondary">
+              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {counts.aiProCount} AI Pro
               </span>
-              <span className="px-3 min-h-[30px] rounded-full text-xs font-mono-num inline-flex items-center border border-line bg-surface text-fg-secondary">
+              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {TEMPLATES.length} 套模板
               </span>
             </div>
@@ -108,11 +109,11 @@ export default function PricingPage() {
             </h1>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a href="#plans" className="lg-btn lg-accent px-6 h-control-lg text-xs">
+              <a href="#plans" className="lg-btn lg-gold px-6 h-control-lg text-xs">
                 <span>选择方案</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
-              <Link href="/pro" className="lg-btn lg-clear px-6 h-control-lg text-xs">
+              <Link href="/pro" className="lg-btn lg-ivory px-6 h-control-lg text-xs">
                 <span>全部 Pro 组件</span>
               </Link>
             </div>
@@ -136,16 +137,24 @@ export default function PricingPage() {
         </section>
 
         {/* 3. TEMPLATES CAROUSEL */}
-        <TemplatesShowcase />
+        <Reveal>
+          <TemplatesShowcase />
+        </Reveal>
 
         {/* 4. LIVE PRO SHOWCASE */}
-        <ProBentoWall mode="featured" />
+        <Reveal>
+          <ProBentoWall mode="featured" />
+        </Reveal>
 
         {/* 5. TECHNICAL PILLARS */}
-        <TechnicalPillars />
+        <Reveal>
+          <TechnicalPillars />
+        </Reveal>
 
         {/* 5. VALUE PROPS SPLIT */}
-        <ValuePropsSplit />
+        <Reveal>
+          <ValuePropsSplit />
+        </Reveal>
 
         {/* 6. SAVINGS CALCULATOR & COST REFERENCE */}
         <section className="space-y-12">
@@ -168,7 +177,9 @@ export default function PricingPage() {
         <LicenseWorkbench highlightedNote={selectedNote} />
 
         {/* 9. FAQ */}
-        <PricingFaq />
+        <Reveal>
+          <PricingFaq />
+        </Reveal>
       </main>
 
       <SiteFooter />
