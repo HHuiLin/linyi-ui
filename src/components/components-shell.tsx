@@ -7,7 +7,12 @@ import { SPRING_SNAPPY } from "@/lib/motion";
 import { SidebarNav } from "./sidebar-nav";
 import { ProBadge } from "./ui/pro-badge";
 import { SpringTabs } from "./ui/spring-tabs";
-import { useApp, type ThemePreference } from "./app-provider";
+import {
+  useApp,
+  type DensityMode,
+  type ThemePreference,
+  type ThemePreset,
+} from "./app-provider";
 
 const MOBILE_THEME_OPTIONS = [
   { id: "paper" as ThemePreference, label: "浅色", icon: <Sun className="w-3.5 h-3.5" /> },
@@ -15,8 +20,29 @@ const MOBILE_THEME_OPTIONS = [
   { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
 ] as const;
 
+const PRESET_OPTIONS = [
+  { id: "xuan" as ThemePreset, label: "东方素宣" },
+  { id: "neutral" as ThemePreset, label: "中性极简" },
+] as const;
+
+const DENSITY_OPTIONS = [
+  { id: "compact" as DensityMode, label: "紧凑" },
+  { id: "default" as DensityMode, label: "标准" },
+  { id: "comfortable" as DensityMode, label: "宽松" },
+] as const;
+
 export function ComponentsShell({ children }: { children: React.ReactNode }) {
-  const { mobileNavOpen, setMobileNavOpen, proUnlocked, themePref, setThemePref } = useApp();
+  const {
+    mobileNavOpen,
+    setMobileNavOpen,
+    proUnlocked,
+    themePref,
+    setThemePref,
+    preset,
+    setPreset,
+    density,
+    setDensity,
+  } = useApp();
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
@@ -62,20 +88,48 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               </div>
 
               <div
-                className="pt-3 sm:hidden flex items-center justify-between"
+                className="pt-3 sm:hidden space-y-2.5"
                 style={{ borderTop: "1px solid var(--line-subtle)" }}
               >
-                <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
-                  主题
-                </span>
-                <SpringTabs
-                  layoutId="drawer-theme-pill"
-                  ariaLabel="抽屉主题切换"
-                  size="sm"
-                  options={MOBILE_THEME_OPTIONS}
-                  value={themePref}
-                  onChange={setThemePref}
-                />
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                    主题
+                  </span>
+                  <SpringTabs
+                    layoutId="drawer-theme-pill"
+                    ariaLabel="抽屉主题切换"
+                    size="sm"
+                    options={MOBILE_THEME_OPTIONS}
+                    value={themePref}
+                    onChange={setThemePref}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                    预设
+                  </span>
+                  <SpringTabs
+                    layoutId="drawer-preset-pill"
+                    ariaLabel="抽屉主题预设切换"
+                    size="sm"
+                    options={PRESET_OPTIONS}
+                    value={preset}
+                    onChange={setPreset}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                    密度
+                  </span>
+                  <SpringTabs
+                    layoutId="drawer-density-pill"
+                    ariaLabel="抽屉信息密度切换"
+                    size="sm"
+                    options={DENSITY_OPTIONS}
+                    value={density}
+                    onChange={setDensity}
+                  />
+                </div>
               </div>
             </motion.aside>
           </motion.div>
@@ -98,9 +152,9 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
             data-theme="obsidian"
             className="rounded-[18px] p-4 space-y-3"
             style={{
-              background: "#141412",
-              color: "#F5F4EF",
-              border: "1px solid rgba(255,255,255,0.12)",
+              background: "var(--bg-surface)",
+              color: "var(--fg-primary)",
+              border: "1px solid var(--line-strong)",
             }}
           >
             <div className="flex items-center justify-between">
@@ -111,7 +165,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               <span className="font-mono-num text-sm font-semibold">¥399 起</span>
             </div>
             <p className="text-[11px] leading-relaxed opacity-75">
-              包含全部 Pro 光学动效、东方雅集、AI 代理与整页区块源码及后续更新。
+              包含全部 Pro 光学动效、东方雅集、AI 代理与业务区块源码及 4 套整站模板。
             </p>
             <div className="space-y-2">
               <Link href="/pricing" className="ui-btn ui-btn-accent w-full py-2.5 text-xs">
@@ -120,6 +174,42 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               <Link href="/pro" className="ui-btn ui-btn-default w-full py-2 text-[11px]">
                 <span>全部 Pro 组件</span>
               </Link>
+            </div>
+          </div>
+
+          {/* 主题预设与信息密度快捷切换卡 */}
+          <div
+            className="rounded-[18px] p-4 space-y-3 text-xs"
+            style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
+          >
+            <div className="font-medium">外观预设</div>
+            <div className="space-y-1.5">
+              <div className="text-[11px]" style={{ color: "var(--fg-secondary)" }}>
+                主题风格
+              </div>
+              <SpringTabs
+                layoutId="rail-preset-pill"
+                ariaLabel="侧栏主题预设"
+                size="sm"
+                fullWidth
+                options={PRESET_OPTIONS}
+                value={preset}
+                onChange={setPreset}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[11px]" style={{ color: "var(--fg-secondary)" }}>
+                信息密度
+              </div>
+              <SpringTabs
+                layoutId="rail-density-pill"
+                ariaLabel="侧栏信息密度"
+                size="sm"
+                fullWidth
+                options={DENSITY_OPTIONS}
+                value={density}
+                onChange={setDensity}
+              />
             </div>
           </div>
 

@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { Sun, Moon, Monitor } from "lucide-react";
-import { getItemsBySection } from "@/data/catalog";
+import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
+import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { SpringTabs } from "./ui/spring-tabs";
-import { useApp, type ThemePreference } from "./app-provider";
+import { useApp, type ThemePreference, type ThemePreset } from "./app-provider";
 import { FooterKeycaps } from "./home/footer-keycaps";
 
 const FOOTER_THEME_OPTIONS = [
   { id: "paper" as ThemePreference, label: "浅色", icon: <Sun className="w-3.5 h-3.5" /> },
   { id: "obsidian" as ThemePreference, label: "深色", icon: <Moon className="w-3.5 h-3.5" /> },
   { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
+] as const;
+
+const FOOTER_PRESET_OPTIONS = [
+  { id: "xuan" as ThemePreset, label: "素宣" },
+  { id: "neutral" as ThemePreset, label: "中性" },
 ] as const;
 
 export function SiteFooter({
@@ -21,7 +27,7 @@ export function SiteFooter({
   maxWidthClass?: string;
   showKeycaps?: boolean;
 }) {
-  const { themePref, setThemePref } = useApp();
+  const { themePref, setThemePref, preset, setPreset } = useApp();
 
   const uiCount = getItemsBySection("ui").length;
   const motionCount = getItemsBySection("motion").length;
@@ -51,11 +57,11 @@ export function SiteFooter({
             <span className="font-semibold text-sm tracking-tight">Linyi UI</span>
           </Link>
 
-          <p className="text-xs leading-relaxed max-w-[260px]" style={{ color: "var(--fg-secondary)" }}>
-            光学液态玻璃、东方雅集材质与 AI 代理 React 组件库。支持源码复制与 CLI 一键安装。
+          <p className="text-xs leading-relaxed max-w-[270px]" style={{ color: "var(--fg-secondary)" }}>
+            基于 Base UI、Tailwind CSS v4 与 Motion 构建，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持四套主题预设与原生 MCP 接入。
           </p>
 
-          <div className="pt-0.5">
+          <div className="pt-0.5 flex flex-wrap items-center gap-2">
             <SpringTabs
               layoutId="footer-theme-pill"
               ariaLabel="页脚主题切换"
@@ -63,6 +69,14 @@ export function SiteFooter({
               options={FOOTER_THEME_OPTIONS}
               value={themePref}
               onChange={setThemePref}
+            />
+            <SpringTabs
+              layoutId="footer-preset-pill"
+              ariaLabel="页脚主题预设切换"
+              size="sm"
+              options={FOOTER_PRESET_OPTIONS}
+              value={preset}
+              onChange={setPreset}
             />
           </div>
         </div>
@@ -76,20 +90,61 @@ export function SiteFooter({
             组件库
           </div>
           <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
-            <Link href="/components/ui" className="hover:text-[var(--fg-primary)] transition-colors">
-              基础原语 ({uiCount})
+            <Link
+              href="/components"
+              onMouseEnter={() => preloadRoutePreviews("/components")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              全部组件 ({CATALOG_ITEMS.length})
             </Link>
-            <Link href="/components/motion" className="hover:text-[var(--fg-primary)] transition-colors">
-              动效组件 ({motionCount})
+            <Link
+              href="/components/ui"
+              onMouseEnter={() => preloadRoutePreviews("/components/ui")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              {SECTION_META.ui.label} ({uiCount})
             </Link>
-            <Link href="/components/oriental" className="hover:text-[var(--fg-primary)] transition-colors">
-              东方雅集 ({orientalCount})
+            <Link
+              href="/components/motion"
+              onMouseEnter={() => preloadRoutePreviews("/components/motion")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              {SECTION_META.motion.label} ({motionCount})
             </Link>
-            <Link href="/components/agents" className="hover:text-[var(--fg-primary)] transition-colors">
-              AI 代理 ({agentCount})
+            <Link
+              href="/components/oriental"
+              onMouseEnter={() => preloadRoutePreviews("/components/oriental")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              {SECTION_META.oriental.label} ({orientalCount})
             </Link>
-            <Link href="/components/blocks" className="hover:text-[var(--fg-primary)] transition-colors">
-              业务区块 ({blockCount})
+            <Link
+              href="/components/agents"
+              onMouseEnter={() => preloadRoutePreviews("/components/agents")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              {SECTION_META.agents.label} ({agentCount})
+            </Link>
+            <Link
+              href="/components/blocks"
+              onMouseEnter={() => preloadRoutePreviews("/components/blocks")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              {SECTION_META.blocks.label} ({blockCount})
+            </Link>
+            <Link
+              href="/charts"
+              onMouseEnter={() => preloadRoutePreviews("/charts")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              数据图表 (5)
+            </Link>
+            <Link
+              href="/sounds"
+              onMouseEnter={() => preloadRoutePreviews("/sounds")}
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              交互音效 (11)
             </Link>
           </div>
         </div>
@@ -130,11 +185,28 @@ export function SiteFooter({
             <a href="/llms.txt" className="hover:text-[var(--fg-primary)] transition-colors">
               llms.txt
             </a>
+            <a href="/llms-full.txt" className="hover:text-[var(--fg-primary)] transition-colors">
+              llms-full.txt
+            </a>
+            <a href="/AGENTS.md" className="hover:text-[var(--fg-primary)] transition-colors">
+              AGENTS.md
+            </a>
             <a href="/r/registry.json" className="hover:text-[var(--fg-primary)] transition-colors">
               registry.json
             </a>
+            <a href="/r/registry-api.json" className="hover:text-[var(--fg-primary)] transition-colors">
+              registry-api.json
+            </a>
             <a href="/r/linyi-theme.json" className="hover:text-[var(--fg-primary)] transition-colors">
               linyi-theme.json
+            </a>
+            <a
+              href="https://github.com/HHuiLin/linyi-ui/tree/main/packages/mcp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              原生 MCP 服务
             </a>
           </div>
         </div>
@@ -154,12 +226,17 @@ export function SiteFooter({
             <Link href="/pricing" className="hover:text-[var(--fg-primary)] transition-colors">
               定价与团队席位
             </Link>
-            <Link href="/components/oriental/cinnabar-seal" className="hover:text-[var(--fg-primary)] transition-colors">
-              宣纸朱砂印鉴
+            <Link href="/templates" className="hover:text-[var(--fg-primary)] transition-colors">
+              整站模板授权
             </Link>
-            <Link href="/components/motion/liquid-glass-lens" className="hover:text-[var(--fg-primary)] transition-colors">
-              WebGL 折射透镜
-            </Link>
+            <a
+              href="https://github.com/HHuiLin/linyi-ui"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--fg-primary)] transition-colors"
+            >
+              GitHub 开源仓库
+            </a>
           </div>
         </div>
       </div>

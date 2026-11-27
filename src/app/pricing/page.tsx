@@ -14,8 +14,6 @@ import {
 } from "@/registry/blocks/pricing-matrix/component";
 import { RoiCalculator } from "@/registry/blocks/roi-calculator/component";
 import { DeliveryPreview } from "@/components/pricing/delivery-preview";
-import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
-import { TemplatesShowcase } from "@/components/templates/templates-showcase";
 import { TechnicalPillars, ValuePropsSplit } from "@/components/pricing/value-props-split";
 import { CostReplacementCard, LicenseComparisonTable } from "@/components/pricing/comparison-and-cost";
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
@@ -57,7 +55,7 @@ export default function PricingPage() {
 
   const handleSelectMatrixPlan = (sel: PricingSelection) => {
     if (sel.sku === "free") {
-      router.push("/components/ui");
+      router.push("/components");
       return;
     }
     const seatText = sel.audience === "team" ? `${sel.seats} 席位 · ` : "";
@@ -100,7 +98,7 @@ export default function PricingPage() {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-[46px] font-semibold tracking-[-0.035em] leading-[1.12]">
+            <h1 className="text-3xl sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.12]">
               Linyi UI
               <span className="font-serif-ed font-normal mx-1.5" style={{ color: "var(--accent)" }}>
                 Pro
@@ -114,7 +112,7 @@ export default function PricingPage() {
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
               <Link href="/pro" className="ui-btn ui-btn-default px-6 h-control-lg text-xs">
-                <span>全部 Pro 组件</span>
+                <span>预览全部 {counts.proCount} 个 Pro</span>
               </Link>
             </div>
           </div>
@@ -136,36 +134,7 @@ export default function PricingPage() {
           />
         </section>
 
-        {/* 3. TEMPLATES CAROUSEL */}
-        <Reveal>
-          <TemplatesShowcase />
-        </Reveal>
-
-        {/* 4. LIVE PRO SHOWCASE */}
-        <Reveal>
-          <ProBentoWall mode="featured" />
-        </Reveal>
-
-        {/* 5. TECHNICAL PILLARS */}
-        <Reveal>
-          <TechnicalPillars />
-        </Reveal>
-
-        {/* 5. VALUE PROPS SPLIT */}
-        <Reveal>
-          <ValuePropsSplit />
-        </Reveal>
-
-        {/* 6. SAVINGS CALCULATOR & COST REFERENCE */}
-        <section className="space-y-12">
-          <RoiCalculator
-            proPrice={699}
-            onAction={() => scrollToUnlock("已选择 Pro 全量合集（¥699 买断）")}
-          />
-          <CostReplacementCard />
-        </section>
-
-        {/* 7. SKU COMPARISON TABLE */}
+        {/* 3. SKU COMPARISON TABLE */}
         <LicenseComparisonTable
           freeCount={counts.freeCount}
           uiProCount={counts.uiProCount}
@@ -174,10 +143,28 @@ export default function PricingPage() {
           onSelectPlan={handleSelectTablePlan}
         />
 
-        {/* 8. LICENSE WORKBENCH */}
+        {/* 4. SAVINGS CALCULATOR & COST REFERENCE */}
+        <section className="space-y-12">
+          <RoiCalculator
+            proPrice={699}
+            onAction={() => scrollToUnlock("已选择 Pro 全量合集（¥699 买断）")}
+          />
+          <CostReplacementCard />
+        </section>
+
+        {/* 5. TECHNICAL PILLARS & DELIVERY DETAILS */}
+        <Reveal>
+          <TechnicalPillars />
+        </Reveal>
+
+        <Reveal>
+          <ValuePropsSplit />
+        </Reveal>
+
+        {/* 6. LICENSE WORKBENCH */}
         <LicenseWorkbench highlightedNote={selectedNote} />
 
-        {/* 9. FAQ */}
+        {/* 7. FAQ */}
         <Reveal>
           <PricingFaq />
         </Reveal>

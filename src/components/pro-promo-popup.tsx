@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { EASE_EXIT } from "@/lib/motion";
+import { normalizePathname } from "@/lib/pathname";
 import { playSound } from "@/lib/sound";
 
 const STORAGE_SNOOZE_KEY = "linyi-pro-popup-until";
@@ -15,7 +16,8 @@ const SESSION_PAGES_KEY = "linyi-pages-seen";
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname = normalizePathname(rawPathname);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const triggeredRef = useRef(false);
@@ -204,9 +206,9 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                 </div>
                 <div className="mt-2 text-[9px] font-semibold leading-tight">东方雅集材质</div>
                 <div className="mt-1.5 grid grid-cols-3 gap-1">
-                  <span className="h-6 rounded bg-[#E7E2D6] dark:bg-[#27231E]" />
-                  <span className="h-6 rounded bg-[#C23B26]/20" />
-                  <span className="h-6 rounded bg-[#2C6B5E]/25" />
+                  <span className="h-6 rounded bg-well" />
+                  <span className="h-6 rounded bg-accent-soft" />
+                  <span className="h-6 rounded bg-success-soft" />
                 </div>
               </motion.div>
 
@@ -259,7 +261,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                     className="rounded-full px-1.5 py-0.5 font-mono-num text-[8px]"
                     style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
                   >
-                    {proCount}+
+                    {proCount}
                   </span>
                 </div>
                 <div className="mt-1.5 text-[10px] font-semibold tracking-tight leading-snug">
@@ -288,7 +290,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
               className="mt-1 text-xs leading-5"
               style={{ color: "var(--fg-secondary)" }}
             >
-              升级 Linyi Pro 解锁 {proCount}+ 高工艺组件、{orientalCount} 个东方雅集器物与 {TEMPLATES.length} 套完整交互整站模板。
+              升级 Linyi Pro 解锁全部 {proCount} 个高工艺组件、{orientalCount} 个东方雅集器物与 {TEMPLATES.length} 套完整交互整站模板。
             </p>
 
             <div className="mt-3.5 flex items-end justify-between gap-3">

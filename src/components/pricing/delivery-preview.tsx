@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { Terminal, Bot, FolderTree, ArrowUpRight } from "lucide-react";
 import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
@@ -12,7 +12,7 @@ type DeliveryMode = "cli" | "agent" | "source";
 
 const DELIVERY_OPTIONS = [
   { id: "cli" as DeliveryMode, label: "CLI", icon: <Terminal className="w-3.5 h-3.5" /> },
-  { id: "agent" as DeliveryMode, label: "AI 代理", icon: <Bot className="w-3.5 h-3.5" /> },
+  { id: "agent" as DeliveryMode, label: "AI 代理 / MCP", icon: <Bot className="w-3.5 h-3.5" /> },
   { id: "source" as DeliveryMode, label: "源码", icon: <FolderTree className="w-3.5 h-3.5" /> },
 ] as const;
 
@@ -26,23 +26,24 @@ const CONTENT: Record<
 > = {
   cli: {
     header: "CLI",
-    copyText: "npx shadcn@latest add @linyi-ui/linyi-theme @linyi-ui/liquid-glass-lens",
+    copyText:
+      "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json https://linyiui.cn/r/liquid-glass-lens.json",
     lines: [
-      { prompt: "$", text: "npx shadcn@latest add @linyi-ui/linyi-theme @linyi-ui/liquid-glass-lens" },
-      { text: "读取 /r/linyi-theme.json · /r/liquid-glass-lens.json", muted: true },
-      { text: "写入 styles/linyi-theme.css（双主题与液态玻璃样式）", muted: true },
+      { prompt: "$", text: "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json" },
+      { text: "写入 styles/linyi-theme.css（四套主题预设、三档密度与图表色板）", muted: true },
+      { prompt: "$", text: "npx shadcn@latest add https://linyiui.cn/r/liquid-glass-lens.json" },
       { text: "写入 components/linyi/liquid-glass-lens.tsx", accent: true },
-      { text: "写入 lib/cn.ts · lib/motion.ts", muted: true },
+      { text: "自动补充 lib/cn.ts · lib/motion.ts · lib/sound.ts", muted: true },
     ],
   },
   agent: {
-    header: "/llms.txt",
-    copyText: "读取 /llms.txt 索引并参照 /r/pricing-matrix.json 输出定价区块",
+    header: "/llms-full.txt · MCP",
+    copyText: "claude mcp add linyi-ui -- node /path/to/linyi-ui/packages/mcp/src/index.mjs",
     lines: [
-      { prompt: "1.", text: "GET /llms.txt → 读取组件清单与规范" },
-      { prompt: "2.", text: "GET /r/registry.json → 匹配组件与依赖", muted: true },
-      { prompt: "3.", text: "GET /r/pricing-matrix.json → 读取源码", accent: true },
-      { prompt: "4.", text: "输出至本地目录，保留完整类型定义", muted: true },
+      { prompt: "1.", text: "MCP search_components → 按场景与分类检索组件" },
+      { prompt: "2.", text: "MCP get_component → 返回源码、属性契约与已校验最小示例", accent: true },
+      { prompt: "3.", text: "GET /llms.txt · /llms-full.txt → 静态索引与全量接口表", muted: true },
+      { prompt: "4.", text: "MCP list_presets / get_design_rules → 读取四套预设与规范", muted: true },
     ],
   },
   source: {
@@ -50,12 +51,12 @@ const CONTENT: Record<
     copyText: "components/linyi/liquid-glass-lens.tsx",
     lines: [
       { text: "src/" },
-      { text: "├── lib/cn.ts", muted: true },
-      { text: "├── lib/motion.ts", muted: true },
+      { text: "├── lib/cn.ts · lib/motion.ts · lib/sound.ts", muted: true },
+      { text: "├── styles/linyi-theme.css", muted: true },
       { text: "└── components/linyi/" },
       { text: "    ├── liquid-glass-lens.tsx", accent: true },
       { text: "    ├── pricing-matrix.tsx", accent: true },
-      { text: "    └── select.tsx", muted: true },
+      { text: "    └── data-table.tsx", muted: true },
     ],
   },
 };
@@ -112,35 +113,32 @@ export function DeliveryPreview() {
           />
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={mode}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={EASE_OUT}
-            className="p-4 space-y-2 font-mono-num text-xs min-h-[168px]"
-          >
-            {current.lines.map((line, idx) => (
-              <div
-                key={idx}
-                className="flex items-start gap-2 leading-relaxed"
-                style={{
-                  color: line.accent
-                    ? "#DA523B"
-                    : line.muted
-                    ? "rgba(243,239,230,0.58)"
-                    : "#F3EFE6",
-                }}
-              >
-                {line.prompt && (
-                  <span className="opacity-45 select-none flex-shrink-0">{line.prompt}</span>
-                )}
-                <span className="break-all">{line.text}</span>
-              </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+        <motion.div
+          key={mode}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={EASE_OUT}
+          className="p-4 space-y-2 font-mono-num text-xs min-h-[168px]"
+        >
+          {current.lines.map((line, idx) => (
+            <div
+              key={idx}
+              className="flex items-start gap-2 leading-relaxed"
+              style={{
+                color: line.accent
+                  ? "var(--accent)"
+                  : line.muted
+                  ? "rgba(243,239,230,0.58)"
+                  : "#F3EFE6",
+              }}
+            >
+              {line.prompt && (
+                <span className="opacity-45 select-none flex-shrink-0">{line.prompt}</span>
+              )}
+              <span className="break-all">{line.text}</span>
+            </div>
+          ))}
+        </motion.div>
       </div>
     </div>
   );

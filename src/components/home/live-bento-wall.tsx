@@ -1,18 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useInView } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import {
   CATALOG_ITEMS,
+  SECTION_META,
   getCatalogItem,
   type CatalogSection,
 } from "@/data/catalog";
 import { EASE_OUT } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { SpringTabs } from "@/components/ui/spring-tabs";
+import { LazyStage } from "@/components/ui/lazy-stage";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
+import { preloadPreview, preloadRoutePreviews } from "@/components/previews/preload-preview";
 
 type WallFilter = "all" | CatalogSection;
 
@@ -84,16 +87,14 @@ const WALL_TILES: Record<WallFilter, BentoTileSpec[]> = {
 
 const FILTER_LABELS: { id: WallFilter; label: string }[] = [
   { id: "all", label: "全部" },
-  { id: "motion", label: "动效" },
-  { id: "oriental", label: "东方雅集" },
-  { id: "agents", label: "AI 代理" },
-  { id: "blocks", label: "区块" },
-  { id: "ui", label: "基础" },
+  { id: "motion", label: SECTION_META.motion.label },
+  { id: "oriental", label: SECTION_META.oriental.label },
+  { id: "agents", label: SECTION_META.agents.label },
+  { id: "blocks", label: SECTION_META.blocks.label },
+  { id: "ui", label: SECTION_META.ui.label },
 ];
 
-function BentoTileCard({ tile }: { tile: BentoTileSpec }) {
-  const ref = useRef<HTMLElement | null>(null);
-  const inView = useInView(ref, { once: true, margin: "200px 0px" });
+function BentoTileCard({ tile, eager }: { tile: BentoTileSpec; eager: boolean }) {
   const item = getCatalogItem(tile.section, tile.slug);
   if (!item) return null;
 
@@ -101,7 +102,7 @@ function BentoTileCard({ tile }: { tile: BentoTileSpec }) {
 
   return (
     <article
-      ref={ref}
+      onMouseEnter={() => preloadPreview(tile.section, tile.slug)}
       className={`group/tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl ${spanClass}`}
       style={{
         background: "var(--bg-surface)",
@@ -122,20 +123,20 @@ function BentoTileCard({ tile }: { tile: BentoTileSpec }) {
         </span>
       )}
 
-      {/* Isolated live preview stage (lazy-mounted on viewport entry + contain: paint) */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4 [contain:paint]">
+      {/* 首屏可见卡片直接挂载，折叠线以下按视口懒挂载 + contain: paint */}
+      <LazyStage
+        eager={eager}
+        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4"
+      >
         <div className="w-full h-full flex items-center justify-center">
-          {inView ? (
-            <CatalogPreview section={tile.section} slug={tile.slug} compact />
-          ) : (
-            <div className="h-16 w-24 rounded-xl opacity-30" style={{ background: "var(--bg-well)" }} />
-          )}
+          <CatalogPreview section={tile.section} slug={tile.slug} compact />
         </div>
-      </div>
+      </LazyStage>
 
       {/* Hover-reveal bottom-left component pill — clean label only, zero arrows */}
       <Link
         href={`/components/${tile.section}/${tile.slug}`}
+        onFocus={() => preloadPreview(tile.section, tile.slug)}
         onClick={() => playSound("tap", { volume: 0.45 })}
         className="absolute bottom-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] translate-y-1 items-center rounded-full px-2.5 py-1 text-xs font-medium opacity-0 backdrop-blur-sm transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/tile:translate-y-0 group-hover/tile:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100"
         style={{
@@ -153,6 +154,7 @@ function BentoTileCard({ tile }: { tile: BentoTileSpec }) {
 export function LiveBentoWall() {
   const [filter, setFilter] = useState<WallFilter>("all");
   const tiles = WALL_TILES[filter];
+  const browseHref = filter === "all" ? "/components" : `/components/${filter}`;
 
   return (
     <section id="landing-wall" className="space-y-5">
@@ -166,10 +168,16 @@ export function LiveBentoWall() {
         </h2>
 
         <Link
-          href={filter === "all" ? "/components/motion" : `/components/${filter}`}
+          href={browseHref}
+          onMouseEnter={() => preloadRoutePreviews(browseHref)}
+          onFocus={() => preloadRoutePreviews(browseHref)}
           className="ui-btn ui-btn-default h-8 px-3.5 text-xs self-start sm:self-auto flex-shrink-0"
         >
-          <span>浏览全部 {CATALOG_ITEMS.length} 个组件</span>
+          <span>
+            {filter === "all"
+              ? `浏览全部 ${CATALOG_ITEMS.length} 个组件`
+              : `查看全部${SECTION_META[filter].label}`}
+          </span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -193,21 +201,22 @@ export function LiveBentoWall() {
         />
       </div>
 
-      {/* 3-Column Dense Bento Grid */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={filter}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={EASE_OUT}
-          className="grid grid-flow-dense grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 [grid-auto-rows:7.5rem]"
-        >
-          {tiles.map((tile) => (
-            <BentoTileCard key={`${tile.section}-${tile.slug}`} tile={tile} />
-          ))}
-        </motion.div>
-      </AnimatePresence>
+      {/* 3-Column Dense Bento Grid — immediate switch, non-blocking entry */}
+      <motion.div
+        key={filter}
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={EASE_OUT}
+        className="grid grid-flow-dense grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 [grid-auto-rows:7.5rem]"
+      >
+        {tiles.map((tile, idx) => (
+          <BentoTileCard
+            key={`${tile.section}-${tile.slug}`}
+            tile={tile}
+            eager={idx < 6}
+          />
+        ))}
+      </motion.div>
     </section>
   );
 }

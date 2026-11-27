@@ -7,14 +7,6 @@ import { useApp, type ProLicenseTier } from "@/components/app-provider";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ProBadge } from "@/components/ui/pro-badge";
 
-const TEST_CODES = [
-  { code: "LINYI-PRO-2026", label: "全量合集" },
-  { code: "LINYI-ORIENTAL-2026", label: "东方雅集" },
-  { code: "LINYI-UI-2026", label: "UI 与区块" },
-  { code: "LINYI-AI-2026", label: "AI 套件" },
-  { code: "LINYI-TEAM-2026", label: "团队席位" },
-] as const;
-
 const TIER_NAMES: Record<ProLicenseTier, string> = {
   none: "",
   ui: "已激活 UI 与区块版",
@@ -29,7 +21,7 @@ export interface LicenseWorkbenchProps {
 }
 
 export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
-  const { proUnlocked, proTier, licenseKey, unlockPro, resetPro } = useApp();
+  const { proUnlocked, proTier, unlockPro, resetPro } = useApp();
   const [keyInput, setKeyInput] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -40,21 +32,15 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
     if (res.ok) setKeyInput("");
   };
 
-  const quickActivate = (code: string) => {
-    setKeyInput(code);
-    const res = unlockPro(code);
-    setFeedback({ ok: res.ok, text: res.message });
-    if (res.ok) setKeyInput("");
-  };
-
-  const cliInstallSnippet = `LINYI_PRO_TOKEN=${licenseKey ?? "LINYI-PRO-2026"} npx shadcn@latest add @linyi-ui/liquid-glass-lens`;
+  const cliInstallSnippet =
+    "npx shadcn@latest add https://linyiui.cn/r/liquid-glass-lens.json";
 
   return (
     <section id="license-unlock" className="scroll-mt-24">
       <div className="specimen-panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {proUnlocked ? (
                 <CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" />
               ) : (
@@ -66,9 +52,11 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
               {proUnlocked && <ProBadge />}
             </div>
 
-            {highlightedNote && !proUnlocked && (
-              <div className="text-xs text-fg-secondary">{highlightedNote}</div>
-            )}
+            <div className="text-xs text-fg-secondary">
+              {highlightedNote && !proUnlocked
+                ? `${highlightedNote} · 线上支付接入中，已持有激活码可在右侧输入并激活。`
+                : "输入已获取的 Pro 授权激活码，在当前浏览器解锁对应套件的完整源码查看权限。"}
+            </div>
           </div>
 
           {proUnlocked ? (
@@ -95,12 +83,12 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
                 type="text"
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
-                placeholder="LINYI-PRO-2026"
+                placeholder="输入授权激活码"
                 aria-label="Pro 激活码"
                 className="flex-1 md:w-56 text-xs font-mono-num px-3.5 h-control-md rounded-pill outline-none border border-line-strong bg-well text-fg focus:border-accent"
               />
               <button type="submit" className="ui-btn ui-btn-accent px-5 h-control-md text-xs flex-shrink-0">
-                <span>解锁</span>
+                <span>激活</span>
               </button>
             </form>
           )}
@@ -115,31 +103,16 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
             <CopyButton text={cliInstallSnippet} label="复制" toastMessage="已复制 CLI 命令" />
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-fg-muted">测试码：</span>
-              {TEST_CODES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => quickActivate(item.code)}
-                  className="tactile inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[11px]"
-                >
-                  <span className="font-mono-num font-medium text-fg">{item.code}</span>
-                  <span className="text-fg-muted">{item.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {feedback && (
+          feedback && (
+            <div className="pt-3 border-t border-line">
               <span
                 className="text-xs"
                 style={{ color: feedback.ok ? "var(--status-success)" : "var(--accent)" }}
               >
                 {feedback.text}
               </span>
-            )}
-          </div>
+            </div>
+          )
         )}
       </div>
     </section>

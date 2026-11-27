@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -37,6 +37,7 @@ import { LiquidSwitch } from "@/components/ui/liquid-switch";
 import { CopyButton } from "@/components/ui/copy-button";
 import { CodeViewer } from "@/components/ui/code-viewer";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
+import { preloadPreview, preloadSectionPreviews } from "@/components/previews/preload-preview";
 import { StudioOverlay } from "@/components/studio-overlay";
 import { useApp } from "@/components/app-provider";
 
@@ -44,6 +45,12 @@ type DeliveryTab = "code" | "api" | "cli" | "prompt" | "specs";
 type CodeView = "component" | "demo";
 type StageViewport = "desktop" | "tablet" | "mobile";
 type PM = "bun" | "npm" | "pnpm" | "yarn";
+type CliMode = "url" | "namespace";
+
+const CLI_MODE_OPTIONS = [
+  { id: "url" as CliMode, label: "免配置直链" },
+  { id: "namespace" as CliMode, label: "@linyi-ui 命名空间" },
+] as const;
 
 const DELIVERY_TABS = [
   { id: "code" as DeliveryTab, label: "源码" },
@@ -101,6 +108,7 @@ export function ComponentDetailClient({
   const [tab, setTab] = useState<DeliveryTab>("code");
   const [codeView, setCodeView] = useState<CodeView>("component");
   const [pm, setPm] = useState<PM>("bun");
+  const [cliMode, setCliMode] = useState<CliMode>("url");
   const [licenseInput, setLicenseInput] = useState("");
   const [licenseError, setLicenseError] = useState<string | null>(null);
 
@@ -164,7 +172,16 @@ export function ComponentDetailClient({
       (proTier === "ui" && (item.section === "motion" || item.section === "blocks")));
   const isCodeLocked = item.tier === "pro" && !hasTierAccess;
   const specs = getItemSpecs(item);
-  const cliCmd = getCliCommand(item, pm);
+  const cliCmd = getCliCommand(item, pm, cliMode);
+  const themeTarget = cliMode === "url" ? "https://linyiui.cn/r/linyi-theme.json" : "@linyi-ui/linyi-theme";
+  const themeCliCmd =
+    pm === "bun"
+      ? `bunx --bun shadcn@latest add ${themeTarget}`
+      : pm === "pnpm"
+      ? `pnpm dlx shadcn@latest add ${themeTarget}`
+      : pm === "yarn"
+      ? `yarn dlx shadcn@latest add ${themeTarget}`
+      : `npx shadcn@latest add ${themeTarget}`;
   const activeViewport = VIEWPORT_META[viewport];
 
   const handleUnlock = () => {
@@ -180,7 +197,12 @@ export function ComponentDetailClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <Link href={sectionMeta.href} className="ui-btn ui-btn-default px-3.5 min-h-[34px] text-xs">
+          <Link
+            href={sectionMeta.href}
+            onMouseEnter={() => preloadSectionPreviews(item.section)}
+            onFocus={() => preloadSectionPreviews(item.section)}
+            className="ui-btn ui-btn-default px-3.5 min-h-[34px] text-xs"
+          >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{sectionMeta.label}</span>
           </Link>
@@ -418,108 +440,113 @@ export function ComponentDetailClient({
           )}
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${tab}-${codeView}`}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={EASE_OUT}
-          >
-            {tab === "code" && (
-              <div className="relative rounded-[12px] overflow-hidden" style={{ background: "#141412", color: "#E6E4DC" }}>
-                {registrySource && !isCodeLocked && (
-                  <div
-                    className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num"
-                    style={{
-                      borderBottom: "1px solid rgba(255,255,255,0.08)",
-                      background: "rgba(255,255,255,0.025)",
-                    }}
-                  >
-                    <span className="flex items-center gap-2 text-[#C8C5BC]">
-                      <FileCode2 className="w-3.5 h-3.5 opacity-70" />
-                      <span>
-                        {codeView === "component"
-                          ? registrySource.targetPath
-                          : `examples/${item.slug}-demo.tsx`}
-                      </span>
+        <motion.div
+          key={`${tab}-${codeView}`}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={EASE_OUT}
+        >
+          {tab === "code" && (
+            <div className="relative rounded-[12px] overflow-hidden" style={{ background: "#141412", color: "#E6E4DC" }}>
+              {registrySource && !isCodeLocked && (
+                <div
+                  className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num"
+                  style={{
+                    borderBottom: "1px solid rgba(255,255,255,0.08)",
+                    background: "rgba(255,255,255,0.025)",
+                  }}
+                >
+                  <span className="flex items-center gap-2 text-[#C8C5BC]">
+                    <FileCode2 className="w-3.5 h-3.5 opacity-70" />
+                    <span>
+                      {codeView === "component"
+                        ? registrySource.targetPath
+                        : `examples/${item.slug}-demo.tsx`}
                     </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {registrySource.dependencies.map((dep) => (
-                        <span
-                          key={dep}
-                          className="px-2 py-0.5 rounded-[5px] text-[10px]"
-                          style={{
-                            background: "rgba(255,255,255,0.07)",
-                            color: "#D8D5CC",
-                          }}
-                        >
-                          {dep}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {isCodeLocked ? (
-                  <div className="p-5">
-                    <pre className="font-mono-num text-xs leading-relaxed opacity-55 select-none overflow-hidden max-h-[140px]">
-                      {generatedCode.split("\n").slice(0, 2).join("\n")}
-                      {"\n"}
-                      <span className="blur-[4px] inline-block">
-                        {generatedCode.split("\n").slice(2, 7).join("\n")}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {registrySource.dependencies.map((dep) => (
+                      <span
+                        key={dep}
+                        className="px-2 py-0.5 rounded-[5px] text-[10px]"
+                        style={{
+                          background: "rgba(255,255,255,0.07)",
+                          color: "#D8D5CC",
+                        }}
+                      >
+                        {dep}
                       </span>
-                    </pre>
-
-                    <div
-                      className="mt-4 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}
-                    >
-                      <div className="flex items-center gap-2 text-xs">
-                        <Lock className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
-                        <span>输入激活码解锁 Pro 源码（测试码：LINYI-PRO-2026）</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={licenseInput}
-                          onChange={(e) => setLicenseInput(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && handleUnlock()}
-                          placeholder="LINYI-PRO-2026"
-                          className="text-xs font-mono-num px-3.5 min-h-[34px] rounded-full outline-none w-44"
-                          style={{
-                            background: "rgba(255,255,255,0.08)",
-                            border: "1px solid rgba(255,255,255,0.16)",
-                            color: "#F3F1EC",
-                          }}
-                        />
-                        <button type="button" onClick={handleUnlock} className="lg-btn lg-accent btn-beam px-4 min-h-[34px] text-xs">
-                          <span>解锁</span>
-                        </button>
-                      </div>
-                    </div>
-                    {licenseError && (
-                      <div className="mt-2 text-[11px]" style={{ color: "#DA523B" }}>
-                        {licenseError}
-                      </div>
-                    )}
+                    ))}
                   </div>
-                ) : (
-                  <CodeViewer code={generatedCode} />
-                )}
-              </div>
-            )}
+                </div>
+              )}
 
-            {tab === "api" &&
-              (api ? (
-                <ApiReference api={api} />
+              {isCodeLocked ? (
+                <div className="p-5">
+                  <pre className="font-mono-num text-xs leading-relaxed opacity-55 select-none overflow-hidden max-h-[140px]">
+                    {generatedCode.split("\n").slice(0, 2).join("\n")}
+                    {"\n"}
+                    <span className="blur-[4px] inline-block">
+                      {generatedCode.split("\n").slice(2, 7).join("\n")}
+                    </span>
+                  </pre>
+
+                  <div
+                    className="mt-4 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}
+                  >
+                    <div className="flex items-center gap-2 text-xs">
+                      <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
+                      <span>
+                        该组件为 Pro 授权源码，输入有效激活码即可解锁；
+                        <Link href="/pricing" className="underline underline-offset-2 ml-1 hover:opacity-80">
+                          查看授权方案
+                        </Link>
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={licenseInput}
+                        onChange={(e) => setLicenseInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleUnlock()}
+                        placeholder="输入激活码"
+                        aria-label="Pro 激活码"
+                        className="text-xs font-mono-num px-3.5 min-h-[34px] rounded-full outline-none w-44"
+                        style={{
+                          background: "rgba(255,255,255,0.08)",
+                          border: "1px solid rgba(255,255,255,0.16)",
+                          color: "#F3F1EC",
+                        }}
+                      />
+                      <button type="button" onClick={handleUnlock} className="lg-btn lg-accent btn-beam px-4 min-h-[34px] text-xs">
+                        <span>激活</span>
+                      </button>
+                    </div>
+                  </div>
+                  {licenseError && (
+                    <div className="mt-2 text-[11px]" style={{ color: "var(--accent)" }}>
+                      {licenseError}
+                    </div>
+                  )}
+                </div>
               ) : (
-                <div className="inset-well p-4 text-xs text-fg-secondary">暂无自动生成的属性契约。</div>
-              ))}
+                <CodeViewer code={generatedCode} />
+              )}
+            </div>
+          )}
 
-            {tab === "cli" && (
-              <div className="space-y-2.5">
+          {tab === "api" &&
+            (api ? (
+              <ApiReference api={api} />
+            ) : (
+              <div className="inset-well p-4 text-xs text-fg-secondary">暂无自动生成的属性契约。</div>
+            ))}
+
+          {tab === "cli" && (
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <SpringTabs
                   layoutId={`detail-cli-pm-${item.slug}`}
                   ariaLabel="包管理器"
@@ -528,111 +555,121 @@ export function ComponentDetailClient({
                   value={pm}
                   onChange={setPm}
                 />
-                <div className="inset-well p-3.5 flex items-center justify-between gap-3">
-                  <code className="font-mono-num text-xs overflow-x-auto no-scrollbar">{cliCmd}</code>
-                  <CopyButton text={cliCmd} label="复制" toastMessage="已复制 CLI 命令" />
-                </div>
-                <div className="inset-well p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-[11px] font-medium flex-shrink-0" style={{ color: "var(--fg-secondary)" }}>
-                      首次安装样式包
-                    </span>
-                    <code className="font-mono-num text-[11px] truncate" style={{ color: "var(--fg-muted)" }}>
-                      {pm === "bun"
-                        ? "bunx --bun shadcn@latest add @linyi-ui/linyi-theme"
-                        : pm === "pnpm"
-                        ? "pnpm dlx shadcn@latest add @linyi-ui/linyi-theme"
-                        : pm === "yarn"
-                        ? "yarn dlx shadcn@latest add @linyi-ui/linyi-theme"
-                        : "npx shadcn@latest add @linyi-ui/linyi-theme"}
-                    </code>
-                  </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <a
-                      href="/r/linyi-theme.json"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono-num text-[11px] hover:underline"
-                      style={{ color: "var(--fg-secondary)" }}
-                    >
-                      <span>linyi-theme.json</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                    <CopyButton
-                      text={
-                        pm === "bun"
-                          ? "bunx --bun shadcn@latest add @linyi-ui/linyi-theme"
-                          : pm === "pnpm"
-                          ? "pnpm dlx shadcn@latest add @linyi-ui/linyi-theme"
-                          : pm === "yarn"
-                          ? "yarn dlx shadcn@latest add @linyi-ui/linyi-theme"
-                          : "npx shadcn@latest add @linyi-ui/linyi-theme"
-                      }
-                      label="复制"
-                      toastMessage="已复制样式包安装命令"
-                    />
-                  </div>
-                </div>
-                {registrySource && (
-                  <div className="inset-well p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-mono-num text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-                      Registry JSON：{registrySource.registryUrl}
-                    </span>
-                    <a
-                      href={registrySource.registryUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono-num text-[11px] hover:underline"
-                      style={{ color: "var(--accent)" }}
-                    >
-                      <span>查看原始 JSON</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                )}
+                <SpringTabs
+                  layoutId={`detail-cli-mode-${item.slug}`}
+                  ariaLabel="安装方式"
+                  size="sm"
+                  options={CLI_MODE_OPTIONS}
+                  value={cliMode}
+                  onChange={setCliMode}
+                />
               </div>
-            )}
-
-            {tab === "prompt" && (
-              <div className="inset-well p-4 space-y-3">
-                <pre className="whitespace-pre-wrap font-mono-num text-xs leading-relaxed">
-                  {generatedPrompt}
-                </pre>
-                <div className="flex justify-end">
-                  <CopyButton text={generatedPrompt} label="复制 Prompt" toastMessage="已复制 Prompt" />
-                </div>
+              <div className="inset-well p-3.5 flex items-center justify-between gap-3">
+                <code className="font-mono-num text-xs overflow-x-auto no-scrollbar">{cliCmd}</code>
+                <CopyButton text={cliCmd} label="复制" toastMessage="已复制 CLI 命令" />
               </div>
-            )}
-
-            {tab === "specs" && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {specs.map((s, idx) => (
-                  <div
-                    key={s.label}
-                    className="rounded-[12px] p-4 space-y-2"
-                    style={{ background: "var(--bg-canvas)", border: "1px solid var(--line-subtle)" }}
+              {cliMode === "namespace" && (
+                <div className="inset-well p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]" style={{ color: "var(--fg-secondary)" }}>
+                  <span>
+                    使用 <code className="font-mono-num text-fg">@linyi-ui</code> 前需在项目{" "}
+                    <code className="font-mono-num text-fg">components.json</code> 中添加{" "}
+                    <code className="font-mono-num text-fg">{`"@linyi-ui": "https://linyiui.cn/r/{name}.json"`}</code>
+                  </span>
+                  <CopyButton
+                    text={`{\n  "registries": {\n    "@linyi-ui": "https://linyiui.cn/r/{name}.json"\n  }\n}`}
+                    label="复制配置"
+                    toastMessage="已复制 components.json 配置"
+                  />
+                </div>
+              )}
+              <div className="inset-well p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-medium flex-shrink-0" style={{ color: "var(--fg-secondary)" }}>
+                    首次安装样式包
+                  </span>
+                  <code className="font-mono-num text-[11px] truncate" style={{ color: "var(--fg-muted)" }}>
+                    {themeCliCmd}
+                  </code>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <a
+                    href="/r/linyi-theme.json"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono-num text-[11px] hover:underline"
+                    style={{ color: "var(--fg-secondary)" }}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold">{s.label}</span>
-                      <span className="font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
-                        0{idx + 1}
-                      </span>
-                    </div>
-                    <p className="text-xs leading-relaxed" style={{ color: "var(--fg-secondary)" }}>
-                      {s.content}
-                    </p>
-                  </div>
-                ))}
+                    <span>linyi-theme.json</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                  <CopyButton
+                    text={themeCliCmd}
+                    label="复制"
+                    toastMessage="已复制样式包安装命令"
+                  />
+                </div>
               </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+              {registrySource && (
+                <div className="inset-well p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-mono-num text-[11px]" style={{ color: "var(--fg-secondary)" }}>
+                    Registry JSON：{registrySource.registryUrl}
+                  </span>
+                  <a
+                    href={registrySource.registryUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono-num text-[11px] hover:underline"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    <span>查看原始 JSON</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === "prompt" && (
+            <div className="inset-well p-4 space-y-3">
+              <pre className="whitespace-pre-wrap font-mono-num text-xs leading-relaxed">
+                {generatedPrompt}
+              </pre>
+              <div className="flex justify-end">
+                <CopyButton text={generatedPrompt} label="复制 Prompt" toastMessage="已复制 Prompt" />
+              </div>
+            </div>
+          )}
+
+          {tab === "specs" && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {specs.map((s, idx) => (
+                <div
+                  key={s.label}
+                  className="rounded-[12px] p-4 space-y-2"
+                  style={{ background: "var(--bg-canvas)", border: "1px solid var(--line-subtle)" }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold">{s.label}</span>
+                    <span className="font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed" style={{ color: "var(--fg-secondary)" }}>
+                    {s.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.div>
       </section>
 
       <div className="flex items-center justify-between pt-2">
         {prevItem ? (
           <Link
             href={`/components/${prevItem.section}/${prevItem.slug}`}
+            onMouseEnter={() => preloadPreview(prevItem.section, prevItem.slug)}
+            onFocus={() => preloadPreview(prevItem.section, prevItem.slug)}
             className="ui-btn ui-btn-default px-4 min-h-[38px] text-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -644,6 +681,8 @@ export function ComponentDetailClient({
         {nextItem ? (
           <Link
             href={`/components/${nextItem.section}/${nextItem.slug}`}
+            onMouseEnter={() => preloadPreview(nextItem.section, nextItem.slug)}
+            onFocus={() => preloadPreview(nextItem.section, nextItem.slug)}
             className="ui-btn ui-btn-default px-4 min-h-[38px] text-xs"
           >
             <span>{nextItem.name}</span>

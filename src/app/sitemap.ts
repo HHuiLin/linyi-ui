@@ -11,6 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: `${BASE_URL}/`, lastModified: now, priority: 1 },
+    { url: `${BASE_URL}/components/`, lastModified: now, priority: 0.92 },
+    { url: `${BASE_URL}/charts/`, lastModified: now, priority: 0.85 },
+    { url: `${BASE_URL}/sounds/`, lastModified: now, priority: 0.85 },
     { url: `${BASE_URL}/pro/`, lastModified: now, priority: 0.9 },
     { url: `${BASE_URL}/pricing/`, lastModified: now, priority: 0.9 },
     { url: `${BASE_URL}/templates/`, lastModified: now, priority: 0.85 },

@@ -1,0 +1,256 @@
+"use client";
+
+import type { CatalogSection } from "@/data/catalog";
+
+type DemoLoader = () => Promise<unknown>;
+
+const warmedKeys = new Set<string>();
+
+/**
+ * 轻量按需预热映射：与各 `*-previews.tsx` 指向完全相同的动态导入目标，
+ * 打包器复用已有按需代码块，仅在悬停或键盘聚焦时提前触发下载，不增加首屏执行成本。
+ */
+const DEMO_LOADERS: Record<string, DemoLoader> = {
+  // ui
+  "ui/button": () => import("@/registry/ui/button/demo"),
+  "ui/input": () => import("@/registry/ui/input/demo"),
+  "ui/badge": () => import("@/registry/ui/badge/demo"),
+  "ui/switch": () => import("@/registry/ui/switch/demo"),
+  "ui/tabs": () => import("@/registry/ui/tabs/demo"),
+  "ui/slider": () => import("@/registry/ui/slider/demo"),
+  "ui/dialog": () => import("@/registry/ui/dialog/demo"),
+  "ui/dropdown-menu": () => import("@/registry/ui/dropdown-menu/demo"),
+  "ui/select": () => import("@/registry/ui/select/demo"),
+  "ui/tooltip": () => import("@/registry/ui/tooltip/demo"),
+  "ui/checkbox": () => import("@/registry/ui/checkbox/demo"),
+  "ui/radio-group": () => import("@/registry/ui/radio-group/demo"),
+  "ui/textarea": () => import("@/registry/ui/textarea/demo"),
+  "ui/field": () => import("@/registry/ui/field/demo"),
+  "ui/number-field": () => import("@/registry/ui/number-field/demo"),
+  "ui/popover": () => import("@/registry/ui/popover/demo"),
+  "ui/alert-dialog": () => import("@/registry/ui/alert-dialog/demo"),
+  "ui/hover-card": () => import("@/registry/ui/hover-card/demo"),
+  "ui/sheet": () => import("@/registry/ui/sheet/demo"),
+  "ui/context-menu": () => import("@/registry/ui/context-menu/demo"),
+  "ui/accordion": () => import("@/registry/ui/accordion/demo"),
+  "ui/toggle-group": () => import("@/registry/ui/toggle-group/demo"),
+  "ui/scroll-area": () => import("@/registry/ui/scroll-area/demo"),
+  "ui/card": () => import("@/registry/ui/card/demo"),
+  "ui/avatar": () => import("@/registry/ui/avatar/demo"),
+  "ui/progress": () => import("@/registry/ui/progress/demo"),
+  "ui/separator": () => import("@/registry/ui/separator/demo"),
+  "ui/skeleton": () => import("@/registry/ui/skeleton/demo"),
+  "ui/empty-state": () => import("@/registry/ui/empty-state/demo"),
+  "ui/combobox": () => import("@/registry/ui/combobox/demo"),
+  "ui/tag-input": () => import("@/registry/ui/tag-input/demo"),
+  "ui/calendar": () => import("@/registry/ui/calendar/demo"),
+  "ui/date-picker": () => import("@/registry/ui/date-picker/demo"),
+  "ui/toast": () => import("@/registry/ui/toast/demo"),
+  // motion
+  "motion/liquid-glass-lens": () => import("@/registry/motion/liquid-glass-lens/demo"),
+  "motion/liquid-glass-button": () => import("@/registry/motion/liquid-glass-button/demo"),
+  "motion/bookshelf": () => import("@/registry/motion/bookshelf/demo"),
+  "motion/before-after-slider": () => import("@/registry/motion/before-after-slider/demo"),
+  "motion/anodized-metal-card": () => import("@/registry/motion/anodized-metal-card/demo"),
+  "motion/refraction-dock": () => import("@/registry/motion/refraction-dock/demo"),
+  "motion/segmented-control": () => import("@/registry/motion/segmented-control/demo"),
+  "motion/dropdown-menu": () => import("@/registry/motion/dropdown-menu/demo"),
+  "motion/timeline": () => import("@/registry/motion/timeline/demo"),
+  "motion/animated-alert": () => import("@/registry/motion/animated-alert/demo"),
+  "motion/collapsible": () => import("@/registry/motion/collapsible/demo"),
+  "motion/arc-picker": () => import("@/registry/motion/arc-picker/demo"),
+  "motion/tilt-card": () => import("@/registry/motion/tilt-card/demo"),
+  "motion/color-selector": () => import("@/registry/motion/color-selector/demo"),
+  "motion/pagination": () => import("@/registry/motion/pagination/demo"),
+  "motion/avatar-group": () => import("@/registry/motion/avatar-group/demo"),
+  "motion/breadcrumb": () => import("@/registry/motion/breadcrumb/demo"),
+  "motion/stepper": () => import("@/registry/motion/stepper/demo"),
+  "motion/number-ticker": () => import("@/registry/motion/number-ticker/demo"),
+  "motion/toast-stack": () => import("@/registry/motion/toast-stack/demo"),
+  "motion/range-slider": () => import("@/registry/motion/range-slider/demo"),
+  "motion/animated-badge": () => import("@/registry/motion/animated-badge/demo"),
+  "motion/liquid-switch": () => import("@/registry/motion/liquid-switch/demo"),
+  "motion/theme-toggle": () => import("@/registry/motion/theme-toggle/demo"),
+  "motion/sound-pad": () => import("@/registry/motion/sound-pad/demo"),
+  "motion/hold-to-confirm": () => import("@/registry/motion/hold-to-confirm/demo"),
+  "motion/sparkline-chart": () => import("@/registry/motion/sparkline-chart/demo"),
+  "motion/morphing-text": () => import("@/registry/motion/morphing-text/demo"),
+  "motion/swipe-card-stack": () => import("@/registry/motion/swipe-card-stack/demo"),
+  "motion/bar-chart": () => import("@/registry/motion/bar-chart/demo"),
+  "motion/area-chart": () => import("@/registry/motion/area-chart/demo"),
+  "motion/donut-chart": () => import("@/registry/motion/donut-chart/demo"),
+  "motion/download-button": () => import("@/registry/motion/download-button/demo"),
+  // oriental
+  "oriental/ru-kiln-surface": () => import("@/registry/oriental/ru-kiln-surface/demo"),
+  "oriental/lattice-aperture": () => import("@/registry/oriental/lattice-aperture/demo"),
+  "oriental/inlay-stele": () => import("@/registry/oriental/inlay-stele/demo"),
+  "oriental/cinnabar-seal": () => import("@/registry/oriental/cinnabar-seal/demo"),
+  "oriental/rubbing-reveal": () => import("@/registry/oriental/rubbing-reveal/demo"),
+  "oriental/bamboo-slips-ledger": () => import("@/registry/oriental/bamboo-slips-ledger/demo"),
+  "oriental/nacre-mirror-stage": () => import("@/registry/oriental/nacre-mirror-stage/demo"),
+  "oriental/caisson-compass": () => import("@/registry/oriental/caisson-compass/demo"),
+  "oriental/tea-whisk-ripple": () => import("@/registry/oriental/tea-whisk-ripple/demo"),
+  "oriental/butterfly-folio": () => import("@/registry/oriental/butterfly-folio/demo"),
+  "oriental/song-mist-hero": () => import("@/registry/oriental/song-mist-hero/demo"),
+  "oriental/jade-translucency-pad": () => import("@/registry/oriental/jade-translucency-pad/demo"),
+  "oriental/silk-brocade-card": () => import("@/registry/oriental/silk-brocade-card/demo"),
+  "oriental/carved-lacquer-card": () => import("@/registry/oriental/carved-lacquer-card/demo"),
+  "oriental/duobaoge-bento": () => import("@/registry/oriental/duobaoge-bento/demo"),
+  "oriental/dynasty-palette-studio": () => import("@/registry/oriental/dynasty-palette-studio/demo"),
+  "oriental/ink-tones": () => import("@/registry/oriental/ink-tones/demo"),
+  "oriental/ink-button": () => import("@/registry/oriental/ink-button/demo"),
+  "oriental/brush-reveal": () => import("@/registry/oriental/brush-reveal/demo"),
+  "oriental/seal-badge": () => import("@/registry/oriental/seal-badge/demo"),
+  "oriental/ink-ring": () => import("@/registry/oriental/ink-ring/demo"),
+  "oriental/ink-paper": () => import("@/registry/oriental/ink-paper/demo"),
+  // agents
+  "agents/voice-orb": () => import("@/registry/agents/voice-orb/demo"),
+  "agents/dot-matrix-loader": () => import("@/registry/agents/dot-matrix-loader/demo"),
+  "agents/prompt-input": () => import("@/registry/agents/prompt-input/demo"),
+  "agents/approval-card": () => import("@/registry/agents/approval-card/demo"),
+  "agents/file-diff": () => import("@/registry/agents/file-diff/demo"),
+  "agents/tool-result": () => import("@/registry/agents/tool-result/demo"),
+  "agents/streaming-response": () => import("@/registry/agents/streaming-response/demo"),
+  "agents/todo-list": () => import("@/registry/agents/todo-list/demo"),
+  "agents/message-bubble": () => import("@/registry/agents/message-bubble/demo"),
+  "agents/code-block": () => import("@/registry/agents/code-block/demo"),
+  "agents/citations": () => import("@/registry/agents/citations/demo"),
+  "agents/agent-activity": () => import("@/registry/agents/agent-activity/demo"),
+  "agents/reasoning-tree": () => import("@/registry/agents/reasoning-tree/demo"),
+  "agents/model-selector": () => import("@/registry/agents/model-selector/demo"),
+  "agents/artifact-split": () => import("@/registry/agents/artifact-split/demo"),
+  "agents/rag-panel": () => import("@/registry/agents/rag-panel/demo"),
+  "agents/agent-kanban": () => import("@/registry/agents/agent-kanban/demo"),
+  "agents/prompt-library": () => import("@/registry/agents/prompt-library/demo"),
+  "agents/markdown-renderer": () => import("@/registry/agents/markdown-renderer/demo"),
+  // blocks
+  "blocks/ai-workspace": () => import("@/registry/blocks/ai-workspace/demo"),
+  "blocks/dual-pricing": () => import("@/registry/blocks/dual-pricing/demo"),
+  "blocks/bento-metrics": () => import("@/registry/blocks/bento-metrics/demo"),
+  "blocks/dynamic-island": () => import("@/registry/blocks/dynamic-island/demo"),
+  "blocks/command-palette-block": () => import("@/registry/blocks/command-palette-block/demo"),
+  "blocks/notification-stack": () => import("@/registry/blocks/notification-stack/demo"),
+  "blocks/project-folder": () => import("@/registry/blocks/project-folder/demo"),
+  "blocks/floating-action-bar": () => import("@/registry/blocks/floating-action-bar/demo"),
+  "blocks/file-upload": () => import("@/registry/blocks/file-upload/demo"),
+  "blocks/otp-input": () => import("@/registry/blocks/otp-input/demo"),
+  "blocks/pricing-matrix": () => import("@/registry/blocks/pricing-matrix/demo"),
+  "blocks/roi-calculator": () => import("@/registry/blocks/roi-calculator/demo"),
+  "blocks/hero-split": () => import("@/registry/blocks/hero-split/demo"),
+  "blocks/feature-bento": () => import("@/registry/blocks/feature-bento/demo"),
+  "blocks/auth-card": () => import("@/registry/blocks/auth-card/demo"),
+  "blocks/settings-panel": () => import("@/registry/blocks/settings-panel/demo"),
+  "blocks/testimonials-wall": () => import("@/registry/blocks/testimonials-wall/demo"),
+  "blocks/changelog-feed": () => import("@/registry/blocks/changelog-feed/demo"),
+  "blocks/beam-flow": () => import("@/registry/blocks/beam-flow/demo"),
+  "blocks/data-table": () => import("@/registry/blocks/data-table/demo"),
+};
+
+export type PreloadSectionTarget = CatalogSection | "all" | "charts" | "sounds";
+
+const SECTION_TOP_KEYS: Record<PreloadSectionTarget, readonly string[]> = {
+  all: [
+    "ui/button",
+    "ui/input",
+    "ui/badge",
+    "ui/switch",
+    "ui/tabs",
+    "ui/slider",
+  ],
+  ui: [
+    "ui/button",
+    "ui/input",
+    "ui/badge",
+    "ui/switch",
+    "ui/tabs",
+    "ui/slider",
+  ],
+  motion: [
+    "motion/liquid-glass-lens",
+    "motion/liquid-glass-button",
+    "motion/bookshelf",
+    "motion/before-after-slider",
+    "motion/anodized-metal-card",
+    "motion/refraction-dock",
+  ],
+  oriental: [
+    "oriental/ru-kiln-surface",
+    "oriental/lattice-aperture",
+    "oriental/inlay-stele",
+    "oriental/cinnabar-seal",
+    "oriental/rubbing-reveal",
+    "oriental/bamboo-slips-ledger",
+  ],
+  agents: [
+    "agents/voice-orb",
+    "agents/dot-matrix-loader",
+    "agents/prompt-input",
+    "agents/approval-card",
+    "agents/file-diff",
+    "agents/tool-result",
+  ],
+  blocks: [
+    "blocks/ai-workspace",
+    "blocks/dual-pricing",
+    "blocks/bento-metrics",
+    "blocks/dynamic-island",
+    "blocks/command-palette-block",
+    "blocks/notification-stack",
+  ],
+  charts: [
+    "motion/sparkline-chart",
+    "motion/bar-chart",
+    "motion/area-chart",
+    "motion/donut-chart",
+    "blocks/bento-metrics",
+  ],
+  sounds: [
+    "motion/sound-pad",
+    "motion/sparkline-chart",
+    "motion/swipe-card-stack",
+    "motion/download-button",
+    "agents/voice-orb",
+    "blocks/beam-flow",
+  ],
+};
+
+function warmKey(key: string) {
+  if (warmedKeys.has(key)) return;
+  const loader = DEMO_LOADERS[key];
+  if (!loader) return;
+  warmedKeys.add(key);
+  loader().catch(() => {
+    warmedKeys.delete(key);
+  });
+}
+
+export function preloadPreview(section: CatalogSection, slug: string) {
+  warmKey(`${section}/${slug}`);
+}
+
+export function preloadSectionPreviews(target: PreloadSectionTarget) {
+  const keys = SECTION_TOP_KEYS[target];
+  if (!keys) return;
+  for (const key of keys) {
+    warmKey(key);
+  }
+}
+
+export function preloadRoutePreviews(href: string) {
+  const normalized = href.replace(/\/+$/, "") || "/";
+  if (normalized === "/components") {
+    preloadSectionPreviews("all");
+  } else if (normalized === "/charts") {
+    preloadSectionPreviews("charts");
+  } else if (normalized === "/sounds") {
+    preloadSectionPreviews("sounds");
+  } else if (normalized.startsWith("/components/")) {
+    const rest = normalized.slice("/components/".length).split("/");
+    const section = rest[0] as CatalogSection;
+    if (rest.length === 1 && section in SECTION_TOP_KEYS) {
+      preloadSectionPreviews(section);
+    } else if (rest.length >= 2) {
+      preloadPreview(section, rest[1]);
+    }
+  }
+}

@@ -19,28 +19,41 @@ import {
   Stamp,
   Bot,
   LayoutGrid,
+  LineChart,
+  AudioLines,
+  SlidersHorizontal,
 } from "lucide-react";
-import { getItemsBySection } from "@/data/catalog";
+import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import { isPathActive, normalizePathname } from "@/lib/pathname";
+import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { SpringTabs } from "./ui/spring-tabs";
-import { useApp, type ThemePreference } from "./app-provider";
+import {
+  useApp,
+  type DensityMode,
+  type ThemePreference,
+  type ThemePreset,
+} from "./app-provider";
 
 const DIRECT_NAV = [
-  { href: "/components/oriental", label: "东方雅集", match: "/components/oriental" },
-  { href: "/components/agents", label: "AI 代理", match: "/components/agents" },
-  { href: "/components/blocks", label: "区块", match: "/components/blocks" },
+  { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
+  { href: "/components/agents", label: SECTION_META.agents.label, match: "/components/agents" },
+  { href: "/components/blocks", label: SECTION_META.blocks.label, match: "/components/blocks" },
   { href: "/templates", label: "模板", match: "/templates" },
   { href: "/pricing", label: "定价", match: "/pricing" },
 ];
 
 const MOBILE_NAV = [
-  { href: "/components/ui", label: "基础", match: "/components/ui" },
-  { href: "/components/motion", label: "组件", match: "/components/motion" },
-  { href: "/components/oriental", label: "东方雅集", match: "/components/oriental" },
-  { href: "/components/blocks", label: "区块", match: "/components/blocks" },
-  { href: "/components/agents", label: "AI 代理", match: "/components/agents" },
-  { href: "/templates", label: "模板", match: "/templates" },
-  { href: "/pricing", label: "定价", match: "/pricing" },
+  { href: "/components", label: "全部组件", match: "/components", exact: true },
+  { href: "/components/ui", label: SECTION_META.ui.label, match: "/components/ui" },
+  { href: "/components/motion", label: SECTION_META.motion.label, match: "/components/motion" },
+  { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
+  { href: "/components/agents", label: SECTION_META.agents.label, match: "/components/agents" },
+  { href: "/components/blocks", label: SECTION_META.blocks.label, match: "/components/blocks" },
+  { href: "/charts", label: "数据图表", match: "/charts" },
+  { href: "/sounds", label: "交互音效", match: "/sounds" },
+  { href: "/templates", label: "完整模板", match: "/templates" },
+  { href: "/pricing", label: "定价与授权", match: "/pricing" },
 ];
 
 const THEME_OPTIONS = [
@@ -49,11 +62,27 @@ const THEME_OPTIONS = [
   { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
 ] as const;
 
+const PRESET_OPTIONS = [
+  { id: "xuan" as ThemePreset, label: "东方素宣" },
+  { id: "neutral" as ThemePreset, label: "中性极简" },
+] as const;
+
+const DENSITY_OPTIONS = [
+  { id: "compact" as DensityMode, label: "紧凑" },
+  { id: "default" as DensityMode, label: "标准" },
+  { id: "comfortable" as DensityMode, label: "宽松" },
+] as const;
+
 export function SiteHeader() {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname = normalizePathname(rawPathname);
   const {
     themePref,
     setThemePref,
+    preset,
+    setPreset,
+    density,
+    setDensity,
     setCmdOpen,
     proUnlocked,
     proTier,
@@ -65,55 +94,92 @@ export function SiteHeader() {
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const appearanceRef = useRef<HTMLDivElement>(null);
 
-  const isCatalogRoute = pathname.startsWith("/components");
+  const isCatalogRoute =
+    pathname === "/components" ||
+    pathname.startsWith("/components/") ||
+    pathname === "/charts" ||
+    pathname === "/sounds" ||
+    pathname === "/blocks";
+
   // 页头版心跟随页面主体版心，超宽屏下品牌标识与正文左边缘对齐
   const headerMaxWidth = isCatalogRoute
     ? "max-w-[1440px]"
     : /^\/templates\/[^/]+/.test(pathname)
       ? "max-w-[1360px]"
       : "max-w-[1160px]";
+
+  // 与一级导航互斥：东方雅集、AI 代理、业务区块由一级导航高亮，其余目录与聚合页由“组件”下拉高亮
   const isComponentsActive =
     pathname === "/components" ||
-    pathname.startsWith("/components/ui") ||
-    pathname.startsWith("/components/motion");
+    isPathActive(pathname, "/components/ui") ||
+    isPathActive(pathname, "/components/motion") ||
+    isPathActive(pathname, "/charts") ||
+    isPathActive(pathname, "/sounds");
 
   const componentSections = [
     {
+      href: "/components",
+      label: "全部组件",
+      desc: "按分区、权限与关键词筛选全部目录",
+      count: CATALOG_ITEMS.length,
+      icon: LayoutGrid,
+      exact: true,
+    },
+    {
       href: "/components/ui",
-      label: "基础原语",
+      label: SECTION_META.ui.label,
       desc: "按钮、输入、弹窗与无障碍表单控件",
       count: getItemsBySection("ui").length,
       icon: Layers,
     },
     {
       href: "/components/motion",
-      label: "动效组件",
+      label: SECTION_META.motion.label,
       desc: "光学折射透镜、书架与微交互控件",
       count: getItemsBySection("motion").length,
       icon: Sparkles,
     },
     {
       href: "/components/oriental",
-      label: "东方雅集",
+      label: SECTION_META.oriental.label,
       desc: "宋窑釉面、花窗、大漆与水墨器物",
       count: getItemsBySection("oriental").length,
       icon: Stamp,
     },
     {
       href: "/components/agents",
-      label: "AI 代理",
+      label: SECTION_META.agents.label,
       desc: "对话输入、推理树、审批与产物分屏",
       count: getItemsBySection("agents").length,
       icon: Bot,
     },
     {
       href: "/components/blocks",
-      label: "业务区块",
-      desc: "定价矩阵、灵动岛、指标大屏与认证",
+      label: SECTION_META.blocks.label,
+      desc: "数据表格、定价矩阵、指标大屏与认证",
       count: getItemsBySection("blocks").length,
       icon: LayoutGrid,
+    },
+  ];
+
+  const specialCollections = [
+    {
+      href: "/charts",
+      label: "数据图表",
+      desc: "8 色语义调色盘可视化套件",
+      count: 5,
+      icon: LineChart,
+    },
+    {
+      href: "/sounds",
+      label: "交互音效",
+      desc: "11 种 Web Audio 实时合成音",
+      count: 11,
+      icon: AudioLines,
     },
   ];
 
@@ -127,17 +193,25 @@ export function SiteHeader() {
   useEffect(() => {
     setMobileNavOpen(false);
     setMenuOpen(false);
+    setAppearanceOpen(false);
   }, [pathname, setMobileNavOpen]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !appearanceOpen) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (menuOpen && menuRef.current && !menuRef.current.contains(target)) {
         setMenuOpen(false);
+      }
+      if (appearanceOpen && appearanceRef.current && !appearanceRef.current.contains(target)) {
+        setAppearanceOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setAppearanceOpen(false);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
@@ -145,7 +219,7 @@ export function SiteHeader() {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, appearanceOpen]);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -157,6 +231,7 @@ export function SiteHeader() {
   }, [mobileNavOpen, setMobileNavOpen]);
 
   const showGlass = scrolled || isCatalogRoute || mobileNavOpen;
+  const hasCustomAppearance = preset !== "xuan" || density !== "default";
 
   return (
     <header
@@ -211,7 +286,11 @@ export function SiteHeader() {
                 type="button"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                onClick={() => setMenuOpen((v) => !v)}
+                onMouseEnter={() => preloadRoutePreviews("/components")}
+                onClick={() => {
+                  setAppearanceOpen(false);
+                  setMenuOpen((v) => !v);
+                }}
                 className="tactile-ghost relative px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap inline-flex items-center gap-1 cursor-pointer hover:text-[var(--fg-primary)]"
                 style={{
                   color: isComponentsActive || menuOpen ? "var(--fg-primary)" : "var(--fg-secondary)",
@@ -246,67 +325,110 @@ export function SiteHeader() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={EASE_OUT}
-                    className="absolute left-0 top-full mt-2 w-[312px] p-1.5 rounded-[16px] z-50"
+                    className="absolute left-0 top-full mt-2 w-[328px] p-1.5 rounded-[16px] z-50 space-y-1"
                     style={{
                       background: "var(--bg-surface)",
                       border: "1px solid var(--line-strong)",
                       boxShadow: "var(--elevation-popover)",
                     }}
                   >
-                    {componentSections.map((sec) => {
-                      const Icon = sec.icon;
-                      const active = pathname === sec.href || pathname.startsWith(`${sec.href}/`);
-                      return (
-                        <Link
-                          key={sec.href}
-                          href={sec.href}
-                          role="menuitem"
-                          onClick={() => setMenuOpen(false)}
-                          className="tactile-ghost flex items-center gap-3 px-2.5 py-2 rounded-[11px] group"
-                          data-active={active ? "true" : undefined}
-                        >
-                          <span
-                            className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                            style={{
-                              background: "var(--bg-surface-2)",
-                              border: "1px solid var(--line-subtle)",
-                              color: active ? "var(--accent)" : "var(--fg-secondary)",
-                            }}
+                    <div>
+                      {componentSections.map((sec) => {
+                        const Icon = sec.icon;
+                        const active = isPathActive(pathname, sec.href, sec.exact);
+                        return (
+                          <Link
+                            key={sec.href}
+                            href={sec.href}
+                            role="menuitem"
+                            onMouseEnter={() => preloadRoutePreviews(sec.href)}
+                            onFocus={() => preloadRoutePreviews(sec.href)}
+                            onClick={() => setMenuOpen(false)}
+                            className="tactile-ghost flex items-center gap-3 px-2.5 py-2 rounded-[11px] group"
+                            data-active={active ? "true" : undefined}
                           >
-                            <Icon className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-medium text-[var(--fg-primary)] leading-snug">
-                              {sec.label}
+                            <span
+                              className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                              style={{
+                                background: "var(--bg-surface-2)",
+                                border: "1px solid var(--line-subtle)",
+                                color: active ? "var(--accent)" : "var(--fg-secondary)",
+                              }}
+                            >
+                              <Icon className="w-3.5 h-3.5" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs font-medium text-[var(--fg-primary)] leading-snug">
+                                {sec.label}
+                              </span>
+                              <span
+                                className="block text-[11px] truncate leading-snug"
+                                style={{ color: "var(--fg-muted)" }}
+                              >
+                                {sec.desc}
+                              </span>
                             </span>
                             <span
-                              className="block text-[11px] truncate leading-snug"
+                              className="font-mono-num text-[11px] flex-shrink-0 tabular-nums"
                               style={{ color: "var(--fg-muted)" }}
                             >
-                              {sec.desc}
+                              {sec.count}
                             </span>
-                          </span>
-                          <span
-                            className="font-mono-num text-[11px] flex-shrink-0 tabular-nums"
-                            style={{ color: "var(--fg-muted)" }}
+                          </Link>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      className="pt-1 grid grid-cols-2 gap-1"
+                      style={{ borderTop: "1px solid var(--line-subtle)" }}
+                    >
+                      {specialCollections.map((col) => {
+                        const Icon = col.icon;
+                        const active = isPathActive(pathname, col.href);
+                        return (
+                          <Link
+                            key={col.href}
+                            href={col.href}
+                            role="menuitem"
+                            onMouseEnter={() => preloadRoutePreviews(col.href)}
+                            onFocus={() => preloadRoutePreviews(col.href)}
+                            onClick={() => setMenuOpen(false)}
+                            className="tactile-ghost flex items-center gap-2 px-2.5 py-2 rounded-[10px]"
+                            data-active={active ? "true" : undefined}
                           >
-                            {sec.count}
-                          </span>
-                        </Link>
-                      );
-                    })}
+                            <Icon
+                              className="w-3.5 h-3.5 flex-shrink-0"
+                              style={{ color: active ? "var(--accent)" : "var(--fg-secondary)" }}
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs font-medium text-[var(--fg-primary)] leading-tight">
+                                {col.label}
+                              </span>
+                              <span className="block font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
+                                {col.count} 项
+                              </span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
             {DIRECT_NAV.map((item) => {
-              const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
+              const active =
+                isPathActive(pathname, item.match) ||
+                (item.match === "/components/blocks" && pathname === "/blocks");
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
+                  onMouseEnter={() => preloadRoutePreviews(item.href)}
+                  onFocus={() => preloadRoutePreviews(item.href)}
                   className="tactile-ghost relative px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap flex-shrink-0 hover:text-[var(--fg-primary)]"
                   style={{
                     color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
@@ -332,12 +454,12 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        {/* Right: Pill Search + 3-Way Theme Switcher + Pro CTA */}
-        <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 flex-shrink-0">
+        {/* Right: Pill Search + Sound + Appearance Preset/Density + Theme Switcher + Pro CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2 flex-shrink-0">
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="ui-btn ui-btn-default h-9 w-9 xl:w-48 xl:px-3.5 text-xs justify-center xl:justify-between whitespace-nowrap"
+            className="ui-btn ui-btn-default h-9 w-9 xl:w-44 xl:px-3.5 text-xs justify-center xl:justify-between whitespace-nowrap"
             aria-label="搜索组件"
           >
             <span className="flex items-center gap-2 opacity-70">
@@ -369,6 +491,85 @@ export function SiteHeader() {
             )}
           </button>
 
+          {/* Appearance Popover: Theme Preset (东方素宣 / 中性极简) & Information Density */}
+          <div ref={appearanceRef} className="relative hidden sm:block">
+            <button
+              type="button"
+              aria-expanded={appearanceOpen}
+              aria-haspopup="dialog"
+              aria-label="外观预设与信息密度"
+              title="切换主题预设与信息密度"
+              onClick={() => {
+                setMenuOpen(false);
+                setAppearanceOpen((v) => !v);
+              }}
+              className="ui-btn ui-btn-ghost relative w-9 h-9 flex-shrink-0"
+              style={appearanceOpen ? { color: "var(--fg-primary)" } : undefined}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              {hasCustomAppearance && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+                  style={{ background: "var(--accent)" }}
+                />
+              )}
+            </button>
+
+            <AnimatePresence>
+              {appearanceOpen && (
+                <motion.div
+                  role="dialog"
+                  aria-label="外观预设与信息密度设置"
+                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                  transition={EASE_OUT}
+                  className="absolute right-0 top-full mt-2 w-[264px] p-3.5 rounded-[16px] z-50 space-y-3.5"
+                  style={{
+                    background: "var(--bg-surface)",
+                    border: "1px solid var(--line-strong)",
+                    boxShadow: "var(--elevation-popover)",
+                  }}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-fg">主题预设</span>
+                      <span className="font-mono-num text-fg-muted">
+                        {preset === "xuan" ? "xuan" : "neutral"}
+                      </span>
+                    </div>
+                    <SpringTabs
+                      layoutId="header-preset-pill"
+                      ariaLabel="主题预设切换"
+                      size="sm"
+                      fullWidth
+                      options={PRESET_OPTIONS}
+                      value={preset}
+                      onChange={setPreset}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-fg">信息密度</span>
+                      <span className="font-mono-num text-fg-muted">{density}</span>
+                    </div>
+                    <SpringTabs
+                      layoutId="header-density-pill"
+                      ariaLabel="信息密度切换"
+                      size="sm"
+                      fullWidth
+                      options={DENSITY_OPTIONS}
+                      value={density}
+                      onChange={setDensity}
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
           <div className="hidden sm:block">
             <SpringTabs
               layoutId="header-theme-pill"
@@ -393,22 +594,22 @@ export function SiteHeader() {
 
       {mobileNavOpen && (
         <div
-          className={`${isCatalogRoute ? "hidden md:block lg:hidden" : "lg:hidden"} px-4 py-3 space-y-2`}
+          className={`${isCatalogRoute ? "hidden md:block lg:hidden" : "lg:hidden"} px-4 py-3 space-y-3`}
           style={{
             background: "var(--bg-surface)",
             borderBottom: "1px solid var(--line-subtle)",
           }}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1">
             {MOBILE_NAV.map((item) => {
-              const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
+              const active = isPathActive(pathname, item.match, item.exact);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileNavOpen(false)}
-                  className="tactile-ghost block px-3.5 py-2.5 rounded-[10px] text-xs font-medium"
+                  className="tactile-ghost block px-3 py-2 rounded-[10px] text-xs font-medium"
                   style={{
                     color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                   }}
@@ -420,20 +621,50 @@ export function SiteHeader() {
           </div>
 
           <div
-            className="pt-2.5 flex items-center justify-between sm:hidden"
+            className="pt-2.5 space-y-2.5 sm:hidden"
             style={{ borderTop: "1px solid var(--line-subtle)" }}
           >
-            <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
-              外观主题
-            </span>
-            <SpringTabs
-              layoutId="mobile-header-theme-pill"
-              ariaLabel="移动端主题切换"
-              size="sm"
-              options={THEME_OPTIONS}
-              value={themePref}
-              onChange={setThemePref}
-            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
+                明暗外观
+              </span>
+              <SpringTabs
+                layoutId="mobile-header-theme-pill"
+                ariaLabel="移动端主题切换"
+                size="sm"
+                options={THEME_OPTIONS}
+                value={themePref}
+                onChange={setThemePref}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
+                主题预设
+              </span>
+              <SpringTabs
+                layoutId="mobile-header-preset-pill"
+                ariaLabel="移动端主题预设"
+                size="sm"
+                options={PRESET_OPTIONS}
+                value={preset}
+                onChange={setPreset}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
+                信息密度
+              </span>
+              <SpringTabs
+                layoutId="mobile-header-density-pill"
+                ariaLabel="移动端信息密度"
+                size="sm"
+                options={DENSITY_OPTIONS}
+                value={density}
+                onChange={setDensity}
+              />
+            </div>
           </div>
         </div>
       )}

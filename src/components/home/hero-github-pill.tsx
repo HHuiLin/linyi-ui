@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CATALOG_ITEMS } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
+import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 
 function GithubIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
   return (
@@ -25,27 +26,28 @@ export function HeroGithubPill() {
     <div className="github-beam-wrap inline-flex shrink-0 rounded-full">
       <div className="github-beam-bloom" aria-hidden="true" />
       <div className="github-beam-inner relative z-10 inline-flex items-center rounded-full p-0.5 text-xs">
-        <span className="inline-flex items-center">
-          <a
-            href="https://github.com/HHuiLin/linyi-ui"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Linyi UI React GitHub 仓库"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150 hover:text-[var(--fg-primary)]"
-            style={{ color: "var(--fg-secondary)" }}
-          >
-            <GithubIcon />
-          </a>
-          <Link
-            href="/components/motion"
-            className="-ml-1 inline-flex min-h-7 items-center gap-1 rounded-full py-1 pr-3 pl-1 transition-opacity hover:opacity-80"
-          >
-            <span className="font-mono-num font-medium" style={{ color: "var(--fg-primary)" }}>
-              {reactCount}
-            </span>
-            <span style={{ color: "var(--fg-secondary)" }}>React</span>
-          </Link>
-        </span>
+        <a
+          href="https://github.com/HHuiLin/linyi-ui"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Linyi UI GitHub 开源仓库"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150 hover:text-[var(--fg-primary)]"
+          style={{ color: "var(--fg-secondary)" }}
+        >
+          <GithubIcon />
+        </a>
+
+        <Link
+          href="/components"
+          onMouseEnter={() => preloadRoutePreviews("/components")}
+          onFocus={() => preloadRoutePreviews("/components")}
+          className="-ml-0.5 inline-flex min-h-7 items-center gap-1 rounded-full py-1 pr-3 pl-1 transition-opacity hover:opacity-80"
+        >
+          <span className="font-mono-num font-medium" style={{ color: "var(--fg-primary)" }}>
+            {reactCount}
+          </span>
+          <span style={{ color: "var(--fg-secondary)" }}>组件</span>
+        </Link>
 
         <span
           className="mx-0.5 h-3.5 w-px shrink-0"
@@ -53,27 +55,15 @@ export function HeroGithubPill() {
           aria-hidden="true"
         />
 
-        <span className="inline-flex items-center">
-          <a
-            href="https://github.com/HHuiLin/linyi-ui"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Linyi UI 整站模板与 Registry"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150 hover:text-[var(--fg-primary)]"
-            style={{ color: "var(--fg-secondary)" }}
-          >
-            <GithubIcon />
-          </a>
-          <Link
-            href="/templates"
-            className="-ml-1 inline-flex min-h-7 items-center gap-1 rounded-full py-1 pr-3 pl-1 transition-opacity hover:opacity-80"
-          >
-            <span className="font-mono-num font-medium" style={{ color: "var(--fg-primary)" }}>
-              {templateCount}
-            </span>
-            <span style={{ color: "var(--fg-secondary)" }}>整站模板</span>
-          </Link>
-        </span>
+        <Link
+          href="/templates"
+          className="inline-flex min-h-7 items-center gap-1 rounded-full py-1 px-3 transition-opacity hover:opacity-80"
+        >
+          <span className="font-mono-num font-medium" style={{ color: "var(--fg-primary)" }}>
+            {templateCount}
+          </span>
+          <span style={{ color: "var(--fg-secondary)" }}>套整站模板</span>
+        </Link>
       </div>
     </div>
   );

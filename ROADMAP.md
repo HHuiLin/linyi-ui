@@ -9,11 +9,11 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 全部阶段已完成（阶段 0 至阶段 7） |
-| **下一待执行任务** | 无（本手册 32 项任务已全部完成；后续迭代请先在第四章新增任务卡片） |
-| **总进度** | `32 / 32` 项已完成（100%） |
-| **基线提交记录** | `c11f8bb`（阶段 7，已同步至 GitHub `origin/main`） |
-| **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 光学与动效 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / 代理组件 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
+| **当前阶段** | 阶段 8（全部完成并验收） |
+| **下一待执行任务** | 无（阶段 0 至阶段 8 共 `37 / 37` 项任务已全部完成并验收） |
+| **总进度** | `37 / 37` 项已完成（阶段 0 至阶段 8 全部通过验收） |
+| **基线提交记录** | `fba44ff`（阶段 7 已同步至 GitHub `origin/main`；阶段 8 改动待提交同步） |
+| **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 动效组件 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / AI 代理 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
 | **最后同步日期** | `2026-11-27` |
 
 ### 状态标记说明
@@ -63,6 +63,7 @@
 | **阶段 5** | 代理接入与工程化防线 | 落地原生 MCP 服务、增强 `llms.txt` 接口契约、建立自动化测试与无障碍校验 | `3 / 3` | `[x]` |
 | **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `2 / 2` | `[x]` |
 | **阶段 7** | 规范整合与跨项目复用 | 把阶段 0 至阶段 6 沉淀的做法与写作规范并入设计规范，导出跨项目通用版，并把写作词表接入构建；清偿 `oriental/` 材质裸色值基线 | `2 / 2` | `[x]` |
+| **阶段 8** | 官网路由架构、加载体验与全站口径校准 | 对照 `beui.dev` 解决跳转卡顿、双层动态加载闪烁、分类胶囊错指单页、首屏文案照抄失真与全站过时数字/重复页面问题 | `5 / 5` | `[x]` |
 
 ---
 
@@ -374,6 +375,69 @@
 
 ---
 
+### 阶段 8：官网路由架构、跳转加载体验与全站内容口径校准
+
+> 背景与根因（经实测对比 `beui.dev` 与全仓源码巡检确认）：
+> 1. **`beui.dev` 跳转与加载流畅、准确的根因**：每个首屏分类胶囊都指向真实存在的多条目聚合页（`/components/motion`、`/components/agents`、`/components/blocks`、`/charts`、`/micro-interactions`、`/sounds`）；基于 TanStack Router + Vite 做核心块 `modulepreload` 与悬停意图预取，点击切换零阻塞网络请求、无「加载中」文字闪烁，离屏卡片静默占位，侧边栏切页自动定位到激活分区。
+> 2. **Linyi UI 当前存在的三类结构性短板**：
+>    - **加载与过渡链路发黏**：目录页与展示墙首屏卡片未传 `eager`，再叠加 `CatalogPreview` 分区分发器与单组件演示的双层 `next/dynamic` 串行瀑布及 `"加载组件预览..."` 文字闪屏；首页首屏 Hero 经 `<Reveal>` 在 SSR 中输出 `opacity: 0`；多处列表与交付标签使用 `AnimatePresence mode="wait"` 阻塞退出；`/components` 与 `/blocks` 经客户端 `<StaticRedirect>` 闪现 `"正在跳转…"`。
+>    - **路由与分类名不副实**：首屏 `图表`、`音效` 胶囊硬指向单个组件详情页（`sparkline-chart`、`sound-pad`）；`128 React`、`浏览组件`、`浏览全部 128 个组件` 全部跳向仅有 33 个组件的 `/components/motion`；侧边栏 128 项切换分区后不自动滚动定位；`usePathname()` 对比未做尾斜杠归一化。
+>    - **首屏与全站文案照抄失真**：`HeroGithubPill` 单仓库重复放两个相同的 GitHub 图标；主标题仍写「光学液态玻璃与 Motion React 组件库」并出现「组/件库」断行，未反映 34 个 Base UI 原语、22 个东方雅集器物、20 个业务区块、19 个 AI 代理、四套主题预设与原生 MCP 服务的真实定位；首屏适配行硬留不支持本地 MCP 的 `Grok` 并挤到第二行；多处残留旧编号、旧组件数、旧动效参数与未落地的私有鉴权/开票宣称。
+
+- [x] **`P8-1` 消除跳转与加载卡顿：重构预览加载链路、首屏可见性与切换过渡**（完成于 `2026-11-27`；已取消 `CatalogPreview` 双层 `next/dynamic` 瀑布、重写无文字闪屏占位、为首屏可见卡片启用 `LazyStage eager`、解除首页 Hero 的 `opacity: 0` 门禁、移除全站阻塞式 `AnimatePresence mode="wait"` 并接入悬停/聚焦预热）
+  - **执行内容**：
+    1. 消除 `src/components/previews/catalog-preview.tsx` 与 `src/components/previews/*-previews.tsx` 之间的双层 `next/dynamic` 串行瀑布：移除分区分发器的第一层动态包装（保留单组件级按需拆分），避免首次导航出现两段串行下载与二次闪烁。
+    2. 重写 `src/components/previews/preview-fallback.tsx`：去掉 `"加载组件预览..."` 文字闪屏，改为安静的同尺寸无文字占位；在 `SectionCatalogClient`、`LiveBentoWall`、`ProBentoWall` 与 `TemplatesPage` 中，对首屏首批可见卡片（如前 4–6 张）启用 `LazyStage eager`，仅折叠线以下保持视口懒挂载。
+    3. 解除首页首屏 Hero（`src/app/page.tsx`）的 `<Reveal>` `opacity: 0` 初始隐藏门禁，确保首帧 HTML 直接可见；`<Reveal>` 仅用于折叠线以下区块。
+    4. 移除 `SectionCatalogClient`、`SidebarNav`、`LiveBentoWall`、`ProBentoWall`、`ComponentDetailClient` 交付标签页中 `AnimatePresence mode="wait"` 的阻塞退出等待，改为即时切换配合轻量入场过渡。
+    5. 为顶栏导航、首页分类胶囊与目录卡片补充悬停/聚焦预热（保持路由预取，并为即将打开的目标演示提前触发模块加载），缩短点击到渲染完成的感知等待。
+  - **涉及文件**：`src/components/previews/catalog-preview.tsx`、`src/components/previews/preview-fallback.tsx`、`src/components/previews/*-previews.tsx`、`src/components/ui/lazy-stage.tsx`、`src/app/page.tsx`、`src/app/components/[section]/section-catalog-client.tsx`、`src/components/home/live-bento-wall.tsx`、`src/components/pricing/pro-bento-wall.tsx`、`src/components/sidebar-nav.tsx`、`src/app/components/[section]/[slug]/component-detail-client.tsx`
+  - **验收标准**：首页 SSR HTML 首屏无 `opacity: 0` 遮挡；从首页切入各组件目录与详情页无 `"加载组件预览..."` 文字闪屏与双段加载抖动；目录切换与标签切换无退出阻塞延迟；首屏 JS 体积不出现明显回退，CLS 保持为 0；`npm test` 与 `npm run build` 通过。
+
+- [x] **`P8-2` 修复首屏胶囊与全站导航路由结构（补齐真实聚合页并消除中转闪屏）**（完成于 `2026-11-27`；`/components` 升级为 128 项全量筛选总览页、`/blocks` 取消中转闪屏、新增 `/charts` 5 图表聚合页与 `/sounds` 11 种 Web Audio 实时合成音聚合页，统一路径尾斜杠归一化并补齐侧边栏激活项自动滚动定位与目录计数修正）
+  - **执行内容**：
+    1. 将 `src/app/components/page.tsx`（`/components`）从 `<StaticRedirect>` 升级为真正的全量组件总览页（支持按 5 大分区、Free/Pro 权限与关键词筛选全部 128 个组件），彻底消除 `"正在跳转…"` 中转闪屏；将首页 `HeroGithubPill` 组件总数入口、`浏览组件` 主按钮与 `LiveBentoWall`「浏览全部 128 个组件」链接统一指向 `/components`（不再把写着 128 的入口丢进仅有 33 项的 `/components/motion`）。
+    2. 整改首页 `HERO_CATEGORIES`（`src/app/page.tsx`），杜绝把分类胶囊硬指单个组件详情页（移除直指 `sparkline-chart` 与 `sound-pad` 的单页链接），落地两个真实多条目聚合页并接入顶栏/页脚/命令面板：
+       - 新增 `/charts` 图表聚合页：采用一致的目录布局与交互卡片网格，聚合现有全部 5 个可视化与指标组件（`sparkline-chart`、`bar-chart`、`area-chart`、`donut-chart`、`bento-metrics`），支持实时交互体验与进入对应详情页；
+       - 新增 `/sounds` 交互音效聚合页：内置 `lib/sound.ts` 全部 11 种 Web Audio 实时合成音（`tap`、`type`、`keyup`、`toggle`、`stamp`、`downloadStart`、`success`、`pop`、`chime`、`bubble`、`wood`）的在线试听按键板、键盘快捷键触发、`sound.json` CLI 安装命令，以及下方关联展示 6 个集成音效反馈的真实组件（`sound-pad`、`sparkline-chart`、`swipe-card-stack`、`download-button`、`voice-orb`、`beam-flow`）。
+       - 确保首屏全部胶囊（`基础原语`、`/components/ui`；`AI 代理`、`/components/agents`；`业务区块`、`/components/blocks`；`东方雅集`、`/components/oriental`；`动效组件`、`/components/motion`；`图表`、`/charts`；`音效`、`/sounds`）一一对应真实多条目聚合页。
+    3. 理顺 `SiteHeader` 桌面/移动端导航与 `SidebarNav`：统一顶栏下拉与一级导航的高亮边界，避免同一分区出现双重冲突高亮；为 `SidebarNav` 增加当前激活分区/组件自动滚动入视口（`scrollIntoView({ block: "nearest" })`）；全站统一封装路径规范化工具函数（去除尾斜杠后再比较 `usePathname()`），修复 `SidebarNav`、`SiteHeader`、`ProPromoPopup` 在 `trailingSlash: true` 静态托管下的匹配隐患。
+    4. 修复 `src/app/components/[section]/section-catalog-client.tsx` 中存在 `NEW` 精选卡时下方列表标题 `全部 {meta.label} ({gridItems.length})` 少算 1 个的问题（改为展示实际总数或明确区分「其余」计数）。
+    5. 同步更新 `src/app/sitemap.ts` 与 `src/app/llms.txt/route.ts` 的新增聚合页路由。
+  - **涉及文件**：`src/app/components/page.tsx`、`src/app/charts/page.tsx`、`src/app/sounds/page.tsx`、`src/app/page.tsx`、`src/components/home/hero-github-pill.tsx`、`src/components/home/live-bento-wall.tsx`、`src/components/site-header.tsx`、`src/components/sidebar-nav.tsx`、`src/components/pro-promo-popup.tsx`、`src/app/components/[section]/section-catalog-client.tsx`、`src/app/sitemap.ts`、`src/app/llms.txt/route.ts`
+  - **验收标准**：首页全部胶囊、CTA、顶栏与页脚链接零单页错配、零中转闪屏；进入任意分区或靠后组件时侧边栏高亮准确且自动滚动可见；`npm run lint`、`npm test`、`npm run build` 通过。
+
+- [x] **`P8-3` 重构首页首屏文案、顶部徽章与代理适配行（对齐项目真实定位）**（完成于 `2026-11-27`；重构单 GitHub 图标徽章、重写 H1 与全站简介并消除孤字断行，底部适配行对齐 `packages/mcp` 改为单行五项并补齐 CLI 免配置直链与 `@linyi-ui` 命名空间双模式引导）
+  - **执行内容**：
+    1. 重写 `src/components/home/hero-github-pill.tsx`：删除单仓库下重复放置两个相同 GitHub 图标指向同一地址的结构，改为单 GitHub 图标入口 + `{reactCount} 组件`（链向 `/components`）+ `{templateCount} 套整站模板`（链向 `/templates`）。
+    2. 重写首页 Hero 主标题（H1）、右侧定位说明及全站核心简介（`src/app/page.tsx`、`src/app/layout.tsx`、`src/app/pro/layout.tsx`、`src/app/llms.txt/route.ts`）：不再以占比有限的「光学液态玻璃」概括全库，改为准确表达 Linyi UI 的真实构成——基于 Base UI、Tailwind CSS v4 与 Motion 的生产级 React 组件库，覆盖基础原语、东方雅集器物材质、动效与 AI 代理套件，支持源码安装与原生 MCP 代理接入；使用 `text-balance` 与合理断词消除「组/件库」孤字断行。
+    3. 重整首屏底部「适配」行与 `src/components/home/agent-bento.tsx`：移除不支持本地 MCP 且在桌面端被挤成第二行孤项的 `Grok`（可在文档中保留提示），对齐 `packages/mcp` 真实支持的代理工具（如 `shadcn`、`Claude Code`、`Codex`、`Gemini`、`Cursor` 或 `MCP`），确保桌面端单行对齐不折行。
+    4. 完善 `AgentBento`、首页 FAQ 与组件详情页 CLI 面板的安装引导：使用 `@linyi-ui/<slug>` 命名空间命令时，同步提供前置 `components.json` 注册提示或一键切换为免配置完整 URL（`https://linyiui.cn/r/<slug>.json`），避免新用户复制执行直接报错。
+  - **涉及文件**：`src/components/home/hero-github-pill.tsx`、`src/app/page.tsx`、`src/components/home/agent-bento.tsx`、`src/components/home/agent-brand-icons.tsx`、`src/app/layout.tsx`、`src/app/pro/layout.tsx`、`src/app/llms.txt/route.ts`、`src/app/components/[section]/[slug]/component-detail-client.tsx`
+  - **验收标准**：首屏无重复 GitHub 图标、无孤字断行、底部适配行桌面端单行完整对齐；首屏功能描述、代理适配与安装命令与仓库真实实现 100% 一致；`npm run writing:check`、`npm run build` 通过。
+
+- [x] **`P8-4` 清理全站文案漂移、过时数字与失真商业/代码宣称**（完成于 `2026-11-27`；修正 `E.04` 编号与 `87`/`18` 精确数量、同步动效参数与四套预设/三档密度描述、修正 `style-compare` 文案与 `templates.ts` 站内地址、拆分 `/pro` 与 `/pricing` 页面职责，并按用户要求移除公开测试激活码入口而保留默认激活码激活能力）
+  - **执行内容**：
+    1. 修正事实与数量错误：`src/components/home/agent-bento.tsx` 中 `cinnabar-seal` 编号由 `O.04` 改为 `E.04`；`src/registry/blocks/pricing-matrix/component.tsx` 与 `src/components/pricing/comparison-and-cost.tsx` 默认数量由 `freeComponents = 52`、`uiProCount = 17` 校准为当前真实值（`87` 与 `18`）并修正过时注释；`src/components/pro-promo-popup.tsx` 去掉不精确的 `{proCount}+`，统一显示精确数量。
+    2. 更新 `src/components/pricing/value-props-split.tsx`、`src/components/pricing/delivery-preview.tsx` 与 `src/components/site-footer.tsx` 中过时的代码示例与能力描述：将 `SPRING_SNAPPY`（旧 `460/34/0.72`）与 `EASE_OUT`（旧 `[0.22, 1, 0.36, 1]`）同步为 `src/lib/motion.ts` 当前真实参数（`500/30/0.55` 与 `[0.16, 1, 0.3, 1]`）；将旧单文件 `globals.css` 与「双主题」表述更新为「四套主题预设（东方素宣/端砚黑漆 + 中性浅/深）与三档信息密度」并补充 MCP / `/llms-full.txt` 交付说明。
+    3. 修正 `src/components/style-compare.tsx` 第 17 行「同心圆角与液态按钮」描述与实际渲染平面按钮不符的问题（按 `DESIGN_PRINCIPLES.md` 统一口径或让展示与文案一致）。
+    4. 校准 Pro 与定价页的真实交付口径：移除页面上公开暴露的测试激活码按钮与明文测试码提示（保持默认允许有效激活码激活，待正式支付流程上线），清理或如实改写尚未落地的「私有鉴权 Registry 网关 / 自动企业对公开票 / 路线图投票」等超前宣称；将 `src/data/templates.ts` 中尚未独立部署的 `*.linyiui.cn` 子域名改为真实站内路径或明确标示为预览地址。
+    5. 梳理 `src/app/pro/page.tsx` 与 `src/app/pricing/page.tsx` 的页面职责分工，精简高度重复的模块堆叠（例如 `/pro` 聚焦 Pro 组件与模板全景预览，`/pricing` 聚焦方案对比、成本估算、FAQ 与授权说明）。
+  - **涉及文件**：`src/components/home/agent-bento.tsx`、`src/registry/blocks/pricing-matrix/component.tsx`、`src/components/pricing/{comparison-and-cost,value-props-split,delivery-preview,license-workbench,pricing-faq}.tsx`、`src/components/pro-promo-popup.tsx`、`src/components/style-compare.tsx`、`src/data/templates.ts`、`src/app/pro/page.tsx`、`src/app/pricing/page.tsx`、`src/components/site-footer.tsx`
+  - **验收标准**：全站无过时组件数、错误编号或旧版动效参数残留；界面描述的每一项交付能力与当前项目真实实现一致；`/pro` 与 `/pricing` 分工清晰无大段重复；`npm run writing:check`、`npm test`、`npm run build` 通过。
+
+- [x] **`P8-5` 统一全站分类命名、补齐页脚/搜索/主题预设入口与 Metadata 修复**（完成于 `2026-11-27`；全站统一五大分区名称、修复 `/pricing` 与 `/templates` 双倍标题后缀、补齐页脚与代理区完整索引/MCP 入口、扩展 `⌘K` 摘要与编号检索，并在顶栏、目录侧栏、移动抽屉与页脚接入主题预设与信息密度切换入口，清理站点残留裸色值）
+  - **执行内容**：
+    1. 全站统一 5 大分区的中文名称与简称，消除 `motion` 在 `微交互`、`动效组件`、`动效`、`组件` 之间四处不一的现象（同步核查 `SECTION_META`、`SiteHeader`、`SidebarNav`、`SiteFooter`、`LiveBentoWall`、`ProBentoWall`、`llms.txt`）。
+    2. 修复 Metadata 品牌后缀重复拼接问题：将 `src/app/pricing/layout.tsx` 的 `title` 由 `"定价与授权 — Linyi UI"` 改为 `"定价与授权"`，`src/app/templates/layout.tsx` 由 `"完整模板 — Linyi UI"` 改为 `"完整模板"`（避免与根布局 `template: "%s — Linyi UI"` 叠出两个 `— Linyi UI`）；同步补全 `src/app/pro/layout.tsx` 描述中的东方雅集与整站模板。
+    3. 补全 `SiteFooter` 与 `AgentBento` 的代理与索引入口：补上 `/llms-full.txt`、`/AGENTS.md`、`/r/registry-api.json` 与原生 MCP 服务（仓库 `packages/mcp`）链接；移除页脚「授权与版本」列中与授权无关的两个具体组件链接。
+    4. 增强 `src/components/command-palette.tsx`（`⌘K`）：将全部 4 套模板、5 个分类目录页及新增的 `/components`、`/charts`、`/sounds` 聚合页纳入快捷入口，并将搜索范围扩展至 `summary` 与 `code` 字段（确保搜索「图表」「表格」「音效」「E.04」可直接命中）。
+    5. 为已实现的「主题预设（东方素宣 / 中性极简）」与「信息密度（紧凑 / 默认 / 宽松）」增加可见的页面切换入口（如顶栏外观面板或组件目录工具条），不再仅藏于命令面板底部；并清理 `pro-promo-popup.tsx` 等站点组件中残留的裸 `#hex` 装饰色值。
+  - **涉及文件**：`src/data/catalog.ts`、`src/components/site-header.tsx`、`src/components/sidebar-nav.tsx`、`src/components/site-footer.tsx`、`src/components/home/agent-bento.tsx`、`src/components/home/live-bento-wall.tsx`、`src/components/pricing/pro-bento-wall.tsx`、`src/components/command-palette.tsx`、`src/components/pro-promo-popup.tsx`、`src/app/pricing/layout.tsx`、`src/app/templates/layout.tsx`、`src/app/pro/layout.tsx`
+  - **验收标准**：全站分区命名完全统一；导出 HTML 的 `<title>` 无重复后缀；`⌘K` 搜索可按中文摘要与编号命中；页脚与代理区覆盖全部已上线索引与 MCP 入口；四套主题预设与三档密度均可直观切换；`npm run lint`、`npm test`、`npm run writing:check`、`npm run build` 全部通过。
+
+---
+
 ## 五、过程性进展与执行回填日志（强制全中文）
 
 > **强约束**：每次开工、阶段推进、遇到阻塞或任务验收完成，**必须在本表底部追加全中文记录**，严禁使用英文叙述，严禁覆盖或删除历史记录。
@@ -428,3 +492,10 @@
 | `2026-11-27` | `P7-1` | `[x]` | 规范整合：扩写 `DESIGN_PRINCIPLES.md`，第一至第五章编号不变（`ROADMAP.md` 引用了第四、第五章），第一章并入八字站通用写作条目（身体感动词扩充、促销用语、打包票、网感词、模板句、不贴标签、批量文案错开、全中文与技术原名、对外不提用过 AI），第二章并入版式三问与 UX/DX/AX 检查表，第三章补充四套预设、密度、图表色板、对比度与浮层层级，第四章补充直写 CSS 变量、`clipPath` 圆角、禁止 `transition-all` 与布局稳定，第五章反模式表由 7 行扩为 14 行；新增第六章无障碍、触屏与多端适配，第七章组件工程契约与交付流程，第八章测试与校验防线，第九章迭代执行与回填协议，第十章踩过的坑（12 条，来自阶段 0 至阶段 6 日志与八字站）。通用版：新增 `docs/通用规范.md`，去掉本库色值、组件名与命令，附「本项目取值」填写表、任务卡片模板与日志模板；八字站的命盘、合盘、付费素材等专用条目不搬。写作检查：新增 `scripts/writing-rules.mjs`（8 条规则，每条带改法与正反例，促销与打包票只查 `src/` 界面文字，技术术语设为例外）与 `scripts/check-writing.mjs`（Markdown 反引号与代码块内视为引用，单行可用 `writing: allow（原因）` 豁免，顶部 `CONFIG` 可直接复制到其他项目）；`package.json` 新增 `npm run writing:check` 并放在 `npm run build` 最前；新增 `tests/registry/writing.test.ts`。首轮扫描修正 6 处：`pro-promo-popup`「立即解锁」改为「解锁全部」，`style-compare` 两处「立即获取」改为「获取完整版」，`empty-state` 演示「立即创建」改为「直接创建」，`hover-card` 规格「立即关闭」改为「即可关闭」，`DESIGN_PRINCIPLES.md` 原「种草感」改为引用写法。同步：`scripts/agent-manifests.ts` 新增 `a11y`、`engineering`、`quality`、`workflow`、`pitfalls` 五个章节映射，`packages/mcp/src/server.mjs` 的 `get_design_rules` 主题枚举与说明同步扩充，`tests/mcp/server.test.ts` 逐个验证新主题；`README.md`、`tests/README.md`、`public/AGENTS.md`、`/llms.txt` 补充规范与检查入口。处理问题：本机 3000 端口开着开发服务器，在临时副本中执行完整构建；另一会话同时推进 `P7-2`，本任务未改动 `oriental/` 与 `scripts/hex-baseline.json` | `npm run writing:check` 通过（493 个文件零命中，词表自检通过）；反向验证注入「限时立即获取，干货满满」后报 3 处命中并以退出码 1 结束；`npm test` 通过（8 个文件 331 条）；`npm run lint` 零错误零警告；`npm run mcp:smoke` 通过；`npm run build` 通过（写作检查、清单校验 128 个组件、属性契约 128/128、150 个静态页面）；`public/r/design-rules.json` 共 12 个主题 | 等待 `P7-2` 完成后收口阶段 7；本次改动尚未提交 |
 | `2026-11-27` | `P7-2` | `[x]` | 改写方式：编写一次性改写脚本，按样式对象的变体键与字段名自动生成变量名，字段名单独占一行的写法（如 `slipBg:` 换行后取值）同样识别，JSX 内联样式、三元表达式与豁免位置共 39 行人工指定（28 行人工命名、11 行保留原值）；生成 `var(--oriental-<组件>-<变体>-<用途>, #原值)`，渐变按色标顺序编号，同名变量若对应不同色值脚本直接报错。结果：15 个组件共 229 处裸色值中 203 处改为 202 个组件专属变量（同色同用途复用一个变量，例如 `caisson-compass` 中枢文字色两处共用 `--oriental-caisson-hub-fg`）；`nacre-mirror-stage` 的 7 个 SVG 色标由 `stopColor` 属性改为 `style={{ stopColor }}`；`caisson-compass`、`carved-lacquer-card`、`nacre-mirror-stage` 的 Tailwind 任意值改为 `text-[color:var(...)]`；`ru-kiln-surface` 5 处釉色色号文本、`dynasty-palette-studio` 5 行供复制的变量代码片段、`rubbing-reveal` 遮罩画布纯黑共 11 行 26 处色值保留原值并以 `verify-registry: allow-hex` 写明原因；`scripts/hex-baseline.json` 收缩为空。等价性证明：把改写逆向还原后与 `HEAD` 中原文件逐字比对，15/15 个文件完全一致，覆盖演示中未渲染到的全部变体；检索全部样式与源码，被赋值定义的 `--oriental-*` 只有 `tokens.css` 的 9 个通用变量，与新变量无重名，回退值即实际生效值。浏览器比对：分别以改造前、改造后两份构建产物起静态服务，采集 15 个器物组件详情页在东方素宣与端砚黑漆下每个带内联样式元素与 SVG 色标的文字色、背景色、背景图、描边色、色标色、填充与阴影，30 组中 29 组逐行一致，余下 1 组差异仅为 React `useId` 生成的 SVG 渐变编号，与颜色无关；在根元素上覆盖 `--oriental-inlay-bronze-bg-1`、`--oriental-nacre-lacquer-1`、`--oriental-nacre-fg` 后，渐变首色、SVG 色标与 Tailwind 任意值文字色均随之改变，三种写法的覆盖都生效。文档：`P7-1` 收尾后在 `DESIGN_PRINCIPLES.md` 第三章补充器物材质变量命名约定、不写入 `tokens.css` 的原因、SVG 色标与 Tailwind 任意值写法及豁免边界，并更新基线已清零的说明 | `npm run lint` 零错误零警告；`npx tsc --noEmit` 无错误；`npm test` 通过（8 个文件 331 条，含 `P7-1` 新增写作检查用例）；`npm run test:a11y` 通过（128 个演示零严重违规）；`npm run writing:check` 零命中；`npm run registry:verify` 通过且基线为空；`npm run build` 通过（150 个静态页面，因本机开发服务器占用 `.next`，在仓库副本中执行）；`npm run mcp:smoke` 通过；反向验证：向 `cinnabar-seal` 注入裸色值后校验报错「基线允许 0 处」，恢复后通过且基线文件未被改动 | 本手册全部完成；阶段 7 改动已提交并推送（见下一条） |
 | `2026-11-27` | `阶段 7 同步` | `[x]` | 推送前核查：变更共 53 个文件（`P7-1` 与 `P7-2` 共用 `ROADMAP.md`、`DESIGN_PRINCIPLES.md` 与生成文件，合并为一条提交），新增内容无密钥、令牌、私钥与本机绝对路径，`.claude/launch.json` 已还原为仅含开发服务器配置；远端为 `059deda`，可快进推送。提交 `c11f8bb` 并执行 `git push origin main`（`059deda..c11f8bb`），随后回填本条记录并以同步提交再次推送 | `git ls-remote origin refs/heads/main` 为 `c11f8bbfc3a9a5747adf677901ce1b276dfa1808`；32 项任务全部为 `[x]` | 本手册全部完成 |
+| `2026-11-27` | `阶段 8 规划` | `[x]` | 完成实测对比 `beui.dev` 与全仓官网路由、加载链路、首屏文案及全站页面巡检，定位并归类跳转加载发黏（双层 `next/dynamic` 瀑布、文字闪屏、首屏未 `eager`、Hero SSR `opacity: 0`、`AnimatePresence mode="wait"` 阻塞、客户端 `<StaticRedirect>` 闪屏）、首屏胶囊错指单页（图表/音效硬指单组件、128 入口跳进 33 项动效目录）、首屏照抄失真（重复 GitHub 图标、标题偏离 128 组件与东方雅集定位、孤行 `Grok` 与 MCP 脱节）及全站漂移（错误编号 `O.04`、过时默认数 `52`/`17`、旧动效参数、双倍 `<title>` 后缀、未落地的私有鉴权与子域名宣称、`/pro` 与 `/pricing` 模块堆叠重复、四套预设与三档密度缺少直观入口）等问题，在第四章新增阶段 8 共 5 项任务卡片（`P8-1` 至 `P8-5`） | `node scripts/check-writing.mjs ROADMAP.md` 通过，规划文档写作规范零命中 | 按序启动 `P8-1`：重构预览加载链路、首屏可见性与切换过渡 |
+| `2026-11-27` | `P8-1` | `[-]` | 启动阶段 8 首个任务 `P8-1`：准备移除 `CatalogPreview` 分区分发器双层 `next/dynamic` 瀑布，重写无文字闪屏的 `PreviewFallback` 与 `TemplateFallback`，为目录与展示墙首屏卡片启用 `LazyStage eager`，解除首页首屏 Hero 的 `<Reveal>` `opacity: 0` 初始隐藏，移除各处阻塞切换的 `AnimatePresence mode="wait"` 并补齐悬停/聚焦预热 | 开工登记完成，已盘点全部预览与路由页面源码 | 执行 `P8-1` 代码重构 |
+| `2026-11-27` | `P8-1` | `[x]` | 预览与过渡重构：移除 `src/components/previews/catalog-preview.tsx` 第一层 `next/dynamic` 包装，改为静态引用 5 个轻量分区分发器同时保留全部 128 个单组件演示独立按需拆分；重写 `preview-fallback.tsx` 与 `template-renderer.tsx` 为安静无文字占位，消除 `"加载组件预览..."` / `"加载模板预览..."` 闪屏；在 `section-catalog-client.tsx`、`live-bento-wall.tsx`、`pro-bento-wall.tsx`、`templates/page.tsx` 为首屏可见卡片（前 4–6 张或首套模板）启用 `LazyStage eager`；解除首页 Hero 与紧邻展示墙的 `<Reveal>` `opacity: 0` 门禁；移除 `section-catalog-client.tsx`、`sidebar-nav.tsx`、`live-bento-wall.tsx`、`pro-bento-wall.tsx`、`component-detail-client.tsx`、`agent-bento.tsx`、`templates-showcase.tsx`、`value-props-split.tsx`、`delivery-preview.tsx` 的阻塞式 `AnimatePresence mode="wait"`；新增 `src/components/previews/preload-preview.ts`，在顶栏、首页胶囊、侧边栏与组件卡片悬停/聚焦时提前预热目标演示模块 | 全站共享首屏 JS 保持 `105 kB`，组件详情页由 `235 kB` 降至 `227 kB`，静态导出 HTML 首屏无 `opacity: 0` 遮挡与加载文字闪屏 | 衔接 `P8-2`：补齐聚合页与导航路由结构 |
+| `2026-11-27` | `P8-2` | `[x]` | 路由与聚合页升级：将 `src/app/components/page.tsx` 从 `<StaticRedirect>` 升级为全量 128 组件总览页（`all-components-client.tsx`，支持 5 分区、Free/Pro 与关键词筛选），同步消除 `/blocks` 客户端中转闪屏；将首页 `HeroGithubPill`、「浏览组件」按钮与 `LiveBentoWall` 全部入口统一指向 `/components`；新增 `/charts` 图表聚合页（聚合 5 个可视化与指标组件及 8 色语义色板）与 `/sounds` 交互音效聚合页（覆盖 `lib/sound.ts` 全部 11 种实时合成音试听板、键盘 `1`–`9`/`0`/`-` 快捷键触发、`sound.json` CLI 安装与 6 个集成音效组件）；新增 `src/lib/pathname.ts` 统一去除尾斜杠比较，修复 `SiteHeader`、`SidebarNav`、`ProPromoPopup` 在静态托管下的高亮匹配，厘清顶栏「组件」下拉与一级导航的高亮边界，为 `SidebarNav` 补齐激活项自动滚动入视口；修正 `SectionCatalogClient` 存在 `NEW` 精选卡时的总数计数；更新 `sitemap.ts` 与 `/llms.txt` 路由清单 | 静态导出增至 `152` 个页面，`/components`、`/blocks`、`/charts`、`/sounds` 均零中转闪屏且全量通过构建与测试 | 衔接 `P8-3`：重构首屏文案与代理适配行 |
+| `2026-11-27` | `P8-3` | `[x]` | 首屏与定位重构：重写 `hero-github-pill.tsx` 为单 GitHub 图标 + `{128} 组件` + `{4} 套整站模板`；重写首页 H1（「面向现代与东方界面的 React 组件库」，使用 `text-balance` 与 `whitespace-nowrap` 消除孤字断行）、右侧说明及 `layout.tsx`、`pro/layout.tsx`、`llms.txt` 全站简介，准确涵盖 Base UI、东方雅集、动效、业务区块、AI 代理、四套预设与原生 MCP；重构 `agent-brand-icons.tsx` 与 `agent-bento.tsx`，移除孤行 `Grok` 并对齐 `packages/mcp` 改为 `shadcn`、`Claude Code`、`Codex`、`Gemini`、`Cursor` 桌面端单行展示；在组件详情页 CLI 面板、`AgentBento` 与首页 FAQ 补齐免配置直链（`https://linyiui.cn/r/<slug>.json`）与 `@linyi-ui` 命名空间（附 `components.json` 配置）双模式切换 | `npm run writing:check` 零命中，首屏无重复图标、无孤字断行、桌面端代理行单行对齐 | 衔接 `P8-4`：清理全站文案漂移与交付口径 |
+| `2026-11-27` | `P8-4` | `[x]` | 全站口径校准：修正 `agent-bento.tsx` 中 `cinnabar-seal` 编号 `O.04` → `E.04`；将 `pricing-matrix` 与 `comparison-and-cost.tsx` 默认数量更新为 `freeComponents = 87`、`uiProCount = 18` 并修正注释；`pro-promo-popup.tsx` 改用精确数量 `{proCount}`；更新 `value-props-split.tsx`、`delivery-preview.tsx`、`site-footer.tsx` 中的动效参数（`500/30/0.55`、`[0.16, 1, 0.3, 1]`）及四套主题预设、三档密度、`/llms-full.txt` 与 MCP 交付说明；修正 `style-compare.tsx` 第 17 行为「同心圆角与细描边按钮」；将 `templates.ts` 未部署子域名改为 `linyiui.cn/templates/*` 真实路径；清晰拆分 `/pro`（Pro 全景与整站模板预览）与 `/pricing`（定价矩阵、SKU 对比、工时估算、技术规格与 FAQ）；调整说明：按用户明确要求，不在面向真实用户的界面中暴露测试激活码或一键演示按钮，移除 `license-workbench.tsx`、`component-detail-client.tsx`、`app-provider.tsx` 与首页 FAQ 中的明文测试码与演示按钮，保留默认允许有效激活码激活的逻辑并清理未落地的私有网关、对公开票与路线图投票宣称 | 全仓检索无残留旧编号、旧动效参数、未部署子域名或公开测试激活码提示；`npm run writing:check`、`npm test`、`npm run build` 全部通过 | 衔接 `P8-5`：统一分类命名与补齐入口 |
+| `2026-11-27` | `P8-5` | `[x]` | 命名、入口与元数据收口：在 `src/data/catalog.ts` 统一 5 大分区标准名（`基础原语`、`动效组件`、`东方雅集`、`AI 代理`、`业务区块`）与 `shortLabel`，全站同步至 `SiteHeader`、`SidebarNav`、`SiteFooter`、`LiveBentoWall`、`ProBentoWall`、首页胶囊与 `/llms.txt`；修复 `pricing/layout.tsx`、`templates/layout.tsx` 与 `pro/layout.tsx` 的 Metadata 标题避免与根模板叠出双倍 `— Linyi UI` 后缀；在 `SiteFooter` 与 `AgentBento` 补齐 `/llms-full.txt`、`/AGENTS.md`、`/r/registry-api.json` 与 `packages/mcp` 入口并清理页脚授权列无关组件链接；升级 `command-palette.tsx` 纳入全部 4 套模板、5 大分区、`/components`、`/charts`、`/sounds` 与密度切换，并将检索范围扩展至 `summary` 与 `code` 字段；在 `AppProvider` 与 `layout.tsx` 首帧脚本补齐 `data-density` 持久化，并在顶栏外观面板、目录右栏、移动端菜单/抽屉与页脚提供主题预设（东方素宣 / 中性极简）与信息密度（紧凑 / 标准 / 宽松）可见切换入口；清理 `pro-promo-popup.tsx`、`components-shell.tsx`、`comparison-and-cost.tsx`、`delivery-preview.tsx`、`component-detail-client.tsx` 残留裸色值 | `npm run writing:check`、`npm run lint`、`npx tsc --noEmit`、`npm test`、`npm run build`、`npm run mcp:smoke` 与导出 HTML 抽检全部通过 | 阶段 8 共 5 项全部完成，待确认是否提交推送至 GitHub |

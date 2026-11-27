@@ -3,28 +3,109 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, ArrowRight, Sun, Moon, Palette } from "lucide-react";
-import { CATALOG_ITEMS, SECTION_META } from "@/data/catalog";
+import { Search, ArrowRight, Sun, Moon, Palette, SlidersHorizontal } from "lucide-react";
+import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { ProBadge } from "./ui/pro-badge";
-import { useApp } from "./app-provider";
+import { useApp, type DensityMode } from "./app-provider";
 
 type PaletteAction =
   | { kind: "item"; id: string; href: string; code: string; name: string; section: string; pro: boolean }
-  | { kind: "page"; id: string; href: string; code: string; name: string; section: string; pro?: boolean }
+  | { kind: "page"; id: string; href: string; code: string; name: string; section: string; pro?: boolean; keywords?: string }
   | { kind: "theme"; id: string; name: string }
-  | { kind: "preset"; id: string; name: string };
+  | { kind: "preset"; id: string; name: string }
+  | { kind: "density"; id: string; name: string; nextDensity: DensityMode };
 
-const QUICK_PAGES = [
-  { id: "page-templates", href: "/templates", code: "TPL", name: `完整模板（${TEMPLATES.length} 套）`, section: "页面", pro: true },
-  { id: "page-template-oriental", href: "/templates/oriental-atelier", code: "T.04", name: "东方器物品牌官网", section: "模板", pro: true },
-  { id: "page-pricing", href: "/pricing", code: "PRO", name: "定价与授权方案", section: "页面", pro: true },
-  { id: "page-pro", href: "/pro", code: "PRO", name: "Linyi Pro 组件全景", section: "页面", pro: true },
+const SECTION_ORDER: CatalogSection[] = ["ui", "motion", "oriental", "agents", "blocks"];
+
+const QUICK_PAGES: {
+  id: string;
+  href: string;
+  code: string;
+  name: string;
+  section: string;
+  pro?: boolean;
+  keywords: string;
+}[] = [
+  {
+    id: "page-all-components",
+    href: "/components",
+    code: "ALL",
+    name: `全部组件（${CATALOG_ITEMS.length} 个）`,
+    section: "目录",
+    keywords: "all components 全部 组件 总览 目录",
+  },
+  ...SECTION_ORDER.map((sec) => ({
+    id: `page-sec-${sec}`,
+    href: SECTION_META[sec].href,
+    code: sec.toUpperCase().slice(0, 3),
+    name: SECTION_META[sec].label,
+    section: "分区",
+    keywords: `${sec} ${SECTION_META[sec].label} ${SECTION_META[sec].title}`,
+  })),
+  {
+    id: "page-charts",
+    href: "/charts",
+    code: "CHT",
+    name: "数据可视化与图表（5 个）",
+    section: "专题",
+    keywords: "charts 图表 柱状图 面积图 环形图 走势图 指标 可视化",
+  },
+  {
+    id: "page-sounds",
+    href: "/sounds",
+    code: "SFX",
+    name: "交互音效（11 种合成音）",
+    section: "专题",
+    keywords: "sounds audio 音效 声音 音频 web audio 试听 键帽 落印",
+  },
+  {
+    id: "page-templates",
+    href: "/templates",
+    code: "TPL",
+    name: `完整模板（${TEMPLATES.length} 套）`,
+    section: "页面",
+    pro: true,
+    keywords: "templates 模板 整站",
+  },
+  ...TEMPLATES.map((tpl) => ({
+    id: `page-template-${tpl.slug}`,
+    href: `/templates/${tpl.slug}`,
+    code: tpl.code,
+    name: tpl.name,
+    section: "模板",
+    pro: true,
+    keywords: `${tpl.slug} ${tpl.name} ${tpl.summary} 模板`,
+  })),
+  {
+    id: "page-pro",
+    href: "/pro",
+    code: "PRO",
+    name: "Linyi Pro 组件与模板全景",
+    section: "页面",
+    pro: true,
+    keywords: "pro 专业版 全景 预览",
+  },
+  {
+    id: "page-pricing",
+    href: "/pricing",
+    code: "PRC",
+    name: "定价与授权方案",
+    section: "页面",
+    pro: true,
+    keywords: "pricing 定价 价格 授权 买断 席位 团队",
+  },
 ];
 
+const NEXT_DENSITY: Record<DensityMode, { next: DensityMode; label: string }> = {
+  default: { next: "compact", label: "紧凑（Compact）" },
+  compact: { next: "comfortable", label: "宽松（Comfortable）" },
+  comfortable: { next: "default", label: "标准（Default）" },
+};
+
 export function CommandPalette() {
-  const { cmdOpen, setCmdOpen, theme, toggleTheme, preset, togglePreset } = useApp();
+  const { cmdOpen, setCmdOpen, theme, toggleTheme, preset, togglePreset, density, setDensity } = useApp();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,11 +115,13 @@ export function CommandPalette() {
   const actions = useMemo<PaletteAction[]>(() => {
     const q = query.trim().toLowerCase();
     const filtered = !q
-      ? CATALOG_ITEMS.slice(0, 12)
+      ? CATALOG_ITEMS.slice(0, 10)
       : CATALOG_ITEMS.filter(
           (s) =>
             s.name.toLowerCase().includes(q) ||
             s.slug.toLowerCase().includes(q) ||
+            s.code.toLowerCase().includes(q) ||
+            s.summary.toLowerCase().includes(q) ||
             SECTION_META[s.section].label.toLowerCase().includes(q)
         );
 
@@ -57,7 +140,9 @@ export function CommandPalette() {
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.href.toLowerCase().includes(q) ||
-        "pro pricing 定价 授权".includes(q)
+        p.code.toLowerCase().includes(q) ||
+        p.section.toLowerCase().includes(q) ||
+        p.keywords.toLowerCase().includes(q)
     ).map((p) => ({
       kind: "page" as const,
       ...p,
@@ -77,8 +162,16 @@ export function CommandPalette() {
       name: `切换主题预设为${preset === "xuan" ? "中性极简（Neutral）" : "东方素宣（Xuan）"}`,
     });
 
+    const densityNext = NEXT_DENSITY[density];
+    list.push({
+      kind: "density",
+      id: "cycle-density",
+      name: `切换信息密度为${densityNext.label}`,
+      nextDensity: densityNext.next,
+    });
+
     return list;
-  }, [query, theme, preset]);
+  }, [query, theme, preset, density]);
 
   const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
 
@@ -111,11 +204,13 @@ export function CommandPalette() {
         router.push(action.href);
       } else if (action.kind === "preset") {
         togglePreset();
+      } else if (action.kind === "density") {
+        setDensity(action.nextDensity);
       } else {
         toggleTheme();
       }
     },
-    [router, setCmdOpen, toggleTheme, togglePreset]
+    [router, setCmdOpen, toggleTheme, togglePreset, setDensity]
   );
 
   useEffect(() => {
@@ -168,15 +263,13 @@ export function CommandPalette() {
               boxShadow: "0 24px 60px -20px rgba(0,0,0,0.4)",
             }}
           >
-            <div
-              className="flex items-center gap-3 px-4 h-12 border-b border-[var(--line-subtle)] focus-within:border-[var(--accent-border)] transition-colors"
-            >
+            <div className="flex items-center gap-3 px-4 h-12 border-b border-[var(--line-subtle)] focus-within:border-[var(--accent-border)] transition-colors">
               <Search className="w-4 h-4 opacity-50 flex-shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`搜索 ${CATALOG_ITEMS.length} 个组件...`}
+                placeholder={`搜索 ${CATALOG_ITEMS.length} 个组件、摘要、编号（如 E.04、图表、表格）...`}
                 aria-label="搜索组件"
                 aria-controls="cmd-results"
                 className="flex-1 bg-transparent text-sm outline-none focus-visible:outline-none"
@@ -193,7 +286,7 @@ export function CommandPalette() {
             >
               {query.trim() && !hasItemMatches && (
                 <div className="px-3 py-4 text-center text-xs" style={{ color: "var(--fg-muted)" }}>
-                  未找到与「{query.trim()}」匹配的组件
+                  未找到与「{query.trim()}」匹配的组件或页面
                 </div>
               )}
               {actions.map((action, idx) => {
@@ -223,11 +316,11 @@ export function CommandPalette() {
                     {action.kind === "item" || action.kind === "page" ? (
                       <>
                         <div className="relative z-10 flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono-num text-[10px] w-8" style={{ color: "var(--fg-muted)" }}>
+                          <span className="font-mono-num text-[10px] w-9 flex-shrink-0" style={{ color: "var(--fg-muted)" }}>
                             {action.code}
                           </span>
                           <span className="font-medium truncate">{action.name}</span>
-                          <span className="text-[11px]" style={{ color: "var(--fg-muted)" }}>
+                          <span className="text-[11px] flex-shrink-0" style={{ color: "var(--fg-muted)" }}>
                             {action.section}
                           </span>
                         </div>
@@ -239,6 +332,11 @@ export function CommandPalette() {
                     ) : action.kind === "preset" ? (
                       <span className="relative z-10 flex items-center gap-2.5">
                         <Palette className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{action.name}</span>
+                      </span>
+                    ) : action.kind === "density" ? (
+                      <span className="relative z-10 flex items-center gap-2.5">
+                        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{action.name}</span>
                       </span>
                     ) : (

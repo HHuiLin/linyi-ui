@@ -39,35 +39,40 @@ export interface CatalogItem {
 
 export const SECTION_META: Record<
   CatalogSection,
-  { id: CatalogSection; label: string; title: string; href: string }
+  { id: CatalogSection; label: string; shortLabel: string; title: string; href: string }
 > = {
   ui: {
     id: "ui",
-    label: "基础",
+    label: "基础原语",
+    shortLabel: "基础",
     title: "基础交互原语",
     href: "/components/ui",
   },
   motion: {
     id: "motion",
-    label: "组件",
+    label: "动效组件",
+    shortLabel: "动效",
     title: "光学与动效组件",
     href: "/components/motion",
   },
   oriental: {
     id: "oriental",
     label: "东方雅集",
+    shortLabel: "雅集",
     title: "历代东方材质与器物组件",
     href: "/components/oriental",
   },
   agents: {
     id: "agents",
     label: "AI 代理",
+    shortLabel: "代理",
     title: "AI 代理交互组件",
     href: "/components/agents",
   },
   blocks: {
     id: "blocks",
-    label: "区块",
+    label: "业务区块",
+    shortLabel: "区块",
     title: "整页与复合区块",
     href: "/components/blocks",
   },
@@ -99,12 +104,17 @@ export function getDefaultParams(item: CatalogItem): Record<string, number | str
   return out;
 }
 
-export function getCliCommand(item: CatalogItem, pm: "bun" | "npm" | "pnpm" | "yarn" = "bun"): string {
-  const pkg = `@linyi-ui/${item.registryName ?? item.slug}`;
-  if (pm === "bun") return `bunx --bun shadcn@latest add ${pkg}`;
-  if (pm === "pnpm") return `pnpm dlx shadcn@latest add ${pkg}`;
-  if (pm === "yarn") return `yarn dlx shadcn@latest add ${pkg}`;
-  return `npx shadcn@latest add ${pkg}`;
+export function getCliCommand(
+  item: CatalogItem,
+  pm: "bun" | "npm" | "pnpm" | "yarn" = "bun",
+  mode: "namespace" | "url" = "namespace"
+): string {
+  const name = item.registryName ?? item.slug;
+  const target = mode === "url" ? `https://linyiui.cn/r/${name}.json` : `@linyi-ui/${name}`;
+  if (pm === "bun") return `bunx --bun shadcn@latest add ${target}`;
+  if (pm === "pnpm") return `pnpm dlx shadcn@latest add ${target}`;
+  if (pm === "yarn") return `yarn dlx shadcn@latest add ${target}`;
+  return `npx shadcn@latest add ${target}`;
 }
 
 export function generateItemCode(

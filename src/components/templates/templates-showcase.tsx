@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
 import { EASE_OUT } from "@/lib/motion";
@@ -104,17 +104,14 @@ export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcas
           className="inset-well max-h-[520px] overflow-y-auto no-scrollbar"
           fallback={<div aria-hidden="true" className="h-[460px]" />}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={current.slug}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={EASE_OUT}
-            >
-              <TemplateRenderer slug={current.slug} embedded />
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={current.slug}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={EASE_OUT}
+          >
+            <TemplateRenderer slug={current.slug} embedded />
+          </motion.div>
         </LazyStage>
 
         <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3 text-xs">

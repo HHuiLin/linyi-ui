@@ -14,7 +14,7 @@ interface RulesState {
 const RULE_ITEMS: { key: keyof RulesState; label: string }[] = [
   { key: "noGradient", label: "移除渐变背景" },
   { key: "hairline", label: "1px 描边与内槽" },
-  { key: "concentric", label: "同心圆角与液态按钮" },
+  { key: "concentric", label: "同心圆角与细描边按钮" },
   { key: "singleAccent", label: "单一强调色" },
 ];
 

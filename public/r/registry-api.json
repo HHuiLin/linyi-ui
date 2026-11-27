@@ -18832,7 +18832,7 @@
               "type": "number",
               "required": false,
               "source": "own",
-              "defaultValue": "17"
+              "defaultValue": "18"
             },
             {
               "name": "orientalProCount",
@@ -18867,7 +18867,7 @@
               "type": "number",
               "required": false,
               "source": "own",
-              "defaultValue": "52"
+              "defaultValue": "87"
             },
             {
               "name": "proUnlocked",

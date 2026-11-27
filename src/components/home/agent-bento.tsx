@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowRight, Check, RefreshCw, Terminal, FileText, Sparkles } from "lucide-react";
 import { CATALOG_ITEMS } from "@/data/catalog";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
@@ -14,12 +14,18 @@ import {
 } from "@/components/home/agent-brand-icons";
 
 type PM = "bun" | "npm" | "pnpm" | "yarn";
+type CliMode = "url" | "namespace";
 
 const PM_OPTIONS = [
   { id: "bun" as PM, label: "bun" },
   { id: "npm" as PM, label: "npm" },
   { id: "pnpm" as PM, label: "pnpm" },
   { id: "yarn" as PM, label: "yarn" },
+] as const;
+
+const CLI_MODE_OPTIONS = [
+  { id: "url" as CliMode, label: "直链" },
+  { id: "namespace" as CliMode, label: "@linyi-ui" },
 ] as const;
 
 const CLI_SLUGS = [
@@ -34,25 +40,25 @@ const AGENT_SCENARIOS = [
     id: "download",
     label: "音效下载",
     prompt: "加入一个带弹簧进度条和完成提示音的下载按钮",
-    searchCall: 'agent · fetch("/llms.txt") → download-button (M.33)',
-    installCall: "npx shadcn@latest add @linyi-ui/download-button",
-    reply: "已读取 /llms.txt 并安装 download-button 与 lib/sound.ts，零外部音频依赖，支持全局静音切换。",
+    searchCall: 'mcp · search_components("下载按钮") → download-button (M.33)',
+    installCall: "npx shadcn@latest add https://linyiui.cn/r/download-button.json",
+    reply: "已通过 MCP 检索并安装 download-button 与 lib/sound.ts，零外部音频依赖，支持全局静音切换。",
   },
   {
     id: "seal",
     label: "朱砂印鉴",
     prompt: "给作品详情页增加一个可按压落印的宣纸朱砂印鉴",
-    searchCall: 'agent · fetch("/AGENTS.md") → cinnabar-seal (O.04)',
-    installCall: "npx shadcn@latest add @linyi-ui/cinnabar-seal",
-    reply: "已匹配东方雅集组件 cinnabar-seal，自动写入阴文/阳文刻法参数、落印音效与素宣底色 Token。",
+    searchCall: 'mcp · get_component("E.04") → cinnabar-seal (E.04)',
+    installCall: "npx shadcn@latest add https://linyiui.cn/r/cinnabar-seal.json",
+    reply: "已匹配东方雅集组件 cinnabar-seal（E.04），写入阴文/阳文刻法参数、落印音效与素宣底色变量。",
   },
   {
     id: "prompt",
     label: "指令输入",
     prompt: "为工作台底部接入支持模型切换的 AI 指令输入框",
-    searchCall: 'agent · fetch("/r/registry.json") → prompt-input (A.03)',
-    installCall: "npx shadcn@latest add @linyi-ui/prompt-input",
-    reply: "已安装 prompt-input 并关联依赖，支持快捷键提交与状态指示，可直接在客户端渲染。",
+    searchCall: 'agent · fetch("/r/registry-api.json") → prompt-input (A.03)',
+    installCall: "npx shadcn@latest add https://linyiui.cn/r/prompt-input.json",
+    reply: "已安装 prompt-input 并读取完整属性契约，支持受控上下文、流式停止生成与快捷键提交。",
   },
 ] as const;
 
@@ -65,29 +71,29 @@ const AGENT_CONFIGS: Record<
   }
 > = {
   claude: {
-    fileLabel: "CLAUDE.md",
-    hint: "粘贴至项目根目录 CLAUDE.md，Claude Code 通过 /llms.txt、原生 MCP 服务与 shadcn CLI 检索并安装组件。",
-    snippet: `# Linyi UI (Claude Code)\n- Docs Index: https://linyiui.cn/llms.txt\n- Agent Guide: https://linyiui.cn/AGENTS.md\n- Registry: https://linyiui.cn/r/registry.json\n- Install: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n- MCP: claude mcp add linyi-ui -- node /path/to/linyi-ui/packages/mcp/src/index.mjs\n- Tokens: 东方素宣 #EFECE4 / 端砚黑漆 #12110F / 朱砂 #C23B26`,
+    fileLabel: "CLAUDE.md / MCP",
+    hint: "粘贴至 CLAUDE.md 并注册本地 MCP 服务，Claude Code 可直接检索组件与属性契约。",
+    snippet: `# Linyi UI (Claude Code)\n- Docs Index: https://linyiui.cn/llms.txt\n- Full API: https://linyiui.cn/llms-full.txt\n- Agent Guide: https://linyiui.cn/AGENTS.md\n- Install: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n- MCP: claude mcp add linyi-ui -- node /path/to/linyi-ui/packages/mcp/src/index.mjs`,
   },
   codex: {
-    fileLabel: "AGENTS.md",
-    hint: "兼容 OpenAI Codex CLI 与 Codex Web 的标准 AGENTS.md 仓库约定。",
-    snippet: `# AGENTS.md — Linyi UI\nWhen adding UI components:\n1. Fetch https://linyiui.cn/llms.txt or https://linyiui.cn/r/registry.json\n2. Run: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n3. Preserve 1px hairline borders, 20/12px concentric radii, and Web Audio sound hooks.\n# MCP (~/.codex/config.toml)\n[mcp_servers.linyi-ui]\ncommand = "node"\nargs = ["/path/to/linyi-ui/packages/mcp/src/index.mjs"]`,
+    fileLabel: "AGENTS.md / config.toml",
+    hint: "兼容 OpenAI Codex CLI 的 AGENTS.md 仓库约定与 ~/.codex/config.toml MCP 配置。",
+    snippet: `# AGENTS.md — Linyi UI\n1. Fetch https://linyiui.cn/llms.txt or https://linyiui.cn/r/registry.json\n2. Run: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\n3. Preserve 1px hairline borders, 20/12px concentric radii, and Web Audio hooks.\n# MCP (~/.codex/config.toml)\n[mcp_servers.linyi-ui]\ncommand = "node"\nargs = ["/path/to/linyi-ui/packages/mcp/src/index.mjs"]`,
   },
   gemini: {
-    fileLabel: "GEMINI.md",
-    hint: "适用于 Google Gemini CLI 与 Antigravity，直接读取 Registry 索引并保持双主题一致。",
-    snippet: `# GEMINI.md — Linyi UI\n- Component Index: https://linyiui.cn/llms.txt\n- Registry JSON: https://linyiui.cn/r/registry.json\n- Theme Pack: npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json\n- Sound Engine: https://linyiui.cn/r/sound.json (Web Audio API, zero assets)\n- MCP (settings.json): "mcpServers": { "linyi-ui": { "command": "node", "args": ["/path/to/linyi-ui/packages/mcp/src/index.mjs"] } }`,
+    fileLabel: "GEMINI.md / settings.json",
+    hint: "适用于 Google Gemini CLI 与 Antigravity，直接读取 Registry 与原生 MCP 工具。",
+    snippet: `# GEMINI.md — Linyi UI\n- Component Index: https://linyiui.cn/llms.txt\n- API Contracts: https://linyiui.cn/r/registry-api.json\n- Theme Pack: npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json\n- Sound Engine: https://linyiui.cn/r/sound.json\n- MCP (~/.gemini/settings.json): "mcpServers": { "linyi-ui": { "command": "node", "args": ["/path/to/linyi-ui/packages/mcp/src/index.mjs"] } }`,
   },
-  grok: {
-    fileLabel: "Grok Instructions",
-    hint: "放入 xAI Grok Project / System Prompt，让 Grok 按 Linyi UI 规范输出可运行 TSX。",
-    snippet: `Use Linyi UI (https://linyiui.cn/llms.txt, Registry: https://linyiui.cn/r/registry.json).\nInstall components with: npx shadcn@latest add https://linyiui.cn/r/<slug>.json\nStack: React 19 + Tailwind CSS v4 + Base UI + Motion (ease [0.16,1,0.3,1]).`,
+  cursor: {
+    fileLabel: ".cursor/mcp.json",
+    hint: "在项目中添加 .cursor/mcp.json 后，Cursor 可直接调用 4 个只读 MCP 工具查询源码与规范。",
+    snippet: `{\n  "mcpServers": {\n    "linyi-ui": {\n      "command": "node",\n      "args": ["/path/to/linyi-ui/packages/mcp/src/index.mjs"]\n    }\n  }\n}\n// 也可在规则中引用 https://linyiui.cn/llms-full.txt`,
   },
   shadcn: {
     fileLabel: "components.json",
-    hint: "在 shadcn/ui 的 components.json 中注册 @linyi-ui 命名空间，一条命令安装任意组件。",
-    snippet: `{\n  "registries": {\n    "@linyi-ui": "https://linyiui.cn/r/{name}.json"\n  }\n}\n// Install: bunx --bun shadcn@latest add @linyi-ui/download-button`,
+    hint: "在 components.json 注册 @linyi-ui 命名空间，或直接使用免配置完整 URL 安装。",
+    snippet: `{\n  "registries": {\n    "@linyi-ui": "https://linyiui.cn/r/{name}.json"\n  }\n}\n// 注册后可用: bunx --bun shadcn@latest add @linyi-ui/download-button\n// 免配置直链: bunx --bun shadcn@latest add https://linyiui.cn/r/download-button.json`,
   },
 };
 
@@ -98,7 +104,7 @@ const THEME_SWATCHES = [
   { name: "松石黛绿", hex: "#2C6B5E", border: "rgba(44,107,94,0.35)" },
 ];
 
-const THEME_CMD = "npx shadcn@latest add @linyi-ui/linyi-theme";
+const THEME_CMD = "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json";
 
 export function AgentBento({
   selectedAgent = "claude",
@@ -109,6 +115,7 @@ export function AgentBento({
 }) {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [pm, setPm] = useState<PM>("bun");
+  const [cliMode, setCliMode] = useState<CliMode>("url");
   const [cliIdx, setCliIdx] = useState(0);
   const [internalAgent, setInternalAgent] = useState<SupportedAgentId>(selectedAgent);
 
@@ -123,14 +130,19 @@ export function AgentBento({
   const currentCli = CLI_SLUGS[cliIdx % CLI_SLUGS.length];
   const agentConfig = AGENT_CONFIGS[activeAgent];
 
+  const cliTarget =
+    cliMode === "url"
+      ? `https://linyiui.cn/r/${currentCli.slug}.json`
+      : `@linyi-ui/${currentCli.slug}`;
+
   const cliCommand =
     pm === "bun"
-      ? `bunx --bun shadcn@latest add @linyi-ui/${currentCli.slug}`
+      ? `bunx --bun shadcn@latest add ${cliTarget}`
       : pm === "pnpm"
-      ? `pnpm dlx shadcn@latest add @linyi-ui/${currentCli.slug}`
+      ? `pnpm dlx shadcn@latest add ${cliTarget}`
       : pm === "yarn"
-      ? `yarn dlx shadcn@latest add @linyi-ui/${currentCli.slug}`
-      : `npx shadcn@latest add @linyi-ui/${currentCli.slug}`;
+      ? `yarn dlx shadcn@latest add ${cliTarget}`
+      : `npx shadcn@latest add ${cliTarget}`;
 
   return (
     <section id="landing-agents" className="space-y-5 scroll-mt-20">
@@ -139,16 +151,22 @@ export function AgentBento({
         <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight leading-tight max-w-2xl">
           <span>为编码代理构建。</span>
           <span style={{ color: "var(--fg-secondary)" }}>
-            原生适配 Claude Code、Codex、Gemini 与 Grok，直接检索并写入源码。
+            适配 Claude Code、Codex、Gemini 与 Cursor，支持 MCP 检索与源码写入。
           </span>
         </h2>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto flex-shrink-0">
           <a
             href="/AGENTS.md"
             className="ui-btn ui-btn-default h-8 px-3 text-xs"
           >
             <span>AGENTS.md</span>
+          </a>
+          <a
+            href="/llms-full.txt"
+            className="ui-btn ui-btn-default h-8 px-3 text-xs"
+          >
+            <span>llms-full.txt</span>
           </a>
           <a
             href="/llms.txt"
@@ -196,80 +214,77 @@ export function AgentBento({
               </div>
             </div>
 
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={scenario.id}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={EASE_OUT}
-                className="space-y-2.5"
-              >
-                {/* User prompt bubble */}
-                <div className="flex justify-end">
-                  <div
-                    className="px-3.5 py-2 rounded-[14px] text-xs max-w-[85%]"
-                    style={{
-                      background: "var(--bg-inverse)",
-                      color: "var(--fg-inverse)",
-                    }}
-                  >
-                    {scenario.prompt}
-                  </div>
-                </div>
-
-                {/* Tool call boxes */}
-                <div className="space-y-1.5">
-                  <div
-                    className="px-3 py-2 rounded-[10px] font-mono-num text-[11px] flex items-center gap-2 overflow-x-auto no-scrollbar"
-                    style={{
-                      background: "var(--bg-surface)",
-                      border: "1px solid var(--line-subtle)",
-                      color: "var(--fg-secondary)",
-                    }}
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                      style={{ background: "var(--status-success)" }}
-                    />
-                    <span className="truncate">{scenario.searchCall}</span>
-                  </div>
-                  <div
-                    className="px-3 py-2 rounded-[10px] font-mono-num text-[11px] flex items-center gap-2 overflow-x-auto no-scrollbar"
-                    style={{
-                      background: "var(--bg-surface)",
-                      border: "1px solid var(--line-subtle)",
-                      color: "var(--fg-secondary)",
-                    }}
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                      style={{ background: "var(--accent)" }}
-                    />
-                    <span className="truncate">{scenario.installCall}</span>
-                  </div>
-                </div>
-
-                {/* Agent summary reply */}
+            <motion.div
+              key={scenario.id}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={EASE_OUT}
+              className="space-y-2.5"
+            >
+              {/* User prompt bubble */}
+              <div className="flex justify-end">
                 <div
-                  className="px-3.5 py-2.5 rounded-[12px] text-xs leading-relaxed"
+                  className="px-3.5 py-2 rounded-[14px] text-xs max-w-[85%]"
+                  style={{
+                    background: "var(--bg-inverse)",
+                    color: "var(--fg-inverse)",
+                  }}
+                >
+                  {scenario.prompt}
+                </div>
+              </div>
+
+              {/* Tool call boxes */}
+              <div className="space-y-1.5">
+                <div
+                  className="px-3 py-2 rounded-[10px] font-mono-num text-[11px] flex items-center gap-2 overflow-x-auto no-scrollbar"
                   style={{
                     background: "var(--bg-surface)",
                     border: "1px solid var(--line-subtle)",
                     color: "var(--fg-secondary)",
                   }}
                 >
-                  {scenario.reply}
+                  <span
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ background: "var(--status-success)" }}
+                  />
+                  <span className="truncate">{scenario.searchCall}</span>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+                <div
+                  className="px-3 py-2 rounded-[10px] font-mono-num text-[11px] flex items-center gap-2 overflow-x-auto no-scrollbar"
+                  style={{
+                    background: "var(--bg-surface)",
+                    border: "1px solid var(--line-subtle)",
+                    color: "var(--fg-secondary)",
+                  }}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ background: "var(--accent)" }}
+                  />
+                  <span className="truncate">{scenario.installCall}</span>
+                </div>
+              </div>
+
+              {/* Agent summary reply */}
+              <div
+                className="px-3.5 py-2.5 rounded-[12px] text-xs leading-relaxed"
+                style={{
+                  background: "var(--bg-surface)",
+                  border: "1px solid var(--line-subtle)",
+                  color: "var(--fg-secondary)",
+                }}
+              >
+                {scenario.reply}
+              </div>
+            </motion.div>
           </div>
 
           <div className="px-2.5 pt-2.5 pb-1 flex items-baseline justify-between gap-2">
             <div>
-              <h3 className="text-xs font-medium">结构化检索索引</h3>
+              <h3 className="text-xs font-medium">结构化检索与属性契约</h3>
               <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-                全量 {CATALOG_ITEMS.length} 个组件均暴露元信息、音效依赖与 CLI 路径，便于代理直接匹配。
+                全量 {CATALOG_ITEMS.length} 个组件均暴露元信息、属性契约、最小可编译示例与 CLI 路径，便于代理直接匹配。
               </p>
             </div>
           </div>
@@ -278,7 +293,7 @@ export function AgentBento({
         {/* Card 2 (col-span-1): One Command CLI */}
         <div className="specimen-panel flex flex-col">
           <div className="inset-well flex-1 p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <SpringTabs
                 layoutId="home-agent-cli-pm"
                 ariaLabel="包管理器"
@@ -290,25 +305,38 @@ export function AgentBento({
                   setPm(next);
                 }}
               />
-              <button
-                type="button"
-                onClick={() => {
-                  playSound("tap", { volume: 0.5 });
-                  setCliIdx((i) => i + 1);
-                }}
-                className="tactile-ghost w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer"
-                style={{ color: "var(--fg-secondary)" }}
-                aria-label="切换示例组件"
-                title="切换示例组件"
-              >
-                <motion.span
-                  className="inline-flex"
-                  animate={{ rotate: cliIdx * 180 }}
-                  transition={SPRING_SNAPPY}
+              <div className="flex items-center gap-1">
+                <SpringTabs
+                  layoutId="home-agent-cli-mode"
+                  ariaLabel="CLI 格式"
+                  size="sm"
+                  options={CLI_MODE_OPTIONS}
+                  value={cliMode}
+                  onChange={(next) => {
+                    playSound("tap", { volume: 0.45 });
+                    setCliMode(next);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound("tap", { volume: 0.5 });
+                    setCliIdx((i) => i + 1);
+                  }}
+                  className="tactile-ghost w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer"
+                  style={{ color: "var(--fg-secondary)" }}
+                  aria-label="切换示例组件"
+                  title="切换示例组件"
                 >
-                  <RefreshCw className="w-3 h-3" />
-                </motion.span>
-              </button>
+                  <motion.span
+                    className="inline-flex"
+                    animate={{ rotate: cliIdx * 180 }}
+                    transition={SPRING_SNAPPY}
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                  </motion.span>
+                </button>
+              </div>
             </div>
 
             <div
@@ -352,7 +380,7 @@ export function AgentBento({
           <div className="px-2.5 pt-2.5 pb-1">
             <h3 className="text-xs font-medium">一条命令写入源码</h3>
             <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              兼容 shadcn CLI，组件直接落盘为项目源码，不绑定黑盒依赖包。
+              默认提供免配置直链，也可在 components.json 注册 @linyi-ui 命名空间。
             </p>
           </div>
         </div>
@@ -398,14 +426,14 @@ export function AgentBento({
           </div>
 
           <div className="px-2.5 pt-2.5 pb-1">
-            <h3 className="text-xs font-medium">一键同步设计变量</h3>
+            <h3 className="text-xs font-medium">同步四套主题与三档密度</h3>
             <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              自动注入浅深双主题色板、1px 描边与同心圆角样式。
+              涵盖东方素宣、端砚黑漆与中性浅深四套预设，以及紧凑/标准/宽松信息密度与 8 色图表色板。
             </p>
           </div>
         </div>
 
-        {/* Card 4 (col-span-2): Multi-Agent Adapter (Claude Code / Codex / Gemini / Grok / shadcn) */}
+        {/* Card 4 (col-span-2): Multi-Agent Adapter & Native MCP */}
         <div className="specimen-panel lg:col-span-2 flex flex-col">
           <div className="inset-well flex-1 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
             {/* Agent switcher pills with brand icons */}
@@ -438,35 +466,32 @@ export function AgentBento({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activeAgent}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={EASE_OUT}
-                  className="md:col-span-8 rounded-[10px] p-3.5 font-mono-num text-[11px] leading-relaxed overflow-x-auto no-scrollbar flex flex-col justify-between gap-2.5"
-                  style={{
-                    background: "var(--bg-surface)",
-                    border: "1px solid var(--line-subtle)",
-                    color: "var(--fg-secondary)",
-                  }}
-                >
-                  <pre className="m-0 whitespace-pre-wrap break-words font-mono-num text-[11px] leading-relaxed text-[var(--fg-primary)]">
-                    {agentConfig.snippet}
-                  </pre>
-                  <div className="flex items-center justify-between gap-2 pt-2" style={{ borderTop: "1px solid var(--line-subtle)" }}>
-                    <span className="text-[10px] font-sans truncate" style={{ color: "var(--fg-muted)" }}>
-                      {agentConfig.hint}
-                    </span>
-                    <CopyButton
-                      text={agentConfig.snippet}
-                      label="复制配置"
-                      toastMessage={`已复制 ${agentConfig.fileLabel} 配置`}
-                    />
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                key={activeAgent}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={EASE_OUT}
+                className="md:col-span-8 rounded-[10px] p-3.5 font-mono-num text-[11px] leading-relaxed overflow-x-auto no-scrollbar flex flex-col justify-between gap-2.5"
+                style={{
+                  background: "var(--bg-surface)",
+                  border: "1px solid var(--line-subtle)",
+                  color: "var(--fg-secondary)",
+                }}
+              >
+                <pre className="m-0 whitespace-pre-wrap break-words font-mono-num text-[11px] leading-relaxed text-[var(--fg-primary)]">
+                  {agentConfig.snippet}
+                </pre>
+                <div className="flex items-center justify-between gap-2 pt-2" style={{ borderTop: "1px solid var(--line-subtle)" }}>
+                  <span className="text-[10px] font-sans truncate" style={{ color: "var(--fg-muted)" }}>
+                    {agentConfig.hint}
+                  </span>
+                  <CopyButton
+                    text={agentConfig.snippet}
+                    label="复制配置"
+                    toastMessage={`已复制 ${agentConfig.fileLabel} 配置`}
+                  />
+                </div>
+              </motion.div>
 
               <div className="md:col-span-4 flex flex-col">
                 <div
@@ -479,33 +504,49 @@ export function AgentBento({
                   <div className="flex items-center justify-between text-[11px] font-medium">
                     <span className="inline-flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
-                      <span>代理入口</span>
+                      <span>代理与 MCP 入口</span>
                     </span>
                     <span className="font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
-                      AX READY
+                      MCP READY
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <a
                       href="/llms.txt"
-                      className="ui-btn ui-btn-default h-8 px-3 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
                     >
                       <span>/llms.txt</span>
                       <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                     <a
+                      href="/llms-full.txt"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                    >
+                      <span>/llms-full.txt</span>
+                      <ArrowRight className="w-3 h-3 opacity-60" />
+                    </a>
+                    <a
                       href="/AGENTS.md"
-                      className="ui-btn ui-btn-default h-8 px-3 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
                     >
                       <span>/AGENTS.md</span>
                       <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                     <a
-                      href="/r/registry.json"
-                      className="ui-btn ui-btn-default h-8 px-3 text-[11px] justify-between"
+                      href="/r/registry-api.json"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
                     >
-                      <span>/r/registry.json</span>
+                      <span>/r/registry-api.json</span>
+                      <ArrowRight className="w-3 h-3 opacity-60" />
+                    </a>
+                    <a
+                      href="https://github.com/HHuiLin/linyi-ui/tree/main/packages/mcp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                    >
+                      <span>packages/mcp</span>
                       <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                   </div>
@@ -515,9 +556,9 @@ export function AgentBento({
           </div>
 
           <div className="px-2.5 pt-2.5 pb-1">
-            <h3 className="text-xs font-medium">主流 AI 代理开箱适配</h3>
+            <h3 className="text-xs font-medium">原生 MCP 与主流编码代理适配</h3>
             <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              提供 /llms.txt、/AGENTS.md 与标准 Registry JSON，一键对接 Claude Code、Codex、Gemini、Grok 与 shadcn CLI。
+              提供 /llms.txt、/llms-full.txt、/AGENTS.md、属性契约 JSON 与本地 MCP 服务，支持 Claude Code、Codex、Gemini CLI、Cursor 与 shadcn CLI。
             </p>
           </div>
         </div>

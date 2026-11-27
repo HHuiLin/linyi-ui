@@ -28,52 +28,59 @@ export default function TemplatesPage() {
         </div>
 
         <div className="space-y-10">
-          {TEMPLATES.map((tpl) => (
-            <Reveal key={tpl.slug}>
-            <article className="specimen-panel p-3 space-y-3">
-              <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="font-mono-num text-xs text-fg-muted">{tpl.code}</span>
-                  <h2 className="text-base font-semibold">{tpl.name}</h2>
-                  <ProBadge />
-                  <span className="font-mono-num text-xs text-fg-secondary">
-                    单购 ¥{tpl.price} · {tpl.includedIn.join(" / ")}
-                  </span>
-                </div>
-
-                <Link
-                  href={`/templates/${tpl.slug}`}
-                  className="ui-btn ui-btn-solid h-8 px-4 text-xs"
-                >
-                  <span>全屏交互预览</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-
-              {/* 四套模板共含约 25 个实时组件：进入视口才挂载对应模板，并隔离重绘 */}
-              <LazyStage
-                className="inset-well max-h-[460px] overflow-y-auto no-scrollbar"
-                fallback={<div aria-hidden="true" className="h-[460px]" />}
-              >
-                <TemplateRenderer slug={tpl.slug} embedded />
-              </LazyStage>
-
-              <div className="px-2 pb-1 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="text-fg-secondary">{tpl.summary}</span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {tpl.sections.map((sec) => (
-                    <span
-                      key={sec}
-                      className="tactile rounded-pill px-2.5 py-0.5 text-[11px] text-fg-secondary"
-                    >
-                      {sec}
+          {TEMPLATES.map((tpl, idx) => {
+            const card = (
+              <article className="specimen-panel p-3 space-y-3">
+                <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="font-mono-num text-xs text-fg-muted">{tpl.code}</span>
+                    <h2 className="text-base font-semibold">{tpl.name}</h2>
+                    <ProBadge />
+                    <span className="font-mono-num text-xs text-fg-secondary">
+                      单购 ¥{tpl.price} · {tpl.includedIn.join(" / ")}
                     </span>
-                  ))}
+                  </div>
+
+                  <Link
+                    href={`/templates/${tpl.slug}`}
+                    className="ui-btn ui-btn-solid h-8 px-4 text-xs"
+                  >
+                    <span>全屏交互预览</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
-              </div>
-            </article>
-            </Reveal>
-          ))}
+
+                {/* 首套模板直接挂载，折叠线以下进入视口才挂载并隔离重绘 */}
+                <LazyStage
+                  eager={idx === 0}
+                  className="inset-well max-h-[460px] overflow-y-auto no-scrollbar"
+                  fallback={<div aria-hidden="true" className="h-[460px]" />}
+                >
+                  <TemplateRenderer slug={tpl.slug} embedded />
+                </LazyStage>
+
+                <div className="px-2 pb-1 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span className="text-fg-secondary">{tpl.summary}</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {tpl.sections.map((sec) => (
+                      <span
+                        key={sec}
+                        className="tactile rounded-pill px-2.5 py-0.5 text-[11px] text-fg-secondary"
+                      >
+                        {sec}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+
+            return idx === 0 ? (
+              <div key={tpl.slug}>{card}</div>
+            ) : (
+              <Reveal key={tpl.slug}>{card}</Reveal>
+            );
+          })}
         </div>
       </main>
 

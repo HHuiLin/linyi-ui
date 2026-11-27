@@ -82,12 +82,12 @@ export function PricingMatrix({
   title = "授权方案",
   currencySymbol = "¥",
   prices,
-  uiProCount = 17,
+  uiProCount = 18,
   orientalProCount = 13,
   aiProCount = 10,
   orientalTotalCount = 22,
   aiTotalCount = 19,
-  freeComponents = 52,
+  freeComponents = 87,
   proUnlocked = false,
   audience: controlledAudience,
   defaultAudience = "individual",
@@ -236,7 +236,7 @@ export function PricingMatrix({
         </div>
       </div>
 
-      {/* Team Seat Slider (Recalculates All 3 Paid SKUs) */}
+      {/* Team Seat Slider (Recalculates All 4 Paid SKUs) */}
       <AnimatePresence initial={false}>
         {audience === "team" && (
           <motion.div
@@ -382,10 +382,10 @@ export function PricingMatrix({
                     ? "含 2 套整站模板（AI 产品官网 + SaaS 控制台）"
                     : "授权期内 UI 与区块更新（不含整站模板与 AI 套件）",
                   uiCycle === "lifetime"
-                    ? "含完整设计 Token 与后续 UI 组件长期更新"
-                    : "私有 CLI Registry 安装与本地源码归属",
+                    ? "含四套主题预设与后续 UI 组件长期更新"
+                    : "标准 shadcn CLI 安装与本地源码归属",
                   audience === "team"
-                    ? `${activeSeats} 席位共享 Token 与企业开票`
+                    ? `${activeSeats} 席位团队内部与客户商用授权`
                     : "个人与商业项目不限数量",
                 ].map((feat) => (
                   <li key={feat} className="flex items-start gap-2.5">
@@ -467,11 +467,11 @@ export function PricingMatrix({
                 {[
                   `全部 ${uiProCount + orientalProCount + aiProCount} 个 Pro 组件区块 + 4 套整站模板`,
                   "完整包含 UI 与区块版 + 东方雅集 + AI 代理套件",
-                  "含商周至清代五朝代材质 Token 样式系统",
-                  "私有 CLI Registry Token 与完整规范配置",
-                  "后续新增组件、区块与模板长期免费更新",
+                  "含商周至清代五朝代材质变量系统",
+                  "标准 shadcn CLI 安装与原生 MCP 服务配置",
+                  "后续新增组件、区块与模板长期更新",
                   audience === "team"
-                    ? `${activeSeats} 席位团队共享、优先排期与企业开票`
+                    ? `${activeSeats} 席位团队内部与客户商用授权`
                     : "个人与客户商业项目不限数量",
                 ].map((feat) => (
                   <li key={feat} className="flex items-start gap-2.5">
@@ -528,7 +528,7 @@ export function PricingMatrix({
                   "堆朱大漆、多宝格展柜与五朝代材质 Token 工坊",
                   "含「东方器物品牌官网」整站模板源码",
                   audience === "team"
-                    ? `${activeSeats} 席位共享 Token 与企业开票`
+                    ? `${activeSeats} 席位团队内部与客户商用授权`
                     : "品牌官网、策展与商业项目不限数量",
                 ].map((feat) => (
                   <li key={feat} className="flex items-start gap-2.5">
@@ -585,7 +585,7 @@ export function PricingMatrix({
                   "含「AI 代理工作台」整站模板源码",
                   "后续新增 AI 代理组件长期免费更新",
                   audience === "team"
-                    ? `${activeSeats} 席位共享 Token 与企业开票`
+                    ? `${activeSeats} 席位团队内部与客户商用授权`
                     : "个人与商业 AI 产品不限数量",
                 ].map((feat) => (
                   <li key={feat} className="flex items-start gap-2.5">

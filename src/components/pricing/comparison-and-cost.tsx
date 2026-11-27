@@ -40,7 +40,7 @@ export function CostReplacementCard() {
             }}
           >
             <span className="text-xs font-semibold">Linyi Pro 全量合集（一次买断）</span>
-            <span className="font-mono-num text-xl font-semibold" style={{ color: "#DA523B" }}>
+            <span className="font-mono-num text-xl font-semibold" style={{ color: "var(--accent)" }}>
               ¥699
             </span>
           </div>
@@ -118,7 +118,7 @@ export interface LicenseComparisonTableProps {
 }
 
 export function LicenseComparisonTable({
-  freeCount = 52,
+  freeCount = 87,
   uiProCount,
   orientalProCount,
   aiProCount,
@@ -172,7 +172,7 @@ export function LicenseComparisonTable({
           bundle: "全部 4 套",
         },
         {
-          feature: "完整设计 Token 与 AI 规范配置",
+          feature: "四套主题预设、三档密度与代理配置",
           uiYearly: false,
           uiLifetime: true,
           orientalKit: true,
@@ -185,7 +185,7 @@ export function LicenseComparisonTable({
       title: "交付与授权范围",
       rows: [
         {
-          feature: "私有 CLI Registry 单条命令安装",
+          feature: "标准 shadcn CLI 与完整本地源码交付",
           uiYearly: true,
           uiLifetime: true,
           orientalKit: true,
@@ -203,13 +203,13 @@ export function LicenseComparisonTable({
         {
           feature: "后续新增 Pro 组件更新",
           uiYearly: "1 年内",
-          uiLifetime: "UI 长期免费",
-          orientalKit: "东方长期免费",
-          aiKit: "AI 长期免费",
-          bundle: "全量长期免费",
+          uiLifetime: "UI 长期更新",
+          orientalKit: "东方长期更新",
+          aiKit: "AI 长期更新",
+          bundle: "全量长期更新",
         },
         {
-          feature: "团队多席位阶梯折扣与对公开票",
+          feature: "团队多席位阶梯折扣与商用授权",
           uiYearly: "2–50 席",
           uiLifetime: "2–50 席",
           orientalKit: "2–50 席",
@@ -217,12 +217,12 @@ export function LicenseComparisonTable({
           bundle: "2–50 席",
         },
         {
-          feature: "新组件需求提报与路线图投票",
-          uiYearly: false,
+          feature: "GitHub Issue 反馈与文档同步",
+          uiYearly: true,
           uiLifetime: true,
           orientalKit: true,
           aiKit: true,
-          bundle: "优先排期",
+          bundle: true,
         },
       ],
     },

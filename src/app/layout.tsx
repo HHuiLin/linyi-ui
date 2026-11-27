@@ -17,11 +17,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://linyiui.cn"),
   title: {
-    default: "Linyi UI — 光学液态玻璃与动效 React 组件库",
+    default: "Linyi UI — Base UI、东方雅集材质与 AI 代理 React 组件库",
     template: "%s — Linyi UI",
   },
   description:
-    "基于 Base UI、Tailwind CSS v4 与 Motion 构建的光学液态玻璃、东方雅集材质与 AI 代理 React 组件库，支持 shadcn CLI 一键源码安装。",
+    "基于 Base UI、Tailwind CSS v4 与 Motion 构建的生产级 React 组件库，涵盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持源码安装与原生 MCP 代理接入。",
   alternates: {
     canonical: "/",
   },
@@ -40,15 +40,15 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     url: "https://linyiui.cn",
     siteName: "Linyi UI",
-    title: "Linyi UI — 光学液态玻璃与动效 React 组件库",
+    title: "Linyi UI — Base UI、东方雅集材质与 AI 代理 React 组件库",
     description:
-      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的光学液态玻璃、东方雅集材质与 AI 代理 React 组件库。",
+      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的生产级 React 组件库，提供四套主题预设、源码安装与原生 MCP 代理接入。",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Linyi UI — 光学液态玻璃与动效 React 组件库",
+    title: "Linyi UI — Base UI、东方雅集材质与 AI 代理 React 组件库",
     description:
-      "光学液态玻璃、东方雅集材质与 AI 代理 React 组件库，支持 shadcn CLI 一键源码安装。",
+      "覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持 shadcn CLI 安装与原生 MCP 服务。",
   },
 };
 
@@ -65,16 +65,19 @@ const THEME_INIT_SCRIPT = `
     document.documentElement.dataset.theme = resolved;
     var preset = localStorage.getItem("linyi-theme-preset");
     document.documentElement.dataset.preset = preset === "neutral" ? "neutral" : "xuan";
+    var density = localStorage.getItem("linyi-density");
+    document.documentElement.dataset.density = (density === "compact" || density === "comfortable") ? density : "default";
   } catch (e) {
     document.documentElement.dataset.theme = "paper";
     document.documentElement.dataset.preset = "xuan";
+    document.documentElement.dataset.density = "default";
   }
 })();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" data-theme="paper" data-preset="xuan" suppressHydrationWarning>
+    <html lang="zh-CN" data-theme="paper" data-preset="xuan" data-density="default" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

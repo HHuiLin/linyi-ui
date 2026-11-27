@@ -3268,7 +3268,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "17"
+            "defaultValue": "18"
           },
           {
             "name": "orientalProCount",
@@ -3303,7 +3303,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "52"
+            "defaultValue": "87"
           },
           {
             "name": "proUnlocked",

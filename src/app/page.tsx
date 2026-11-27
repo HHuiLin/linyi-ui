@@ -15,10 +15,11 @@ import {
   Bot,
   LayoutGrid,
 } from "lucide-react";
-import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
+import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
+import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { Reveal } from "@/components/ui/reveal";
 import { HeroGithubPill } from "@/components/home/hero-github-pill";
 import { SUPPORTED_AGENTS, type SupportedAgentId } from "@/components/home/agent-brand-icons";
@@ -28,13 +29,13 @@ import { StyleCompare } from "@/components/style-compare";
 import { SiteFooter } from "@/components/site-footer";
 
 const HERO_CATEGORIES = [
-  { href: "/components/ui", label: "基础原语", icon: Layers },
-  { href: "/components/agents", label: "AI 代理", icon: Bot },
-  { href: "/components/blocks", label: "业务区块", icon: LayoutGrid },
-  { href: "/components/oriental", label: "东方雅集", icon: Stamp },
-  { href: "/components/motion", label: "微交互", icon: Sparkles },
-  { href: "/components/motion/sparkline-chart", label: "图表", icon: LineChart },
-  { href: "/components/motion/sound-pad", label: "音效", icon: AudioLines },
+  { href: "/components/ui", label: SECTION_META.ui.label, icon: Layers },
+  { href: "/components/agents", label: SECTION_META.agents.label, icon: Bot },
+  { href: "/components/blocks", label: SECTION_META.blocks.label, icon: LayoutGrid },
+  { href: "/components/oriental", label: SECTION_META.oriental.label, icon: Stamp },
+  { href: "/components/motion", label: SECTION_META.motion.label, icon: Sparkles },
+  { href: "/charts", label: "图表", icon: LineChart },
+  { href: "/sounds", label: "音效", icon: AudioLines },
 ] as const;
 
 const FAQS = [
@@ -44,7 +45,7 @@ const FAQS = [
   },
   {
     q: "如何安装单个组件？",
-    a: "运行 shadcn CLI 命令（如 bunx --bun shadcn@latest add @linyi-ui/bookshelf）即可将源码直接写入项目目录，也可以在组件详情页直接复制源码。",
+    a: "可直接执行免配置直链命令（如 npx shadcn@latest add https://linyiui.cn/r/bookshelf.json）将源码写入项目目录；也可在 components.json 注册 @linyi-ui 命名空间后使用 @linyi-ui/bookshelf，或在组件详情页复制源码。",
   },
   {
     q: "默认按钮与液态玻璃材质如何配合使用？",
@@ -52,11 +53,11 @@ const FAQS = [
   },
   {
     q: "不买 Pro 可以试用 Pro 组件吗？",
-    a: "可以。所有 Pro 组件的交互预览、参数调节、演播态和文档均开放体验，仅源码标签页在输入激活码后解锁。",
+    a: "可以。所有 Pro 组件的交互预览、参数调节、演播态和接口文档均开放体验，源码标签页在输入有效激活码后解锁。",
   },
   {
     q: "支持哪些 AI 编码代理？",
-    a: "提供标准 /llms.txt、/llms-full.txt 完整接口契约、/AGENTS.md、/r/registry.json 与原生 MCP 服务（search_components、get_component、get_design_rules、list_presets），原生适配 Claude Code、OpenAI Codex、Google Gemini、xAI Grok 与 shadcn CLI，可直接检索并写入组件源码。",
+    a: "提供标准 /llms.txt、/llms-full.txt 完整接口契约、/AGENTS.md、/r/registry.json 与原生 MCP 服务（search_components、get_component、get_design_rules、list_presets），适配 Claude Code、OpenAI Codex、Google Gemini CLI、Cursor、VS Code 与 shadcn CLI；其他模型也可直接读取 /llms.txt 索引。",
   },
 ];
 
@@ -87,31 +88,29 @@ export default function HomePage() {
   return (
     <>
       <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-20 space-y-20 sm:space-y-24">
-        {/* 1. ASYMMETRIC EDITORIAL HERO */}
-        <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-end lg:gap-10">
-          {/* Left column: Iridescent GitHub pill + H1 + Navigable Category pills */}
+        {/* 1. ASYMMETRIC EDITORIAL HERO — 首帧 HTML 直接可见，不包裹 opacity: 0 门禁 */}
+        <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-10">
+          {/* Left column: Single GitHub pill + H1 + Navigable Multi-item Category pills */}
           <div>
-            <Reveal y={6}>
-              <HeroGithubPill />
-            </Reveal>
+            <HeroGithubPill />
 
-            <Reveal delay={0.04}>
-              <h1 className="mt-4 max-w-2xl text-[2.15rem] sm:text-[3.1rem] font-medium tracking-[-0.032em] leading-[1.09]">
-                光学液态玻璃与
-                <span className="font-serif-ed font-normal mx-1.5" style={{ color: "var(--accent)" }}>
-                  Motion
-                </span>
-                React 组件库
-              </h1>
-            </Reveal>
+            <h1 className="mt-4 max-w-2xl text-balance text-[2.1rem] sm:text-[3rem] font-medium tracking-[-0.032em] leading-[1.12]">
+              面向现代与东方界面的
+              <span className="font-serif-ed font-normal mx-1.5" style={{ color: "var(--accent)" }}>
+                React
+              </span>
+              <span className="whitespace-nowrap">组件库</span>
+            </h1>
 
-            <Reveal delay={0.08} className="mt-5 flex flex-wrap gap-1.5">
+            <div className="mt-5 flex flex-wrap gap-1.5">
               {HERO_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (
                   <Link
                     key={cat.href}
                     href={cat.href}
+                    onMouseEnter={() => preloadRoutePreviews(cat.href)}
+                    onFocus={() => preloadRoutePreviews(cat.href)}
                     onClick={() => playSound("tap", { volume: 0.45 })}
                     className="tactile inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
                     style={{ color: "var(--fg-secondary)" }}
@@ -121,18 +120,20 @@ export default function HomePage() {
                   </Link>
                 );
               })}
-            </Reveal>
+            </div>
           </div>
 
-          {/* Right column: Pitch + CTAs + Icon-equipped AI Agent Ecosystem */}
-          <Reveal delay={0.06} className="lg:pb-0.5">
+          {/* Right column: Pitch + CTAs + Single-row AI Agent Ecosystem */}
+          <div className="lg:pb-0.5">
             <p className="text-sm leading-6" style={{ color: "var(--fg-secondary)" }}>
-              基于 Base UI、Tailwind CSS v4 与 Motion 构建。使用 shadcn CLI 安装任意组件，源码直接写入你的项目目录。
+              基于 Base UI、Tailwind CSS v4 与 Motion 构建，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持源码安装与原生 MCP 代理接入。
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <Link
-                href="/components/motion"
+                href="/components"
+                onMouseEnter={() => preloadRoutePreviews("/components")}
+                onFocus={() => preloadRoutePreviews("/components")}
                 className="lg-btn lg-accent btn-beam h-9 px-4 text-xs"
               >
                 <span>浏览组件</span>
@@ -146,14 +147,16 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
-              <span className="pr-0.5" style={{ color: "var(--fg-muted)" }}>适配</span>
+            <div className="mt-4 flex flex-wrap lg:flex-nowrap items-center gap-x-1 gap-y-0.5 text-xs">
+              <span className="pr-1 whitespace-nowrap flex-shrink-0" style={{ color: "var(--fg-muted)" }}>
+                适配
+              </span>
               {SUPPORTED_AGENTS.map(({ id, label, Icon }) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => handleSelectAgent(id)}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-pill px-1.5 cursor-pointer transition-colors duration-150 hover:text-[var(--fg-primary)] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex min-h-8 items-center gap-1 rounded-pill px-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors duration-150 hover:text-[var(--fg-primary)] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   style={{ color: "var(--fg-secondary)" }}
                 >
                   <Icon className="w-3.5 h-3.5 flex-shrink-0 text-[var(--fg-primary)] opacity-85" />
@@ -161,13 +164,11 @@ export default function HomePage() {
                 </button>
               ))}
             </div>
-          </Reveal>
+          </div>
         </section>
 
-        {/* 2. DENSE LIVE INTERACTIVE BENTO WALL */}
-        <Reveal>
-          <LiveBentoWall />
-        </Reveal>
+        {/* 2. DENSE LIVE INTERACTIVE BENTO WALL — 紧邻首屏直接呈现，不做 opacity: 0 遮挡 */}
+        <LiveBentoWall />
 
         {/* 3. BUILT FOR AGENTS ASYMMETRIC BENTO */}
         <Reveal>

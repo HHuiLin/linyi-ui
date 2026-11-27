@@ -1,6 +1,6 @@
 import React from "react";
 
-export type SupportedAgentId = "shadcn" | "claude" | "codex" | "gemini" | "grok";
+export type SupportedAgentId = "shadcn" | "claude" | "codex" | "gemini" | "cursor";
 
 export function ShadcnIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
   return (
@@ -36,11 +36,11 @@ export function GeminiIcon({ className = "w-3.5 h-3.5" }: { className?: string }
   );
 }
 
-export function GrokIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
+export function CursorIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <path d="M18.5 5.5 5.5 18.5" />
-      <path d="M17.5 12.2a6.4 6.4 0 1 1-2.2-4.8" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <path d="M12 2.6 20 7.2v9.6l-8 4.6-8-4.6V7.2l8-4.6Z" />
+      <path d="M12 12 20 7.2M12 12v9.4M12 12 4 7.2" />
     </svg>
   );
 }
@@ -54,5 +54,5 @@ export const SUPPORTED_AGENTS: {
   { id: "claude", label: "Claude Code", Icon: ClaudeIcon },
   { id: "codex", label: "Codex", Icon: CodexIcon },
   { id: "gemini", label: "Gemini", Icon: GeminiIcon },
-  { id: "grok", label: "Grok", Icon: GrokIcon },
+  { id: "cursor", label: "Cursor", Icon: CursorIcon },
 ];

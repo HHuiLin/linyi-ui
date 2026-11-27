@@ -13,9 +13,9 @@ function TemplateFallback() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-[460px] w-full items-center justify-center font-mono-num text-[11px] text-fg-muted"
+      className="flex h-[460px] w-full items-center justify-center bg-well/25"
     >
-      加载模板预览...
+      <div className="h-24 w-40 rounded-xl bg-well opacity-40" />
     </div>
   );
 }
