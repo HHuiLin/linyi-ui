@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowUpRight, Sun, Moon, Monitor, X } from "lucide-react";
+import { Sun, Moon, Monitor, X } from "lucide-react";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { SidebarNav } from "./sidebar-nav";
 import { ProBadge } from "./ui/pro-badge";
@@ -116,7 +116,6 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
             <div className="space-y-2">
               <Link href="/pricing" className="ui-btn ui-btn-accent w-full py-2.5 text-xs">
                 <span>{proUnlocked ? "管理 Pro 授权" : "定价与授权"}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
               <Link href="/pro" className="ui-btn ui-btn-default w-full py-2 text-[11px]">
                 <span>全部 Pro 组件</span>

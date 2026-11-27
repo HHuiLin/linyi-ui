@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import { playSound } from "@/lib/sound";
 
 export type SealCarving = "yang" | "yin" | "leisure";
 export type SealPigment = "cinnabar" | "pine" | "jade";
@@ -39,6 +40,7 @@ export function CinnabarSeal({
   const chars = Array.from(text).slice(0, 4);
 
   const handleStamp = () => {
+    playSound("stamp");
     const time = new Date().toLocaleTimeString("zh-CN", { hour12: false });
     setStampCount((c) => c + 1);
     setStampedAt(time);

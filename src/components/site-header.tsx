@@ -1,15 +1,39 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
-import { Search, Sun, Moon, Monitor, Menu, X, ArrowUpRight } from "lucide-react";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  Search,
+  Sun,
+  Moon,
+  Monitor,
+  Menu,
+  X,
+  Volume2,
+  VolumeX,
+  ChevronDown,
+  Layers,
+  Sparkles,
+  Stamp,
+  Bot,
+  LayoutGrid,
+} from "lucide-react";
+import { getItemsBySection } from "@/data/catalog";
+import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "./ui/spring-tabs";
 import { useApp, type ThemePreference } from "./app-provider";
 
-const TOP_NAV = [
+const DIRECT_NAV = [
+  { href: "/components/oriental", label: "东方雅集", match: "/components/oriental" },
+  { href: "/components/agents", label: "AI 代理", match: "/components/agents" },
+  { href: "/components/blocks", label: "区块", match: "/components/blocks" },
+  { href: "/templates", label: "模板", match: "/templates" },
+  { href: "/pricing", label: "定价", match: "/pricing" },
+];
+
+const MOBILE_NAV = [
   { href: "/components/ui", label: "基础", match: "/components/ui" },
   { href: "/components/motion", label: "组件", match: "/components/motion" },
   { href: "/components/oriental", label: "东方雅集", match: "/components/oriental" },
@@ -35,13 +59,87 @@ export function SiteHeader() {
     proTier,
     mobileNavOpen,
     setMobileNavOpen,
+    soundEnabled,
+    toggleSound,
   } = useApp();
 
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
   const isCatalogRoute = pathname.startsWith("/components");
+  const isComponentsActive =
+    pathname === "/components" ||
+    pathname.startsWith("/components/ui") ||
+    pathname.startsWith("/components/motion");
+
+  const componentSections = [
+    {
+      href: "/components/ui",
+      label: "基础原语",
+      desc: "按钮、输入、弹窗与无障碍表单控件",
+      count: getItemsBySection("ui").length,
+      icon: Layers,
+    },
+    {
+      href: "/components/motion",
+      label: "动效组件",
+      desc: "光学折射透镜、书架与微交互控件",
+      count: getItemsBySection("motion").length,
+      icon: Sparkles,
+    },
+    {
+      href: "/components/oriental",
+      label: "东方雅集",
+      desc: "宋窑釉面、花窗、大漆与水墨器物",
+      count: getItemsBySection("oriental").length,
+      icon: Stamp,
+    },
+    {
+      href: "/components/agents",
+      label: "AI 代理",
+      desc: "对话输入、推理树、审批与产物分屏",
+      count: getItemsBySection("agents").length,
+      icon: Bot,
+    },
+    {
+      href: "/components/blocks",
+      label: "业务区块",
+      desc: "定价矩阵、灵动岛、指标大屏与认证",
+      count: getItemsBySection("blocks").length,
+      icon: LayoutGrid,
+    },
+  ];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     setMobileNavOpen(false);
+    setMenuOpen(false);
   }, [pathname, setMobileNavOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -52,15 +150,19 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileNavOpen, setMobileNavOpen]);
 
+  const showGlass = scrolled || isCatalogRoute || mobileNavOpen;
+
   return (
     <header
-      className="site-header-glass sticky top-0 z-40 h-14 transition-colors"
+      className={`sticky top-0 z-40 h-14 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        showGlass ? "site-header-glass" : "bg-transparent"
+      }`}
       style={{
-        borderBottom: "1px solid var(--line-subtle)",
+        borderBottom: showGlass ? "1px solid var(--line-subtle)" : "1px solid transparent",
       }}
     >
       <div className="max-w-[1440px] mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
-        {/* Left: Mobile/Tablet Menu + Brand + Desktop Nav Links */}
+        {/* Left: Mobile Menu + Brand + Desktop Nav */}
         <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-5 min-w-0">
           <button
             type="button"
@@ -74,29 +176,125 @@ export function SiteHeader() {
 
           <Link href="/" className="group flex items-center gap-2 sm:gap-2.5 flex-shrink-0 py-1.5 whitespace-nowrap">
             <span
-              className="w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-active:scale-90"
+              className="w-6 h-6 rounded-[8px] flex items-center justify-center flex-shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-active:scale-90"
               style={{
                 background: "var(--bg-inverse)",
                 color: "var(--fg-inverse)",
-                boxShadow: "0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.3)",
+                boxShadow:
+                  "0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.3)",
               }}
             >
-              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" />
                 <circle
                   cx="10.2"
                   cy="3.8"
-                  r="1.8"
+                  r="1.85"
                   className="origin-center [transform-box:fill-box] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.35]"
                   style={{ fill: "var(--accent)" }}
                 />
               </svg>
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">Linyi UI</span>
+            <span className="text-sm font-semibold tracking-tight">Linyi UI</span>
           </Link>
 
           <nav aria-label="主导航" className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] flex-shrink-0">
-            {TOP_NAV.map((item) => {
+            {/* Components Popover Trigger */}
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="tactile-ghost relative px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap inline-flex items-center gap-1 cursor-pointer hover:text-[var(--fg-primary)]"
+                style={{
+                  color: isComponentsActive || menuOpen ? "var(--fg-primary)" : "var(--fg-secondary)",
+                  fontWeight: isComponentsActive || menuOpen ? 500 : 400,
+                }}
+              >
+                {isComponentsActive && (
+                  <motion.span
+                    layoutId="top-nav-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-full pointer-events-none"
+                    style={{
+                      background: "var(--groove-bg)",
+                      border: "1px solid var(--lacquer-edge)",
+                      boxShadow: "var(--track-shadow)",
+                    }}
+                  />
+                )}
+                <span className="relative z-10">组件</span>
+                <ChevronDown
+                  className={`relative z-10 w-3.5 h-3.5 opacity-60 transition-transform duration-200 ${
+                    menuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    role="menu"
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={EASE_OUT}
+                    className="absolute left-0 top-full mt-2 w-[312px] p-1.5 rounded-[16px] z-50"
+                    style={{
+                      background: "var(--bg-surface)",
+                      border: "1px solid var(--line-strong)",
+                      boxShadow: "var(--elevation-popover)",
+                    }}
+                  >
+                    {componentSections.map((sec) => {
+                      const Icon = sec.icon;
+                      const active = pathname === sec.href || pathname.startsWith(`${sec.href}/`);
+                      return (
+                        <Link
+                          key={sec.href}
+                          href={sec.href}
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                          className="tactile-ghost flex items-center gap-3 px-2.5 py-2 rounded-[11px] group"
+                          data-active={active ? "true" : undefined}
+                        >
+                          <span
+                            className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{
+                              background: "var(--bg-surface-2)",
+                              border: "1px solid var(--line-subtle)",
+                              color: active ? "var(--accent)" : "var(--fg-secondary)",
+                            }}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-medium text-[var(--fg-primary)] leading-snug">
+                              {sec.label}
+                            </span>
+                            <span
+                              className="block text-[11px] truncate leading-snug"
+                              style={{ color: "var(--fg-muted)" }}
+                            >
+                              {sec.desc}
+                            </span>
+                          </span>
+                          <span
+                            className="font-mono-num text-[11px] flex-shrink-0 tabular-nums"
+                            style={{ color: "var(--fg-muted)" }}
+                          >
+                            {sec.count}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {DIRECT_NAV.map((item) => {
               const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
               return (
                 <Link
@@ -128,19 +326,41 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        {/* Right: Search + 3-Way Spring Theme Switcher + Get Pro */}
+        {/* Right: Pill Search + 3-Way Theme Switcher + Pro CTA */}
         <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 flex-shrink-0">
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="ui-btn ui-btn-default h-9 w-9 xl:w-36 xl:px-3 text-xs justify-center xl:justify-between whitespace-nowrap"
+            className="ui-btn ui-btn-default h-9 w-9 xl:w-48 xl:px-3.5 text-xs justify-center xl:justify-between whitespace-nowrap"
             aria-label="搜索组件"
           >
-            <span className="flex items-center gap-1.5 opacity-75">
+            <span className="flex items-center gap-2 opacity-70">
               <Search className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="hidden xl:inline">搜索</span>
+              <span className="hidden xl:inline">搜索组件</span>
             </span>
-            <kbd className="font-mono-num text-[10px] opacity-60 hidden xl:inline">⌘K</kbd>
+            <kbd
+              className="font-mono-num text-[10px] hidden xl:inline px-1.5 py-0.5 rounded"
+              style={{
+                background: "var(--bg-surface-2)",
+                color: "var(--fg-muted)",
+              }}
+            >
+              ⌘K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="ui-btn ui-btn-ghost w-9 h-9 flex-shrink-0"
+            aria-label={soundEnabled ? "静音交互音效" : "开启交互音效"}
+            title={soundEnabled ? "交互音效：已开启" : "交互音效：已静音"}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 opacity-60" />
+            )}
           </button>
 
           <div className="hidden sm:block">
@@ -156,12 +376,11 @@ export function SiteHeader() {
 
           <Link
             href="/pro"
-            className={`${proUnlocked ? "ui-btn ui-btn-default" : "lg-btn lg-accent btn-beam"} h-9 px-3 sm:px-3.5 lg:px-4 text-xs whitespace-nowrap`}
+            className={`${proUnlocked ? "ui-btn ui-btn-default" : "pro-shine-btn ui-btn ui-btn-solid"} h-9 px-3.5 lg:px-4 text-xs whitespace-nowrap`}
           >
             <span>
-              {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "Linyi Pro"}
+              {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "获取 Pro"}
             </span>
-            {!proUnlocked && <ArrowUpRight className="w-3.5 h-3.5 flex-shrink-0" />}
           </Link>
         </div>
       </div>
@@ -175,7 +394,7 @@ export function SiteHeader() {
           }}
         >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
-            {TOP_NAV.map((item) => {
+            {MOBILE_NAV.map((item) => {
               const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
               return (
                 <Link

@@ -26,6 +26,7 @@ import { RangeSliderDemo } from "@/registry/motion/range-slider/demo";
 import { AnimatedBadgeDemo } from "@/registry/motion/animated-badge/demo";
 import { LiquidSwitchDemo } from "@/registry/motion/liquid-switch/demo";
 import { ThemeToggleDemo } from "@/registry/motion/theme-toggle/demo";
+import { DownloadButtonDemo } from "@/registry/motion/download-button/demo";
 
 const LiquidGlassLensDemo = dynamic(
   () =>
@@ -145,6 +146,14 @@ export function MotionPreview({
       return <LiquidSwitchDemo compact={compact} />;
     case "theme-toggle":
       return <ThemeToggleDemo compact={compact} />;
+    case "download-button":
+      return (
+        <DownloadButtonDemo
+          sound={values.sound !== false}
+          durationMs={values.durationMs !== undefined ? Number(values.durationMs) : 2000}
+          compact={compact}
+        />
+      );
     default:
       return null;
   }

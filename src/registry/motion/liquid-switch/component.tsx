@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import { playSound } from "@/lib/sound";
 
 export interface LiquidSwitchProps {
   checked?: boolean;
@@ -30,6 +31,7 @@ export function LiquidSwitch({
   const toggle = () => {
     if (disabled) return;
     const next = !isOn;
+    playSound("toggle", { on: next });
     if (checked === undefined) {
       setInternalChecked(next);
     }

@@ -37,6 +37,20 @@
       ]
     },
     {
+      "name": "sound",
+      "type": "registry:lib",
+      "title": "sound",
+      "description": "Zero-asset Web Audio API procedural sound synthesis engine for tactile micro-interactions.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/lib/sound.ts",
+          "target": "lib/sound.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "linyi-theme",
       "type": "registry:style",
       "title": "Linyi UI 主题样式包",
@@ -694,12 +708,35 @@
       "description": "按压横向延展的液态拨动开关。",
       "dependencies": [],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "sound"
       ],
       "files": [
         {
           "path": "src/registry/motion/liquid-switch/component.tsx",
           "target": "components/linyi/liquid-switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "download-button",
+      "type": "registry:ui",
+      "title": "音效下载按钮",
+      "description": "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "sound"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/download-button/component.tsx",
+          "target": "components/linyi/download-button.tsx",
           "type": "registry:ui"
         }
       ]
@@ -795,7 +832,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "sound"
       ],
       "files": [
         {

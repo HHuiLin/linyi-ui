@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { MoveHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface BeforeAfterSliderProps {
   before: React.ReactNode;
@@ -34,35 +34,52 @@ export function BeforeAfterSlider({
   className,
 }: BeforeAfterSliderProps) {
   const frameRef = React.useRef<HTMLDivElement>(null);
-  const [internalPos, setInternalPos] = React.useState(() => clampPercent(defaultPosition));
+  const initialPos = clampPercent(position ?? defaultPosition);
+  const posMV = useMotionValue(initialPos);
+  const smoothPos = useSpring(posMV, SPRING_PROGRESS);
+  const clipPath = useTransform(smoothPos, (v) => `inset(0 ${(100 - v).toFixed(2)}% 0 0)`);
+  const leftPercent = useTransform(smoothPos, (v) => `${v.toFixed(2)}%`);
+
   const [dragging, setDragging] = React.useState(false);
+  const [ariaPos, setAriaPos] = React.useState(() => Math.round(initialPos));
 
   const isControlled = position !== undefined;
-  const pos = clampPercent(isControlled ? position : internalPos);
 
-  const setPos = (next: number) => {
-    const clamped = clampPercent(next);
-    if (!isControlled) {
-      setInternalPos(clamped);
+  React.useEffect(() => {
+    if (isControlled && position !== undefined) {
+      const clamped = clampPercent(position);
+      posMV.set(clamped);
+      setAriaPos(Math.round(clamped));
     }
+  }, [isControlled, position, posMV]);
+
+  const setPos = (next: number, instant = false) => {
+    const clamped = clampPercent(next);
+    if (instant) {
+      posMV.jump(clamped);
+    } else {
+      posMV.set(clamped);
+    }
+    setAriaPos(Math.round(clamped));
     onPositionChange?.(clamped);
   };
 
-  const updateFromClientX = (clientX: number) => {
+  const updateFromClientX = (clientX: number, instant = false) => {
     const rect = frameRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
     const pct = ((clientX - rect.left) / rect.width) * 100;
-    setPos(pct);
+    setPos(pct, instant);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? 15 : 5;
+    const current = posMV.get();
     if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
       e.preventDefault();
-      setPos(pos - step);
+      setPos(current - step);
     } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
       e.preventDefault();
-      setPos(pos + step);
+      setPos(current + step);
     } else if (e.key === "Home") {
       e.preventDefault();
       setPos(0);
@@ -78,11 +95,11 @@ export function BeforeAfterSlider({
       onPointerDown={(e) => {
         setDragging(true);
         e.currentTarget.setPointerCapture(e.pointerId);
-        updateFromClientX(e.clientX);
+        updateFromClientX(e.clientX, false);
       }}
       onPointerMove={(e) => {
         if (!dragging) return;
-        updateFromClientX(e.clientX);
+        updateFromClientX(e.clientX, true);
       }}
       onPointerUp={() => setDragging(false)}
       onPointerCancel={() => setDragging(false)}
@@ -95,30 +112,27 @@ export function BeforeAfterSlider({
       {/* After layer (right / full background) */}
       <div className="absolute inset-0">{after}</div>
 
-      {/* Before layer (left / clipped) */}
-      <div
-        className="absolute inset-0"
-        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-      >
+      {/* Before layer (left / clipped via GPU motion value) */}
+      <motion.div className="absolute inset-0" style={{ clipPath }}>
         {before}
-      </div>
+      </motion.div>
 
       {/* Optional labels */}
-      {beforeLabel && pos > 14 && (
+      {beforeLabel && ariaPos > 14 && (
         <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-pill bg-black/35 px-2 py-0.5 font-mono-num text-[10px] text-white backdrop-blur-xs">
           {beforeLabel}
         </span>
       )}
-      {afterLabel && pos < 86 && (
+      {afterLabel && ariaPos < 86 && (
         <span className="pointer-events-none absolute right-2.5 top-2.5 z-10 rounded-pill bg-accent-soft border border-accent-border px-2 py-0.5 font-mono-num text-[10px] text-accent">
           {afterLabel}
         </span>
       )}
 
       {/* Divider + keyboard-accessible slider handle */}
-      <div
+      <motion.div
         className="absolute inset-y-0 w-[1.5px] bg-white/90 pointer-events-none z-20"
-        style={{ left: `${pos}%` }}
+        style={{ left: leftPercent }}
       >
         <motion.div
           role="slider"
@@ -126,8 +140,8 @@ export function BeforeAfterSlider({
           aria-label={ariaLabel}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(pos)}
-          aria-valuetext={`${Math.round(pos)}%`}
+          aria-valuenow={ariaPos}
+          aria-valuetext={`${ariaPos}%`}
           onKeyDown={handleKeyDown}
           onPointerDown={(e) => {
             e.stopPropagation();
@@ -140,7 +154,7 @@ export function BeforeAfterSlider({
         >
           <MoveHorizontal className="w-3.5 h-3.5" />
         </motion.div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
 import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
@@ -121,7 +121,6 @@ export function ProBentoWall({
                       <span className="truncate">{sec.label}</span>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-45 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0" />
                 </Link>
               </article>
             );

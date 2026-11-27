@@ -88,6 +88,9 @@ async function main() {
   const motionPath = path.join(ROOT, "src", "lib", "motion.ts");
   const motionSource = await fs.readFile(motionPath, "utf8");
 
+  const soundPath = path.join(ROOT, "src", "lib", "sound.ts");
+  const soundSource = await fs.readFile(soundPath, "utf8");
+
   const themePath = path.join(ROOT, "src", "app", "globals.css");
   const themeSource = await fs.readFile(themePath, "utf8");
 
@@ -134,6 +137,29 @@ async function main() {
   await fs.writeFile(
     path.join(PUBLIC_R_DIR, "motion.json"),
     JSON.stringify(motionRegistryItem, null, 2) + "\n",
+    "utf8"
+  );
+
+  // Emit Web Audio procedural sound engine for shadcn registry resolution
+  const soundRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "sound",
+    type: "registry:lib",
+    title: "sound",
+    description: "Zero-asset Web Audio API procedural sound synthesis engine for tactile micro-interactions.",
+    dependencies: [],
+    files: [
+      {
+        path: "src/lib/sound.ts",
+        target: "lib/sound.ts",
+        type: "registry:lib",
+        content: soundSource,
+      },
+    ],
+  };
+  await fs.writeFile(
+    path.join(PUBLIC_R_DIR, "sound.json"),
+    JSON.stringify(soundRegistryItem, null, 2) + "\n",
     "utf8"
   );
 
@@ -185,7 +211,7 @@ async function main() {
     "utf8"
   );
 
-  const seenRegistryNames = new Set<string>(["cn", "motion", "linyi-theme"]);
+  const seenRegistryNames = new Set<string>(["cn", "motion", "sound", "linyi-theme"]);
   const collected: Array<{
     meta: RegistryMeta;
     registryName: string;
@@ -225,6 +251,9 @@ async function main() {
     const autoRegistryDeps = ["cn"];
     if (componentCode.includes(`@/lib/motion`)) {
       autoRegistryDeps.push("motion");
+    }
+    if (componentCode.includes(`@/lib/sound`)) {
+      autoRegistryDeps.push("sound");
     }
     const resolvedRegistryDeps = Array.from(
       new Set([...autoRegistryDeps, ...meta.registryDependencies])
@@ -295,6 +324,14 @@ async function main() {
         description: motionRegistryItem.description,
         dependencies: motionRegistryItem.dependencies,
         files: [{ path: "src/lib/motion.ts", target: "lib/motion.ts", type: "registry:lib" }],
+      },
+      {
+        name: "sound",
+        type: "registry:lib",
+        title: "sound",
+        description: soundRegistryItem.description,
+        dependencies: soundRegistryItem.dependencies,
+        files: [{ path: "src/lib/sound.ts", target: "lib/sound.ts", type: "registry:lib" }],
       },
       {
         name: "linyi-theme",

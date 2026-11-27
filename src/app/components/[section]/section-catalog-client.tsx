@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
 import {
   SECTION_META,
   getItemBySlug,
@@ -103,21 +102,20 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
                 />
               </div>
 
-              <Link
-                href={`/components/${newItem.section}/${newItem.slug}`}
-                className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 group"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold truncate">{newItem.name}</span>
-                    {newItem.tier === "pro" && <ProBadge />}
+                <Link
+                  href={`/components/${newItem.section}/${newItem.slug}`}
+                  className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 group"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold truncate">{newItem.name}</span>
+                      {newItem.tier === "pro" && <ProBadge />}
+                    </div>
+                    <p className="text-[11px] truncate mt-0.5" style={{ color: "var(--fg-secondary)" }}>
+                      {newItem.summary}
+                    </p>
                   </div>
-                  <p className="text-[11px] truncate mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-                    {newItem.summary}
-                  </p>
-                </div>
-                <ArrowUpRight className="w-4 h-4 opacity-45 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0" />
-              </Link>
+                </Link>
             </article>
           </div>
         </section>
@@ -172,7 +170,6 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
                       {item.summary}
                     </p>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0" />
                 </Link>
               </article>
             ))}

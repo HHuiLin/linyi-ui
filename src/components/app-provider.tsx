@@ -3,6 +3,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { MotionConfig, AnimatePresence, motion } from "motion/react";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import { playSound, setSoundMuted } from "@/lib/sound";
+import { ProPromoPopup } from "./pro-promo-popup";
 
 export type ThemeMode = "paper" | "obsidian";
 export type ThemePreference = "paper" | "obsidian" | "system";
@@ -24,6 +26,8 @@ interface AppContextValue {
   setMobileNavOpen: (open: boolean) => void;
   toast: string | null;
   showToast: (msg: string) => void;
+  soundEnabled: boolean;
+  toggleSound: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -57,9 +61,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      setSoundMuted(!next);
+      try {
+        localStorage.setItem("linyi-sound", next ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      if (next) {
+        playSound("toggle", { on: true, volume: 0.85 });
+      }
+      return next;
+    });
   }, []);
 
   useEffect(() => {
@@ -104,6 +125,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         applyResolvedTheme(saved, false);
       } else {
         applyResolvedTheme("paper", false);
+      }
+      const savedSound = localStorage.getItem("linyi-sound");
+      if (savedSound === "0") {
+        setSoundEnabled(false);
+        setSoundMuted(true);
+      } else {
+        setSoundEnabled(true);
+        setSoundMuted(false);
       }
       if (localStorage.getItem("linyi-pro") === "1") {
         setProUnlocked(true);
@@ -260,9 +289,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setMobileNavOpen,
           toast,
           showToast,
+          soundEnabled,
+          toggleSound,
         }}
       >
         {children}
+        <ProPromoPopup proUnlocked={proUnlocked} />
         <AnimatePresence>
           {toast && (
             <motion.div
