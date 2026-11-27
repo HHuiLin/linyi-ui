@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { StaticRedirect } from "@/components/static-redirect";
 
 export default function BlocksRedirectPage() {
-  redirect("/components/blocks");
+  return <StaticRedirect to="/components/blocks/" label="浏览全部区块" />;
 }

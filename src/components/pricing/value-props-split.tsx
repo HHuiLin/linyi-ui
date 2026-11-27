@@ -79,7 +79,7 @@ const VALUE_PROPS: readonly ValuePropItem[] = [
     specimenCode: `{
   "registries": {
     "@linyi-ui": {
-      "url": "https://linyi-ui.dev/r/{name}.json",
+      "url": "https://linyiui.cn/r/{name}.json",
       "headers": {
         "Authorization": "Bearer \${LINYI_PRO_TOKEN}"
       }

@@ -86,7 +86,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
       <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_260px] gap-6 xl:gap-8 items-start">
         <aside
           aria-label="侧边组件目录"
-          className="hidden md:block sticky top-[76px] max-h-[calc(100vh-88px)] overflow-y-auto no-scrollbar overscroll-contain pr-1"
+          className="hidden md:block sticky top-[76px] max-h-[calc(100vh-88px)] supports-[height:100dvh]:max-h-[calc(100dvh-88px)] overflow-y-auto no-scrollbar overscroll-contain pr-1"
         >
           <SidebarNav scope="desktop" />
         </aside>

@@ -43,8 +43,8 @@ export function StudioOverlay({ open, onClose, section, slug, title, values }: S
     ratio === "16:9"
       ? { width: "min(92vw, 760px)", aspectRatio: "16 / 9" }
       : ratio === "3:4"
-      ? { height: "min(78vh, 680px)", aspectRatio: "3 / 4" }
-      : { height: "min(80vh, 720px)", aspectRatio: "9 / 16" };
+      ? { height: "min(76vh, 680px)", maxWidth: "92vw", aspectRatio: "3 / 4" }
+      : { height: "min(78vh, 720px)", maxWidth: "92vw", aspectRatio: "9 / 16" };
 
   return (
     <AnimatePresence>

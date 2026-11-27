@@ -44,7 +44,7 @@ function resolveTierFromKey(normalized: string): Exclude<ProLicenseTier, "none">
 }
 
 function resolveSystemTheme(): ThemeMode {
-  if (typeof window === "undefined") return "paper";
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "paper";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "obsidian" : "paper";
 }
 
@@ -82,8 +82,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
 
     const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
-    if (animate && typeof doc.startViewTransition === "function") {
-      doc.startViewTransition(run);
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animate && !prefersReducedMotion && typeof doc.startViewTransition === "function") {
+      try {
+        doc.startViewTransition(run);
+      } catch {
+        run();
+      }
     } else {
       run();
     }
@@ -119,15 +127,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [applyResolvedTheme]);
 
   useEffect(() => {
-    if (themePref !== "system") return;
+    if (themePref !== "system" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
       const next = mq.matches ? "obsidian" : "paper";
       setTheme(next);
       document.documentElement.dataset.theme = next;
     };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
   }, [themePref]);
 
   const setThemePref = useCallback(
@@ -192,10 +204,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       const target = e.target as HTMLElement | null;
       const btn = target?.closest?.(".lg-btn") as HTMLElement | null;
       if (!btn) return;
       const r = btn.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
       btn.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
       btn.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
     };
@@ -259,7 +273,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={SPRING_SNAPPY}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-medium pointer-events-none"
+              className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-medium pointer-events-none whitespace-nowrap"
               style={{
                 background: "var(--bg-inverse)",
                 color: "var(--fg-inverse)",

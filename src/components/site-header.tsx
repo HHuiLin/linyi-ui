@@ -54,9 +54,8 @@ export function SiteHeader() {
 
   return (
     <header
-      className="sticky top-0 z-40 h-14 backdrop-blur-md transition-colors"
+      className="site-header-glass sticky top-0 z-40 h-14 transition-colors"
       style={{
-        background: "var(--og-bar-bg)",
         borderBottom: "1px solid var(--line-subtle)",
       }}
     >

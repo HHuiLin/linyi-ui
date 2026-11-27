@@ -29,7 +29,11 @@ const VS_SRC = `
 `;
 
 const FS_SRC = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
   precision highp float;
+  #else
+  precision mediump float;
+  #endif
   varying vec2 v_uv;
 
   uniform sampler2D u_tex;
@@ -149,6 +153,28 @@ const FS_SRC = `
   }
 `;
 
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
 function readDocumentTheme(): LensThemeMode {
   if (typeof document === "undefined") return "paper";
   const attr = document.documentElement.getAttribute("data-theme");
@@ -170,6 +196,7 @@ export function LiquidGlassLens({
 }: LiquidGlassLensProps) {
   const explicitTheme = theme ?? forcedTheme;
   const [observedTheme, setObservedTheme] = useState<LensThemeMode>("paper");
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     if (explicitTheme) return;
@@ -195,10 +222,16 @@ export function LiquidGlassLens({
   paramsRef.current = { refract, dispersion, blur, bezel, merge, activeTheme };
 
   const redrawTexRef = useRef<(() => void) | null>(null);
+  const requestFrameRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     redrawTexRef.current?.();
+    requestFrameRef.current?.();
   }, [activeTheme]);
+
+  useEffect(() => {
+    requestFrameRef.current?.();
+  }, [refract, dispersion, blur, bezel, merge]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -206,7 +239,16 @@ export function LiquidGlassLens({
     if (!wrap || !canvas) return;
 
     const gl = canvas.getContext("webgl", { alpha: false, antialias: true, premultipliedAlpha: false });
-    if (!gl) return;
+    if (!gl) {
+      setWebglUnavailable(true);
+      return;
+    }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglUnavailable(true);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
 
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type);
@@ -227,6 +269,8 @@ export function LiquidGlassLens({
       if (vs) gl.deleteShader(vs);
       if (fs) gl.deleteShader(fs);
       if (prog) gl.deleteProgram(prog);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      setWebglUnavailable(true);
       return;
     }
     gl.attachShader(prog, vs);
@@ -236,6 +280,8 @@ export function LiquidGlassLens({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       gl.deleteProgram(prog);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      setWebglUnavailable(true);
       return;
     }
     gl.useProgram(prog);
@@ -323,8 +369,7 @@ export function LiquidGlassLens({
       const bars = [accentHex, "#2563EB", "#2C6B5E", "#B4690E", dark ? "#F3EFE6" : "#1F1C18"];
       bars.forEach((c, i) => {
         bgCtx.fillStyle = c;
-        bgCtx.beginPath();
-        bgCtx.roundRect(22 + i * 40, 24, 30, 9, 4.5);
+        drawRoundedRect(bgCtx, 22 + i * 40, 24, 30, 9, 4.5);
         bgCtx.fill();
       });
 
@@ -334,7 +379,7 @@ export function LiquidGlassLens({
 
       const fontSize = cssW < 340 ? 28 : cssW < 420 ? 38 : 48;
       bgCtx.fillStyle = dark ? "#F3EFE6" : "#1F1C18";
-      bgCtx.font = `600 ${fontSize}px -apple-system, "PingFang SC", sans-serif`;
+      bgCtx.font = `600 ${fontSize}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
       bgCtx.fillText("Linyi UI", 22, midY + 4);
       const wBrand = bgCtx.measureText("Linyi UI").width;
 
@@ -348,8 +393,7 @@ export function LiquidGlassLens({
         bgCtx.fillRect(x, stripY, 5, 18);
       }
       bgCtx.fillStyle = accentHex;
-      bgCtx.beginPath();
-      bgCtx.roundRect(Math.max(22, cssW - 104), stripY, 82, 18, 9);
+      drawRoundedRect(bgCtx, Math.max(22, cssW - 104), stripY, 82, 18, 9);
       bgCtx.fill();
 
       bgCtx.fillStyle = dark ? "rgba(243,241,236,0.16)" : "rgba(22,22,20,0.16)";
@@ -364,6 +408,16 @@ export function LiquidGlassLens({
     redrawTexRef.current = drawBg;
     drawBg();
 
+    let rafId = 0;
+    let visible = true;
+    let tabVisible = typeof document === "undefined" ? true : document.visibilityState === "visible";
+
+    const scheduleRender = () => {
+      if (!visible || !tabVisible || rafId) return;
+      rafId = requestAnimationFrame(render);
+    };
+    requestFrameRef.current = scheduleRender;
+
     const ro = new ResizeObserver(() => {
       cssW = Math.max(240, Math.round(wrap.clientWidth));
       cssH = Math.max(180, Math.round(wrap.clientHeight));
@@ -373,6 +427,7 @@ export function LiquidGlassLens({
       orb.x = Math.min(cssW - orb.r - 8, Math.max(orb.r + 8, orb.x));
       orb.y = Math.min(cssH - orb.r - 8, Math.max(orb.r + 8, orb.y));
       drawBg();
+      scheduleRender();
     });
     ro.observe(wrap);
 
@@ -400,8 +455,13 @@ export function LiquidGlassLens({
         pill.targetHw = 81;
         pill.targetHh = 26;
       }
-      wrap.setPointerCapture(e.pointerId);
+      try {
+        wrap.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore in restricted WebViews
+      }
       wrap.style.cursor = "grabbing";
+      scheduleRender();
     };
 
     const onMove = (e: PointerEvent) => {
@@ -416,6 +476,7 @@ export function LiquidGlassLens({
         orb.x = Math.max(orb.r + 8, Math.min(cssW - orb.r - 8, mx + ox));
         orb.y = Math.max(orb.r + 8, Math.min(cssH - orb.r - 8, my + oy));
       }
+      scheduleRender();
     };
 
     const onUp = () => {
@@ -423,6 +484,7 @@ export function LiquidGlassLens({
       pill.targetHw = 76;
       pill.targetHh = 28;
       wrap.style.cursor = "grab";
+      scheduleRender();
     };
 
     wrap.addEventListener("pointerdown", onDown);
@@ -430,36 +492,33 @@ export function LiquidGlassLens({
     wrap.addEventListener("pointerup", onUp);
     wrap.addEventListener("pointercancel", onUp);
 
-    let rafId = 0;
-    let visible = true;
-    let tabVisible = typeof document === "undefined" ? true : document.visibilityState === "visible";
-    const render = () => {
+    function render() {
+      rafId = 0;
       if (!visible || !tabVisible) {
-        rafId = 0;
         return;
       }
       const cur = paramsRef.current;
       pill.hw += (pill.targetHw - pill.hw) * 0.24;
       pill.hh += (pill.targetHh - pill.hh) * 0.24;
 
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(prog);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      gl.uniform1i(loc.u_tex, 0);
-      gl.uniform2f(loc.u_res, canvas.width, canvas.height);
-      gl.uniform2f(loc.u_pillPos, pill.x * dpr, pill.y * dpr);
-      gl.uniform2f(loc.u_pillHalf, pill.hw * dpr, pill.hh * dpr);
-      gl.uniform2f(loc.u_orbPos, orb.x * dpr, orb.y * dpr);
-      gl.uniform1f(loc.u_orbRad, orb.r * dpr);
-      gl.uniform1f(loc.u_refract, cur.refract);
-      gl.uniform1f(loc.u_disp, cur.dispersion);
-      gl.uniform1f(loc.u_blur, cur.blur);
-      gl.uniform1f(loc.u_bezel, cur.bezel * dpr);
-      gl.uniform1f(loc.u_dark, cur.activeTheme === "obsidian" ? 1.0 : 0.0);
-      gl.uniform1f(loc.u_mergeK, cur.merge ? 28.0 * dpr : 0.0);
+      gl!.viewport(0, 0, canvas!.width, canvas!.height);
+      gl!.useProgram(prog);
+      gl!.activeTexture(gl!.TEXTURE0);
+      gl!.bindTexture(gl!.TEXTURE_2D, bgTex);
+      gl!.uniform1i(loc.u_tex, 0);
+      gl!.uniform2f(loc.u_res, canvas!.width, canvas!.height);
+      gl!.uniform2f(loc.u_pillPos, pill.x * dpr, pill.y * dpr);
+      gl!.uniform2f(loc.u_pillHalf, pill.hw * dpr, pill.hh * dpr);
+      gl!.uniform2f(loc.u_orbPos, orb.x * dpr, orb.y * dpr);
+      gl!.uniform1f(loc.u_orbRad, orb.r * dpr);
+      gl!.uniform1f(loc.u_refract, cur.refract);
+      gl!.uniform1f(loc.u_disp, cur.dispersion);
+      gl!.uniform1f(loc.u_blur, cur.blur);
+      gl!.uniform1f(loc.u_bezel, cur.bezel * dpr);
+      gl!.uniform1f(loc.u_dark, cur.activeTheme === "obsidian" ? 1.0 : 0.0);
+      gl!.uniform1f(loc.u_mergeK, cur.merge ? 28.0 * dpr : 0.0);
 
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl!.drawArrays(gl!.TRIANGLES, 0, 6);
 
       const textColor = cur.activeTheme === "obsidian" ? "#F3EFE6" : "#1F1C18";
       if (pillLabelRef.current) {
@@ -473,12 +532,18 @@ export function LiquidGlassLens({
         orbLabelRef.current.style.color = textColor;
       }
 
-      rafId = requestAnimationFrame(render);
-    };
+      const animating =
+        dragTarget !== null ||
+        Math.abs(pill.targetHw - pill.hw) > 0.08 ||
+        Math.abs(pill.targetHh - pill.hh) > 0.08;
+      if (animating) {
+        rafId = requestAnimationFrame(render);
+      }
+    }
 
     const syncRenderLoop = () => {
       if (visible && tabVisible) {
-        if (!rafId) rafId = requestAnimationFrame(render);
+        scheduleRender();
       } else if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
@@ -503,10 +568,12 @@ export function LiquidGlassLens({
     syncRenderLoop();
 
     return () => {
+      requestFrameRef.current = null;
       if (rafId) cancelAnimationFrame(rafId);
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       ro.disconnect();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       wrap.removeEventListener("pointerdown", onDown);
       wrap.removeEventListener("pointermove", onMove);
       wrap.removeEventListener("pointerup", onUp);
@@ -518,6 +585,36 @@ export function LiquidGlassLens({
       gl.deleteProgram(prog);
     };
   }, []);
+
+  if (webglUnavailable) {
+    const dark = activeTheme === "obsidian";
+    return (
+      <div
+        className={cn(
+          "relative w-full select-none overflow-hidden rounded-well border border-line arch-grid flex flex-col items-center justify-center gap-4 px-5",
+          className
+        )}
+        style={{
+          height,
+          backgroundColor: dark ? "#12110F" : "#EFECE4",
+          color: dark ? "#F3EFE6" : "#1F1C18",
+        }}
+      >
+        <div className="text-2xl sm:text-3xl font-semibold tracking-tight opacity-85">
+          Linyi UI <span className="font-serif-ed text-accent">Optical</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="lg-btn lg-clear px-5 h-11 text-xs pointer-events-none">
+            <span className="w-2 h-2 rounded-pill bg-accent" />
+            <span>{pillLabel}</span>
+          </div>
+          <div className="lg-btn lg-clear w-11 h-11 text-base pointer-events-none">
+            <span>{orbLabel}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

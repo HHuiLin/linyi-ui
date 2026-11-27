@@ -1,4 +1,5 @@
-import { REGISTRY_ITEMS, getRegistrySource } from "@/generated/registry-sources";
+import { REGISTRY_ITEMS } from "@/generated/registry-items";
+import type { GeneratedRegistrySource } from "@/generated/registry-sources";
 
 export type CatalogSection = "ui" | "motion" | "oriental" | "agents" | "blocks";
 export type ItemTier = "free" | "pro";
@@ -109,9 +110,9 @@ export function getCliCommand(item: CatalogItem, pm: "bun" | "npm" | "pnpm" | "y
 export function generateItemCode(
   item: CatalogItem,
   values: Record<string, number | string | boolean>,
-  view: "component" | "demo" = "component"
+  view: "component" | "demo" = "component",
+  registrySource?: GeneratedRegistrySource
 ): string {
-  const registrySource = getRegistrySource(item.section, item.slug);
   if (registrySource) {
     return view === "demo" ? registrySource.demoCode : registrySource.componentCode;
   }

@@ -85,9 +85,9 @@
 :root,
 [data-theme="paper"] {
   color-scheme: light;
-  --font-sans-stack: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-  --font-serif-stack: "Songti SC", "STSong", "Noto Serif SC", "New York", "Iowan Old Style", "Baskerville", Georgia, serif;
-  --font-mono-stack: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-serif-stack: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", "New York", "Iowan Old Style", "Baskerville", Georgia, serif;
+  --font-mono-stack: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Geometry & Control Scale */
   --radius-panel-val: 20px;
@@ -328,6 +328,11 @@
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body {
   background-color: var(--bg-canvas);
@@ -342,7 +347,17 @@ body {
   transition: background-color 220ms ease, color 220ms ease;
 }
 
-/* Tactile handmade mulberry cotton-fiber paper texture (东方素宣肌理) */
+body {
+  overflow-x: clip;
+}
+
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tactile handmade mulberry cotton-fiber paper texture (pre-baked PNG tile for 60fps Safari/WebView) */
 body::before {
   content: "";
   position: fixed;
@@ -351,40 +366,49 @@ body::before {
   z-index: 90;
   opacity: var(--grain-opacity, 0.068);
   mix-blend-mode: var(--grain-blend, multiply);
-  background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 1.18' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.45'/%3E%3C/svg%3E");
-  background-size: 260px 260px, 360px 360px;
+  background-image: url("/paper-grain.png");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  contain: strict;
 }
 
-/* Page scrollbar: hidden at rest, gently revealed only while scrolling */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  scrollbar-gutter: stable;
+@media (pointer: coarse) {
+  body::before {
+    mix-blend-mode: normal;
+    opacity: 0.045;
+  }
 }
-html[data-scrolling="true"] {
-  scrollbar-color: var(--line-strong) transparent;
-}
-html::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-html::-webkit-scrollbar-track {
-  background: transparent;
-}
-html::-webkit-scrollbar-thumb {
-  background-color: transparent;
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-  transition: background-color 220ms ease;
-}
-html[data-scrolling="true"]::-webkit-scrollbar-thumb {
-  background-color: var(--line-strong);
-}
-html::-webkit-scrollbar-thumb:hover {
-  background-color: var(--fg-muted);
+
+/* Page scrollbar: hidden at rest, gently revealed only while scrolling on desktop */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    scrollbar-gutter: stable;
+  }
+  html[data-scrolling="true"] {
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  html::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+    transition: background-color 220ms ease;
+  }
+  html[data-scrolling="true"]::-webkit-scrollbar-thumb {
+    background-color: var(--line-strong);
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: var(--fg-muted);
+  }
 }
 
 /* Clean hidden scrollbar utility for sidebars and horizontal scrollers */
@@ -561,14 +585,19 @@ html::-webkit-scrollbar-thumb:hover {
   [data-theme="obsidian"] .lg-dark::after {
     opacity: 0.45;
   }
+  [data-theme="obsidian"] .lg-clear::after {
+    opacity: 0.52;
+  }
 
   .lg-btn > * {
     position: relative;
     z-index: 3;
   }
 
-  .lg-btn:hover:not(:disabled):not([aria-disabled="true"]) {
-    transform: translateY(-1px) scale(1.018);
+  @media (hover: hover) and (pointer: fine) {
+    .lg-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+      transform: translateY(-1px) scale(1.018);
+    }
   }
 
   .lg-btn:active:not(:disabled):not([aria-disabled="true"]) {
@@ -765,9 +794,28 @@ html::-webkit-scrollbar-thumb:hover {
     background-position: var(--sx, 50%) var(--sy, 50%);
     transition: background-position 120ms ease-out;
   }
+  /* Sticky Site Header Glass with Safari/WebView fallback */
+  .site-header-glass {
+    background: var(--og-bar-bg);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header-glass,
+    .lg-bar {
+      background: var(--bg-surface);
+    }
+    .lg-clear {
+      background: var(--bg-surface);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before {
+    display: none;
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 1ms !important;

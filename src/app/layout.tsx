@@ -1,21 +1,65 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppProvider } from "@/components/app-provider";
 import { SiteHeader } from "@/components/site-header";
 import { CommandPalette } from "@/components/command-palette";
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EFECE4" },
+    { media: "(prefers-color-scheme: dark)", color: "#12110F" },
+  ],
+};
+
 export const metadata: Metadata = {
-  title: "Linyi UI",
-  description: "Linyi UI 光学液态玻璃与动效组件库",
+  metadataBase: new URL("https://linyiui.cn"),
+  title: {
+    default: "Linyi UI — 光学液态玻璃与动效 React 组件库",
+    template: "%s — Linyi UI",
+  },
+  description:
+    "基于 Base UI、Tailwind CSS v4 与 Motion 构建的光学液态玻璃、东方雅集材质与 AI 代理 React 组件库，支持 shadcn CLI 一键源码安装。",
+  alternates: {
+    canonical: "/",
+  },
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Linyi UI",
+    statusBarStyle: "default",
+  },
+  openGraph: {
+    type: "website",
+    locale: "zh_CN",
+    url: "https://linyiui.cn",
+    siteName: "Linyi UI",
+    title: "Linyi UI — 光学液态玻璃与动效 React 组件库",
+    description:
+      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的光学液态玻璃、东方雅集材质与 AI 代理 React 组件库。",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Linyi UI — 光学液态玻璃与动效 React 组件库",
+    description:
+      "光学液态玻璃、东方雅集材质与 AI 代理 React 组件库，支持 shadcn CLI 一键源码安装。",
+  },
 };
 
 const THEME_INIT_SCRIPT = `
 (function () {
   try {
     var pref = localStorage.getItem("linyi-theme-pref");
+    var hasDarkMQ = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
     var resolved = pref === "obsidian" || pref === "paper"
       ? pref
-      : (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "obsidian" : "paper");
+      : (pref === "system" && hasDarkMQ ? "obsidian" : "paper");
     document.documentElement.dataset.theme = resolved;
   } catch (e) {
     document.documentElement.dataset.theme = "paper";
@@ -29,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen antialiased">
+      <body className="min-h-screen supports-[min-height:100dvh]:min-h-dvh antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3.5 focus:py-2 focus:rounded-full focus:text-xs"

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { useApp } from "@/components/app-provider";
+import { copyTextToClipboard } from "@/lib/clipboard";
 
 interface CopyButtonProps {
   text: string;
@@ -13,7 +14,7 @@ interface CopyButtonProps {
 }
 
 /**
- * Reusable clipboard copy trigger with accessible live state and unified toast feedback.
+ * Reusable clipboard copy trigger with in-app WebView fallback and unified toast feedback.
  */
 export function CopyButton({
   text,
@@ -26,14 +27,14 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Fallback ignored in restricted clipboard contexts
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopied(true);
+      showToast(toastMessage);
+      setTimeout(() => setCopied(false), 1500);
+    } else {
+      showToast("当前浏览器限制自动复制，请长按文本手动复制");
     }
-    setCopied(true);
-    showToast(toastMessage);
-    setTimeout(() => setCopied(false), 1500);
   };
 
   return (

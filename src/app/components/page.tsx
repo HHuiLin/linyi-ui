@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { StaticRedirect } from "@/components/static-redirect";
 
 export default function ComponentsIndexPage() {
-  redirect("/components/motion");
+  return <StaticRedirect to="/components/motion/" label="浏览全部组件" />;
 }

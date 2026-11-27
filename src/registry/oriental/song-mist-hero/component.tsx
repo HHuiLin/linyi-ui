@@ -322,6 +322,7 @@ export function SongMistHero({
                 activeMood === "night" ? "rgba(255,250,240,0.06)" : "rgba(255,254,250,0.48)",
               border: "1px solid rgba(128,118,104,0.22)",
               backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
             }}
           >
             <span

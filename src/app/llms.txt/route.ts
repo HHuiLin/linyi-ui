@@ -10,7 +10,7 @@ export function GET() {
   const lines: string[] = [
     "# Linyi UI",
     "",
-    "> 光学液态玻璃与动效 React 组件库（Next.js + Tailwind CSS v4 + Base UI + Motion）。",
+    "> 官网：https://linyiui.cn — 光学液态玻璃与动效 React 组件库（Next.js + Tailwind CSS v4 + Base UI + Motion）。",
     "",
     "## 设计与文案规范",
     "- 画布底色：东方素宣 #EFECE4 / 端砚黑漆 #12110F，1px 发丝描边，20/12px 同心圆角。",

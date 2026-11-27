@@ -1,6 +1,7 @@
 node_modules
 .next
 out
+linyiui-static-out.zip
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
