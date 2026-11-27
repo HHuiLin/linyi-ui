@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://linyiui.cn"),
   title: {
-    default: "Linyi UI — Base UI、东方雅集材质与 AI 代理 React 组件库",
+    default: "Linyi UI",
     template: "%s — Linyi UI",
   },
   description:
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     url: "https://linyiui.cn",
     siteName: "Linyi UI",
-    title: "Linyi UI — Base UI、东方雅集材质与 AI 代理 React 组件库",
+    title: "Linyi UI",
     description:
       "基于 Base UI、Tailwind CSS v4 与 Motion 构建的生产级 React 组件库，提供四套主题预设、源码安装与原生 MCP 代理接入。",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Linyi UI — Base UI、东方雅集材质与 AI 代理 React 组件库",
+    title: "Linyi UI",
     description:
       "覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持 shadcn CLI 安装与原生 MCP 服务。",
   },
