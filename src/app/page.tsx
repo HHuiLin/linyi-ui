@@ -14,7 +14,7 @@ import {
   LayoutGrid,
   Check,
 } from "lucide-react";
-import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
+import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { PRICES, kitFrom, yuan } from "@/data/pricing";
 import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
@@ -34,8 +34,8 @@ const HERO_CATEGORIES = [
   { href: "/components/blocks", label: SECTION_META.blocks.label, icon: LayoutGrid },
   { href: "/components/oriental", label: SECTION_META.oriental.label, icon: Stamp },
   { href: "/components/motion", label: SECTION_META.motion.label, icon: Sparkles },
-  { href: "/charts", label: "图表", icon: LineChart },
-  { href: "/sounds", label: "音效", icon: AudioLines },
+  { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, icon: LineChart },
+  { href: SOUND_COLLECTION.href, label: SOUND_COLLECTION.label, icon: AudioLines },
 ] as const;
 
 const FAQS = [
@@ -69,7 +69,7 @@ export default function HomePage() {
   const proCount = CATALOG_ITEMS.filter((i) => i.tier === "pro").length;
 
   const proHighlights = [
-    `全部 ${proCount} 个 Pro 高工艺组件与区块源码`,
+    `全部 ${proCount} 个 Pro 组件与区块源码`,
     `${orientalCount} 个东方雅集历代材质与器物组件`,
     `${agentCount} 个 AI 代理交互组件与工作流`,
     `${TEMPLATES.length} 套完整 Next.js 交互整站模板`,
@@ -132,14 +132,11 @@ export default function HomePage() {
                 href="/pro"
                 className="ui-btn ui-btn-default h-control-md px-4 text-xs"
               >
-                <span>探索 Linyi Pro</span>
+                <span>查看 Pro</span>
               </Link>
             </div>
 
             <ul className="mt-4 flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 text-xs">
-              <li className="whitespace-nowrap" style={{ color: "var(--fg-muted)" }}>
-                适配
-              </li>
               {SUPPORTED_AGENTS.map(({ id, label, Icon }) => (
                 <li
                   key={id}
@@ -182,13 +179,13 @@ export default function HomePage() {
                     href="/pro"
                     className="lg-btn lg-accent btn-beam h-control-lg px-5 text-xs"
                   >
-                    <span>探索 Linyi Pro</span>
+                    <span>查看 Pro</span>
                   </Link>
                   <Link
                     href="/pricing"
                     className="ui-btn ui-btn-default h-control-lg px-4 text-xs"
                   >
-                    <span>定价与席位</span>
+                    <span>定价</span>
                   </Link>
                 </div>
                 <div className="font-mono-num text-xs" style={{ color: "var(--fg-secondary)" }}>

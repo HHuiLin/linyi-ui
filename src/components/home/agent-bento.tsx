@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Check, RefreshCw, Terminal, FileText, Sparkles } from "lucide-react";
-import { CATALOG_ITEMS } from "@/data/catalog";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { SpringTabs } from "@/components/ui/spring-tabs";
@@ -276,14 +275,6 @@ export function AgentBento({
             </motion.div>
           </div>
 
-          <div className="px-2.5 pt-2.5 pb-1 flex items-baseline justify-between gap-2">
-            <div>
-              <h3 className="text-xs font-medium">结构化检索与属性契约</h3>
-              <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-                全量 {CATALOG_ITEMS.length} 个组件均暴露元信息、属性契约、最小可编译示例与 CLI 路径，便于代理直接匹配。
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* Card 2 (col-span-1): One Command CLI */}
@@ -359,26 +350,20 @@ export function AgentBento({
               >
                 <div className="flex items-center gap-1.5">
                   <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span>Checking registry.</span>
+                  <span>正在读取清单</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span>Installing {currentCli.deps}.</span>
+                  <span>正在安装 {currentCli.deps}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span className="truncate">Created {currentCli.file}</span>
+                  <span className="truncate">已写入 {currentCli.file}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="px-2.5 pt-2.5 pb-1">
-            <h3 className="text-xs font-medium">一条命令写入源码</h3>
-            <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              默认提供免配置直链，也可在 components.json 注册 @linyi-ui 命名空间。
-            </p>
-          </div>
         </div>
 
         {/* Card 3 (col-span-1): Theme Token Sync */}
@@ -421,12 +406,6 @@ export function AgentBento({
             </div>
           </div>
 
-          <div className="px-2.5 pt-2.5 pb-1">
-            <h3 className="text-xs font-medium">同步四套主题</h3>
-            <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              涵盖东方素宣、端砚黑漆与中性浅深四套预设，以及 8 色图表色板。
-            </p>
-          </div>
         </div>
 
         {/* Card 4 (col-span-2): Multi-Agent Adapter & Native MCP */}
@@ -546,12 +525,6 @@ export function AgentBento({
             </div>
           </div>
 
-          <div className="px-2.5 pt-2.5 pb-1">
-            <h3 className="text-xs font-medium">原生 MCP 与主流编码代理适配</h3>
-            <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              提供 /llms.txt、/llms-full.txt、/AGENTS.md、属性契约 JSON 与本地 MCP 服务，支持 Claude Code、Codex、Gemini CLI、Cursor 与 shadcn CLI。
-            </p>
-          </div>
         </div>
       </div>
     </section>

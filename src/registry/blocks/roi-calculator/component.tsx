@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 
@@ -249,7 +248,6 @@ export function RoiCalculator({
             className="lg-btn lg-accent btn-beam h-control-lg w-full text-xs"
           >
             <span>获取 Pro · ¥{proPrice}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

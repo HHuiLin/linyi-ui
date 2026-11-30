@@ -3,7 +3,7 @@
   "name": "textarea",
   "type": "registry:ui",
   "title": "多行文本域",
-  "description": "支持自动增高、字数统计、底部辅助槽与多表面变体的生产级多行输入组件。",
+  "description": "支持自动增高、字数统计、底部辅助槽与多表面变体的多行输入组件。",
   "dependencies": [
     "class-variance-authority"
   ],

@@ -1,17 +1,20 @@
 "use client";
 
-export type SoundEffectName =
-  | "tap"
-  | "type"
-  | "keyup"
-  | "toggle"
-  | "stamp"
-  | "downloadStart"
-  | "success"
-  | "pop"
-  | "bell"
-  | "bubble"
-  | "wood";
+export const SOUND_EFFECT_NAMES = [
+  "tap",
+  "type",
+  "keyup",
+  "toggle",
+  "stamp",
+  "downloadStart",
+  "success",
+  "pop",
+  "bell",
+  "bubble",
+  "wood",
+] as const;
+
+export type SoundEffectName = (typeof SOUND_EFFECT_NAMES)[number];
 
 export interface SoundOptions {
   /** Pitch multiplier (default 1) */

@@ -139,14 +139,14 @@ export function SoundsClient() {
     <div className="space-y-9">
       <div className="space-y-4">
         <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          Web Audio API · 11 种实时合成交互音效 · 零外部音频文件
+          Web Audio API · {SOUND_CATALOG.length} 种实时合成音
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">交互音效</h1>
             <p className="text-xs leading-relaxed" style={{ color: "var(--fg-secondary)" }}>
-              内置于 src/lib/sound.ts，采用 Web Audio API 实时合成，无需加载 .mp3 或 .wav 文件；点击下方按键或按键盘 1–9、0、- 即可试听。
+              点击按键，或按键盘 1–9、0、- 试听。
             </p>
           </div>
 
@@ -166,7 +166,7 @@ export function SoundsClient() {
       </div>
 
       {/* Interactive 11-Sound Keyboard Board */}
-      <section className="space-y-3" aria-label="11 种 Web Audio 实时合成音试听板">
+      <section className="space-y-3" aria-label={`${SOUND_CATALOG.length} 种 Web Audio 实时合成音`}>
         <div className="flex items-center justify-between gap-2">
           <div className="font-mono-num text-[11px] tracking-wider" style={{ color: "var(--fg-muted)" }}>
             合成音试听板 ({SOUND_CATALOG.length})

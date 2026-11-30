@@ -12,13 +12,13 @@ const PILLARS = [
     icon: Layers,
   },
   {
-    title: "克制平面触感与光学材质",
-    desc: "常规控件默认 1px 细描边纯平触感；核心主按钮使用薄液态玻璃与 1px 边框流光，折射透镜采用 WebGL 1 着色器。",
+    title: "平面按钮与液态玻璃",
+    desc: "常规控件默认 1px 细描边；每页 1–2 处主按钮使用薄液态玻璃与 1px 边框流光，折射透镜采用 WebGL 1 着色器。",
     icon: Sparkles,
   },
   {
     title: "shadcn Registry 源码交付",
-    desc: "通过单条 CLI 命令将组件 TSX 源码与工具函数写入本地仓库，无黑盒封装。",
+    desc: "一条 CLI 命令把组件源码与工具函数写入本地仓库。",
     icon: Terminal,
   },
   {

@@ -23,7 +23,7 @@ const VALID_SECTIONS = new Set<CatalogSection>(["ui", "motion", "oriental", "age
 
 const TIER_OPTIONS = [
   { id: "all" as const, label: "全部" },
-  { id: "free" as const, label: "Free" },
+  { id: "free" as const, label: "免费" },
   { id: "pro" as const, label: "Pro" },
 ] as const;
 
@@ -87,8 +87,8 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
 
       {newItem && (
         <section className="space-y-3">
-          <div className="font-mono-num text-[11px] tracking-wider uppercase" style={{ color: "var(--accent)" }}>
-            NEW
+          <div className="font-mono-num text-[11px]" style={{ color: "var(--accent)" }}>
+            新
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <article

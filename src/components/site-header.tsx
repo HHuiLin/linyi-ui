@@ -24,7 +24,8 @@ import {
   AudioLines,
   SlidersHorizontal,
 } from "lucide-react";
-import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
+import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, getItemsBySection } from "@/data/catalog";
+import { SOUND_EFFECT_NAMES } from "@/lib/sound";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { isPathActive, normalizePathname } from "@/lib/pathname";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
@@ -51,9 +52,9 @@ const MOBILE_NAV = [
   { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
   { href: "/components/agents", label: SECTION_META.agents.label, match: "/components/agents" },
   { href: "/components/blocks", label: SECTION_META.blocks.label, match: "/components/blocks" },
-  { href: "/charts", label: "数据图表", match: "/charts" },
+  { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, match: "/charts" },
   { href: "/sounds", label: "交互音效", match: "/sounds" },
-  { href: "/templates", label: "完整模板", match: "/templates" },
+  { href: "/templates", label: "模板", match: "/templates" },
   { href: "/pricing", label: "定价与授权", match: "/pricing" },
 ];
 
@@ -132,7 +133,7 @@ export function SiteHeader() {
     {
       href: "/components/motion",
       label: SECTION_META.motion.label,
-      desc: "光学折射透镜、书架与动效控件",
+      desc: "透镜、书架、滑块与动效控件",
       count: getItemsBySection("motion").length,
       icon: Sparkles,
     },
@@ -161,17 +162,17 @@ export function SiteHeader() {
 
   const specialCollections = [
     {
-      href: "/charts",
-      label: "数据图表",
-      desc: "8 色语义调色盘可视化套件",
-      count: 5,
+      href: CHART_COLLECTION.href,
+      label: CHART_COLLECTION.label,
+      desc: "8 色语义色板",
+      count: CHART_COLLECTION.refs.length,
       icon: LineChart,
     },
     {
-      href: "/sounds",
-      label: "交互音效",
-      desc: "11 种 Web Audio 实时合成音",
-      count: 11,
+      href: SOUND_COLLECTION.href,
+      label: SOUND_COLLECTION.label,
+      desc: `${SOUND_EFFECT_NAMES.length} 种 Web Audio 实时合成音`,
+      count: SOUND_EFFECT_NAMES.length,
       icon: AudioLines,
     },
   ];
@@ -575,7 +576,7 @@ export function SiteHeader() {
             className={`${proUnlocked ? "ui-btn ui-btn-default" : "pro-shine-btn ui-btn ui-btn-solid"} hidden md:inline-flex h-control-md px-3.5 text-xs whitespace-nowrap`}
           >
             <span>
-              {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "获取 Pro"}
+              {proUnlocked ? (proTier === "team" ? "团队已解锁" : "Pro 已解锁") : "获取 Pro"}
             </span>
           </Link>
         </div>
@@ -679,7 +680,7 @@ export function SiteHeader() {
                 className={`${proUnlocked ? "ui-btn ui-btn-default" : "ui-btn ui-btn-solid"} mt-4 h-control-md md:hidden`}
               >
                 <span>
-                  {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "获取 Pro"}
+                  {proUnlocked ? (proTier === "team" ? "团队已解锁" : "Pro 已解锁") : "获取 Pro"}
                 </span>
               </Link>
 

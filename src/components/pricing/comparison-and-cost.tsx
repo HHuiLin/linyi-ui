@@ -141,7 +141,7 @@ export function LicenseComparisonTable({
           bundle: true,
         },
         {
-          feature: `光学动效与整页区块 Pro（${uiProCount} 个）`,
+          feature: `动效组件与业务区块 Pro（${uiProCount} 个）`,
           uiYearly: true,
           uiLifetime: true,
           orientalKit: false,

@@ -3508,7 +3508,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "699"
+            "defaultValue": "1199"
           },
           {
             "name": "onAction",
@@ -5138,7 +5138,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "height",
-            "type": "number",
+            "type": "string | number",
             "required": false,
             "source": "own",
             "defaultValue": "300"
@@ -5767,6 +5767,13 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "defaultValue": "false"
           },
           {
+            "name": "stage",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          },
+          {
             "name": "className",
             "type": "string",
             "required": false,
@@ -5820,6 +5827,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "required": false,
             "source": "own",
             "defaultValue": "false"
+          },
+          {
+            "name": "stage",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "铺满所在卡片，不限制最大宽度"
           },
           {
             "name": "className",

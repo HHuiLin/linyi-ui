@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SECTION_META } from "@/data/catalog";
+import { CHART_COLLECTION, SECTION_META, SOUND_COLLECTION } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { FooterKeycaps } from "./home/footer-keycaps";
@@ -144,8 +144,8 @@ export function SiteFooter({
             <FooterLink href="/components/oriental">{SECTION_META.oriental.label}</FooterLink>
             <FooterLink href="/components/agents">{SECTION_META.agents.label}</FooterLink>
             <FooterLink href="/components/blocks">{SECTION_META.blocks.label}</FooterLink>
-            <FooterLink href="/charts">图表</FooterLink>
-            <FooterLink href="/sounds">音效</FooterLink>
+            <FooterLink href={CHART_COLLECTION.href}>{CHART_COLLECTION.label}</FooterLink>
+            <FooterLink href={SOUND_COLLECTION.href}>{SOUND_COLLECTION.label}</FooterLink>
           </FooterColumn>
 
           <FooterColumn title="模板">

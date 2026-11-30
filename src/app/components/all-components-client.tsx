@@ -24,7 +24,7 @@ const SECTION_ORDER: CatalogSection[] = ["ui", "motion", "oriental", "agents", "
 
 const TIER_OPTIONS = [
   { id: "all" as const, label: "全部" },
-  { id: "free" as const, label: "Free" },
+  { id: "free" as const, label: "免费" },
   { id: "pro" as const, label: "Pro" },
 ] as const;
 
@@ -88,16 +88,11 @@ export function AllComponentsClient() {
     <div className="space-y-7">
       <div className="space-y-4">
         <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          全量目录 · {CATALOG_ITEMS.length} 个组件（{freeCount} Free / {proCount} Pro）
+          {CATALOG_ITEMS.length} 个组件 · {freeCount} 个免费 · {proCount} 个 Pro
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">全部组件</h1>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--fg-secondary)" }}>
-              覆盖基础交互原语、动效组件、东方雅集器物材质、AI 代理与业务区块，所有卡片均支持实时交互。
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">全部组件</h1>
 
           <SpringTabs
             layoutId="all-catalog-tier"

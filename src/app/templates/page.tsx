@@ -17,7 +17,7 @@ export default function TemplatesPage() {
             <div className="font-mono-num text-xs text-fg-muted">
               {TEMPLATES.length} 套整站模板
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight">完整模板</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">模板</h1>
           </div>
 
           <Link href="/pricing" className="lg-btn lg-accent btn-beam px-5 h-control-md text-xs">

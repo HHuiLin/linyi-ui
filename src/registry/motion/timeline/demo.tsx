@@ -25,7 +25,7 @@ const MILESTONES: TimelineItem[] = [
     version: "1.0",
     title: "完整组件目录发布",
     date: "2026.04",
-    summary: "覆盖基础原语、光学动效、AI 代理与整页区块，支持标准 Registry 一键安装。",
+    summary: "覆盖基础原语、动效组件、AI 代理与业务区块，支持 CLI 安装。",
   },
 ];
 

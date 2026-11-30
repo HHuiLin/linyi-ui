@@ -8,7 +8,7 @@ import { X } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { PRICES, kitFrom, yuan } from "@/data/pricing";
-import { EASE_EXIT } from "@/lib/motion";
+import { EASE_EXIT, EASE_OUT } from "@/lib/motion";
 import { normalizePathname } from "@/lib/pathname";
 import { playSound } from "@/lib/sound";
 
@@ -194,8 +194,8 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   x: hovered ? "-54%" : "-46%",
                   rotate: hovered ? -10 : -8,
                 }}
-                transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute bottom-0 w-36 rounded-t-lg p-2.5 shadow-md"
+                transition={{ ...EASE_OUT, delay: 0.1 }}
+                className="absolute bottom-0 w-36 rounded-t-lg p-2.5"
                 style={{
                   background: "var(--bg-surface)",
                   border: "1px solid var(--line-strong)",
@@ -222,8 +222,8 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   x: hovered ? "54%" : "46%",
                   rotate: hovered ? 10 : 8,
                 }}
-                transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute bottom-0 w-36 rounded-t-lg p-2.5 shadow-md"
+                transition={{ ...EASE_OUT, delay: 0.16 }}
+                className="absolute bottom-0 w-36 rounded-t-lg p-2.5"
                 style={{
                   background: "var(--bg-surface)",
                   border: "1px solid var(--line-strong)",
@@ -247,16 +247,16 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   opacity: 1,
                   y: hovered ? -4 : 2,
                 }}
-                transition={{ duration: 0.48, delay: 0.13, ease: [0.16, 1, 0.3, 1] }}
-                className="relative z-10 w-44 rounded-t-xl p-3 shadow-lg"
+                transition={{ ...EASE_OUT, delay: 0.13 }}
+                className="relative z-10 w-44 rounded-t-xl p-3"
                 style={{
                   background: "var(--bg-surface)",
                   border: "1px solid var(--line-strong)",
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-num text-[8px] uppercase tracking-wider" style={{ color: "var(--fg-muted)" }}>
-                    LINYI PRO
+                  <span className="text-[8px] font-medium" style={{ color: "var(--fg-muted)" }}>
+                    Linyi Pro
                   </span>
                   <span
                     className="rounded-full px-1.5 py-0.5 font-mono-num text-[8px]"
@@ -266,7 +266,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   </span>
                 </div>
                 <div className="mt-1.5 text-[10px] font-semibold tracking-tight leading-snug">
-                  光学动效与东方器物合集
+                  动效、器物与代理组件
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <span

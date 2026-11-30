@@ -5,7 +5,7 @@ export const meta: RegistryMeta = {
   section: "ui",
   code: "U.13",
   name: "多行文本域",
-  summary: "支持自动增高、字数统计、底部辅助槽与多表面变体的生产级多行输入组件。",
+  summary: "支持自动增高、字数统计、底部辅助槽与多表面变体的多行输入组件。",
   tier: "free",
   isNew: true,
   featuredHome: false,

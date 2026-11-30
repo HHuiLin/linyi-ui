@@ -44,9 +44,6 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               </span>
               <span className="font-mono-num text-sm font-semibold">{yuan(kitFrom)} 起</span>
             </div>
-            <p className="text-[11px] leading-relaxed opacity-75">
-              包含全部 Pro 光学动效、东方雅集、AI 代理与业务区块源码及 4 套整站模板。
-            </p>
             <div className="space-y-2">
               <Link href="/pricing" className="ui-btn ui-btn-accent w-full py-2.5 text-xs">
                 <span>{proUnlocked ? "管理 Pro 授权" : "定价与授权"}</span>
@@ -63,20 +60,15 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
             style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
           >
             <div className="font-medium">外观预设</div>
-            <div className="space-y-1.5">
-              <div className="text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-                主题风格
-              </div>
-              <SpringTabs
-                layoutId="rail-preset-pill"
-                ariaLabel="侧栏主题预设"
-                size="sm"
-                fullWidth
-                options={PRESET_OPTIONS}
-                value={preset}
-                onChange={setPreset}
-              />
-            </div>
+            <SpringTabs
+              layoutId="rail-preset-pill"
+              ariaLabel="侧栏主题预设"
+              size="sm"
+              fullWidth
+              options={PRESET_OPTIONS}
+              value={preset}
+              onChange={setPreset}
+            />
           </div>
 
           <div

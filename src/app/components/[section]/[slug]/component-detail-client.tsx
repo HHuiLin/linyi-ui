@@ -217,7 +217,7 @@ export function ComponentDetailClient({
               className="font-mono-num text-[10px] px-1.5 py-[3px] rounded-[5px]"
               style={{ background: "var(--bg-well)", color: "var(--fg-secondary)" }}
             >
-              Free
+              免费
             </span>
           )}
           {registrySource && (
@@ -229,7 +229,7 @@ export function ComponentDetailClient({
                 border: "1px solid var(--status-success-border)",
               }}
             >
-              Registry
+              可安装
             </span>
           )}
         </div>

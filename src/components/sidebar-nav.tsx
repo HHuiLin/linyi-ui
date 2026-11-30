@@ -7,10 +7,13 @@ import { motion } from "motion/react";
 import { AudioLines, LayoutGrid, LineChart } from "lucide-react";
 import {
   CATALOG_ITEMS,
+  CHART_COLLECTION,
   SECTION_META,
+  SOUND_COLLECTION,
   getItemsBySection,
   type CatalogSection,
 } from "@/data/catalog";
+import { SOUND_EFFECT_NAMES } from "@/lib/sound";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { normalizePathname } from "@/lib/pathname";
 import {
@@ -36,8 +39,8 @@ const SECTIONS_ORDER: CatalogSection[] = ["ui", "motion", "oriental", "agents", 
 
 const COLLECTION_LINKS = [
   { href: "/components", label: "全部组件", count: CATALOG_ITEMS.length, icon: LayoutGrid },
-  { href: "/charts", label: "数据图表", count: 5, icon: LineChart },
-  { href: "/sounds", label: "交互音效", count: 11, icon: AudioLines },
+  { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, count: CHART_COLLECTION.refs.length, icon: LineChart },
+  { href: SOUND_COLLECTION.href, label: SOUND_COLLECTION.label, count: SOUND_EFFECT_NAMES.length, icon: AudioLines },
 ] as const;
 
 interface SidebarNavProps {

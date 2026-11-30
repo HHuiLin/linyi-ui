@@ -5,7 +5,7 @@ import { Bookshelf, type BookshelfItem } from "./component";
 const DEMO_BOOKS: BookshelfItem[] = [
   {
     id: "optics",
-    spine: "OPTICS",
+    spine: "光学",
     title: "光学折射",
     subtitle: "曲面法线与边缘菲涅尔亮边规范",
     year: "2026",
@@ -15,7 +15,7 @@ const DEMO_BOOKS: BookshelfItem[] = [
   },
   {
     id: "grid",
-    spine: "GRID",
+    spine: "网格",
     title: "网格规范",
     subtitle: "20px 同心圆角与 1px 发丝边界",
     year: "2026",
@@ -25,7 +25,7 @@ const DEMO_BOOKS: BookshelfItem[] = [
   },
   {
     id: "glass",
-    spine: "GLASS",
+    spine: "玻璃",
     title: "液态玻璃",
     subtitle: "薄液态玻璃主按钮与 1px 边框流光",
     year: "2026",
@@ -35,7 +35,7 @@ const DEMO_BOOKS: BookshelfItem[] = [
   },
   {
     id: "type",
-    spine: "TYPE",
+    spine: "排版",
     title: "排版系统",
     subtitle: "无衬线正体、衬线斜体与等宽数字",
     year: "2026",
@@ -45,7 +45,7 @@ const DEMO_BOOKS: BookshelfItem[] = [
   },
   {
     id: "spring",
-    spine: "SPRING",
+    spine: "弹簧",
     title: "弹簧物理",
     subtitle: "阻尼校准与无过冲交互曲线",
     year: "2026",

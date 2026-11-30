@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
+  CHART_COLLECTION,
   SECTION_META,
   getCatalogItem,
   type CatalogItem,
-  type CatalogSection,
   type ItemTier,
 } from "@/data/catalog";
 import { EASE_OUT } from "@/lib/motion";
@@ -17,14 +17,6 @@ import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { preloadPreview } from "@/components/previews/preload-preview";
 import { LazyStage } from "@/components/ui/lazy-stage";
 import { useApp } from "@/components/app-provider";
-
-const CHART_REFS: { section: CatalogSection; slug: string }[] = [
-  { section: "motion", slug: "sparkline-chart" },
-  { section: "motion", slug: "bar-chart" },
-  { section: "motion", slug: "area-chart" },
-  { section: "motion", slug: "donut-chart" },
-  { section: "blocks", slug: "bento-metrics" },
-];
 
 const CHART_TOKENS = [
   { name: "--chart-1", className: "bg-chart-1" },
@@ -39,7 +31,7 @@ const CHART_TOKENS = [
 
 const TIER_OPTIONS = [
   { id: "all" as const, label: "全部" },
-  { id: "free" as const, label: "Free" },
+  { id: "free" as const, label: "免费" },
   { id: "pro" as const, label: "Pro" },
 ] as const;
 
@@ -48,7 +40,7 @@ export function ChartsClient() {
   const [tier, setTier] = useState<"all" | ItemTier>("all");
 
   const chartItems = useMemo<CatalogItem[]>(() => {
-    return CHART_REFS.map((ref) => getCatalogItem(ref.section, ref.slug)).filter(
+    return CHART_COLLECTION.refs.map((ref) => getCatalogItem(ref.section, ref.slug)).filter(
       (item): item is CatalogItem => Boolean(item)
     );
   }, []);
@@ -62,16 +54,11 @@ export function ChartsClient() {
     <div className="space-y-8">
       <div className="space-y-4">
         <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          数据图表 · {chartItems.length} 个可视化与指标组件
+          {CHART_COLLECTION.label} · {chartItems.length} 个
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">数据可视化与图表</h1>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--fg-secondary)" }}>
-              全部消费 8 色低饱和语义调色盘（--chart-1 至 --chart-8），自动适配东方素宣、端砚黑漆与中性浅深四套预设，支持等宽数值与触屏点按读数。
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{CHART_COLLECTION.label}</h1>
 
           <SpringTabs
             layoutId="charts-tier-filter"
@@ -89,7 +76,7 @@ export function ChartsClient() {
           aria-label="图表语义色板"
         >
           <span className="font-mono-num text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-            低饱和图表色板（随主题预设自动切换）
+            图表色板
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {CHART_TOKENS.map((tok) => (

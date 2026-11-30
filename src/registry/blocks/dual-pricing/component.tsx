@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion } from "motion/react";
-import { Check, ArrowRight } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
 
@@ -35,7 +35,7 @@ export interface DualPricingProps {
 const DEFAULT_TIERS: [PricingTierData, PricingTierData] = [
   {
     id: "free",
-    label: "Free",
+    label: "免费",
     name: "基础开源版",
     description: "适合个人项目与快速搭建标准后台界面。",
     price: { personal: "¥0", team: "¥0" },
@@ -52,14 +52,14 @@ const DEFAULT_TIERS: [PricingTierData, PricingTierData] = [
     id: "pro",
     label: "Pro",
     name: "全量合集",
-    description: "包含光学玻璃动效、AI 代理套件与复合区块源码。",
+    description: "包含动效组件、AI 代理套件与业务区块源码。",
     price: { personal: "¥1,199", team: "¥4,195" },
     unit: { personal: "一次性买断", team: "5 席团队买断" },
     features: [
       "解锁全部 Pro 组件与整页区块源码",
-      "含 WebGL 光学透镜与物理弹簧动效",
+      "含折射透镜与物理弹簧动效",
       "AI 对话工作台与流式组件完整源码",
-      "终身版本更新与商业项目授权",
+      "后续更新与商业项目授权",
     ],
     cta: "获取完整授权",
   },
@@ -124,7 +124,7 @@ export function DualPricing({
             onClick={() => handleSelect("free")}
             className="mt-2.5 h-6 w-full cursor-pointer rounded-pill border border-line bg-well text-[10px] font-medium text-fg transition-colors hover:border-line-strong"
           >
-            {selected === "free" ? "已选择" : "使用 Free"}
+            {selected === "free" ? "已选择" : "免费使用"}
           </button>
         </div>
 
@@ -263,7 +263,6 @@ export function DualPricing({
             className="mt-6 inline-flex h-control-md w-full cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-line-strong bg-surface-2 px-4 text-xs font-medium text-fg transition-colors hover:bg-well"
           >
             <span>{selected === "free" ? "当前已选方案" : freeTier.cta}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -313,7 +312,6 @@ export function DualPricing({
             className="lg-btn lg-accent btn-beam mt-6 h-control-md w-full px-4 text-xs"
           >
             <span>{selected === "pro" ? "已选专业完整版" : proTier.cta}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

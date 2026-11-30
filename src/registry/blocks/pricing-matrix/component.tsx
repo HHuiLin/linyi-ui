@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, ArrowRight } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 
@@ -375,7 +375,7 @@ export function PricingMatrix({
 
               <ul className="space-y-2.5 text-xs text-fg-secondary">
                 {[
-                  `${uiProCount} 个 Pro 光学动效与整页区块源码`,
+                  `${uiProCount} 个动效组件与业务区块源码`,
                   "WebGL 折射透镜、金属卡、双栏首屏与特性网格",
                   "定价矩阵、工时估算、认证面板、工作区设置与更新日志",
                   uiCycle === "lifetime"
@@ -417,7 +417,6 @@ export function PricingMatrix({
                   ? `选择 UI 年度 · ¥${uiPrice.total.toLocaleString()}`
                   : `选择 UI 买断 · ¥${uiPrice.total.toLocaleString()}`}
               </span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -497,7 +496,6 @@ export function PricingMatrix({
                   ? `获取 ${activeSeats} 席全量合集 · ¥${bundlePrice.total.toLocaleString()}`
                   : `获取 Pro 全量合集 · ¥${bundlePrice.total.toLocaleString()}`}
               </span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -554,7 +552,6 @@ export function PricingMatrix({
                   ? `选择 ${activeSeats} 席东方雅集 · ¥${orientalPrice.total.toLocaleString()}`
                   : `选择东方雅集 · ¥${orientalPrice.total.toLocaleString()}`}
               </span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -611,7 +608,6 @@ export function PricingMatrix({
                   ? `选择 ${activeSeats} 席 AI 套件 · ¥${aiPrice.total.toLocaleString()}`
                   : `选择 AI 代理套件 · ¥${aiPrice.total.toLocaleString()}`}
               </span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -620,7 +616,7 @@ export function PricingMatrix({
       {/* Compact MIT Free Baseline Strip (Does not occupy a paid SKU card) */}
       <div className="rounded-[16px] border border-line bg-surface px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-semibold text-fg">Free 开源版 · ¥0</span>
+          <span className="font-semibold text-fg">免费版 · ¥0</span>
           <span className="text-fg-secondary">
             {freeComponents} 个基础、动效与代理组件采用 MIT 协议开源，可直接通过 CLI 安装使用。
           </span>
@@ -630,8 +626,7 @@ export function PricingMatrix({
           onClick={() => handleSelect("free", 0, 0)}
           className="ui-btn ui-btn-default h-8 px-3.5 text-xs flex-shrink-0 self-start sm:self-auto"
         >
-          <span>浏览 Free 组件</span>
-          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          <span>浏览免费组件</span>
         </button>
       </div>
     </div>

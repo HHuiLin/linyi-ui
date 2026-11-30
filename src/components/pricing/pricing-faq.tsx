@@ -5,11 +5,12 @@ import { motion, AnimatePresence } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 import { PRICES, bundleSavings, yuan } from "@/data/pricing";
+import { TEMPLATES } from "@/data/templates";
 
 const PRICING_FAQS = [
   {
     q: "UI 与区块版、东方雅集、AI 代理套件和 Pro 全量合集有什么区别？",
-    a: `UI 与区块版包含光学动效与业务整页区块（买断版含 2 套模板）；东方雅集套件包含商周至清代历代器物、材质容器、五朝代样式 Token 与「东方器物品牌官网」整站模板；AI 代理套件专用于推理树、产物分屏、知识库检索与「AI 代理工作台」模板；Pro 全量合集一次买断包含全部三类内容及全部 4 套整站模板，比分开购买省 ${yuan(bundleSavings)}。`,
+    a: `UI 与区块版包含动效组件与业务区块（买断版含 2 套模板）；东方雅集套件包含商周至清代历代器物、材质容器、五朝代样式 Token 与「东方器物品牌官网」整站模板；AI 代理套件包含推理树、产物分屏、知识库检索与「AI 代理工作台」模板；Pro 全量合集一次买断包含全部三类内容及全部 ${TEMPLATES.length} 套整站模板，比分开购买省 ${yuan(bundleSavings)}。`,
   },
   {
     q: "UI 版的年度授权和买断授权有什么区别？",

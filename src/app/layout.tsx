@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s — Linyi UI",
   },
   description:
-    "基于 Base UI、Tailwind CSS v4 与 Motion 构建的生产级 React 组件库，涵盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持源码安装与原生 MCP 代理接入。",
+    "基于 Base UI、Tailwind CSS v4 与 Motion 构建的 React 组件库，涵盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持源码安装与原生 MCP 代理接入。",
   alternates: {
     canonical: "/",
   },
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     siteName: "Linyi UI",
     title: "Linyi UI",
     description:
-      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的生产级 React 组件库，提供四套主题预设、源码安装与原生 MCP 代理接入。",
+      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的 React 组件库，提供四套主题预设、源码安装与原生 MCP 代理接入。",
   },
   twitter: {
     card: "summary_large_image",

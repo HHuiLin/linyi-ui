@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Search, ArrowRight, Sun, Moon, Palette } from "lucide-react";
-import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
+import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, type CatalogSection } from "@/data/catalog";
+import { SOUND_EFFECT_NAMES } from "@/lib/sound";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { ProBadge } from "./ui/pro-badge";
@@ -47,7 +48,7 @@ const QUICK_PAGES: {
     id: "page-charts",
     href: "/charts",
     code: "CHT",
-    name: "数据可视化与图表（5 个）",
+    name: `${CHART_COLLECTION.label}（${CHART_COLLECTION.refs.length} 个）`,
     section: "专题",
     keywords: "charts 图表 柱状图 面积图 环形图 走势图 指标 可视化",
   },
@@ -55,7 +56,7 @@ const QUICK_PAGES: {
     id: "page-sounds",
     href: "/sounds",
     code: "SFX",
-    name: "交互音效（11 种合成音）",
+    name: `${SOUND_COLLECTION.label}（${SOUND_EFFECT_NAMES.length} 种）`,
     section: "专题",
     keywords: "sounds audio 音效 声音 音频 web audio 试听 键帽 落印",
   },
@@ -63,7 +64,7 @@ const QUICK_PAGES: {
     id: "page-templates",
     href: "/templates",
     code: "TPL",
-    name: `完整模板（${TEMPLATES.length} 套）`,
+    name: `模板（${TEMPLATES.length} 套）`,
     section: "页面",
     pro: true,
     keywords: "templates 模板 整站",
@@ -81,10 +82,10 @@ const QUICK_PAGES: {
     id: "page-pro",
     href: "/pro",
     code: "PRO",
-    name: "Linyi Pro 组件与模板全景",
+    name: "Linyi Pro 组件与模板",
     section: "页面",
     pro: true,
-    keywords: "pro 专业版 全景 预览",
+    keywords: "pro 专业版 预览",
   },
   {
     id: "page-pricing",

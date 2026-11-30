@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { PRICES, yuan } from "@/data/pricing";
@@ -83,7 +82,7 @@ export default function PricingPage() {
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex flex-wrap items-center gap-2">
               <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {counts.freeCount} Free
+                {counts.freeCount} 个免费
               </span>
               <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {counts.uiProCount} UI Pro
@@ -110,7 +109,6 @@ export default function PricingPage() {
             <div className="flex flex-wrap items-center gap-3">
               <a href="#plans" className="lg-btn lg-accent btn-beam px-6 h-control-lg text-xs">
                 <span>选择方案</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
               <Link href="/pro" className="ui-btn ui-btn-default px-6 h-control-lg text-xs">
                 <span>预览全部 {counts.proCount} 个 Pro</span>

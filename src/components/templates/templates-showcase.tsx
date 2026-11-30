@@ -14,7 +14,7 @@ export interface TemplatesShowcaseProps {
   heading?: string;
 }
 
-export function TemplatesShowcase({ heading = "完整模板" }: TemplatesShowcaseProps) {
+export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps) {
   const [idx, setIdx] = useState(0);
   const current = TEMPLATES[idx] ?? TEMPLATES[0];
 

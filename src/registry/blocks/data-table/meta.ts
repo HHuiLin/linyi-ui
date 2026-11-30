@@ -4,7 +4,7 @@ export const meta: RegistryMeta = {
   slug: "data-table",
   section: "blocks",
   code: "B.20",
-  name: "生产级数据表格",
+  name: "数据表格",
   summary: "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
   tier: "pro",
   isNew: true,

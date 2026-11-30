@@ -489,7 +489,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "多行文本域",
-      "description": "支持自动增高、字数统计、底部辅助槽与多表面变体的生产级多行输入组件。",
+      "description": "支持自动增高、字数统计、底部辅助槽与多表面变体的多行输入组件。",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -4088,7 +4088,7 @@
     {
       "name": "data-table",
       "type": "registry:block",
-      "title": "生产级数据表格",
+      "title": "数据表格",
       "description": "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
       "dependencies": [
         "@base-ui/react",

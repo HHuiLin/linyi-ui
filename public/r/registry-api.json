@@ -9876,7 +9876,7 @@
             },
             {
               "name": "height",
-              "type": "number",
+              "type": "string | number",
               "required": false,
               "source": "own",
               "defaultValue": "300"
@@ -13520,6 +13520,13 @@
               "defaultValue": "false"
             },
             {
+              "name": "stage",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
               "name": "className",
               "type": "string",
               "required": false,
@@ -13658,6 +13665,14 @@
               "required": false,
               "source": "own",
               "defaultValue": "false"
+            },
+            {
+              "name": "stage",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "铺满所在卡片，不限制最大宽度"
             },
             {
               "name": "className",
@@ -18997,7 +19012,7 @@
               "type": "number",
               "required": false,
               "source": "own",
-              "defaultValue": "699"
+              "defaultValue": "1199"
             },
             {
               "name": "onAction",
@@ -19651,7 +19666,7 @@
       "slug": "data-table",
       "section": "blocks",
       "code": "B.20",
-      "title": "生产级数据表格",
+      "title": "数据表格",
       "tier": "pro",
       "exports": [
         {

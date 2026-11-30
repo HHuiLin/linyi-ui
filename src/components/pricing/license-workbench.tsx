@@ -10,10 +10,10 @@ import { ProBadge } from "@/components/ui/pro-badge";
 const TIER_NAMES: Record<ProLicenseTier, string> = {
   none: "",
   ui: "已激活 UI 与区块版",
-  oriental: "已激活 东方雅集套件",
+  oriental: "已激活东方雅集套件",
   ai: "已激活 AI 代理套件",
   bundle: "已激活 Pro 全量合集",
-  team: "已激活 Team 团队授权",
+  team: "已激活团队授权",
 };
 
 export interface LicenseWorkbenchProps {
@@ -54,8 +54,8 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
 
             <div className="text-xs text-fg-secondary">
               {highlightedNote && !proUnlocked
-                ? `${highlightedNote} · 线上支付接入中，已持有激活码可在右侧输入并激活。`
-                : "输入已获取的 Pro 授权激活码，在当前浏览器解锁对应套件的完整源码查看权限。"}
+                ? highlightedNote
+                : "输入已获取的激活码，在这台浏览器里查看对应套件的源码。"}
             </div>
           </div>
 

@@ -52,7 +52,7 @@ export const SECTION_META: Record<
     id: "motion",
     label: "动效组件",
     shortLabel: "动效",
-    title: "光学与动效组件",
+    title: "动效组件",
     href: "/components/motion",
   },
   oriental: {
@@ -76,6 +76,24 @@ export const SECTION_META: Record<
     title: "整页与复合区块",
     href: "/components/blocks",
   },
+};
+
+/** 图表、音效这两个专题的名称和条目只在这里定义。 */
+export const CHART_COLLECTION = {
+  label: "图表",
+  href: "/charts",
+  refs: [
+    { section: "motion" as const, slug: "sparkline-chart" },
+    { section: "motion" as const, slug: "bar-chart" },
+    { section: "motion" as const, slug: "area-chart" },
+    { section: "motion" as const, slug: "donut-chart" },
+    { section: "blocks" as const, slug: "bento-metrics" },
+  ],
+};
+
+export const SOUND_COLLECTION = {
+  label: "交互音效",
+  href: "/sounds",
 };
 
 export const CATALOG_ITEMS: CatalogItem[] = REGISTRY_ITEMS;
