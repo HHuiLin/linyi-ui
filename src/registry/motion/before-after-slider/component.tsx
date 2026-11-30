@@ -39,7 +39,8 @@ export function BeforeAfterSlider({
   const posMV = useMotionValue(initialPos);
   const smoothPos = useSpring(posMV, SPRING_PROGRESS);
   const clipPath = useTransform(smoothPos, (v) => `inset(0 ${(100 - v).toFixed(2)}% 0 0)`);
-  const leftPercent = useTransform(smoothPos, (v) => `${v.toFixed(2)}%`);
+  const lineX = useTransform(smoothPos, (v) => `calc(${v}cqw - 0.75px)`);
+  const handleX = useTransform(smoothPos, (v) => `calc(${v}cqw - 16px)`);
   const beforeLabelOpacity = useTransform(smoothPos, (v) => (v > 14 ? 1 : 0));
   const afterLabelOpacity = useTransform(smoothPos, (v) => (v < 86 ? 1 : 0));
 
@@ -57,6 +58,7 @@ export function BeforeAfterSlider({
   };
 
   React.useEffect(() => {
+    if (draggingRef.current) return;
     if (isControlled && position !== undefined) {
       const clamped = clampPercent(position);
       posMV.set(clamped);
@@ -75,9 +77,8 @@ export function BeforeAfterSlider({
     }
     const rounded = Math.round(clamped);
     syncAriaDom(rounded);
-    if (commitState) {
-      setAriaPos(rounded);
-    }
+    if (!commitState) return;
+    setAriaPos(rounded);
     onPositionChange?.(clamped);
   };
 
@@ -92,7 +93,11 @@ export function BeforeAfterSlider({
     if (!draggingRef.current) return;
     draggingRef.current = false;
     setDragging(false);
-    setAriaPos(Math.round(posMV.get()));
+    const current = posMV.get();
+    const rounded = Math.round(current);
+    syncAriaDom(rounded);
+    setAriaPos(rounded);
+    onPositionChange?.(current);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -129,10 +134,11 @@ export function BeforeAfterSlider({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       className={cn(
-        "relative w-full overflow-hidden rounded-well border border-line-strong select-none touch-none",
+        "relative w-full overflow-hidden rounded-well border border-line-strong select-none touch-pan-y",
         dragging ? "cursor-ew-resize" : "cursor-col-resize",
         className
       )}
+      style={{ containerType: "inline-size" }}
     >
       {/* After layer (right / full background) */}
       <div className="absolute inset-0">{after}</div>
@@ -160,33 +166,33 @@ export function BeforeAfterSlider({
         </motion.span>
       )}
 
-      {/* Divider + keyboard-accessible slider handle */}
+      {/* 分割线用容器宽度做位移，不动画 left */}
       <motion.div
-        className="absolute inset-y-0 w-[1.5px] bg-white/90 pointer-events-none z-20"
-        style={{ left: leftPercent }}
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[1.5px] bg-white/90"
+        style={{ x: lineX }}
+      />
+      <motion.div
+        ref={handleRef}
+        role="slider"
+        tabIndex={0}
+        aria-label={ariaLabel}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={ariaPos}
+        aria-valuetext={`${ariaPos}%`}
+        onKeyDown={handleKeyDown}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          draggingRef.current = true;
+          setDragging(true);
+          frameRef.current?.setPointerCapture(e.pointerId);
+        }}
+        animate={{ scale: dragging ? 1.04 : 1 }}
+        transition={SPRING_SNAPPY}
+        style={{ x: handleX, y: "-50%" }}
+        className="pointer-events-auto absolute top-1/2 left-0 z-20 flex h-8 w-8 items-center justify-center rounded-pill bg-white/95 text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
-        <motion.div
-          ref={handleRef}
-          role="slider"
-          tabIndex={0}
-          aria-label={ariaLabel}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={ariaPos}
-          aria-valuetext={`${ariaPos}%`}
-          onKeyDown={handleKeyDown}
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            draggingRef.current = true;
-            setDragging(true);
-            frameRef.current?.setPointerCapture(e.pointerId);
-          }}
-          animate={{ scale: dragging ? 1.12 : 1 }}
-          transition={SPRING_SNAPPY}
-          className="pointer-events-auto absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-pill flex items-center justify-center bg-white/95 text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-        >
-          <MoveHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-        </motion.div>
+        <MoveHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
       </motion.div>
     </div>
   );

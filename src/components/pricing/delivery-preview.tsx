@@ -30,7 +30,7 @@ const CONTENT: Record<
       "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json https://linyiui.cn/r/liquid-glass-lens.json",
     lines: [
       { prompt: "$", text: "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json" },
-      { text: "写入 styles/linyi-theme.css（四套主题预设、三档密度与图表色板）", muted: true },
+      { text: "写入 styles/linyi-theme.css（四套主题预设与图表色板）", muted: true },
       { prompt: "$", text: "npx shadcn@latest add https://linyiui.cn/r/liquid-glass-lens.json" },
       { text: "写入 components/linyi/liquid-glass-lens.tsx", accent: true },
       { text: "自动补充 lib/cn.ts · lib/motion.ts · lib/sound.ts", muted: true },

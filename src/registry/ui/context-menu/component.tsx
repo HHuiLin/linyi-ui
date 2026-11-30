@@ -7,7 +7,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const contextMenuItemVariants = cva(
-  "relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+  "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
   {
     variants: {
       destructive: {
@@ -112,7 +112,7 @@ export function ContextMenuCheckboxItem({
   return (
     <BaseContextMenu.CheckboxItem
       className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+        "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
         className
       )}
       {...props}
@@ -140,7 +140,7 @@ export function ContextMenuRadioItem({
   return (
     <BaseContextMenu.RadioItem
       className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+        "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
         className
       )}
       {...props}
@@ -166,7 +166,7 @@ export function ContextMenuSubTrigger({
   return (
     <BaseContextMenu.SubmenuTrigger
       className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-[32px] px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[popup-open]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+        "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[popup-open]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
         className
       )}
       {...props}

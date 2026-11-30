@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, Check, RefreshCw, Terminal, FileText, Sparkles } from "lucide-react";
+import { Check, RefreshCw, Terminal, FileText, Sparkles } from "lucide-react";
 import { CATALOG_ITEMS } from "@/data/catalog";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
@@ -148,32 +148,28 @@ export function AgentBento({
     <section id="landing-agents" className="space-y-5 scroll-mt-20">
       {/* Two-tone section header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight leading-tight max-w-2xl">
-          <span>为编码代理构建。</span>
-          <span style={{ color: "var(--fg-secondary)" }}>
-            适配 Claude Code、Codex、Gemini 与 Cursor，支持 MCP 检索与源码写入。
-          </span>
+        <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight max-w-2xl">
+          检索组件，写入源码
         </h2>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto flex-shrink-0">
           <a
             href="/AGENTS.md"
-            className="ui-btn ui-btn-default h-8 px-3 text-xs"
+            className="ui-btn ui-btn-default h-control-sm px-3 text-xs"
           >
             <span>AGENTS.md</span>
           </a>
           <a
             href="/llms-full.txt"
-            className="ui-btn ui-btn-default h-8 px-3 text-xs"
+            className="ui-btn ui-btn-default h-control-sm px-3 text-xs"
           >
             <span>llms-full.txt</span>
           </a>
           <a
             href="/llms.txt"
-            className="ui-btn ui-btn-default h-8 px-3.5 text-xs"
+            className="ui-btn ui-btn-default h-control-sm px-3.5 text-xs"
           >
             <span>查看 llms.txt</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
@@ -426,9 +422,9 @@ export function AgentBento({
           </div>
 
           <div className="px-2.5 pt-2.5 pb-1">
-            <h3 className="text-xs font-medium">同步四套主题与三档密度</h3>
+            <h3 className="text-xs font-medium">同步四套主题</h3>
             <p className="text-[11px] mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-              涵盖东方素宣、端砚黑漆与中性浅深四套预设，以及紧凑/标准/宽松信息密度与 8 色图表色板。
+              涵盖东方素宣、端砚黑漆与中性浅深四套预设，以及 8 色图表色板。
             </p>
           </div>
         </div>
@@ -514,40 +510,35 @@ export function AgentBento({
                   <div className="flex flex-col gap-1.5">
                     <a
                       href="/llms.txt"
-                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px]"
                     >
                       <span>/llms.txt</span>
-                      <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                     <a
                       href="/llms-full.txt"
-                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px]"
                     >
                       <span>/llms-full.txt</span>
-                      <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                     <a
                       href="/AGENTS.md"
-                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px]"
                     >
                       <span>/AGENTS.md</span>
-                      <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                     <a
                       href="/r/registry-api.json"
-                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px]"
                     >
                       <span>/r/registry-api.json</span>
-                      <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                     <a
                       href="https://github.com/HHuiLin/linyi-ui/tree/main/packages/mcp"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px] justify-between"
+                      className="ui-btn ui-btn-default h-7 px-2.5 text-[11px]"
                     >
                       <span>packages/mcp</span>
-                      <ArrowRight className="w-3 h-3 opacity-60" />
                     </a>
                   </div>
                 </div>

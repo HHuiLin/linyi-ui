@@ -92,16 +92,16 @@ export function SpringTabs<T extends string>({
             tabIndex={active || (activeIdx === -1 && idx === 0) ? 0 : -1}
             onClick={() => onChange(opt.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative flex items-center justify-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-[color,transform] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.94] active:duration-75 hover:text-[var(--fg-primary)] ${
+            className={`relative flex items-center justify-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.975] active:duration-75 hover:text-[var(--fg-primary)] ${
               isStacked
                 ? "min-h-[50px] px-1 py-1.5 text-[11px]"
                 : isSegmented
                 ? "min-h-[30px] px-1 py-1 text-[11px] whitespace-nowrap"
                 : isIconOnly
-                ? "w-8 h-8"
+                ? "w-control-sm h-control-sm"
                 : size === "sm"
-                ? "min-h-[30px] px-3 py-1 text-[11px]"
-                : "min-h-[34px] px-3.5 py-1.5 text-xs"
+                ? "min-h-control-sm px-3 py-1 text-[11px]"
+                : "min-h-control-md px-3.5 py-1.5 text-xs"
             }`}
             style={{
               borderRadius: innerRadius,

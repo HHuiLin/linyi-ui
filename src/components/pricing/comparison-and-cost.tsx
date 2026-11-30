@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PRICES, yuan } from "@/data/pricing";
 import { motion } from "motion/react";
 import { Check, Minus } from "lucide-react";
 import type { PricingSkuId } from "@/registry/blocks/pricing-matrix/component";
@@ -41,7 +42,7 @@ export function CostReplacementCard() {
           >
             <span className="text-xs font-semibold">Linyi Pro 全量合集（一次买断）</span>
             <span className="font-mono-num text-xl font-semibold" style={{ color: "var(--accent)" }}>
-              ¥699
+              {yuan(PRICES.bundle)}
             </span>
           </div>
         </div>
@@ -101,11 +102,11 @@ interface PlanColumn {
 
 /** Single source of truth for both the desktop table and the mobile focus view. */
 const PLANS: PlanColumn[] = [
-  { key: "uiYearly", sku: "ui-yearly", name: "UI 年度", short: "UI 年度", price: "¥299/年", btn: "ui-btn ui-btn-default" },
-  { key: "uiLifetime", sku: "ui-lifetime", name: "UI 买断", short: "UI 买断", price: "¥499", btn: "ui-btn ui-btn-default" },
-  { key: "orientalKit", sku: "oriental-kit", name: "东方雅集", short: "东方", price: "¥399", btn: "ui-btn ui-btn-default" },
-  { key: "aiKit", sku: "ai-kit", name: "AI 套件", short: "AI", price: "¥399", btn: "ui-btn ui-btn-solid" },
-  { key: "bundle", sku: "bundle", name: "Pro 全量", short: "全量", price: "¥699", btn: "lg-btn lg-accent btn-beam", featured: true },
+  { key: "uiYearly", sku: "ui-yearly", name: "UI 年度", short: "UI 年度", price: `一年 ${yuan(PRICES.uiYearly)}`, btn: "ui-btn ui-btn-default" },
+  { key: "uiLifetime", sku: "ui-lifetime", name: "UI 买断", short: "UI 买断", price: `一次 ${yuan(PRICES.uiLifetime)}`, btn: "ui-btn ui-btn-default" },
+  { key: "orientalKit", sku: "oriental-kit", name: "东方雅集", short: "东方", price: `一次 ${yuan(PRICES.oriental)}`, btn: "ui-btn ui-btn-default" },
+  { key: "aiKit", sku: "ai-kit", name: "AI 套件", short: "AI", price: `一次 ${yuan(PRICES.ai)}`, btn: "ui-btn ui-btn-solid" },
+  { key: "bundle", sku: "bundle", name: "全量合集", short: "全量", price: `一次 ${yuan(PRICES.bundle)}`, btn: "lg-btn lg-accent btn-beam", featured: true },
 ];
 const BUNDLE = PLANS[PLANS.length - 1];
 
@@ -172,7 +173,7 @@ export function LicenseComparisonTable({
           bundle: "全部 4 套",
         },
         {
-          feature: "四套主题预设、三档密度与代理配置",
+          feature: "四套主题预设与代理配置",
           uiYearly: false,
           uiLifetime: true,
           orientalKit: true,
@@ -230,7 +231,7 @@ export function LicenseComparisonTable({
 
   return (
     <section className="space-y-5">
-      <h2 className="text-2xl font-semibold tracking-tight">SKU 对比</h2>
+      <h2 className="text-2xl font-semibold tracking-tight">授权对比</h2>
 
       {/* ≥ md: full comparison table, fits without horizontal scrolling */}
       <div className="lacquer-panel rounded-panel overflow-hidden hidden md:block">

@@ -77,6 +77,8 @@ export interface SparklineChartProps {
   defaultPeriod?: ChartPeriod;
   title?: string;
   compact?: boolean;
+  /** 铺满所在卡片，不限制最大宽度 */
+  stage?: boolean;
   className?: string;
 }
 
@@ -84,6 +86,7 @@ export function SparklineChart({
   defaultPeriod = "30d",
   title = "CLI 安装趋势",
   compact = false,
+  stage = false,
   className,
 }: SparklineChartProps) {
   const uid = React.useId().replace(/:/g, "");
@@ -147,7 +150,7 @@ export function SparklineChart({
     <div
       className={cn(
         "w-full rounded-[14px] border border-line bg-surface p-3.5 select-none",
-        compact ? "max-w-[260px]" : "max-w-[340px]",
+        stage ? "flex h-full max-w-none flex-col" : compact ? "max-w-[260px]" : "max-w-[340px]",
         className
       )}
     >
@@ -209,7 +212,7 @@ export function SparklineChart({
         </div>
       </div>
 
-      <div className="mt-2.5">
+      <div className={stage ? "mt-2.5 min-h-0 flex-1" : "mt-2.5"}>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
@@ -220,7 +223,11 @@ export function SparklineChart({
           onPointerLeave={(e) => {
             if (e.pointerType === "mouse") setActiveIdx(null);
           }}
-          className="h-[88px] w-full overflow-visible cursor-crosshair touch-pan-y"
+          className={
+            stage
+              ? "h-full min-h-[148px] w-full overflow-visible cursor-crosshair touch-pan-y"
+              : "h-[88px] w-full overflow-visible cursor-crosshair touch-pan-y"
+          }
           role="img"
           aria-label={`${title} 走势图`}
         >
@@ -251,7 +258,7 @@ export function SparklineChart({
             strokeLinecap="round"
             initial={{ pathLength: 0.2, opacity: 0.4 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           />
 
           {/* Crosshair guide */}

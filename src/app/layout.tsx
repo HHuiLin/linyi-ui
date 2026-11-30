@@ -65,19 +65,18 @@ const THEME_INIT_SCRIPT = `
     document.documentElement.dataset.theme = resolved;
     var preset = localStorage.getItem("linyi-theme-preset");
     document.documentElement.dataset.preset = preset === "neutral" ? "neutral" : "xuan";
-    var density = localStorage.getItem("linyi-density");
-    document.documentElement.dataset.density = (density === "compact" || density === "comfortable") ? density : "default";
+    localStorage.removeItem("linyi-density");
+    delete document.documentElement.dataset.density;
   } catch (e) {
     document.documentElement.dataset.theme = "paper";
     document.documentElement.dataset.preset = "xuan";
-    document.documentElement.dataset.density = "default";
   }
 })();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" data-theme="paper" data-preset="xuan" data-density="default" suppressHydrationWarning>
+    <html lang="zh-CN" data-theme="paper" data-preset="xuan" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

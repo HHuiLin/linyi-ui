@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -28,9 +29,9 @@ import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { isPathActive, normalizePathname } from "@/lib/pathname";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { SpringTabs } from "./ui/spring-tabs";
+import { SidebarNav } from "./sidebar-nav";
 import {
   useApp,
-  type DensityMode,
   type ThemePreference,
   type ThemePreset,
 } from "./app-provider";
@@ -67,12 +68,6 @@ const PRESET_OPTIONS = [
   { id: "neutral" as ThemePreset, label: "中性极简" },
 ] as const;
 
-const DENSITY_OPTIONS = [
-  { id: "compact" as DensityMode, label: "紧凑" },
-  { id: "default" as DensityMode, label: "标准" },
-  { id: "comfortable" as DensityMode, label: "宽松" },
-] as const;
-
 export function SiteHeader() {
   const rawPathname = usePathname();
   const pathname = normalizePathname(rawPathname);
@@ -81,8 +76,6 @@ export function SiteHeader() {
     setThemePref,
     preset,
     setPreset,
-    density,
-    setDensity,
     setCmdOpen,
     proUnlocked,
     proTier,
@@ -221,21 +214,33 @@ export function SiteHeader() {
     };
   }, [menuOpen, appearanceOpen]);
 
+  const pathRef = useRef(pathname);
+  useEffect(() => {
+    if (pathRef.current === pathname) return;
+    pathRef.current = pathname;
+    setMobileNavOpen(false);
+  }, [pathname, setMobileNavOpen]);
+
   useEffect(() => {
     if (!mobileNavOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileNavOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [mobileNavOpen, setMobileNavOpen]);
 
   const showGlass = scrolled || isCatalogRoute || mobileNavOpen;
-  const hasCustomAppearance = preset !== "xuan" || density !== "default";
+  const hasCustomAppearance = preset !== "xuan";
 
   return (
     <header
-      className={`sticky top-0 z-[var(--z-header)] h-14 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+      className={`sticky top-0 z-[var(--z-header)] h-[length:var(--site-header-h)] transition-[height,background-color,border-color,backdrop-filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         showGlass ? "site-header-glass" : "bg-transparent"
       }`}
       style={{
@@ -249,7 +254,7 @@ export function SiteHeader() {
             type="button"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
             aria-expanded={mobileNavOpen}
-            className="lg:hidden ui-btn ui-btn-ghost w-9 h-9 flex-shrink-0"
+            className="xl:hidden ui-btn ui-btn-ghost w-control-md h-control-md flex-shrink-0"
             aria-label={mobileNavOpen ? "关闭导航" : "打开导航"}
           >
             {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -279,7 +284,7 @@ export function SiteHeader() {
             <span className="text-sm font-semibold tracking-tight">Linyi UI</span>
           </Link>
 
-          <nav aria-label="主导航" className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] flex-shrink-0">
+          <nav aria-label="主导航" className="hidden xl:flex items-center gap-0.5 text-[13px] flex-shrink-0">
             {/* Components Popover Trigger */}
             <div ref={menuRef} className="relative">
               <button
@@ -459,15 +464,15 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="ui-btn ui-btn-default h-9 w-9 xl:w-44 xl:px-3.5 text-xs justify-center xl:justify-between whitespace-nowrap"
+            className="ui-btn ui-btn-default h-control-md w-control-md lg:w-44 lg:px-3.5 text-xs justify-center lg:justify-between whitespace-nowrap"
             aria-label="搜索组件"
           >
             <span className="flex items-center gap-2 opacity-70">
               <Search className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="hidden xl:inline">搜索组件</span>
+              <span className="hidden lg:inline">搜索组件</span>
             </span>
             <kbd
-              className="font-mono-num text-[10px] hidden xl:inline px-1.5 py-0.5 rounded"
+              className="font-mono-num text-[10px] hidden lg:inline px-1.5 py-0.5 rounded"
               style={{
                 background: "var(--bg-surface-2)",
                 color: "var(--fg-muted)",
@@ -480,7 +485,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={toggleSound}
-            className="ui-btn ui-btn-ghost w-9 h-9 flex-shrink-0"
+            className="ui-btn ui-btn-ghost w-control-md h-control-md flex-shrink-0"
             aria-label={soundEnabled ? "静音交互音效" : "开启交互音效"}
             title={soundEnabled ? "交互音效：已开启" : "交互音效：已静音"}
           >
@@ -491,19 +496,19 @@ export function SiteHeader() {
             )}
           </button>
 
-          {/* Appearance Popover: Theme Preset (东方素宣 / 中性极简) & Information Density */}
+          {/* Appearance Popover: Theme Preset (东方素宣 / 中性极简) */}
           <div ref={appearanceRef} className="relative hidden sm:block">
             <button
               type="button"
               aria-expanded={appearanceOpen}
               aria-haspopup="dialog"
-              aria-label="外观预设与信息密度"
-              title="切换主题预设与信息密度"
+              aria-label="主题预设"
+              title="切换主题预设"
               onClick={() => {
                 setMenuOpen(false);
                 setAppearanceOpen((v) => !v);
               }}
-              className="ui-btn ui-btn-ghost relative w-9 h-9 flex-shrink-0"
+              className="ui-btn ui-btn-ghost relative w-control-md h-control-md flex-shrink-0"
               style={appearanceOpen ? { color: "var(--fg-primary)" } : undefined}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -520,7 +525,7 @@ export function SiteHeader() {
               {appearanceOpen && (
                 <motion.div
                   role="dialog"
-                  aria-label="外观预设与信息密度设置"
+                  aria-label="主题预设设置"
                   initial={{ opacity: 0, y: 6, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.98 }}
@@ -549,22 +554,6 @@ export function SiteHeader() {
                       onChange={setPreset}
                     />
                   </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-fg">信息密度</span>
-                      <span className="font-mono-num text-fg-muted">{density}</span>
-                    </div>
-                    <SpringTabs
-                      layoutId="header-density-pill"
-                      ariaLabel="信息密度切换"
-                      size="sm"
-                      fullWidth
-                      options={DENSITY_OPTIONS}
-                      value={density}
-                      onChange={setDensity}
-                    />
-                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -583,7 +572,7 @@ export function SiteHeader() {
 
           <Link
             href="/pro"
-            className={`${proUnlocked ? "ui-btn ui-btn-default" : "pro-shine-btn ui-btn ui-btn-solid"} h-9 px-3.5 lg:px-4 text-xs whitespace-nowrap`}
+            className={`${proUnlocked ? "ui-btn ui-btn-default" : "pro-shine-btn ui-btn ui-btn-solid"} hidden md:inline-flex h-control-md px-3.5 text-xs whitespace-nowrap`}
           >
             <span>
               {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "获取 Pro"}
@@ -592,82 +581,115 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {mobileNavOpen && (
-        <div
-          className={`${isCatalogRoute ? "hidden md:block lg:hidden" : "lg:hidden"} px-4 py-3 space-y-3`}
-          style={{
-            background: "var(--bg-surface)",
-            borderBottom: "1px solid var(--line-subtle)",
-          }}
-        >
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1">
-            {MOBILE_NAV.map((item) => {
-              const active = isPathActive(pathname, item.match, item.exact);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
+      {mobileNavOpen &&
+        createPortal(
+          <div className="xl:hidden">
+            <motion.button
+              type="button"
+              aria-label="关闭导航"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={EASE_OUT}
+              className="fixed inset-0 z-[var(--z-modal)] cursor-default"
+              style={{ background: "rgba(14,14,13,0.45)" }}
+              onClick={() => setMobileNavOpen(false)}
+            />
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="导航"
+              initial={{ x: -320 }}
+              animate={{ x: 0 }}
+              exit={{ x: -320 }}
+              transition={SPRING_SNAPPY}
+              className="fixed left-0 top-0 z-[var(--z-modal)] flex h-full w-[min(18rem,calc(100vw-3rem))] flex-col overflow-y-auto overscroll-contain pt-[max(0.75rem,env(safe-area-inset-top))] pr-3 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))]"
+              style={{
+                background: "var(--bg-canvas)",
+                borderRight: "1px solid var(--line-subtle)",
+              }}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-semibold">Linyi UI</span>
+                <button
+                  type="button"
                   onClick={() => setMobileNavOpen(false)}
-                  className="tactile-ghost block px-3 py-2 rounded-[10px] text-xs font-medium"
-                  style={{
-                    color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
-                  }}
+                  className="ui-btn ui-btn-ghost h-8 w-8"
+                  aria-label="关闭导航"
                 >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
 
-          <div
-            className="pt-2.5 space-y-2.5 sm:hidden"
-            style={{ borderTop: "1px solid var(--line-subtle)" }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
-                明暗外观
-              </span>
-              <SpringTabs
-                layoutId="mobile-header-theme-pill"
-                ariaLabel="移动端主题切换"
-                size="sm"
-                options={THEME_OPTIONS}
-                value={themePref}
-                onChange={setThemePref}
-              />
-            </div>
+              <div className="grid grid-cols-2 gap-1">
+                {MOBILE_NAV.map((item) => {
+                  const active = isPathActive(pathname, item.match, item.exact);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onMouseEnter={() => preloadRoutePreviews(item.href)}
+                      onFocus={() => preloadRoutePreviews(item.href)}
+                      onClick={() => setMobileNavOpen(false)}
+                      className="tactile-ghost min-h-control-sm rounded-[10px] px-2.5 py-2 text-xs font-medium"
+                      style={{ color: active ? "var(--fg-primary)" : "var(--fg-secondary)" }}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
 
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
-                主题预设
-              </span>
-              <SpringTabs
-                layoutId="mobile-header-preset-pill"
-                ariaLabel="移动端主题预设"
-                size="sm"
-                options={PRESET_OPTIONS}
-                value={preset}
-                onChange={setPreset}
-              />
-            </div>
+              <div
+                className="mt-4 space-y-2.5 border-t pt-3 sm:hidden"
+                style={{ borderColor: "var(--line-subtle)" }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                    明暗外观
+                  </span>
+                  <SpringTabs
+                    layoutId="drawer-theme-pill"
+                    ariaLabel="明暗外观"
+                    size="sm"
+                    options={THEME_OPTIONS}
+                    value={themePref}
+                    onChange={setThemePref}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                    主题预设
+                  </span>
+                  <SpringTabs
+                    layoutId="drawer-preset-pill"
+                    ariaLabel="主题预设"
+                    size="sm"
+                    options={PRESET_OPTIONS}
+                    value={preset}
+                    onChange={setPreset}
+                  />
+                </div>
+              </div>
 
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs px-1" style={{ color: "var(--fg-secondary)" }}>
-                信息密度
-              </span>
-              <SpringTabs
-                layoutId="mobile-header-density-pill"
-                ariaLabel="移动端信息密度"
-                size="sm"
-                options={DENSITY_OPTIONS}
-                value={density}
-                onChange={setDensity}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+              <Link
+                href="/pro"
+                onClick={() => setMobileNavOpen(false)}
+                className={`${proUnlocked ? "ui-btn ui-btn-default" : "ui-btn ui-btn-solid"} mt-4 h-control-md md:hidden`}
+              >
+                <span>
+                  {proUnlocked ? (proTier === "team" ? "Team 已解锁" : "Pro 已解锁") : "获取 Pro"}
+                </span>
+              </Link>
+
+              <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--line-subtle)" }}>
+                <SidebarNav scope="mobile" onNavigate={() => setMobileNavOpen(false)} />
+              </div>
+            </motion.aside>
+          </div>,
+          document.body
+        )}
     </header>
   );
 }

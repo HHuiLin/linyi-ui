@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
+import { PRICES, kitFrom, yuan } from "@/data/pricing";
 import { useApp } from "@/components/app-provider";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { DeliveryPreview } from "@/components/pricing/delivery-preview";
@@ -58,7 +59,7 @@ export default function ProPage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/pricing" className="lg-btn lg-accent btn-beam px-6 h-control-lg text-xs">
-                <span>{proUnlocked ? "查看授权方案与席位" : "查看定价与买断方案 · ¥399 起"}</span>
+                <span>{proUnlocked ? "查看授权方案与席位" : `查看定价与买断方案 · ${yuan(kitFrom)} 起`}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
               <a href="#pro-all-wall" className="ui-btn ui-btn-default px-5 h-control-lg text-xs">
@@ -105,7 +106,7 @@ export default function ProPage() {
           <div className="space-y-1.5 max-w-xl">
             <h2 className="text-xl font-semibold tracking-tight">查看完整定价矩阵与团队席位折扣</h2>
             <p className="text-xs leading-relaxed text-fg-secondary">
-              单套件 ¥399 起，全量合集 ¥699 一次买断含全部 {stats.pro} 个 Pro 组件与 {TEMPLATES.length} 套整站模板；在定价页可对比各 SKU 范围并计算 2–50 席位折扣。
+              单套件 {yuan(kitFrom)} 起，全量合集 {yuan(PRICES.bundle)} 一次买断，含全部 {stats.pro} 个 Pro 组件与 {TEMPLATES.length} 套整站模板。定价页可以对比各方案，并计算 2–50 席位折扣。
             </p>
           </div>
           <Link href="/pricing" className="lg-btn lg-accent btn-beam px-5 h-control-lg text-xs flex-shrink-0 self-start md:self-auto">

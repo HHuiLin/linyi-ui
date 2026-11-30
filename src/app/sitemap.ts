@@ -16,6 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/sounds/`, lastModified: now, priority: 0.85 },
     { url: `${BASE_URL}/pro/`, lastModified: now, priority: 0.9 },
     { url: `${BASE_URL}/pricing/`, lastModified: now, priority: 0.9 },
+    { url: `${BASE_URL}/privacy/`, lastModified: now, priority: 0.3 },
+    { url: `${BASE_URL}/refunds/`, lastModified: now, priority: 0.3 },
     { url: `${BASE_URL}/templates/`, lastModified: now, priority: 0.85 },
     ...SECTIONS.map((section) => ({
       url: `${BASE_URL}/components/${section}/`,

@@ -9,7 +9,6 @@ import { ProPromoPopup } from "./pro-promo-popup";
 export type ThemeMode = "paper" | "obsidian";
 export type ThemePreference = "paper" | "obsidian" | "system";
 export type ThemePreset = "xuan" | "neutral";
-export type DensityMode = "compact" | "default" | "comfortable";
 export type ProLicenseTier = "none" | "ui" | "ai" | "oriental" | "bundle" | "team";
 
 interface AppContextValue {
@@ -20,8 +19,6 @@ interface AppContextValue {
   preset: ThemePreset;
   setPreset: (next: ThemePreset) => void;
   togglePreset: () => void;
-  density: DensityMode;
-  setDensity: (next: DensityMode) => void;
   proUnlocked: boolean;
   proTier: ProLicenseTier;
   licenseKey: string | null;
@@ -63,7 +60,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [themePref, setThemePrefState] = useState<ThemePreference>("paper");
   const [theme, setTheme] = useState<ThemeMode>("paper");
   const [preset, setPresetState] = useState<ThemePreset>("xuan");
-  const [density, setDensityState] = useState<DensityMode>("default");
   const [proUnlocked, setProUnlocked] = useState(false);
   const [proTier, setProTier] = useState<ProLicenseTier>("none");
   const [licenseKey, setLicenseKey] = useState<string | null>(null);
@@ -143,13 +139,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextPreset: ThemePreset = savedPreset === "neutral" ? "neutral" : "xuan";
       setPresetState(nextPreset);
       document.documentElement.dataset.preset = nextPreset;
-      const savedDensity = localStorage.getItem("linyi-density");
-      const nextDensity: DensityMode =
-        savedDensity === "compact" || savedDensity === "comfortable"
-          ? savedDensity
-          : "default";
-      setDensityState(nextDensity);
-      document.documentElement.dataset.density = nextDensity;
+      try {
+        localStorage.removeItem("linyi-density");
+        delete document.documentElement.dataset.density;
+      } catch {
+        // ignore
+      }
       const savedSound = localStorage.getItem("linyi-sound");
       if (savedSound === "0") {
         setSoundEnabled(false);
@@ -219,16 +214,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const togglePreset = useCallback(() => {
     setPreset(preset === "xuan" ? "neutral" : "xuan");
   }, [preset, setPreset]);
-
-  const setDensity = useCallback((next: DensityMode) => {
-    setDensityState(next);
-    document.documentElement.dataset.density = next;
-    try {
-      localStorage.setItem("linyi-density", next);
-    } catch {
-      // ignore
-    }
-  }, []);
 
   const unlockPro = useCallback(
     (rawKey: string) => {
@@ -329,8 +314,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           preset,
           setPreset,
           togglePreset,
-          density,
-          setDensity,
           proUnlocked,
           proTier,
           licenseKey,

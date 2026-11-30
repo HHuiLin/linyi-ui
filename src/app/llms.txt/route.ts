@@ -1,4 +1,5 @@
 import { SECTION_META, getCliCommand } from "@/data/catalog";
+import { PRICES, yuan } from "@/data/pricing";
 import { REGISTRY_ITEMS, getRegistrySource } from "@/generated/registry-sources";
 import { getRegistryApi } from "@/generated/registry-api";
 
@@ -16,7 +17,7 @@ export function GET() {
   const lines: string[] = [
     "# Linyi UI",
     "",
-    "> 官网：https://linyiui.cn — 基于 Base UI、Tailwind CSS v4、Motion 与 Web Audio API 构建的生产级 React 组件库，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持四套主题预设、三档信息密度与原生 MCP 服务。",
+    "> 官网：https://linyiui.cn — 基于 Base UI、Tailwind CSS v4、Motion 与 Web Audio API 构建的生产级 React 组件库，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持四套主题预设与原生 MCP 服务。",
     "",
     "## 主流 AI 编码代理快速适配（Claude Code / OpenAI Codex / Google Gemini / Cursor / VS Code）",
     "- 标准代理说明文件：https://linyiui.cn/AGENTS.md",
@@ -64,6 +65,8 @@ export function GET() {
     "- 完整交互模板: /templates (AI 产品官网 / AI 代理工作台 / SaaS 数据控制台 / 东方器物品牌官网)",
     "- Linyi Pro 全景页: /pro",
     "- 定价、席位计算与授权说明: /pricing",
+    "- 隐私政策: /privacy",
+    "- 退款: /refunds",
     "- Agent 指导文档: /AGENTS.md",
     "- 完整属性契约文档: /llms-full.txt",
     "- 属性契约 JSON: /r/registry-api.json",
@@ -72,10 +75,11 @@ export function GET() {
     "",
     "## 授权概览",
     `- Free (¥0 · MIT): ${freeCount} 个组件源码直接安装，全站 ${REGISTRY_ITEMS.length} 个组件开放交互预览与演播态。`,
-    `- UI 与区块版 (¥299/年 或 ¥499 买断): ${uiProCount} 个 Pro 光学动效与业务区块；买断版额外包含 2 套整站模板（AI 产品官网 + SaaS 控制台）。`,
-    `- 东方雅集套件 (¥399 买断): 全部 ${orientalItems.length} 个历代东方器物与水墨材质组件（含 ${orientalProCount} 个 Pro 源码）、五朝代材质 Token 预设与「东方器物品牌官网」整站模板。`,
-    `- AI 代理套件 (¥399 买断): 全部 ${agentItems.length} 个 AI 代理组件（含 ${agentProCount} 个 Pro）与 AI 代理工作台模板。`,
-    `- Pro 全量合集 (¥699 买断): 完整包含全部 ${proCount} 个 Pro 组件区块（UI + 东方雅集 + AI）+ 全部 4 套整站模板及后续更新，团队 2–50 席支持阶梯折扣。`,
+    `- UI 与区块版 (${yuan(PRICES.uiYearly)}/年 或 ${yuan(PRICES.uiLifetime)} 买断): ${uiProCount} 个 Pro 光学动效与业务区块；买断版额外包含 2 套整站模板（AI 产品官网 + SaaS 控制台）。`,
+    `- 东方雅集套件 (${yuan(PRICES.oriental)} 买断): 全部 ${orientalItems.length} 个历代东方器物与水墨材质组件（含 ${orientalProCount} 个 Pro 源码）、五朝代材质 Token 预设与「东方器物品牌官网」整站模板。`,
+    `- AI 代理套件 (${yuan(PRICES.ai)} 买断): 全部 ${agentItems.length} 个 AI 代理组件（含 ${agentProCount} 个 Pro）与 AI 代理工作台模板。`,
+    `- 整站模板单买 (${yuan(PRICES.template)}): 四套均可单独购买；套件和全量合集已包含对应模板。`,
+    `- Pro 全量合集 (${yuan(PRICES.bundle)} 买断): 完整包含全部 ${proCount} 个 Pro 组件区块（UI + 东方雅集 + AI）+ 全部 4 套整站模板及后续更新，团队 2–50 席支持阶梯折扣。`,
     "",
     `## 已发布 Registry 真组件 (${REGISTRY_ITEMS.length})`,
   ];

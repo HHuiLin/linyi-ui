@@ -57,11 +57,12 @@ const DEMO_BOOKS: BookshelfItem[] = [
 
 export interface BookshelfDemoProps {
   compact?: boolean;
+  stage?: boolean;
 }
 
-export function BookshelfDemo({ compact = false }: BookshelfDemoProps) {
+export function BookshelfDemo({ compact = false, stage = false }: BookshelfDemoProps) {
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className={stage ? "flex h-full w-full items-center justify-center" : "flex flex-col items-center gap-2"}>
       <Bookshelf
         books={DEMO_BOOKS}
         defaultActiveIndex={2}

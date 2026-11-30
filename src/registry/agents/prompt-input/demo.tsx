@@ -5,9 +5,10 @@ import { PromptInput, type PromptSubmitPayload } from "./component";
 
 export interface PromptInputDemoProps {
   compact?: boolean;
+  stage?: boolean;
 }
 
-export function PromptInputDemo({ compact = false }: PromptInputDemoProps) {
+export function PromptInputDemo({ compact = false, stage = false }: PromptInputDemoProps) {
   const [history, setHistory] = useState<PromptSubmitPayload[]>([
     { prompt: "为侧边栏添加键盘快捷键检索", model: "linyi-code", contexts: ["codebase"] },
   ]);
@@ -18,7 +19,7 @@ export function PromptInputDemo({ compact = false }: PromptInputDemoProps) {
 
   if (compact) {
     return (
-      <div className="w-full max-w-[248px]">
+      <div className={stage ? "w-full" : "w-full max-w-[248px]"}>
         <PromptInput compact defaultValue="" onSubmit={handleSubmit} />
       </div>
     );

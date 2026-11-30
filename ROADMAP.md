@@ -9,10 +9,10 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 全部完成（阶段 7 补充 `P7-3` 规范增补） |
-| **下一待执行任务** | 无（阶段 0 至阶段 8 共 `38 / 38` 项任务已全部完成并验收） |
-| **总进度** | `38 / 38` 项已完成（阶段 0 至阶段 8 全部通过验收） |
-| **基线提交记录** | `2b7e43b`（`P7-3` 规范增补已同步至 GitHub `origin/main`） |
+| **当前阶段** | 阶段 9 首页交互收口（`P9-1` 已完成） |
+| **下一待执行任务** | 无 |
+| **总进度** | `39 / 39` 项已完成（阶段 0 至阶段 9） |
+| **基线提交记录** | 本次提交纳入 `P9-1`、页脚、隐私与退款、授权档位重排 |
 | **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 动效组件 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / AI 代理 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
 | **最后同步日期** | `2026-11-30` |
 
@@ -64,6 +64,7 @@
 | **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `2 / 2` | `[x]` |
 | **阶段 7** | 规范整合与跨项目复用 | 把阶段 0 至阶段 6 沉淀的做法与写作规范并入设计规范，导出跨项目通用版，并把写作词表接入构建；清偿 `oriental/` 材质裸色值基线；增补阶段 8 与后续修复沉淀的规范 | `3 / 3` | `[x]` |
 | **阶段 8** | 官网路由架构、加载体验与全站口径校准 | 对照 `beui.dev` 解决跳转卡顿、双层动态加载闪烁、分类胶囊错指单页、首屏文案照抄失真与全站过时数字/重复页面问题 | `5 / 5` | `[x]` |
+| **阶段 9** | 首页真实可操作与微交互收口 | 去掉首页上只模仿参考站、切换时整墙重挂的筛选，让卡片里的组件按真实尺寸可操作，并收紧滑块与按压反馈 | `1 / 1` | `[x]` |
 
 ---
 
@@ -444,6 +445,20 @@
   - **涉及文件**：`src/data/catalog.ts`、`src/components/site-header.tsx`、`src/components/sidebar-nav.tsx`、`src/components/site-footer.tsx`、`src/components/home/agent-bento.tsx`、`src/components/home/live-bento-wall.tsx`、`src/components/pricing/pro-bento-wall.tsx`、`src/components/command-palette.tsx`、`src/components/pro-promo-popup.tsx`、`src/app/pricing/layout.tsx`、`src/app/templates/layout.tsx`、`src/app/pro/layout.tsx`
   - **验收标准**：全站分区命名完全统一；导出 HTML 的 `<title>` 无重复后缀；`⌘K` 搜索可按中文摘要与编号命中；页脚与代理区覆盖全部已上线索引与 MCP 入口；四套主题预设与三档密度均可直观切换；`npm run lint`、`npm test`、`npm run writing:check`、`npm run build` 全部通过。
 
+### 阶段 9：首页真实可操作与微交互收口
+
+> 目标：首页保留自己的材料与组件，去掉只为对齐参考站而存在、操作时发黏或看不懂的部分。
+
+- [x] **`P9-1` 首页展示墙改为真实可操作，并收紧滑块与按压**（完成于 `2026-11-30`）
+  - **执行内容**：
+    1. 去掉首页展示墙的分类筛选、`New` 角标和切换时的整墙重挂。顶栏已经能进入各分类，筛选数字也只是墙上的张数。
+    2. 墙上保留 10 个可操作组件，对比滑块、走势图、透镜、音效台和指令框按卡片铺开，按钮类保持居中。
+    3. 前后对比滑块的分割线改为容器宽度位移，拖动过程中不逐帧提交状态；松开或键盘调节时再提交。竖向滑动页面不再被 `touch-none` 挡住。
+    4. 首页「适配」一行改为说明，不再点击后把页面滚走。各段标题去掉同一套「短句。灰色说明。」。
+    5. 分段控件按下缩放改为 `0.975`，缓动去掉过冲；朱砂印按下改为同一档收缩；常见问题用 `0.22s` 展开，答案保持完整。
+  - **涉及文件**：`src/app/page.tsx`、`src/components/home/live-bento-wall.tsx`、`src/components/home/agent-bento.tsx`、`src/components/ui/spring-tabs.tsx`、`src/components/style-compare.tsx`、`src/components/previews/catalog-preview.tsx`、`src/components/previews/motion-previews.tsx`、`src/components/previews/agent-previews.tsx`、`src/registry/motion/before-after-slider/`、`src/registry/motion/sparkline-chart/`、`src/registry/motion/sound-pad/`、`src/registry/motion/bookshelf/demo.tsx`、`src/registry/motion/liquid-glass-lens/`、`src/registry/agents/prompt-input/demo.tsx`、`src/registry/oriental/cinnabar-seal/component.tsx`
+  - **验收标准**：本地首页可以拖动对比滑块、切换图表区间、翻书、落印、开合常见问题；375 宽无横向溢出；`npx tsc --noEmit` 通过；演示冒烟与无障碍测试通过。
+
 ---
 
 ## 五、过程性进展与执行回填日志（强制全中文）
@@ -510,3 +525,4 @@
 | `2026-11-27` | `阶段 8 同步` | `[x]` | 变更核查共 51 个文件（新增 7 个、修改 44 个），无密钥、凭据、本机绝对路径与临时产物混入；以提交 `3278868` 推送至 `origin/main`（`fba44ff..3278868`），触发 ESA Pages 按 `esa.jsonc` 执行 `npm ci && npm run build` 静态部署上线，随后回填本条远端同步记录 | `git push origin main` 成功（`fba44ff..3278868`）；37 项任务全部为 `[x]` | 本手册全部完成 |
 | `2026-11-30` | `P7-3` | `[x]` | 读取 `P7-2`、`P8-1` 至 `P8-5` 的任务卡片与日志及提交 `ae96689`（文案、层级变量、移动端输入框、缓动曲线细修）与 `886314b`（移除 `.inset-well` 宣纸噪点叠层），提炼可复用做法。`DESIGN_PRINCIPLES.md`：第四章第 4 节补充分发器只保留单组件一层按需拆分；新增第 6 节「加载与切换体验」（首屏直接可见、占位安静、首批卡片直接挂载、站点级切换不等退出动画、悬停与聚焦预热、设置首帧生效、内框不叠混合模式噪点）；第三章写明跨组件浮层用 `z-[var(--z-*)]`、组件内局部叠放不受此限；第五章反模式表增加 7 行；第十章增加 5 条踩坑（同名全局变量让回退失效、批量改写等价证明、参数与数量漂移、水合后才应用设置导致闪变、尾斜杠路径比较）；新增第十一章「路由导航与内容口径」（入口名副其实、内容与实现一致、命名与元数据只定义一处）。`docs/通用规范.md` 同步去掉本库专属名称后的对应条目，并新增「导航与内容口径」一章与组件专属覆盖变量约定。MCP：新增 `content` 主题映射、枚举与用例。核对现状时发现组件内部仍有 19 处 `AnimatePresence mode="wait"` 用于文字与读数替换，属于合理用法，规则限定为站点级切换；`motion/dropdown-menu` 残留裸 `z-40`，改为 `z-[var(--z-popover)]`。按用户要求本次不纳入八字站内容 | `npm run writing:check` 通过（500 个文件零命中）；`npm test` 通过（8 个文件 331 条）；`npm run lint` 零错误；`npm run mcp:smoke` 通过；`npm run build` 通过（152 个静态页面）；`public/r/design-rules.json` 共 13 个主题 | 已提交并推送 |
 | `2026-11-30` | `P7-3 同步` | `[x]` | 推送前核查：变更共 10 个文件，均为本次规范增补及其生成文件，无密钥、凭据、本机绝对路径与临时产物；远端与本地同为 `886314b`，可快进推送。提交 `2b7e43b` 并执行 `git push origin main`（`886314b..2b7e43b`），随后回填本条记录并以同步提交再次推送 | `git push origin main` 成功（`886314b..2b7e43b`）；38 项任务全部为 `[x]` | 本手册全部完成 |
+| `2026-11-30` | `P9-1` | `[x]` | 首页展示墙去掉分类筛选、`New` 角标和切换时的整墙重挂，保留 10 个可操作组件并按真实尺寸铺开。前后对比滑块改为容器宽度位移，拖动中不逐帧提交状态。首页适配行不再滚动页面。分段控件、朱砂印的按下缩放收到 `0.975`。常见问题用短过渡展开，并避免答案被裁切。页脚改为品牌、链接与版权，去掉主题切换；新增隐私政策与退款页；授权档位重排，全量买断为一次 ¥1,199。 | 本地页面已拖动滑块、切换图表、翻书、落印、展开常见问题；定价页与隐私、退款页已打开核对；375 宽无横向溢出；`npx tsc --noEmit` 通过；演示冒烟与无障碍 257 条通过。完整 `npm run build` 由线上构建执行 | 随本次提交推送并触发 ESA Pages 部署 |

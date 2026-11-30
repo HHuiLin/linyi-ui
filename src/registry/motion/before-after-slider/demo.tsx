@@ -5,9 +5,14 @@ import { BeforeAfterSlider } from "./component";
 
 export interface BeforeAfterSliderDemoProps {
   compact?: boolean;
+  /** 首页舞台：组件铺满卡片，不再缩成小样 */
+  stage?: boolean;
 }
 
-export function BeforeAfterSliderDemo({ compact = false }: BeforeAfterSliderDemoProps) {
+export function BeforeAfterSliderDemo({
+  compact = false,
+  stage = false,
+}: BeforeAfterSliderDemoProps) {
   const [pos, setPos] = useState(52);
 
   const beforeSurface = (
@@ -31,14 +36,14 @@ export function BeforeAfterSliderDemo({ compact = false }: BeforeAfterSliderDemo
 
   if (compact) {
     return (
-      <div className="w-full max-w-[244px]">
+      <div className={stage ? "h-full w-full" : "w-full max-w-[244px]"}>
         <BeforeAfterSlider
           before={beforeSurface}
           after={afterSurface}
           beforeLabel="默认"
           afterLabel="精修"
           defaultPosition={52}
-          className="h-32"
+          className={stage ? "h-full min-h-[200px]" : "h-32"}
         />
       </div>
     );
@@ -51,7 +56,7 @@ export function BeforeAfterSliderDemo({ compact = false }: BeforeAfterSliderDemo
         after={afterSurface}
         beforeLabel="默认"
         afterLabel="精修"
-        position={pos}
+        defaultPosition={52}
         onPositionChange={setPos}
         className="h-52"
       />

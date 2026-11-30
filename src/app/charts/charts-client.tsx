@@ -146,7 +146,7 @@ export function ChartsClient() {
                 <Link
                   href={`/components/${item.section}/${item.slug}`}
                   onFocus={() => preloadPreview(item.section, item.slug)}
-                  className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 group"
+                  className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[length:var(--site-list-row)] rounded-[10px] flex items-center justify-between gap-3 group"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

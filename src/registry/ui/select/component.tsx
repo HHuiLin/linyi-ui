@@ -108,7 +108,7 @@ export function SelectItem({
   return (
     <BaseSelect.Item
       className={cn(
-        "relative flex min-h-[32px] w-full cursor-pointer select-none items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-xs text-fg outline-none transition-colors",
+        "relative flex min-h-control-sm w-full cursor-pointer select-none items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-xs text-fg outline-none transition-colors",
         "data-[highlighted]:bg-well data-[selected]:font-medium data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
         className
       )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProBadge } from "./ui/pro-badge";
+import { PRICES, yuan } from "@/data/pricing";
 
 interface RulesState {
   noGradient: boolean;
@@ -45,10 +46,10 @@ export function StyleCompare() {
       <div className="flex items-center justify-between px-1 pb-3">
         <h2 className="text-xs font-semibold">样式对比</h2>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setAll(false)} className="ui-btn ui-btn-default text-xs px-3.5 min-h-[32px]">
+          <button type="button" onClick={() => setAll(false)} className="ui-btn ui-btn-default text-xs px-3.5 min-h-control-sm">
             <span>还原</span>
           </button>
-          <button type="button" onClick={() => setAll(true)} className="ui-btn ui-btn-accent text-xs px-3.5 min-h-[32px]">
+          <button type="button" onClick={() => setAll(true)} className="ui-btn ui-btn-accent text-xs px-3.5 min-h-control-sm">
             <span>全部应用</span>
           </button>
         </div>
@@ -57,7 +58,7 @@ export function StyleCompare() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         <div className="lg:col-span-7 inset-well p-6 flex items-center justify-center min-h-[280px]">
           <div
-            className="w-full max-w-[320px] p-5 transition duration-300"
+            className="w-full max-w-[320px] p-5 transition-[background-color,color,border-color,box-shadow,border-radius] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
               background: noGradient
                 ? "var(--bg-surface)"
@@ -75,7 +76,7 @@ export function StyleCompare() {
                 <ProBadge />
               ) : (
                 <span
-                  className="text-[11px] font-medium px-2.5 py-0.5 transition"
+                  className="text-[11px] font-medium px-2.5 py-0.5 transition-[background-color,color,border-color] duration-200"
                   style={{
                     borderRadius: "9999px",
                     background: singleAccent
@@ -116,7 +117,7 @@ export function StyleCompare() {
                   : "1px solid rgba(255,255,255,0.3)",
               }}
             >
-              <span className="font-mono-num text-2xl font-semibold">¥699</span>
+              <span className="font-mono-num text-2xl font-semibold">{yuan(PRICES.bundle)}</span>
               <span
                 className="font-mono-num text-[10px]"
                 style={{ color: singleAccent ? (noGradient ? "var(--accent)" : "#FFFFFF") : "#67E8F9" }}

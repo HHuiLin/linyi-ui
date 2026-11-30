@@ -87,10 +87,12 @@ export function AgentPreview({
   slug,
   values = {},
   compact = false,
+  stage = false,
 }: {
   slug: string;
   values?: Record<string, number | string | boolean>;
   compact?: boolean;
+  stage?: boolean;
 }) {
   switch (slug) {
     case "voice-orb":
@@ -110,7 +112,7 @@ export function AgentPreview({
         />
       );
     case "prompt-input":
-      return <PromptInputDemo compact={compact} />;
+      return <PromptInputDemo compact={compact} stage={stage} />;
     case "approval-card":
       return <ApprovalCardDemo compact={compact} />;
     case "file-diff":

@@ -23,7 +23,7 @@ export interface LiquidGlassLensProps {
   blur?: number;
   bezel?: number;
   merge?: boolean;
-  height?: number;
+  height?: number | string;
   theme?: LensThemeMode;
   forcedTheme?: LensThemeMode;
   pillLabel?: string;
@@ -643,7 +643,7 @@ export function LiquidGlassLens({
     <div
       ref={wrapRef}
       className={cn(
-        "relative w-full select-none touch-none overflow-hidden rounded-well border border-line",
+        "relative w-full select-none touch-pan-y overflow-hidden rounded-well border border-line",
         className
       )}
       style={{ height, cursor: "grab" }}

@@ -22,8 +22,8 @@ const PILLARS = [
     icon: Terminal,
   },
   {
-    title: "四套主题预设与三档密度",
-    desc: "支持东方素宣、端砚黑漆与中性浅深四套预设，配合紧凑/标准/宽松信息密度与 8 色低饱和图表色板。",
+    title: "四套主题预设",
+    desc: "支持东方素宣、端砚黑漆与中性浅深四套预设，以及 8 色低饱和图表色板。",
     icon: ShieldCheck,
   },
 ] as const;
@@ -122,20 +122,19 @@ export const EASE_OUT = {
   },
   {
     id: "tokens",
-    label: "四套主题预设与三档密度",
+    label: "四套主题预设",
     icon: Palette,
     specimenTitle: "src/styles/tokens.css",
-    specimenCode: `<html data-theme="paper" data-preset="xuan" data-density="default">
+    specimenCode: `<html data-theme="paper" data-preset="xuan">
 
 /* 四套预设：东方素宣 / 端砚黑漆 / 中性浅色 / 中性深色 */
-/* 三档密度：compact / default / comfortable */
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-accent: var(--accent);
   --color-chart-1: var(--chart-1);
 }`,
-    bullets: ["东方素宣与中性极简热切换", "紧凑/标准/宽松密度缩放", "8 色低饱和图表调色盘"],
+    bullets: ["东方素宣与中性极简热切换", "8 色低饱和图表调色盘"],
   },
   {
     id: "agents",
@@ -146,7 +145,7 @@ export const EASE_OUT = {
 - search_components: 按场景与分类检索组件
 - get_component: 返回源码、属性契约与已校验最小示例
 - get_design_rules: 按主题读取设计、动效与写作规范
-- list_presets: 列出四套主题预设与三档密度
+- list_presets: 列出四套主题预设
 
 # 静态索引
 GET /llms.txt · /llms-full.txt · /r/registry-api.json`,

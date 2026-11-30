@@ -3,19 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, ArrowRight, Sun, Moon, Palette, SlidersHorizontal } from "lucide-react";
+import { Search, ArrowRight, Sun, Moon, Palette } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { ProBadge } from "./ui/pro-badge";
-import { useApp, type DensityMode } from "./app-provider";
+import { useApp } from "./app-provider";
 
 type PaletteAction =
   | { kind: "item"; id: string; href: string; code: string; name: string; section: string; pro: boolean }
   | { kind: "page"; id: string; href: string; code: string; name: string; section: string; pro?: boolean; keywords?: string }
   | { kind: "theme"; id: string; name: string }
-  | { kind: "preset"; id: string; name: string }
-  | { kind: "density"; id: string; name: string; nextDensity: DensityMode };
+  | { kind: "preset"; id: string; name: string };
 
 const SECTION_ORDER: CatalogSection[] = ["ui", "motion", "oriental", "agents", "blocks"];
 
@@ -96,16 +95,26 @@ const QUICK_PAGES: {
     pro: true,
     keywords: "pricing 定价 价格 授权 买断 席位 团队",
   },
+  {
+    id: "page-privacy",
+    href: "/privacy",
+    code: "PRV",
+    name: "隐私政策",
+    section: "页面",
+    keywords: "privacy 隐私 数据 本地存储",
+  },
+  {
+    id: "page-refunds",
+    href: "/refunds",
+    code: "RFD",
+    name: "退款",
+    section: "页面",
+    keywords: "refund 退款 退费 激活码",
+  },
 ];
 
-const NEXT_DENSITY: Record<DensityMode, { next: DensityMode; label: string }> = {
-  default: { next: "compact", label: "紧凑（Compact）" },
-  compact: { next: "comfortable", label: "宽松（Comfortable）" },
-  comfortable: { next: "default", label: "标准（Default）" },
-};
-
 export function CommandPalette() {
-  const { cmdOpen, setCmdOpen, theme, toggleTheme, preset, togglePreset, density, setDensity } = useApp();
+  const { cmdOpen, setCmdOpen, theme, toggleTheme, preset, togglePreset } = useApp();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -162,16 +171,8 @@ export function CommandPalette() {
       name: `切换主题预设为${preset === "xuan" ? "中性极简（Neutral）" : "东方素宣（Xuan）"}`,
     });
 
-    const densityNext = NEXT_DENSITY[density];
-    list.push({
-      kind: "density",
-      id: "cycle-density",
-      name: `切换信息密度为${densityNext.label}`,
-      nextDensity: densityNext.next,
-    });
-
     return list;
-  }, [query, theme, preset, density]);
+  }, [query, theme, preset]);
 
   const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
 
@@ -210,13 +211,11 @@ export function CommandPalette() {
         router.push(action.href);
       } else if (action.kind === "preset") {
         togglePreset();
-      } else if (action.kind === "density") {
-        setDensity(action.nextDensity);
       } else {
         toggleTheme();
       }
     },
-    [router, setCmdOpen, toggleTheme, togglePreset, setDensity]
+    [router, setCmdOpen, toggleTheme, togglePreset]
   );
 
   useEffect(() => {
@@ -338,11 +337,6 @@ export function CommandPalette() {
                     ) : action.kind === "preset" ? (
                       <span className="relative z-10 flex items-center gap-2.5">
                         <Palette className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{action.name}</span>
-                      </span>
-                    ) : action.kind === "density" ? (
-                      <span className="relative z-10 flex items-center gap-2.5">
-                        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{action.name}</span>
                       </span>
                     ) : (

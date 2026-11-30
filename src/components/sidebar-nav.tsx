@@ -94,7 +94,7 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
               onMouseEnter={() => preloadRoutePreviews(col.href)}
               onFocus={() => preloadRoutePreviews(col.href)}
               onClick={onNavigate}
-              className="tactile-ghost flex items-center justify-between px-2.5 min-h-[32px] rounded-[8px] text-xs hover:text-[var(--fg-primary)]"
+              className="tactile-ghost flex items-center justify-between px-2.5 min-h-control-sm rounded-[8px] text-xs hover:text-[var(--fg-primary)]"
               style={{
                 color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                 fontWeight: active ? 600 : 500,
@@ -152,7 +152,7 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
                 onMouseEnter={() => preloadSectionPreviews(sectionId)}
                 onFocus={() => preloadSectionPreviews(sectionId)}
                 onClick={onNavigate}
-                className="tactile-ghost flex items-center justify-between px-2.5 min-h-[32px] rounded-[8px] text-xs font-semibold mb-1 hover:text-[var(--fg-primary)]"
+                className="tactile-ghost flex items-center justify-between px-2.5 min-h-control-sm rounded-[8px] text-xs font-semibold mb-1 hover:text-[var(--fg-primary)]"
                 style={{
                   color: isSectionIndexActive ? "var(--fg-primary)" : "var(--fg-secondary)",
                 }}
@@ -193,7 +193,7 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
                         onMouseEnter={() => preloadPreview(item.section, item.slug)}
                         onFocus={() => preloadPreview(item.section, item.slug)}
                         onClick={onNavigate}
-                        className="tactile-ghost flex items-center justify-between gap-2 px-2.5 min-h-[32px] rounded-[8px] text-xs hover:text-[var(--fg-primary)]"
+                        className="tactile-ghost flex items-center justify-between gap-2 px-2.5 min-h-control-sm rounded-[8px] text-xs hover:text-[var(--fg-primary)]"
                         style={{
                           color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                           fontWeight: active ? 500 : 400,

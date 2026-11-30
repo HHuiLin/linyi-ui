@@ -31,9 +31,30 @@ body {
 
 body {
   overflow-x: clip;
+  line-height: var(--leading-density);
   /* viewport-fit=cover 下横屏刘海与圆角会侵入左右两侧，统一为页面内容让出安全区 */
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* 文档站外壳尺寸。 */
+:root {
+  --site-header-h: 3.5rem;
+  --site-section-gap: 3.5rem;
+  --site-list-row: 3.625rem;
+  --site-faq-row: 3.25rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --site-section-gap: 5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --site-section-gap: 6rem;
+  }
 }
 
 /* Tactile handmade mulberry cotton-fiber paper texture (pre-baked PNG tile for 60fps Safari/WebView) */

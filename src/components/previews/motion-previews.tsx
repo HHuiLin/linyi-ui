@@ -143,11 +143,7 @@ const LiquidGlassLensDemo = dynamic(
     })),
   {
     ssr: false,
-    loading: () => (
-      <div className="w-full h-[208px] rounded-well border border-line bg-well/60 flex items-center justify-center font-mono-num text-[11px] text-fg-muted">
-        加载 WebGL 透镜...
-      </div>
-    ),
+    loading: PreviewFallback,
   }
 );
 
@@ -155,11 +151,13 @@ export function MotionPreview({
   slug,
   values = {},
   compact = false,
+  stage = false,
   forcedTheme,
 }: {
   slug: string;
   values?: Record<string, number | string | boolean>;
   compact?: boolean;
+  stage?: boolean;
   forcedTheme?: ThemeMode;
 }) {
   switch (slug) {
@@ -172,6 +170,7 @@ export function MotionPreview({
           bezel={Number(values.bezel ?? 24)}
           merge={values.merge !== false}
           compact={compact}
+          stage={stage}
           forcedTheme={forcedTheme}
         />
       );
@@ -187,9 +186,9 @@ export function MotionPreview({
         />
       );
     case "bookshelf":
-      return <BookshelfDemo compact={compact} />;
+      return <BookshelfDemo compact={compact} stage={stage} />;
     case "before-after-slider":
-      return <BeforeAfterSliderDemo compact={compact} />;
+      return <BeforeAfterSliderDemo compact={compact} stage={stage} />;
     case "anodized-metal-card":
       return (
         <AnodizedMetalCardDemo
@@ -267,6 +266,7 @@ export function MotionPreview({
         <SoundPadDemo
           pitch={values.pitch !== undefined ? Number(values.pitch) : 1}
           compact={compact}
+          stage={stage}
         />
       );
     case "hold-to-confirm":
@@ -282,6 +282,7 @@ export function MotionPreview({
         <SparklineChartDemo
           period={(values.period as ChartPeriod) ?? "30d"}
           compact={compact}
+          stage={stage}
         />
       );
     case "morphing-text":

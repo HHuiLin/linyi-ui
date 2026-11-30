@@ -58,10 +58,10 @@ export function CinnabarSeal({
           {stampCount > 0 && (
             <motion.span
               key={stampCount}
-              initial={{ scale: 0.9, opacity: 0.48 }}
-              animate={{ scale: 1.24, opacity: 0 }}
+              initial={{ scale: 0.92, opacity: 0.4 }}
+              animate={{ scale: 1.12, opacity: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               className="pointer-events-none absolute inset-0"
               style={{
                 borderRadius: isLeisure ? "9999px" : "8px",
@@ -74,8 +74,7 @@ export function CinnabarSeal({
         <motion.button
           type="button"
           onClick={handleStamp}
-          whileHover={{ y: -1.5 }}
-          whileTap={{ scale: 0.91, rotate: -2.2 }}
+          whileTap={{ scale: 0.975 }}
           transition={SPRING_SNAPPY}
           aria-label={`落印：${text}`}
           className={cn(

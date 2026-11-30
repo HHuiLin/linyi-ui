@@ -9,6 +9,7 @@ export interface LiquidGlassLensDemoProps {
   bezel?: number;
   merge?: boolean;
   compact?: boolean;
+  stage?: boolean;
   forcedTheme?: LensThemeMode;
 }
 
@@ -19,6 +20,7 @@ export function LiquidGlassLensDemo({
   bezel = 24,
   merge = true,
   compact = false,
+  stage = false,
   forcedTheme,
 }: LiquidGlassLensDemoProps) {
   if (compact) {
@@ -30,7 +32,7 @@ export function LiquidGlassLensDemo({
           blur={blur}
           bezel={bezel}
           merge={merge}
-          height={208}
+          height={stage ? 256 : 208}
           forcedTheme={forcedTheme}
         />
       </div>

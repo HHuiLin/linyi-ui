@@ -13,6 +13,8 @@ interface CatalogPreviewProps {
   slug: string;
   values?: Record<string, number | string | boolean>;
   compact?: boolean;
+  /** 首页舞台：让组件铺满卡片，而不是缩成居中小样 */
+  stage?: boolean;
   forcedTheme?: ThemeMode;
 }
 
@@ -26,6 +28,7 @@ export function CatalogPreview({
   slug,
   values = {},
   compact = false,
+  stage = false,
   forcedTheme,
 }: CatalogPreviewProps) {
   if (section === "ui") {
@@ -37,6 +40,7 @@ export function CatalogPreview({
         slug={slug}
         values={values}
         compact={compact}
+        stage={stage}
         forcedTheme={forcedTheme}
       />
     );
@@ -45,7 +49,7 @@ export function CatalogPreview({
     return <OrientalPreview slug={slug} values={values} compact={compact} />;
   }
   if (section === "agents") {
-    return <AgentPreview slug={slug} values={values} compact={compact} />;
+    return <AgentPreview slug={slug} values={values} compact={compact} stage={stage} />;
   }
   return <BlockPreview slug={slug} values={values} compact={compact} />;
 }

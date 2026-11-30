@@ -59,11 +59,11 @@ export interface PricingMatrixProps {
 }
 
 const DEFAULT_BASE_PRICES: PricingMatrixPrices = {
-  uiYearly: 299,
-  uiLifetime: 499,
-  orientalLifetime: 399,
-  aiLifetime: 399,
-  bundleLifetime: 699,
+  uiYearly: 699,
+  uiLifetime: 999,
+  orientalLifetime: 799,
+  aiLifetime: 799,
+  bundleLifetime: 1199,
 };
 
 const SEAT_TIERS = [
@@ -168,25 +168,25 @@ export function PricingMatrix({
     return (
       <div className={cn("w-full max-w-[260px] space-y-2", className)}>
         <div className="flex items-center justify-between rounded-pill border border-line bg-surface px-2.5 py-1 text-[10px]">
-          <span className="font-medium text-fg">4 组 Pro SKU</span>
+          <span className="font-medium text-fg">4 组方案</span>
           <span className="font-mono-num text-accent">个人 / 团队</span>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           <div className="rounded-[10px] border border-line bg-surface px-2.5 py-1.5 flex items-center justify-between">
             <span className="text-[9px] text-fg-muted">UI 版</span>
-            <span className="font-mono-num text-[11px] font-semibold text-fg">¥499</span>
+            <span className="font-mono-num text-[11px] font-semibold text-fg">¥{resolvedPrices.uiLifetime}</span>
           </div>
           <div className="rounded-[10px] border border-accent-border bg-inverse px-2.5 py-1.5 text-fg-inverse flex items-center justify-between">
             <span className="text-[9px] text-accent">全量</span>
-            <span className="font-mono-num text-[11px] font-semibold">¥699</span>
+            <span className="font-mono-num text-[11px] font-semibold">¥{resolvedPrices.bundleLifetime}</span>
           </div>
           <div className="rounded-[10px] border border-accent-border/60 bg-accent-soft/60 px-2.5 py-1.5 flex items-center justify-between">
             <span className="text-[9px] text-accent font-medium">东方雅集</span>
-            <span className="font-mono-num text-[11px] font-semibold text-fg">¥399</span>
+            <span className="font-mono-num text-[11px] font-semibold text-fg">¥{resolvedPrices.orientalLifetime}</span>
           </div>
           <div className="rounded-[10px] border border-line bg-surface px-2.5 py-1.5 flex items-center justify-between">
             <span className="text-[9px] text-fg-muted">AI 套件</span>
-            <span className="font-mono-num text-[11px] font-semibold text-fg">¥399</span>
+            <span className="font-mono-num text-[11px] font-semibold text-fg">¥{resolvedPrices.aiLifetime}</span>
           </div>
         </div>
       </div>

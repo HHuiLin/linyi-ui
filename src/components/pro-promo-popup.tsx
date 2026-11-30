@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
+import { PRICES, kitFrom, yuan } from "@/data/pricing";
 import { EASE_EXIT } from "@/lib/motion";
 import { normalizePathname } from "@/lib/pathname";
 import { playSound } from "@/lib/sound";
@@ -296,16 +297,13 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
             <div className="mt-3.5 flex items-end justify-between gap-3">
               <div>
                 <div className="flex items-baseline gap-1.5 font-mono-num">
-                  <span className="text-lg font-semibold tracking-tight">¥699</span>
-                  <span className="text-xs line-through" style={{ color: "var(--fg-muted)" }}>
-                    ¥999
-                  </span>
+                  <span className="text-lg font-semibold tracking-tight">{yuan(PRICES.bundle)}</span>
                   <span className="text-[11px]" style={{ color: "var(--fg-secondary)" }}>
                     买断
                   </span>
                 </div>
                 <div className="text-[11px]" style={{ color: "var(--fg-muted)" }}>
-                  单套件 ¥399 起 · 永久更新
+                  单套件 {yuan(kitFrom)} 起 · 永久更新
                 </div>
               </div>
 

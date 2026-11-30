@@ -53,7 +53,7 @@ const DEFAULT_TIERS: [PricingTierData, PricingTierData] = [
     label: "Pro",
     name: "全量合集",
     description: "包含光学玻璃动效、AI 代理套件与复合区块源码。",
-    price: { personal: "¥699", team: "¥2,445" },
+    price: { personal: "¥1,199", team: "¥4,195" },
     unit: { personal: "一次性买断", team: "5 席团队买断" },
     features: [
       "解锁全部 Pro 组件与整页区块源码",

@@ -20,6 +20,7 @@ export interface SoundPadProps {
   items?: SoundPadItem[];
   pitch?: number;
   compact?: boolean;
+  stage?: boolean;
   className?: string;
 }
 
@@ -41,6 +42,7 @@ export function SoundPad({
   items = DEFAULT_PADS,
   pitch = 1,
   compact = false,
+  stage = false,
   className,
 }: SoundPadProps) {
   const [pulseMap, setPulseMap] = React.useState<Record<string, number>>({});
@@ -68,7 +70,7 @@ export function SoundPad({
     <div
       className={cn(
         "grid grid-cols-2 gap-2.5",
-        compact ? "w-full max-w-[232px]" : "w-full max-w-[300px]",
+        stage ? "w-full max-w-none" : compact ? "w-full max-w-[232px]" : "w-full max-w-[300px]",
         className
       )}
     >
@@ -98,7 +100,7 @@ export function SoundPad({
               transition={SPRING_KEYCAP}
               className={cn(
                 "relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] select-none outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                compact ? "h-[68px] px-2" : "h-[86px] px-3"
+                stage ? "h-[92px] px-3" : compact ? "h-[68px] px-2" : "h-[86px] px-3"
               )}
               style={{
                 background: "var(--bg-surface)",
@@ -116,7 +118,7 @@ export function SoundPad({
                     initial={{ scale: 0.45, opacity: 0.45 }}
                     animate={{ scale: 2.1, opacity: 0 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                     aria-hidden="true"
                     className="pointer-events-none absolute h-10 w-10 rounded-full"
                     style={{ border: "1.5px solid var(--accent)" }}

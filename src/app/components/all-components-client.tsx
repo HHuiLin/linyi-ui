@@ -122,7 +122,7 @@ export function AllComponentsClient() {
           </div>
 
           <div
-            className="relative flex items-center h-9 w-full lg:w-64 rounded-full px-3 gap-2 flex-shrink-0"
+            className="relative flex items-center h-control-md w-full lg:w-64 rounded-full px-3 gap-2 flex-shrink-0"
             style={{
               background: "var(--bg-surface)",
               border: "1px solid var(--line-strong)",
@@ -207,7 +207,7 @@ export function AllComponentsClient() {
                   <Link
                     href={`/components/${item.section}/${item.slug}`}
                     onFocus={() => preloadPreview(item.section, item.slug)}
-                    className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[58px] rounded-[10px] flex items-center justify-between gap-3 group"
+                    className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[length:var(--site-list-row)] rounded-[10px] flex items-center justify-between gap-3 group"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">

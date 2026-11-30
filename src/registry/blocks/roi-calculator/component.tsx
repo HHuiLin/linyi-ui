@@ -29,7 +29,7 @@ export interface RoiCalculatorProps {
 }
 
 export function RoiCalculator({
-  proPrice = 699,
+  proPrice = 1199,
   onAction,
   compact = false,
   className,

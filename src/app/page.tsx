@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
-  ArrowRight,
   AudioLines,
-  Check,
   ChevronDown,
   Layers,
   LineChart,
@@ -14,15 +12,17 @@ import {
   Stamp,
   Bot,
   LayoutGrid,
+  Check,
 } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { PRICES, kitFrom, yuan } from "@/data/pricing";
+import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { Reveal } from "@/components/ui/reveal";
 import { HeroGithubPill } from "@/components/home/hero-github-pill";
-import { SUPPORTED_AGENTS, type SupportedAgentId } from "@/components/home/agent-brand-icons";
+import { SUPPORTED_AGENTS } from "@/components/home/agent-brand-icons";
 import { LiveBentoWall } from "@/components/home/live-bento-wall";
 import { AgentBento } from "@/components/home/agent-bento";
 import { StyleCompare } from "@/components/style-compare";
@@ -63,7 +63,6 @@ const FAQS = [
 
 export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [selectedAgent, setSelectedAgent] = useState<SupportedAgentId>("claude");
 
   const orientalCount = getItemsBySection("oriental").length;
   const agentCount = getItemsBySection("agents").length;
@@ -76,18 +75,9 @@ export default function HomePage() {
     `${TEMPLATES.length} 套完整 Next.js 交互整站模板`,
   ];
 
-  const handleSelectAgent = (id: SupportedAgentId) => {
-    playSound("tap", { volume: 0.55 });
-    setSelectedAgent(id);
-    document.getElementById("landing-agents")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
-
   return (
     <>
-      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-20 space-y-20 sm:space-y-24">
+      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-20 flex flex-col gap-[var(--site-section-gap)]">
         {/* 1. ASYMMETRIC EDITORIAL HERO — 首帧 HTML 直接可见，不包裹 opacity: 0 门禁 */}
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-10">
           {/* Left column: Single GitHub pill + H1 + Navigable Multi-item Category pills */}
@@ -112,7 +102,7 @@ export default function HomePage() {
                     onMouseEnter={() => preloadRoutePreviews(cat.href)}
                     onFocus={() => preloadRoutePreviews(cat.href)}
                     onClick={() => playSound("tap", { volume: 0.45 })}
-                    className="tactile inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
+                    className="tactile inline-flex items-center gap-1.5 h-control-sm px-3 rounded-full text-xs active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
                     style={{ color: "var(--fg-secondary)" }}
                   >
                     <Icon className="w-3.5 h-3.5 opacity-75" />
@@ -134,36 +124,33 @@ export default function HomePage() {
                 href="/components"
                 onMouseEnter={() => preloadRoutePreviews("/components")}
                 onFocus={() => preloadRoutePreviews("/components")}
-                className="lg-btn lg-accent btn-beam h-9 px-4 text-xs"
+                className="lg-btn lg-accent btn-beam h-control-md px-4 text-xs"
               >
                 <span>浏览组件</span>
-                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/pro"
-                className="ui-btn ui-btn-default h-9 px-4 text-xs"
+                className="ui-btn ui-btn-default h-control-md px-4 text-xs"
               >
                 <span>探索 Linyi Pro</span>
               </Link>
             </div>
 
-            <div className="mt-4 flex flex-wrap lg:flex-nowrap items-center gap-x-1 gap-y-0.5 text-xs">
-              <span className="pr-1 whitespace-nowrap flex-shrink-0" style={{ color: "var(--fg-muted)" }}>
+            <ul className="mt-4 flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 text-xs">
+              <li className="whitespace-nowrap" style={{ color: "var(--fg-muted)" }}>
                 适配
-              </span>
+              </li>
               {SUPPORTED_AGENTS.map(({ id, label, Icon }) => (
-                <button
+                <li
                   key={id}
-                  type="button"
-                  onClick={() => handleSelectAgent(id)}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-pill px-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors duration-150 hover:text-[var(--fg-primary)] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex items-center gap-1 whitespace-nowrap"
                   style={{ color: "var(--fg-secondary)" }}
                 >
                   <Icon className="w-3.5 h-3.5 flex-shrink-0 text-[var(--fg-primary)] opacity-85" />
                   <span className="font-medium text-[12px] tracking-[-0.01em]">{label}</span>
-                </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
@@ -172,23 +159,11 @@ export default function HomePage() {
 
         {/* 3. BUILT FOR AGENTS ASYMMETRIC BENTO */}
         <Reveal>
-          <AgentBento
-            selectedAgent={selectedAgent}
-            onSelectAgent={setSelectedAgent}
-          />
+          <AgentBento />
         </Reveal>
 
-        {/* 4. INTERACTIVE STYLE CRAFT COMPARISON */}
         <Reveal>
-          <div className="space-y-5">
-            <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight leading-tight max-w-2xl">
-              <span>克制可见。</span>
-              <span style={{ color: "var(--fg-secondary)" }}>
-                逐项开启规范，对比视觉噪声与发丝层级差异。
-              </span>
-            </h2>
-            <StyleCompare />
-          </div>
+          <StyleCompare />
         </Reveal>
 
         {/* 5. COMPACT LINYI PRO PROMOTIONAL BAND */}
@@ -196,11 +171,8 @@ export default function HomePage() {
           <section id="landing-pro" className="lacquer-panel rounded-[20px] p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
               <div className="max-w-xl space-y-2">
-                <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight leading-tight">
-                  <span>深入使用 Linyi Pro。</span>
-                  <span style={{ color: "var(--fg-secondary)" }}>
-                    高工艺材质、AI 代理套件、东方雅集与整站模板，一次买断。
-                  </span>
+                <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
+                  Linyi Pro
                 </h2>
               </div>
 
@@ -208,21 +180,21 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href="/pro"
-                    className="lg-btn lg-accent btn-beam h-10 px-5 text-xs"
+                    className="lg-btn lg-accent btn-beam h-control-lg px-5 text-xs"
                   >
                     <span>探索 Linyi Pro</span>
                   </Link>
                   <Link
                     href="/pricing"
-                    className="ui-btn ui-btn-default h-10 px-4 text-xs"
+                    className="ui-btn ui-btn-default h-control-lg px-4 text-xs"
                   >
                     <span>定价与席位</span>
                   </Link>
                 </div>
                 <div className="font-mono-num text-xs" style={{ color: "var(--fg-secondary)" }}>
-                  <span className="font-medium text-[var(--fg-primary)]">¥399 起</span>
+                  <span className="font-medium text-[var(--fg-primary)]">{yuan(kitFrom)} 起</span>
                   <span className="mx-1.5 opacity-40">·</span>
-                  <span>全量合集 ¥699 一次买断，永久更新</span>
+                  <span>全量合集 {yuan(PRICES.bundle)} 一次买断，永久更新</span>
                 </div>
               </div>
             </div>
@@ -253,11 +225,8 @@ export default function HomePage() {
             className="grid grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)] gap-8 md:gap-10 items-start"
           >
             <div className="md:sticky md:top-24">
-              <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight leading-tight">
-                <span>常见问题。</span>
-                <span style={{ color: "var(--fg-secondary)" }}>
-                  开始使用前常确认的几点说明。
-                </span>
+              <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
+                常见问题
               </h2>
             </div>
 
@@ -288,7 +257,7 @@ export default function HomePage() {
                         playSound("tap", { volume: 0.45 });
                         setOpenFaq(open ? null : idx);
                       }}
-                      className="group w-full min-h-[52px] px-5 py-3.5 flex items-center justify-between gap-3 text-left text-[13px] font-medium cursor-pointer"
+                      className="group w-full min-h-[length:var(--site-faq-row)] px-5 py-3.5 flex items-center justify-between gap-3 text-left text-[13px] font-medium cursor-pointer"
                     >
                       <span>{item.q}</span>
                       <motion.span
@@ -300,24 +269,19 @@ export default function HomePage() {
                         <ChevronDown className="w-3.5 h-3.5" />
                       </motion.span>
                     </button>
-                    <AnimatePresence initial={false}>
-                      {open && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={SPRING_SMOOTH}
-                          className="overflow-hidden"
-                        >
-                          <div
-                            className="px-5 pb-4 text-xs leading-relaxed"
-                            style={{ color: "var(--fg-secondary)" }}
-                          >
-                            {item.a}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    <motion.div
+                      initial={false}
+                      animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+                      transition={EASE_OUT}
+                      className="overflow-hidden"
+                    >
+                      <div
+                        className="px-5 pb-4 text-xs leading-relaxed"
+                        style={{ color: "var(--fg-secondary)" }}
+                      >
+                        {item.a}
+                      </div>
+                    </motion.div>
                   </div>
                 );
               })}

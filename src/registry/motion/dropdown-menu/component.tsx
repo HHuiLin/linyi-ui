@@ -227,7 +227,7 @@ export function MotionDropdownMenu({
                     }}
                     onClick={() => handleSelectOption(opt)}
                     className={cn(
-                      "relative w-full text-left px-2.5 min-h-[32px] rounded-[8px] text-xs flex items-center justify-between gap-2 outline-none transition-colors",
+                      "relative w-full text-left px-2.5 min-h-control-sm rounded-[8px] text-xs flex items-center justify-between gap-2 outline-none transition-colors",
                       opt.disabled
                         ? "opacity-45 cursor-not-allowed"
                         : "cursor-pointer",

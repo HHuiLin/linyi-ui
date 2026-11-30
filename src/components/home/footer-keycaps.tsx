@@ -116,14 +116,14 @@ export function FooterKeycaps() {
   }, [advanceSequence, litCount]);
 
   return (
-    <div className="pt-8 space-y-3">
-      <div
-        className="flex items-center justify-between text-[11px] font-mono-num"
+    <div className="pb-2">
+      <p
+        className="mb-3 flex items-center justify-between text-xs"
         style={{ color: "var(--fg-muted)" }}
       >
         <span>按下按键，或键入 l i n y i</span>
         {completed && <span style={{ color: "var(--accent)" }}>Linyi UI</span>}
-      </div>
+      </p>
 
       <div className="grid grid-cols-5 gap-2 sm:gap-3.5">
         {KEYS.map((keyItem, idx) => {

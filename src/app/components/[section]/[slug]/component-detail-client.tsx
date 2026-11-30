@@ -278,7 +278,7 @@ export function ComponentDetailClient({
                     type="button"
                     aria-expanded={inspectorOpen}
                     onClick={() => setInspectorOpen((o) => !o)}
-                    className="ui-btn ui-btn-default px-3 min-h-[32px] text-[11px]"
+                    className="ui-btn ui-btn-default px-3 min-h-control-sm text-[11px]"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span>{inspectorOpen ? "收起参数" : "参数"}</span>
@@ -390,7 +390,7 @@ export function ComponentDetailClient({
                   }
 
                   return (
-                    <div key={p.key} className="flex items-center justify-between min-h-[32px]">
+                    <div key={p.key} className="flex items-center justify-between min-h-control-sm">
                       <label htmlFor={fieldId} className="text-xs cursor-pointer">
                         {p.label}
                       </label>

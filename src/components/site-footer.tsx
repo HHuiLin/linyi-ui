@@ -1,24 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { Sun, Moon, Monitor } from "lucide-react";
-import { CATALOG_ITEMS, SECTION_META, getItemsBySection } from "@/data/catalog";
+import { SECTION_META } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
-import { SpringTabs } from "./ui/spring-tabs";
-import { useApp, type ThemePreference, type ThemePreset } from "./app-provider";
 import { FooterKeycaps } from "./home/footer-keycaps";
 
-const FOOTER_THEME_OPTIONS = [
-  { id: "paper" as ThemePreference, label: "浅色", icon: <Sun className="w-3.5 h-3.5" /> },
-  { id: "obsidian" as ThemePreference, label: "深色", icon: <Moon className="w-3.5 h-3.5" /> },
-  { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
-] as const;
+const GITHUB_REPO = "https://github.com/HHuiLin/linyi-ui";
+const GITHUB_PROFILE = "https://github.com/HHuiLin";
 
-const FOOTER_PRESET_OPTIONS = [
-  { id: "xuan" as ThemePreset, label: "素宣" },
-  { id: "neutral" as ThemePreset, label: "中性" },
-] as const;
+function GithubIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
+      <path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.09.73-.28.73-.55v-1.84c-3.03.64-3.67-1.46-3.67-1.46-.55-1.29-1.28-1.65-1.28-1.65-.92-.65.1-.65.1-.65 1.1 0 1.73 1.1 1.73 1.1.92 1.65 2.57 1.2 3.21.92a2 2 0 0 1 .64-1.47c-2.47-.27-5.04-1.19-5.04-5.5 0-1.1.46-2.1 1.2-2.84a3.76 3.76 0 0 1 0-2.93s.91-.28 3.11 1.1c1.8-.49 3.7-.49 5.5 0 2.1-1.38 3.02-1.1 3.02-1.1a3.76 3.76 0 0 1 0 2.93c.83.74 1.2 1.74 1.2 2.94 0 4.21-2.57 5.13-5.04 5.4.45.37.82.92.82 2.02v3.03c0 .27.1.64.73.55A11 11 0 0 0 12 1.27" />
+    </svg>
+  );
+}
+
+function FooterLink({
+  href,
+  children,
+  external,
+}: {
+  href: string;
+  children: React.ReactNode;
+  external?: boolean;
+}) {
+  const className =
+    "inline-flex min-h-7 items-center text-sm transition-colors hover:text-[var(--fg-primary)]";
+
+  const isFile = /\.(md|txt|json)$/.test(href);
+
+  if (external || isFile) {
+    return (
+      <li>
+        <a
+          href={href}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className={className}
+        >
+          {children}
+        </a>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <Link
+        href={href}
+        onMouseEnter={() => preloadRoutePreviews(href)}
+        onFocus={() => preloadRoutePreviews(href)}
+        className={className}
+      >
+        {children}
+      </Link>
+    </li>
+  );
+}
+
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <nav aria-label={title}>
+      <p
+        className="text-xs font-medium tracking-[0.08em]"
+        style={{ color: "var(--fg-muted)" }}
+      >
+        {title}
+      </p>
+      <ul className="mt-4 flex flex-col" style={{ color: "var(--fg-secondary)" }}>
+        {children}
+      </ul>
+    </nav>
+  );
+}
 
 export function SiteFooter({
   maxWidthClass = "max-w-[1160px]",
@@ -27,240 +88,115 @@ export function SiteFooter({
   maxWidthClass?: string;
   showKeycaps?: boolean;
 }) {
-  const { themePref, setThemePref, preset, setPreset } = useApp();
-
-  const uiCount = getItemsBySection("ui").length;
-  const motionCount = getItemsBySection("motion").length;
-  const orientalCount = getItemsBySection("oriental").length;
-  const agentCount = getItemsBySection("agents").length;
-  const blockCount = getItemsBySection("blocks").length;
-
   return (
-    <footer
-      className={`${maxWidthClass} mx-auto px-4 sm:px-6 pt-14 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))]`}
-      style={{ borderTop: "1px solid var(--line-subtle)" }}
-    >
-      {/* 5-Column Directory */}
-      <div className="grid grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] gap-8 pb-10 text-xs">
-        {/* Brand Column */}
-        <div className="col-span-2 lg:col-span-1 space-y-4">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <span
-              className="w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0"
-              style={{ background: "var(--bg-inverse)", color: "var(--fg-inverse)" }}
-            >
-              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
-                <circle cx="10.2" cy="3.8" r="1.8" style={{ fill: "var(--accent)" }} />
-              </svg>
-            </span>
-            <span className="font-semibold text-sm tracking-tight">Linyi UI</span>
-          </Link>
-
-          <p className="text-xs leading-relaxed max-w-[270px]" style={{ color: "var(--fg-secondary)" }}>
-            基于 Base UI、Tailwind CSS v4 与 Motion 构建，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持四套主题预设与原生 MCP 接入。
-          </p>
-
-          <div className="pt-0.5 flex flex-wrap items-center gap-2">
-            <SpringTabs
-              layoutId="footer-theme-pill"
-              ariaLabel="页脚主题切换"
-              variant="icon"
-              options={FOOTER_THEME_OPTIONS}
-              value={themePref}
-              onChange={setThemePref}
-            />
-            <SpringTabs
-              layoutId="footer-preset-pill"
-              ariaLabel="页脚主题预设切换"
-              size="sm"
-              options={FOOTER_PRESET_OPTIONS}
-              value={preset}
-              onChange={setPreset}
-            />
-          </div>
-        </div>
-
-        {/* Column 1: Library */}
-        <div className="space-y-3">
-          <div
-            className="font-mono-num text-[11px] uppercase tracking-[0.08em] font-medium"
-            style={{ color: "var(--fg-muted)" }}
-          >
-            组件库
-          </div>
-          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
-            <Link
-              href="/components"
-              onMouseEnter={() => preloadRoutePreviews("/components")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              全部组件 ({CATALOG_ITEMS.length})
-            </Link>
-            <Link
-              href="/components/ui"
-              onMouseEnter={() => preloadRoutePreviews("/components/ui")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              {SECTION_META.ui.label} ({uiCount})
-            </Link>
-            <Link
-              href="/components/motion"
-              onMouseEnter={() => preloadRoutePreviews("/components/motion")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              {SECTION_META.motion.label} ({motionCount})
-            </Link>
-            <Link
-              href="/components/oriental"
-              onMouseEnter={() => preloadRoutePreviews("/components/oriental")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              {SECTION_META.oriental.label} ({orientalCount})
-            </Link>
-            <Link
-              href="/components/agents"
-              onMouseEnter={() => preloadRoutePreviews("/components/agents")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              {SECTION_META.agents.label} ({agentCount})
-            </Link>
-            <Link
-              href="/components/blocks"
-              onMouseEnter={() => preloadRoutePreviews("/components/blocks")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              {SECTION_META.blocks.label} ({blockCount})
-            </Link>
-            <Link
-              href="/charts"
-              onMouseEnter={() => preloadRoutePreviews("/charts")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              数据图表 (5)
-            </Link>
-            <Link
-              href="/sounds"
-              onMouseEnter={() => preloadRoutePreviews("/sounds")}
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              交互音效 (11)
-            </Link>
-          </div>
-        </div>
-
-        {/* Column 2: Templates */}
-        <div className="space-y-3">
-          <div
-            className="font-mono-num text-[11px] uppercase tracking-[0.08em] font-medium"
-            style={{ color: "var(--fg-muted)" }}
-          >
-            整站模板
-          </div>
-          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
-            {TEMPLATES.map((tpl) => (
-              <Link
-                key={tpl.slug}
-                href={`/templates/${tpl.slug}`}
-                className="hover:text-[var(--fg-primary)] transition-colors"
-              >
-                {tpl.name}
-              </Link>
-            ))}
-            <Link href="/templates" className="hover:text-[var(--fg-primary)] transition-colors">
-              全部模板 →
-            </Link>
-          </div>
-        </div>
-
-        {/* Column 3: For Agents */}
-        <div className="space-y-3">
-          <div
-            className="font-mono-num text-[11px] uppercase tracking-[0.08em] font-medium"
-            style={{ color: "var(--fg-muted)" }}
-          >
-            代理与索引
-          </div>
-          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
-            <a href="/llms.txt" className="hover:text-[var(--fg-primary)] transition-colors">
-              llms.txt
-            </a>
-            <a href="/llms-full.txt" className="hover:text-[var(--fg-primary)] transition-colors">
-              llms-full.txt
-            </a>
-            <a href="/AGENTS.md" className="hover:text-[var(--fg-primary)] transition-colors">
-              AGENTS.md
-            </a>
-            <a href="/r/registry.json" className="hover:text-[var(--fg-primary)] transition-colors">
-              registry.json
-            </a>
-            <a href="/r/registry-api.json" className="hover:text-[var(--fg-primary)] transition-colors">
-              registry-api.json
-            </a>
-            <a href="/r/linyi-theme.json" className="hover:text-[var(--fg-primary)] transition-colors">
-              linyi-theme.json
-            </a>
-            <a
-              href="https://github.com/HHuiLin/linyi-ui/tree/main/packages/mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              原生 MCP 服务
-            </a>
-          </div>
-        </div>
-
-        {/* Column 4: License & Pro */}
-        <div className="space-y-3">
-          <div
-            className="font-mono-num text-[11px] uppercase tracking-[0.08em] font-medium"
-            style={{ color: "var(--fg-muted)" }}
-          >
-            授权与版本
-          </div>
-          <div className="flex flex-col items-start gap-0 [&>a]:inline-flex [&>a]:min-h-7 [&>a]:items-center" style={{ color: "var(--fg-secondary)" }}>
-            <Link href="/pro" className="hover:text-[var(--fg-primary)] transition-colors">
-              Linyi Pro 概览
-            </Link>
-            <Link href="/pricing" className="hover:text-[var(--fg-primary)] transition-colors">
-              定价与团队席位
-            </Link>
-            <Link href="/templates" className="hover:text-[var(--fg-primary)] transition-colors">
-              整站模板授权
-            </Link>
-            <a
-              href="https://github.com/HHuiLin/linyi-ui"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[var(--fg-primary)] transition-colors"
-            >
-              GitHub 开源仓库
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Legal & Registry Sub-bar */}
+    <footer style={{ borderTop: "1px solid var(--line-subtle)" }}>
       <div
-        className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-        style={{
-          borderTop: "1px solid var(--line-subtle)",
-          color: "var(--fg-muted)",
-        }}
+        className={`${maxWidthClass} mx-auto px-4 sm:px-6 pt-14 pb-[max(2.5rem,env(safe-area-inset-bottom))]`}
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-num text-[11px]">
-          <span>© 2026 Linyi UI</span>
-          <span>MIT 开源基础库</span>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 pb-8 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
+          <div className="col-span-2 max-w-xs md:col-span-4 lg:col-span-1">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span
+                className="grid size-7 place-items-center rounded-[9px]"
+                style={{ background: "var(--bg-inverse)", color: "var(--fg-inverse)" }}
+              >
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+                  <circle cx="10.2" cy="3.8" r="1.8" style={{ fill: "var(--accent)" }} />
+                </svg>
+              </span>
+              <span className="text-lg font-medium tracking-[-0.01em]">Linyi UI</span>
+            </Link>
+
+            <p className="mt-3 text-sm" style={{ color: "var(--fg-secondary)" }}>
+              作者{" "}
+              <a
+                href={GITHUB_PROFILE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline-offset-4 transition-colors hover:underline"
+                style={{ color: "var(--fg-primary)" }}
+              >
+                阿霖
+              </a>
+            </p>
+
+            <ul className="-ml-2 mt-3 flex items-center">
+              <li>
+                <a
+                  href={GITHUB_REPO}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="grid size-9 place-items-center rounded-full transition-colors hover:bg-[var(--bg-surface-2)] hover:text-[var(--fg-primary)]"
+                  style={{ color: "var(--fg-secondary)" }}
+                >
+                  <GithubIcon />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <FooterColumn title="组件库">
+            <FooterLink href="/components">组件</FooterLink>
+            <FooterLink href="/components/ui">{SECTION_META.ui.label}</FooterLink>
+            <FooterLink href="/components/motion">{SECTION_META.motion.label}</FooterLink>
+            <FooterLink href="/components/oriental">{SECTION_META.oriental.label}</FooterLink>
+            <FooterLink href="/components/agents">{SECTION_META.agents.label}</FooterLink>
+            <FooterLink href="/components/blocks">{SECTION_META.blocks.label}</FooterLink>
+            <FooterLink href="/charts">图表</FooterLink>
+            <FooterLink href="/sounds">音效</FooterLink>
+          </FooterColumn>
+
+          <FooterColumn title="模板">
+            {TEMPLATES.map((tpl) => (
+              <FooterLink key={tpl.slug} href={`/templates/${tpl.slug}`}>
+                {tpl.name}
+              </FooterLink>
+            ))}
+            <FooterLink href="/templates">全部模板</FooterLink>
+          </FooterColumn>
+
+          <FooterColumn title="给代理">
+            <FooterLink href="/AGENTS.md">代理说明</FooterLink>
+            <FooterLink href={GITHUB_REPO + "/tree/main/packages/mcp"} external>
+              MCP 服务
+            </FooterLink>
+            <FooterLink href="/llms.txt">llms.txt</FooterLink>
+            <FooterLink href="/llms-full.txt">llms-full.txt</FooterLink>
+          </FooterColumn>
+
+          <FooterColumn title="本站">
+            <FooterLink href="/pro">Linyi Pro</FooterLink>
+            <FooterLink href="/pricing">定价</FooterLink>
+            <FooterLink href={GITHUB_REPO} external>
+              GitHub
+            </FooterLink>
+          </FooterColumn>
+
+          <div
+            className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-6 text-sm"
+            style={{ borderColor: "var(--line-subtle)", color: "var(--fg-muted)" }}
+          >
+            <p>© 2026 Linyi UI</p>
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-7 items-center transition-colors hover:text-[var(--fg-primary)]"
+            >
+              隐私政策
+            </Link>
+            <Link
+              href="/refunds"
+              className="inline-flex min-h-7 items-center transition-colors hover:text-[var(--fg-primary)]"
+            >
+              退款
+            </Link>
+            <p>MIT</p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-num text-[11px]">
-          <span>Base UI · Tailwind CSS v4 · Motion</span>
-        </div>
+        {showKeycaps && <FooterKeycaps />}
       </div>
-
-      {/* Interactive Mechanical Keycaps */}
-      {showKeycaps && <FooterKeycaps />}
     </footer>
   );
 }

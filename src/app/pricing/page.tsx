@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
+import { PRICES, yuan } from "@/data/pricing";
 import { useApp } from "@/components/app-provider";
 import {
   PricingMatrix,
@@ -65,11 +66,11 @@ export default function PricingPage() {
 
   const handleSelectTablePlan = (sku: Exclude<PricingSkuId, "free">) => {
     const prices: Record<Exclude<PricingSkuId, "free">, string> = {
-      "ui-yearly": "¥299/年",
-      "ui-lifetime": "¥499 买断",
-      "oriental-kit": "¥399 买断",
-      "ai-kit": "¥399 买断",
-      bundle: "¥699 买断",
+      "ui-yearly": `${yuan(PRICES.uiYearly)}/年`,
+      "ui-lifetime": `${yuan(PRICES.uiLifetime)} 买断`,
+      "oriental-kit": `${yuan(PRICES.oriental)} 买断`,
+      "ai-kit": `${yuan(PRICES.ai)} 买断`,
+      bundle: `${yuan(PRICES.bundle)} 买断`,
     };
     scrollToUnlock(`已选择 ${SKU_NAMES[sku]}（${prices[sku]}）`);
   };
@@ -125,6 +126,13 @@ export default function PricingPage() {
         {/* 2. PRICING MATRIX */}
         <section id="plans" className="scroll-mt-24">
           <PricingMatrix
+            prices={{
+              uiYearly: PRICES.uiYearly,
+              uiLifetime: PRICES.uiLifetime,
+              orientalLifetime: PRICES.oriental,
+              aiLifetime: PRICES.ai,
+              bundleLifetime: PRICES.bundle,
+            }}
             uiProCount={counts.uiProCount}
             orientalProCount={counts.orientalProCount}
             aiProCount={counts.aiProCount}
@@ -146,8 +154,8 @@ export default function PricingPage() {
         {/* 4. SAVINGS CALCULATOR & COST REFERENCE */}
         <section className="space-y-12">
           <RoiCalculator
-            proPrice={699}
-            onAction={() => scrollToUnlock("已选择 Pro 全量合集（¥699 买断）")}
+            proPrice={PRICES.bundle}
+            onAction={() => scrollToUnlock(`已选择 Pro 全量合集（${yuan(PRICES.bundle)} 买断）`)}
           />
           <CostReplacementCard />
         </section>
