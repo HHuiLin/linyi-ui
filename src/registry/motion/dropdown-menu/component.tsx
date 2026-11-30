@@ -199,7 +199,7 @@ export function MotionDropdownMenu({
             onKeyDown={handleMenuKeyDown}
             className={cn(
               "mt-2 w-full rounded-well border border-line-strong bg-surface p-1 shadow-popover",
-              inline ? "relative" : "absolute left-0 top-full z-40"
+              inline ? "relative" : "absolute left-0 top-full z-[var(--z-popover)]"
             )}
           >
             {options.map((opt, idx) => {

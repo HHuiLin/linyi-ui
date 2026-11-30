@@ -9,12 +9,12 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 阶段 8（全部完成并验收） |
-| **下一待执行任务** | 无（阶段 0 至阶段 8 共 `37 / 37` 项任务已全部完成并验收） |
-| **总进度** | `37 / 37` 项已完成（阶段 0 至阶段 8 全部通过验收） |
+| **当前阶段** | 全部完成（阶段 7 补充 `P7-3` 规范增补） |
+| **下一待执行任务** | 无（阶段 0 至阶段 8 共 `38 / 38` 项任务已全部完成并验收） |
+| **总进度** | `38 / 38` 项已完成（阶段 0 至阶段 8 全部通过验收） |
 | **基线提交记录** | `3278868`（阶段 8 已同步至 GitHub `origin/main`，并触发 ESA Pages 自动构建部署） |
 | **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 动效组件 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / AI 代理 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
-| **最后同步日期** | `2026-11-27` |
+| **最后同步日期** | `2026-11-30` |
 
 ### 状态标记说明
 - `[ ]` 未开始
@@ -62,7 +62,7 @@
 | **阶段 4** | 存量生产化、多端适配与性能加固 | 解除演示写死耦合，补齐无障碍与键盘导航，完成手机/平板/电脑宽窄屏适配与全站性能优化 | `6 / 6` | `[x]` |
 | **阶段 5** | 代理接入与工程化防线 | 落地原生 MCP 服务、增强 `llms.txt` 接口契约、建立自动化测试与无障碍校验 | `3 / 3` | `[x]` |
 | **阶段 6** | 终检验收与仓库同步 | 全量复核所有阶段验收标准，执行端到端构建与测试，整理提交并同步推送至 GitHub 仓库 | `2 / 2` | `[x]` |
-| **阶段 7** | 规范整合与跨项目复用 | 把阶段 0 至阶段 6 沉淀的做法与写作规范并入设计规范，导出跨项目通用版，并把写作词表接入构建；清偿 `oriental/` 材质裸色值基线 | `2 / 2` | `[x]` |
+| **阶段 7** | 规范整合与跨项目复用 | 把阶段 0 至阶段 6 沉淀的做法与写作规范并入设计规范，导出跨项目通用版，并把写作词表接入构建；清偿 `oriental/` 材质裸色值基线；增补阶段 8 与后续修复沉淀的规范 | `3 / 3` | `[x]` |
 | **阶段 8** | 官网路由架构、加载体验与全站口径校准 | 对照 `beui.dev` 解决跳转卡顿、双层动态加载闪烁、分类胶囊错指单页、首屏文案照抄失真与全站过时数字/重复页面问题 | `5 / 5` | `[x]` |
 
 ---
@@ -373,6 +373,14 @@
   - **涉及文件**：`src/registry/oriental/**/component.tsx`、`scripts/hex-baseline.json`（不改动 `P7-1` 正在编辑的 `DESIGN_PRINCIPLES.md`，命名约定写入日志供其并入）
   - **验收标准**：`oriental/` 裸色值基线清零；改造前后器物组件在浏览器中的计算样式一致；在宿主容器上覆盖任一变量可生效；`npm run lint`、`npm test`、`npm run build` 通过。
 
+- [x] **`P7-3` 规范增补：沉淀阶段 8 与后续修复的可复用做法**（完成于 `2026-11-30`；`DESIGN_PRINCIPLES.md` 新增第四章第 6 节「加载与切换体验」与第十一章「路由导航与内容口径」，反模式表增至 21 行，踩过的坑增至 17 条，通用版同步；八字站内容本次不纳入）
+  - **执行内容**：
+    1. 从 `P7-2`、`P8-1` 至 `P8-5` 的任务卡片与日志，以及提交 `ae96689`、`886314b` 中提炼可复用做法，写入 `DESIGN_PRINCIPLES.md` 与 `docs/通用规范.md`。
+    2. 新增 `get_design_rules` 主题 `content`，同步 `scripts/agent-manifests.ts`、`packages/mcp/src/server.mjs` 与 `tests/mcp/server.test.ts`。
+    3. 按新规则修正 `motion/dropdown-menu` 残留的裸 `z-40`。
+  - **涉及文件**：`DESIGN_PRINCIPLES.md`、`docs/通用规范.md`、`scripts/agent-manifests.ts`、`packages/mcp/src/server.mjs`、`tests/mcp/server.test.ts`、`src/registry/motion/dropdown-menu/component.tsx`
+  - **验收标准**：`npm run writing:check`、`npm test`、`npm run lint`、`npm run mcp:smoke`、`npm run build` 通过；`get_design_rules` 可按 `content` 主题返回内容。
+
 ---
 
 ### 阶段 8：官网路由架构、跳转加载体验与全站内容口径校准
@@ -500,3 +508,4 @@
 | `2026-11-27` | `P8-4` | `[x]` | 全站口径校准：修正 `agent-bento.tsx` 中 `cinnabar-seal` 编号 `O.04` → `E.04`；将 `pricing-matrix` 与 `comparison-and-cost.tsx` 默认数量更新为 `freeComponents = 87`、`uiProCount = 18` 并修正注释；`pro-promo-popup.tsx` 改用精确数量 `{proCount}`；更新 `value-props-split.tsx`、`delivery-preview.tsx`、`site-footer.tsx` 中的动效参数（`500/30/0.55`、`[0.16, 1, 0.3, 1]`）及四套主题预设、三档密度、`/llms-full.txt` 与 MCP 交付说明；修正 `style-compare.tsx` 第 17 行为「同心圆角与细描边按钮」；将 `templates.ts` 未部署子域名改为 `linyiui.cn/templates/*` 真实路径；清晰拆分 `/pro`（Pro 全景与整站模板预览）与 `/pricing`（定价矩阵、SKU 对比、工时估算、技术规格与 FAQ）；调整说明：按用户明确要求，不在面向真实用户的界面中暴露测试激活码或一键演示按钮，移除 `license-workbench.tsx`、`component-detail-client.tsx`、`app-provider.tsx` 与首页 FAQ 中的明文测试码与演示按钮，保留默认允许有效激活码激活的逻辑并清理未落地的私有网关、对公开票与路线图投票宣称 | 全仓检索无残留旧编号、旧动效参数、未部署子域名或公开测试激活码提示；`npm run writing:check`、`npm test`、`npm run build` 全部通过 | 衔接 `P8-5`：统一分类命名与补齐入口 |
 | `2026-11-27` | `P8-5` | `[x]` | 命名、入口与元数据收口：在 `src/data/catalog.ts` 统一 5 大分区标准名（`基础原语`、`动效组件`、`东方雅集`、`AI 代理`、`业务区块`）与 `shortLabel`，全站同步至 `SiteHeader`、`SidebarNav`、`SiteFooter`、`LiveBentoWall`、`ProBentoWall`、首页胶囊与 `/llms.txt`；修复 `pricing/layout.tsx`、`templates/layout.tsx` 与 `pro/layout.tsx` 的 Metadata 标题避免与根模板叠出双倍 `— Linyi UI` 后缀；在 `SiteFooter` 与 `AgentBento` 补齐 `/llms-full.txt`、`/AGENTS.md`、`/r/registry-api.json` 与 `packages/mcp` 入口并清理页脚授权列无关组件链接；升级 `command-palette.tsx` 纳入全部 4 套模板、5 大分区、`/components`、`/charts`、`/sounds` 与密度切换，并将检索范围扩展至 `summary` 与 `code` 字段；在 `AppProvider` 与 `layout.tsx` 首帧脚本补齐 `data-density` 持久化，并在顶栏外观面板、目录右栏、移动端菜单/抽屉与页脚提供主题预设（东方素宣 / 中性极简）与信息密度（紧凑 / 标准 / 宽松）可见切换入口；清理 `pro-promo-popup.tsx`、`components-shell.tsx`、`comparison-and-cost.tsx`、`delivery-preview.tsx`、`component-detail-client.tsx` 残留裸色值 | `npm run writing:check`、`npm run lint`、`npx tsc --noEmit`、`npm test`、`npm run build`、`npm run mcp:smoke` 与导出 HTML 抽检全部通过 | 阶段 8 共 5 项全部完成，进入远端提交与上线同步 |
 | `2026-11-27` | `阶段 8 同步` | `[x]` | 变更核查共 51 个文件（新增 7 个、修改 44 个），无密钥、凭据、本机绝对路径与临时产物混入；以提交 `3278868` 推送至 `origin/main`（`fba44ff..3278868`），触发 ESA Pages 按 `esa.jsonc` 执行 `npm ci && npm run build` 静态部署上线，随后回填本条远端同步记录 | `git push origin main` 成功（`fba44ff..3278868`）；37 项任务全部为 `[x]` | 本手册全部完成 |
+| `2026-11-30` | `P7-3` | `[x]` | 读取 `P7-2`、`P8-1` 至 `P8-5` 的任务卡片与日志及提交 `ae96689`（文案、层级变量、移动端输入框、缓动曲线细修）与 `886314b`（移除 `.inset-well` 宣纸噪点叠层），提炼可复用做法。`DESIGN_PRINCIPLES.md`：第四章第 4 节补充分发器只保留单组件一层按需拆分；新增第 6 节「加载与切换体验」（首屏直接可见、占位安静、首批卡片直接挂载、站点级切换不等退出动画、悬停与聚焦预热、设置首帧生效、内框不叠混合模式噪点）；第三章写明跨组件浮层用 `z-[var(--z-*)]`、组件内局部叠放不受此限；第五章反模式表增加 7 行；第十章增加 5 条踩坑（同名全局变量让回退失效、批量改写等价证明、参数与数量漂移、水合后才应用设置导致闪变、尾斜杠路径比较）；新增第十一章「路由导航与内容口径」（入口名副其实、内容与实现一致、命名与元数据只定义一处）。`docs/通用规范.md` 同步去掉本库专属名称后的对应条目，并新增「导航与内容口径」一章与组件专属覆盖变量约定。MCP：新增 `content` 主题映射、枚举与用例。核对现状时发现组件内部仍有 19 处 `AnimatePresence mode="wait"` 用于文字与读数替换，属于合理用法，规则限定为站点级切换；`motion/dropdown-menu` 残留裸 `z-40`，改为 `z-[var(--z-popover)]`。按用户要求本次不纳入八字站内容 | `npm run writing:check` 通过（500 个文件零命中）；`npm test` 通过（8 个文件 331 条）；`npm run lint` 零错误；`npm run mcp:smoke` 通过；`npm run build` 通过（152 个静态页面）；`public/r/design-rules.json` 共 13 个主题 | 本次改动尚未提交 |

@@ -282,7 +282,7 @@ export function createServer(options = {}) {
     {
       title: "获取设计规范",
       description:
-        "返回 Linyi UI 的设计、写作与工程规范：文案与写作、产品原则、视觉材质、动效与性能红线、反模式清单、无障碍与多端适配、组件工程契约、测试与校验、迭代回填协议、踩过的坑、样式变量与语义工具类约束及代理接入说明。",
+        "返回 Linyi UI 的设计、写作与工程规范：文案与写作、产品原则、视觉材质、动效与性能红线、反模式清单、无障碍与多端适配、组件工程契约、测试与校验、迭代回填协议、踩过的坑、路由导航与内容口径、样式变量与语义工具类约束及代理接入说明。",
       inputSchema: {
         topic: z
           .enum([
@@ -297,6 +297,7 @@ export function createServer(options = {}) {
             "quality",
             "workflow",
             "pitfalls",
+            "content",
             "tokens",
             "agents",
           ])

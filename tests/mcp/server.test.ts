@@ -78,6 +78,7 @@ describe("Linyi UI MCP 服务", () => {
       ["quality", "test:a11y"],
       ["workflow", "四处回填"],
       ["pitfalls", "isComposing"],
+      ["content", "title.template"],
     ]) {
       const one = await call("get_design_rules", { topic });
       expect(one.structuredContent?.topics).toHaveLength(1);

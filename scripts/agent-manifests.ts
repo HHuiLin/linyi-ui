@@ -119,6 +119,7 @@ const TOPIC_BY_HEADING: Array<{ match: RegExp; id: string }> = [
   { match: /测试与校验/, id: "quality" },
   { match: /迭代执行/, id: "workflow" },
   { match: /踩过的坑/, id: "pitfalls" },
+  { match: /路由导航与内容口径/, id: "content" },
 ];
 
 function splitMarkdownSections(markdown: string): Array<{ id: string; title: string; content: string }> {
