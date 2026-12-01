@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { getItemBySlug } from "@/data/catalog";
@@ -63,16 +63,16 @@ describe("AI 知识库与评测平台", () => {
 
     await user.click(within(nav).getByRole("button", { name: "知识库" }));
     expect(within(nav).getByRole("button", { name: "知识库" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("召回查询")).toBeVisible();
+    await waitFor(() => expect(screen.getByText("召回查询")).toBeVisible());
 
     await user.click(within(nav).getByRole("button", { name: "评测" }));
-    expect(screen.getByRole("heading", { name: "北窗" })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "北窗" })).toBeVisible());
 
     await user.click(within(nav).getByRole("button", { name: "工作流" }));
-    expect(screen.getByRole("button", { name: "运行" })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("button", { name: "运行" })).toBeVisible());
 
     await user.click(within(nav).getByRole("button", { name: "账单" }));
-    expect(screen.getByText("构建分钟数")).toBeVisible();
+    await waitFor(() => expect(screen.getByText("构建分钟数")).toBeVisible());
   });
 });
 
@@ -83,7 +83,7 @@ describe("作品集与设计工作室站", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "听雨工作室" })).toBeVisible();
     await user.click(screen.getByRole("radio", { name: "类别：空间" }));
-    expect(screen.getByRole("button", { name: /听雨茶席/ })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("button", { name: /听雨茶席/ })).toBeVisible());
     expect(screen.queryByRole("button", { name: /宣纸样本/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /听雨茶席/ }));

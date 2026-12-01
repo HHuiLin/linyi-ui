@@ -74,9 +74,7 @@ export function SelectContent({
       >
         <BaseSelect.Popup
           className={cn(
-            "min-w-[var(--anchor-width)] max-h-[260px] overflow-y-auto rounded-[14px] border border-line-strong bg-surface/95 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none",
-            "origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
-            "data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
+            "ui-select-grow min-w-[var(--anchor-width)] max-h-[260px] overflow-y-auto rounded-[14px] border border-line-strong bg-surface/95 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none",
             className
           )}
           {...props}

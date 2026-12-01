@@ -3,9 +3,20 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
-const TabsVariantContext = React.createContext<"pill" | "segmented" | "line">("pill");
+interface TabsListContextValue {
+  variant: "pill" | "segmented" | "line";
+  /** 同一组标签共用一条指示，切换时滑到新标签 */
+  indicatorId: string;
+}
+
+const TabsListContext = React.createContext<TabsListContextValue>({
+  variant: "pill",
+  indicatorId: "",
+});
 
 export const tabsListVariants = cva("relative inline-flex items-center select-none", {
   variants: {
@@ -27,7 +38,7 @@ export const tabsListVariants = cva("relative inline-flex items-center select-no
 });
 
 export const tabsTriggerVariants = cva(
-  "relative z-10 inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer select-none transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 text-fg-secondary hover:text-fg data-[active]:text-fg data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+  "relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer select-none transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 text-fg-secondary hover:text-fg data-[active]:text-fg data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
   {
     variants: {
       variant: {
@@ -65,29 +76,28 @@ export function TabsList({
   ...props
 }: TabsListProps) {
   const resolvedVariant = variant ?? "pill";
+  const indicatorId = React.useId();
 
   return (
-    <TabsVariantContext.Provider value={resolvedVariant}>
+    <TabsListContext.Provider value={{ variant: resolvedVariant, indicatorId }}>
       <BaseTabs.List
         className={cn(tabsListVariants({ variant: resolvedVariant, fullWidth }), className)}
         {...props}
+        render={<motion.div layoutRoot />}
       >
         {children}
-        <BaseTabs.Indicator
-          aria-hidden="true"
-          className={cn(
-            // 位移走合成层 translate，仅尺寸随目标标签变化，切换时不再逐帧改写 left / top
-            "pointer-events-none absolute left-0 transition-[translate,width,height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            resolvedVariant === "line"
-              ? "bottom-[-1px] translate-x-[var(--active-tab-left)] w-[var(--active-tab-width)] h-[2px] rounded-full bg-accent"
-              : cn(
-                  "top-0 translate-x-[var(--active-tab-left)] translate-y-[var(--active-tab-top)] w-[var(--active-tab-width)] h-[var(--active-tab-height)] bg-surface border border-line shadow-[var(--tab-pill-shadow)]",
-                  resolvedVariant === "pill" ? "rounded-pill" : "rounded-[7px]"
-                )
-          )}
-        />
       </BaseTabs.List>
-    </TabsVariantContext.Provider>
+    </TabsListContext.Provider>
+  );
+}
+
+function tabIndicatorClass(variant: TabsListContextValue["variant"]) {
+  if (variant === "line") {
+    return "pointer-events-none absolute inset-x-0 -bottom-px z-0 h-0.5 rounded-full bg-accent";
+  }
+  return cn(
+    "pointer-events-none absolute inset-0 z-0 border border-line bg-surface shadow-[var(--tab-pill-shadow)]",
+    variant === "pill" ? "rounded-pill" : "rounded-[7px]"
   );
 }
 
@@ -96,10 +106,33 @@ export interface TabsTriggerProps
     Omit<VariantProps<typeof tabsTriggerVariants>, "variant"> {}
 
 export function TabsTrigger({ className, size = "md", ...props }: TabsTriggerProps) {
-  const variant = React.useContext(TabsVariantContext);
+  const { variant, indicatorId } = React.useContext(TabsListContext);
+  const ownIndicatorId = React.useId();
+  const reduce = useReducedMotion();
+  const layoutId = indicatorId || ownIndicatorId;
+
   return (
     <BaseTabs.Tab
       className={cn(tabsTriggerVariants({ variant, size }), "flex-1", className)}
+      render={(elementProps, state) => {
+        const { children, ...rest } = elementProps;
+        return (
+          <button type="button" {...rest}>
+            {state.active ? (
+              <motion.span
+                data-slot="tab-indicator"
+                layoutId={layoutId}
+                initial={false}
+                transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
+                className={tabIndicatorClass(variant)}
+              />
+            ) : null}
+            <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+              {children}
+            </span>
+          </button>
+        );
+      }}
       {...props}
     />
   );

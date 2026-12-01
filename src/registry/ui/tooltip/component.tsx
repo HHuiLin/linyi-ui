@@ -10,7 +10,7 @@ export const Tooltip = BaseTooltip.Root;
 export const TooltipTrigger = BaseTooltip.Trigger;
 
 export const tooltipContentVariants = cva(
-  "rounded-[9px] border px-2.5 py-1.5 text-[11px] leading-snug shadow-popover outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
+  "ui-overlay-grow rounded-[9px] border px-2.5 py-1.5 text-[11px] leading-snug shadow-popover outline-none",
   {
     variants: {
       tone: {

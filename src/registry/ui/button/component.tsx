@@ -45,10 +45,15 @@ export interface ButtonProps
   loading?: boolean;
 }
 
+/** 按钮组把尺寸写在组上，组内没单独写尺寸的按钮读这里。 */
+export const ButtonGroupContext = React.createContext<{
+  size?: NonNullable<ButtonProps["size"]>;
+} | null>(null);
+
 export function Button({
   className,
   variant = "surface",
-  size = "md",
+  size,
   radius = "rect",
   loading = false,
   disabled,
@@ -58,13 +63,18 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const group = React.useContext(ButtonGroupContext);
+  const resolvedSize = size ?? group?.size ?? "md";
   const isDisabled = Boolean(disabled || loading);
 
   const content =
     loading || children !== undefined ? (
       <>
         {loading && (
-          <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" aria-hidden="true" />
+          <Loader2
+            className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none flex-shrink-0"
+            aria-hidden="true"
+          />
         )}
         {children}
       </>
@@ -75,7 +85,7 @@ export function Button({
     disabled: render ? undefined : isDisabled,
     "aria-disabled": isDisabled || undefined,
     "aria-busy": loading || undefined,
-    className: cn(buttonVariants({ variant, size, radius }), className),
+    className: cn(buttonVariants({ variant, size: resolvedSize, radius }), className),
     ...(content !== undefined ? { children: content } : {}),
   };
 

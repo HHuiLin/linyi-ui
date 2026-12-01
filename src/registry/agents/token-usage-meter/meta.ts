@@ -33,8 +33,8 @@ export const meta: RegistryMeta = {
       content: "条形按累计占比叠层 scaleX，环形只改 strokeDashoffset；数字用等宽字体，12.4k、1.25M 自动换算。",
     },
     {
-      label: "读屏",
-      content: "整体为 role=meter，aria-valuetext 读出「已用 124k，上限 200k，62%」。",
+      label: "展开明细",
+      content: "有拆分或估算费用时，用「用量明细」展开。收起后只留总量。减弱动效时高度直接到位。",
     },
   ],
 };

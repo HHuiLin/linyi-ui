@@ -5,10 +5,12 @@
   "title": "多级侧栏应用壳",
   "description": "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "motion"
   ],
   "registryDependencies": [
     "cn",
+    "motion",
     "linyi-theme",
     "dropdown-menu",
     "sheet"

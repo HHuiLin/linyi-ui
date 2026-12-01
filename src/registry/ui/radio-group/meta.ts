@@ -9,7 +9,7 @@ export const meta: RegistryMeta = {
   tier: "free",
   isNew: true,
   featuredHome: false,
-  dependencies: ["@base-ui/react", "class-variance-authority"],
+  dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
   registryDependencies: [],
   params: [
     {
@@ -56,8 +56,8 @@ export const meta: RegistryMeta = {
       content: "同时提供轻量化 RadioGroupItem 与带标题说明的 RadioGroupCard，适配表单设置与方案切换。",
     },
     {
-      label: "语义状态",
-      content: "统一消费表面、描边与朱砂强调令牌，错误态与禁用态从容器自动透传至子项。",
+      label: "选中圆点",
+      content: "同一组共用一个圆点，切换时滑到新的选中项。系统开启减少动态效果时，圆点直接出现在新位置。",
     },
   ],
 };

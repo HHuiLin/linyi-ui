@@ -92,7 +92,8 @@
         "tier": "free",
         "exports": [
           "Button",
-          "buttonVariants"
+          "buttonVariants",
+          "ButtonGroupContext"
         ]
       }
     },
@@ -195,13 +196,15 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "标签页",
-      "description": "基于 Base UI Tabs 与原生滑块指示器，支持胶囊、分段与下划线三种形态。",
+      "description": "基于 Base UI Tabs，支持胶囊、分段与下划线三种形态，指示条跟当前标签走。",
       "dependencies": [
         "@base-ui/react",
-        "class-variance-authority"
+        "class-variance-authority",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -421,8 +424,7 @@
       "description": "基于 Base UI Checkbox 与 CheckboxGroup 原语，支持半选态、成组全选与卡片式勾选。",
       "dependencies": [
         "@base-ui/react",
-        "class-variance-authority",
-        "lucide-react"
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "cn",
@@ -458,10 +460,12 @@
       "description": "基于 Base UI RadioGroup 与 Radio 原语，支持列表态、卡片单选态与方向键切换。",
       "dependencies": [
         "@base-ui/react",
-        "class-variance-authority"
+        "class-variance-authority",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -1636,6 +1640,209 @@
           "extractMentions",
           "MentionInput",
           "mentionInputVariants"
+        ]
+      }
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "按钮组",
+      "description": "一组相关按钮共用外框，方向、分隔和尺寸从组上带下来。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "button",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/button-group/component.tsx",
+          "target": "components/linyi/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "button-group",
+        "section": "ui",
+        "code": "U.45",
+        "tier": "free",
+        "exports": [
+          "ButtonGroup",
+          "ButtonGroupText",
+          "ButtonGroupSeparator",
+          "buttonGroupVariants"
+        ]
+      }
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "输入组",
+      "description": "前缀、后缀和按钮与输入框排在同一行，点文字或图标会把焦点送进输入框。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/input-group/component.tsx",
+          "target": "components/linyi/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "input-group",
+        "section": "ui",
+        "code": "U.46",
+        "tier": "free",
+        "exports": [
+          "InputGroup",
+          "InputGroupAddon",
+          "InputGroupButton",
+          "InputGroupText",
+          "InputGroupInput",
+          "InputGroupTextarea",
+          "inputGroupVariants",
+          "inputGroupAddonVariants"
+        ]
+      }
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "列表行",
+      "description": "媒体、标题、描述和动作排成一行，可以放进菜单或侧栏。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/item/component.tsx",
+          "target": "components/linyi/item.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "item",
+        "section": "ui",
+        "code": "U.47",
+        "tier": "free",
+        "exports": [
+          "ItemGroup",
+          "ItemSeparator",
+          "Item",
+          "ItemMedia",
+          "ItemContent",
+          "ItemTitle",
+          "ItemDescription",
+          "ItemActions",
+          "ItemHeader",
+          "ItemFooter",
+          "itemVariants",
+          "itemMediaVariants"
+        ]
+      }
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "按键",
+      "description": "画出一枚键盘按键，能嵌进列表行和按钮，自己不接收点击。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/kbd/component.tsx",
+          "target": "components/linyi/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "kbd",
+        "section": "ui",
+        "code": "U.48",
+        "tier": "free",
+        "exports": [
+          "Kbd",
+          "KbdGroup"
+        ]
+      }
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "加载指示",
+      "description": "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/spinner/component.tsx",
+          "target": "components/linyi/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "spinner",
+        "section": "ui",
+        "code": "U.49",
+        "tier": "free",
+        "exports": [
+          "Spinner"
+        ]
+      }
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "原生选择",
+      "description": "给系统自带的选择框套一层样式，选项列表仍由系统弹出。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/native-select/component.tsx",
+          "target": "components/linyi/native-select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "native-select",
+        "section": "ui",
+        "code": "U.50",
+        "tier": "free",
+        "exports": [
+          "NativeSelect",
+          "NativeSelectOption",
+          "NativeSelectOptGroup"
         ]
       }
     },
@@ -3133,6 +3340,229 @@
         "exports": [
           "FunnelChart",
           "funnelChartVariants"
+        ]
+      }
+    },
+    {
+      "name": "wheel-picker",
+      "type": "registry:ui",
+      "title": "滚轮选择",
+      "description": "选项排成圆柱，拨动或滚动后靠惯性停在最近的一行。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "sound",
+        "linyi-theme",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/wheel-picker/component.tsx",
+          "target": "components/linyi/wheel-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "wheel-picker",
+        "section": "motion",
+        "code": "M.50",
+        "tier": "free",
+        "exports": [
+          "WheelPicker"
+        ]
+      }
+    },
+    {
+      "name": "sortable-stack",
+      "type": "registry:ui",
+      "title": "可排序列表",
+      "description": "按住左侧手柄拖动，或用方向键调整先后，松开后各行弹簧归位。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/sortable-stack/component.tsx",
+          "target": "components/linyi/sortable-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "sortable-stack",
+        "section": "motion",
+        "code": "M.51",
+        "tier": "free",
+        "exports": [
+          "useSortableStack",
+          "SortableStack",
+          "SortableStackGroup",
+          "SortableStackItem",
+          "SortableStackHandle",
+          "SortableStackItemContent",
+          "SortableStackUndo"
+        ]
+      }
+    },
+    {
+      "name": "pull-to-refresh",
+      "type": "registry:ui",
+      "title": "下拉刷新",
+      "description": "在列表顶部继续下拉，超过一段距离后松手重新加载。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/pull-to-refresh/component.tsx",
+          "target": "components/linyi/pull-to-refresh.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "pull-to-refresh",
+        "section": "motion",
+        "code": "M.52",
+        "tier": "free",
+        "exports": [
+          "PullToRefresh"
+        ]
+      }
+    },
+    {
+      "name": "bouncy-accordion",
+      "type": "registry:ui",
+      "title": "弹性折叠",
+      "description": "一次只展开一行，外框先张开，说明随后出现。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bouncy-accordion/component.tsx",
+          "target": "components/linyi/bouncy-accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "bouncy-accordion",
+        "section": "motion",
+        "code": "M.53",
+        "tier": "free",
+        "exports": [
+          "BouncyAccordion"
+        ]
+      }
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "复制按钮",
+      "description": "把文字写入剪贴板，图标收成对勾，停一会儿再回到原样。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/copy-button/component.tsx",
+          "target": "components/linyi/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "copy-button",
+        "section": "motion",
+        "code": "M.54",
+        "tier": "free",
+        "exports": [
+          "CopyButton"
+        ]
+      }
+    },
+    {
+      "name": "send-button",
+      "type": "registry:ui",
+      "title": "发送按钮",
+      "description": "纸飞机先飞出按钮，发出去之后画出对勾，再飞回来。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/send-button/component.tsx",
+          "target": "components/linyi/send-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "send-button",
+        "section": "motion",
+        "code": "M.55",
+        "tier": "free",
+        "exports": [
+          "SendButton"
+        ]
+      }
+    },
+    {
+      "name": "notification-bell",
+      "type": "registry:ui",
+      "title": "通知铃铛",
+      "description": "未读变多时从铃铛顶部摆一下，角标数字滚进来，点一下清零。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/notification-bell/component.tsx",
+          "target": "components/linyi/notification-bell.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "notification-bell",
+        "section": "motion",
+        "code": "M.56",
+        "tier": "free",
+        "exports": [
+          "NotificationBell"
         ]
       }
     },
@@ -4655,6 +5085,67 @@
       }
     },
     {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "对话滚动",
+      "description": "新消息出来时贴着底部，向上滚之后就停在原地。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/message-scroller/component.tsx",
+          "target": "components/linyi/message-scroller.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "message-scroller",
+        "section": "agents",
+        "code": "A.26",
+        "tier": "free",
+        "exports": [
+          "MessageScroller"
+        ]
+      }
+    },
+    {
+      "name": "voice-note",
+      "type": "registry:ui",
+      "title": "语音条",
+      "description": "圆钮向两边张开成录音条，可以丢掉或发出去。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/voice-note/component.tsx",
+          "target": "components/linyi/voice-note.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "voice-note",
+        "section": "agents",
+        "code": "A.27",
+        "tier": "free",
+        "exports": [
+          "VoiceNote"
+        ]
+      }
+    },
+    {
       "name": "ai-workspace",
       "type": "registry:block",
       "title": "AI 对话工作台",
@@ -4939,9 +5430,12 @@
       "type": "registry:block",
       "title": "验证码输入",
       "description": "6 位自动跳转等宽验证码格子，支持粘贴填充。",
-      "dependencies": [],
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -5478,10 +5972,12 @@
       "title": "多级侧栏应用壳",
       "description": "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme",
         "dropdown-menu",
         "sheet"

@@ -64,6 +64,8 @@ describe("Tabs 标签页", () => {
     expect(screen.getByRole("tabpanel", { name: "概览" })).toHaveTextContent("概览内容");
     await user.click(screen.getByRole("tab", { name: "动态" }));
     expect(screen.getByRole("tab", { name: "动态" })).toHaveAttribute("aria-selected", "true");
+    expect(document.querySelectorAll("[data-slot='tab-indicator']")).toHaveLength(1);
+    expect(screen.getByRole("tab", { name: "动态" }).querySelector("[data-slot='tab-indicator']")).toBeInTheDocument();
     expect(screen.getByRole("tabpanel", { name: "动态" })).toHaveTextContent("动态内容");
     expect(onValueChange).toHaveBeenCalledWith("activity", expect.anything());
   });
@@ -249,7 +251,9 @@ describe("展示类原语", () => {
     );
     await user.tab();
     expect(screen.getByRole("button", { name: "复制" })).toHaveFocus();
-    expect(await screen.findByText("复制到剪贴板")).toBeInTheDocument();
+    const tip = (await screen.findByText("复制到剪贴板")).closest(".ui-overlay-grow");
+    expect(tip).not.toBeNull();
+    expect(tip).toHaveAttribute("data-side", "top");
   });
 
   it("HoverCard 聚焦触发器后展开", async () => {

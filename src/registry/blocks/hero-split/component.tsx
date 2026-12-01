@@ -55,13 +55,13 @@ const DEFAULT_MODES: HeroSplitMode[] = [
 ];
 
 const DEFAULT_STATS: HeroSplitStat[] = [
-  { value: "186", label: "独立源码" },
+  { value: "201", label: "独立源码" },
   { value: "0", label: "运行时锁定" },
   { value: "MIT", label: "基础开源" },
 ];
 
 export function HeroSplit({
-  badge = "v2.6 · 186 个源码组件",
+  badge = "v2.6 · 201 个源码组件",
   title = "面向现代 Web 与 AI 应用的组件体系",
   description,
   primaryLabel = "开始使用",

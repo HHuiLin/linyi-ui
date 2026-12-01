@@ -1,0 +1,123 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "send-button",
+  "type": "registry:ui",
+  "title": "发送按钮",
+  "description": "纸飞机先飞出按钮，发出去之后画出对勾，再飞回来。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/send-button/component.tsx",
+      "target": "components/linyi/send-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Send } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nfunction wait(ms: number) {\n  return new Promise<void>((resolve) => {\n    window.setTimeout(resolve, ms);\n  });\n}\n\nfunction DrawnCheck({ draw }: { draw: boolean }) {\n  return (\n    <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n      <path\n        d=\"M3.2 8.3 6.5 11.5 12.8 4.7\"\n        pathLength={1}\n        className={draw ? \"ui-check-draw\" : undefined}\n        stroke=\"currentColor\"\n        strokeWidth={2}\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n      />\n    </svg>\n  );\n}\n\nexport interface SendButtonProps {\n  /** 执行发送。返回 Promise 时，结束前保持发送中；抛出则回到待发送 */\n  onSend?: () => void | Promise<void>;\n  /** 对勾停留多久再让纸飞机回来，单位毫秒。默认 720 */\n  holdMs?: number;\n  /** 待发送时的名字。默认「发送」 */\n  sendLabel?: string;\n  /** 发送中的名字。默认「正在发送」 */\n  sendingLabel?: string;\n  /** 完成后的名字。默认「已发送」 */\n  sentLabel?: string;\n  /** 不可点 */\n  disabled?: boolean;\n  className?: string;\n}\n\n/**\n * 发送按钮：纸飞机飞出，发送结束后画出对勾，再飞回原位，可以再点一次。\n */\nexport function SendButton({\n  onSend,\n  holdMs = 720,\n  sendLabel = \"发送\",\n  sendingLabel = \"正在发送\",\n  sentLabel = \"已发送\",\n  disabled = false,\n  className,\n}: SendButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [phase, setPhase] = React.useState<\"idle\" | \"sending\" | \"sent\">(\"idle\");\n  const [note, setNote] = React.useState(\"\");\n  const [play, setPlay] = React.useState(0);\n  const lock = React.useRef(false);\n  const generation = React.useRef(0);\n  const timer = React.useRef<number | null>(null);\n  const mounted = React.useRef(true);\n\n  React.useEffect(() => {\n    mounted.current = true;\n    return () => {\n      mounted.current = false;\n      if (timer.current !== null) window.clearTimeout(timer.current);\n    };\n  }, []);\n\n  const label = phase === \"sending\" ? sendingLabel : phase === \"sent\" ? sentLabel : sendLabel;\n  const settle = reduce ? { duration: 0 } : EASE_OUT;\n  const leave = reduce ? { duration: 0 } : EASE_EXIT;\n\n  const handleClick = async () => {\n    if (disabled || lock.current) return;\n    lock.current = true;\n    if (timer.current !== null) window.clearTimeout(timer.current);\n    const ticket = ++generation.current;\n    setPhase(\"sending\");\n    setNote(sendingLabel);\n    const started = performance.now();\n    try {\n      await onSend?.();\n      const remain = 180 - (performance.now() - started);\n      if (remain > 0) await wait(remain);\n      if (!mounted.current || generation.current !== ticket) return;\n      setPlay((n) => n + 1);\n      setPhase(\"sent\");\n      setNote(sentLabel);\n      lock.current = false;\n      timer.current = window.setTimeout(() => {\n        if (!mounted.current || generation.current !== ticket) return;\n        setPhase(\"idle\");\n      }, holdMs);\n    } catch {\n      if (!mounted.current || generation.current !== ticket) return;\n      lock.current = false;\n      setPhase(\"idle\");\n      setNote(\"没有发出去\");\n    }\n  };\n\n  return (\n    <>\n      <motion.button\n        type=\"button\"\n        data-state={phase}\n        disabled={disabled || phase === \"sending\"}\n        aria-busy={phase === \"sending\" || undefined}\n        aria-label={label}\n        whileTap={reduce || disabled || phase === \"sending\" ? undefined : { scale: 0.975 }}\n        onClick={handleClick}\n        className={cn(\n          \"inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-fg outline-none\",\n          \"transition-[background-color,border-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]\",\n          \"hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent/35\",\n          \"disabled:cursor-not-allowed disabled:opacity-45\",\n          phase === \"sent\" && \"border-success-border text-success\",\n          className\n        )}\n      >\n        <span className=\"relative grid size-4 place-items-center overflow-hidden\">\n          <AnimatePresence mode=\"wait\" initial={false}>\n            {phase === \"idle\" ? (\n              <motion.span\n                key={`plane-${play}`}\n                initial={reduce || play === 0 ? false : { y: 12, opacity: 0 }}\n                animate={{ y: 0, opacity: 1, rotate: 0 }}\n                exit={reduce ? { opacity: 0 } : { y: -16, opacity: 0, rotate: -16 }}\n                transition={play === 0 ? leave : settle}\n              >\n                <Send className=\"size-4\" aria-hidden=\"true\" />\n              </motion.span>\n            ) : null}\n            {phase === \"sending\" ? (\n              <motion.span\n                key=\"dots\"\n                initial={reduce ? false : { opacity: 0 }}\n                animate={{ opacity: 1 }}\n                exit={{ opacity: 0 }}\n                transition={settle}\n                className=\"flex items-center gap-1\"\n                aria-hidden=\"true\"\n              >\n                {[0, 1, 2].map((dot) => (\n                  <span\n                    key={dot}\n                    className=\"size-1 rounded-full bg-current animate-bounce motion-reduce:animate-none\"\n                    style={{ animationDelay: `${dot * 80}ms` }}\n                  />\n                ))}\n              </motion.span>\n            ) : null}\n            {phase === \"sent\" ? (\n              <motion.span\n                key={`ok-${play}`}\n                initial={reduce ? false : { opacity: 0, scale: 0.92 }}\n                animate={{ opacity: 1, scale: 1 }}\n                exit={{ opacity: 0 }}\n                transition={settle}\n              >\n                <DrawnCheck draw={!reduce} />\n              </motion.span>\n            ) : null}\n          </AnimatePresence>\n        </span>\n      </motion.button>\n      <span role=\"status\" className=\"sr-only\">\n        {note}\n      </span>\n    </>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "send-button",
+    "section": "motion",
+    "code": "M.55",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/send-button",
+    "specs": [
+      {
+        "label": "飞出去",
+        "content": "点下去之后纸飞机向上离开，按钮里换成三个点。回调返回的 Promise 结束前一直停在发送中。"
+      },
+      {
+        "label": "飞回来",
+        "content": "发送成功后画出对勾，停 holdMs 毫秒，纸飞机再从下方回到原位。失败则直接回到待发送，不画对勾。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "减少动态效果时纸飞机不位移，三个点停住，图标之间只做透明度切换。发送中按钮标记为忙碌。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SendButton",
+          "kind": "component"
+        },
+        {
+          "name": "SendButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SendButton",
+          "props": [
+            {
+              "name": "onSend",
+              "type": "(() => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "执行发送。返回 Promise 时，结束前保持发送中；抛出则回到待发送"
+            },
+            {
+              "name": "holdMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "720",
+              "description": "对勾停留多久再让纸飞机回来，单位毫秒。默认 720"
+            },
+            {
+              "name": "sendLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"发送\"",
+              "description": "待发送时的名字。默认「发送」"
+            },
+            {
+              "name": "sendingLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"正在发送\"",
+              "description": "发送中的名字。默认「正在发送」"
+            },
+            {
+              "name": "sentLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已发送\"",
+              "description": "完成后的名字。默认「已发送」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不可点"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "发送按钮：纸飞机飞出，发送结束后画出对勾，再飞回原位，可以再点一次。"
+        }
+      ],
+      "primary": "SendButton",
+      "example": "import { SendButton } from \"@/components/linyi/send-button\";\n\nexport function Example() {\n  return (\n    <SendButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

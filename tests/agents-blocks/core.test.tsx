@@ -239,12 +239,18 @@ describe("CommandPalette 命令面板", () => {
 });
 
 describe("TokenUsageMeter 上下文用量表", () => {
-  it("meter 语义与分档颜色", () => {
+  it("meter 语义与分档颜色", async () => {
+    const user = userEvent.setup();
     expect(formatTokens(12400)).toBe("12.4k");
     expect(formatTokens(1250000)).toBe("1.25M");
     const { rerender } = render(<TokenUsageMeter used={124000} limit={200000} breakdown={{ input: 80000, cached: 44000 }} estimatedCost={2.6} />);
     const meter = screen.getByRole("meter", { name: "上下文用量" });
     expect(meter).toHaveAttribute("aria-valuetext", "已用 124k，上限 200k，62%");
+    const details = screen.getByRole("button", { name: "用量明细" });
+    expect(details).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById(details.getAttribute("aria-controls") ?? "")).toHaveAttribute("aria-hidden", "true");
+    await user.click(details);
+    expect(details).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("缓存命中")).toBeInTheDocument();
     expect(screen.getByText("¥2.60")).toBeInTheDocument();
     rerender(<TokenUsageMeter variant="ring" used={190000} limit={200000} />);

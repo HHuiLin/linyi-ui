@@ -1,0 +1,281 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "item",
+  "type": "registry:ui",
+  "title": "列表行",
+  "description": "媒体、标题、描述和动作排成一行，可以放进菜单或侧栏。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "separator"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/item/component.tsx",
+      "target": "components/linyi/item.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { Separator } from \"@/components/linyi/separator\";\n\nexport function ItemGroup({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"ul\">) {\n  return (\n    <ul\n      data-slot=\"item-group\"\n      className={cn(\"flex w-full list-none flex-col\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function ItemSeparator({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof Separator>) {\n  return (\n    <li aria-hidden=\"true\" className=\"list-none\">\n      <Separator\n        data-slot=\"item-separator\"\n        orientation=\"horizontal\"\n        className={cn(\"w-full\", className)}\n        {...props}\n      />\n    </li>\n  );\n}\n\nexport const itemVariants = cva(\n  [\n    \"ui-item group/item flex w-full min-w-0 flex-wrap items-center rounded-control border border-transparent text-sm text-fg outline-none\",\n    \"transition-[background-color,border-color,box-shadow] duration-100 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/35\",\n  ].join(\" \"),\n  {\n    variants: {\n      variant: {\n        default: \"bg-transparent\",\n        outline: \"border-line\",\n        muted: \"bg-well\",\n      },\n      size: {\n        default: \"gap-3 p-3\",\n        sm: \"gap-2.5 px-3 py-2\",\n        xs: \"gap-2 px-2.5 py-1.5 text-xs\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      size: \"default\",\n    },\n  }\n);\n\nexport type ItemProps = React.ComponentPropsWithRef<\"li\"> &\n  VariantProps<typeof itemVariants> & {\n    /** 把整行换成链接或按钮。链接包在列表项里，回车可以打开 */\n    render?: useRender.ComponentProps<\"div\">[\"render\"];\n  };\n\nexport function Item({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  render,\n  ref,\n  ...props\n}: ItemProps) {\n  const classes = cn(itemVariants({ variant, size }), className);\n  const inner = useRender({\n    enabled: render != null,\n    defaultTagName: \"div\",\n    render,\n    props: mergeProps<\"div\">(\n      { className: classes },\n      props as React.ComponentPropsWithoutRef<\"div\">\n    ),\n    state: {\n      slot: \"item\",\n      variant,\n      size,\n    },\n  });\n\n  if (render != null) {\n    return (\n      <li ref={ref} data-slot=\"item\" className=\"flex w-full min-w-0\">\n        {inner}\n      </li>\n    );\n  }\n\n  return (\n    <li\n      ref={ref}\n      data-slot=\"item\"\n      data-variant={variant ?? \"default\"}\n      data-size={size ?? \"default\"}\n      className={classes}\n      {...props}\n    />\n  );\n}\n\nexport const itemMediaVariants = cva(\n  \"flex shrink-0 items-center justify-center [&_svg]:pointer-events-none\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-transparent\",\n        icon: \"size-8 rounded-control border border-line bg-well [&_svg]:size-4\",\n        image: \"size-10 overflow-hidden rounded-control [&_img]:size-full [&_img]:object-cover\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  }\n);\n\nexport function ItemMedia({\n  className,\n  variant = \"default\",\n  ...props\n}: React.ComponentPropsWithRef<\"div\"> & VariantProps<typeof itemMediaVariants>) {\n  return (\n    <div\n      data-slot=\"item-media\"\n      data-variant={variant}\n      className={cn(itemMediaVariants({ variant }), className)}\n      {...props}\n    />\n  );\n}\n\nexport function ItemContent({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      data-slot=\"item-content\"\n      className={cn(\n        \"flex min-w-0 flex-1 flex-col gap-0.5 [&+[data-slot=item-content]]:flex-none\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function ItemTitle({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      data-slot=\"item-title\"\n      className={cn(\"flex w-fit min-w-0 items-center gap-2 text-sm font-medium leading-snug\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function ItemDescription({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"p\">) {\n  return (\n    <p\n      data-slot=\"item-description\"\n      className={cn(\n        \"line-clamp-2 text-xs font-normal leading-normal text-fg-muted [&>a]:underline [&>a]:underline-offset-4\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function ItemActions({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      data-slot=\"item-actions\"\n      className={cn(\"flex items-center gap-2\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function ItemHeader({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      data-slot=\"item-header\"\n      className={cn(\"flex basis-full items-center justify-between gap-2\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function ItemFooter({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"div\">) {\n  return (\n    <div\n      data-slot=\"item-footer\"\n      className={cn(\"flex basis-full items-center justify-between gap-2\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "item",
+    "section": "ui",
+    "code": "U.47",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/item",
+    "specs": [
+      {
+        "label": "一行结构",
+        "content": "媒体、标题、描述、动作分成槽位。标题和页脚可以各自占满一行。"
+      },
+      {
+        "label": "整行链接",
+        "content": "用 render 把整行换成链接时，链接包在列表项里面，回车可以打开。"
+      },
+      {
+        "label": "列表",
+        "content": "多行放进 ItemGroup，读屏按列表朗读。行与行之间可以用分割线隔开。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ItemGroup",
+          "kind": "component"
+        },
+        {
+          "name": "ItemSeparator",
+          "kind": "component"
+        },
+        {
+          "name": "Item",
+          "kind": "component"
+        },
+        {
+          "name": "ItemMedia",
+          "kind": "component"
+        },
+        {
+          "name": "ItemContent",
+          "kind": "component"
+        },
+        {
+          "name": "ItemTitle",
+          "kind": "component"
+        },
+        {
+          "name": "ItemDescription",
+          "kind": "component"
+        },
+        {
+          "name": "ItemActions",
+          "kind": "component"
+        },
+        {
+          "name": "ItemHeader",
+          "kind": "component"
+        },
+        {
+          "name": "ItemFooter",
+          "kind": "component"
+        },
+        {
+          "name": "itemVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ItemProps",
+          "kind": "type"
+        },
+        {
+          "name": "itemMediaVariants",
+          "kind": "variants"
+        }
+      ],
+      "components": [
+        {
+          "name": "ItemGroup",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemSeparator",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tone",
+              "type": "\"strong\" | \"subtle\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "Item",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"default\" | \"xs\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"default\" | \"outline\" | \"muted\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\"",
+              "description": "样式"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "own",
+              "description": "把整行换成链接或按钮。链接包在列表项里，回车可以打开"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 279
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemMedia",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"image\" | \"default\" | \"icon\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\"",
+              "description": "样式"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemContent",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemTitle",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemDescription",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemActions",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemHeader",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemFooter",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Item",
+      "example": "// 组合部件：ItemGroup、ItemSeparator、ItemMedia、ItemContent、ItemTitle、ItemDescription、ItemActions、ItemHeader，完整组合方式参见组件详情页演示源码。\nimport { Item } from \"@/components/linyi/item\";\n\nexport function Example() {\n  return (\n    <Item />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

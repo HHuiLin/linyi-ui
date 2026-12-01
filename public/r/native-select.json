@@ -1,0 +1,125 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "native-select",
+  "type": "registry:ui",
+  "title": "原生选择",
+  "description": "给系统自带的选择框套一层样式，选项列表仍由系统弹出。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/native-select/component.tsx",
+      "target": "components/linyi/native-select.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface NativeSelectProps\n  extends Omit<React.ComponentPropsWithRef<\"select\">, \"size\"> {\n  /** 控件高度，跟输入框的三档对齐 */\n  size?: \"sm\" | \"md\" | \"lg\";\n  /** 从有效变成错误时，外框横向轻晃一次 */\n  invalid?: boolean;\n  /** 外层定位盒的类名，选择框本身用 className */\n  wrapperClassName?: string;\n}\n\nexport function NativeSelect({\n  className,\n  wrapperClassName,\n  size = \"md\",\n  invalid = false,\n  disabled,\n  ref,\n  ...props\n}: NativeSelectProps) {\n  const wasInvalid = React.useRef(invalid);\n  const [shake, setShake] = React.useState(false);\n\n  React.useEffect(() => {\n    if (!invalid) {\n      wasInvalid.current = false;\n      return;\n    }\n    if (wasInvalid.current) return;\n    wasInvalid.current = true;\n    setShake(true);\n    const id = window.setTimeout(() => setShake(false), 220);\n    return () => window.clearTimeout(id);\n  }, [invalid]);\n\n  return (\n    <div\n      data-slot=\"native-select-wrapper\"\n      data-size={size}\n      data-invalid={invalid ? \"true\" : undefined}\n      className={cn(\n        \"relative w-fit max-w-full has-[select:disabled]:opacity-50\",\n        shake && \"ui-input-shake\",\n        wrapperClassName\n      )}\n    >\n      <select\n        ref={ref}\n        data-slot=\"native-select\"\n        data-size={size}\n        disabled={disabled}\n        aria-invalid={invalid || undefined}\n        className={cn(\n          \"ui-native-select h-control-md w-full min-w-36 appearance-none rounded-control border border-line bg-surface py-0 pr-8 pl-3 text-xs text-fg outline-none\",\n          \"focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/35\",\n          \"disabled:pointer-events-none disabled:cursor-not-allowed\",\n          \"data-[size=sm]:h-control-sm data-[size=lg]:h-control-lg data-[size=lg]:text-sm\",\n          invalid && \"border-danger focus-visible:border-danger focus-visible:ring-danger/30\",\n          className\n        )}\n        {...props}\n      />\n      <ChevronDown\n        className=\"pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-fg-muted\"\n        aria-hidden=\"true\"\n        data-slot=\"native-select-icon\"\n      />\n    </div>\n  );\n}\n\nexport function NativeSelectOption({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"option\">) {\n  return (\n    <option\n      data-slot=\"native-select-option\"\n      className={cn(\"bg-[Canvas] text-[CanvasText]\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function NativeSelectOptGroup({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"optgroup\">) {\n  return (\n    <optgroup\n      data-slot=\"native-select-optgroup\"\n      className={cn(\"bg-[Canvas] text-[CanvasText]\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "native-select",
+    "section": "ui",
+    "code": "U.50",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/native-select",
+    "specs": [
+      {
+        "label": "系统列表",
+        "content": "只画外框和下拉箭头。选项仍是原生 option，不另做浮层。"
+      },
+      {
+        "label": "键盘",
+        "content": "聚焦后用方向键改选项，跟系统选择框一致。禁用时不能打开。"
+      },
+      {
+        "label": "错误轻晃",
+        "content": "从有效变成错误时外框横向轻晃一次，并标上 aria-invalid。减弱动效时不晃。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NativeSelect",
+          "kind": "component"
+        },
+        {
+          "name": "NativeSelectOption",
+          "kind": "component"
+        },
+        {
+          "name": "NativeSelectOptGroup",
+          "kind": "component"
+        },
+        {
+          "name": "NativeSelectProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NativeSelect",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "控件高度，跟输入框的三档对齐"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "从有效变成错误时，外框横向轻晃一次"
+            },
+            {
+              "name": "wrapperClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "外层定位盒的类名，选择框本身用 className"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 285
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NativeSelectOption",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 282
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NativeSelectOptGroup",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 280
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "NativeSelect",
+      "example": "// 组合部件：NativeSelectOption、NativeSelectOptGroup，完整组合方式参见组件详情页演示源码。\nimport { NativeSelect } from \"@/components/linyi/native-select\";\n\nexport function Example() {\n  return (\n    <NativeSelect />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

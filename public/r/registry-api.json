@@ -22,6 +22,10 @@
         {
           "name": "ButtonProps",
           "kind": "type"
+        },
+        {
+          "name": "ButtonGroupContext",
+          "kind": "component"
         }
       ],
       "components": [
@@ -75,10 +79,22 @@
             }
           ],
           "acceptsRef": true
+        },
+        {
+          "name": "ButtonGroupContext",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 2
+            }
+          ],
+          "acceptsRef": false,
+          "description": "按钮组把尺寸写在组上，组内没单独写尺寸的按钮读这里。"
         }
       ],
       "primary": "Button",
-      "example": "import { Button } from \"@/components/linyi/button\";\n\nexport function Example() {\n  return (\n    <Button />\n  );\n}\n",
+      "example": "// 组合部件：ButtonGroupContext，完整组合方式参见组件详情页演示源码。\nimport { Button } from \"@/components/linyi/button\";\n\nexport function Example() {\n  return (\n    <Button />\n  );\n}\n",
       "exampleVerified": true
     },
     {
@@ -123,6 +139,14 @@
               "type": "string",
               "required": false,
               "source": "own"
+            },
+            {
+              "name": "success",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "校验通过时在右侧画出对勾。已传入 trailing 时，对勾排在它前面"
             },
             {
               "name": "size",
@@ -11834,6 +11858,788 @@
       "exampleVerified": true
     },
     {
+      "name": "button-group",
+      "slug": "button-group",
+      "section": "ui",
+      "code": "U.45",
+      "title": "按钮组",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "ButtonGroup",
+          "kind": "component"
+        },
+        {
+          "name": "ButtonGroupText",
+          "kind": "component"
+        },
+        {
+          "name": "ButtonGroupSeparator",
+          "kind": "component"
+        },
+        {
+          "name": "buttonGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ButtonGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "ButtonGroupTextProps",
+          "kind": "type"
+        },
+        {
+          "name": "ButtonGroupSeparatorProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ButtonGroup",
+          "props": [
+            {
+              "name": "size",
+              "type": "NonNullable<\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null | undefined>",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "组内按钮没单独写尺寸时，用这一档"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "这一组的名字，读屏时朗读。也可以直接写 aria-label"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "方向"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ButtonGroupText",
+          "props": [
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ButtonGroupSeparator",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tone",
+              "type": "\"strong\" | \"subtle\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "方向"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "ButtonGroup",
+      "example": "// 组合部件：ButtonGroupText、ButtonGroupSeparator，完整组合方式参见组件详情页演示源码。\nimport { ButtonGroup } from \"@/components/linyi/button-group\";\n\nexport function Example() {\n  return (\n    <ButtonGroup />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "input-group",
+      "slug": "input-group",
+      "section": "ui",
+      "code": "U.46",
+      "title": "输入组",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "InputGroup",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupAddon",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupButton",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupText",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupInput",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupTextarea",
+          "kind": "component"
+        },
+        {
+          "name": "inputGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "inputGroupAddonVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "InputGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "InputGroupAddonProps",
+          "kind": "type"
+        },
+        {
+          "name": "InputGroupButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "InputGroup",
+          "props": [
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "从有效变成错误时，整组横向轻晃一次"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupAddon",
+          "props": [
+            {
+              "name": "align",
+              "type": "\"inline-end\" | \"inline-start\" | \"block-start\" | \"block-end\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"inline-start\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupButton",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ghost\""
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "radius",
+              "type": "\"rect\" | \"pill\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"xs\" | \"icon-sm\" | \"icon-xs\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"xs\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupText",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupInput",
+          "props": [
+            {
+              "name": "defaultValue",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The default value of the input."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPro…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the `value` changes."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, InputState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value of the input."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 305
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupTextarea",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 292
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "InputGroup",
+      "example": "// 组合部件：InputGroupAddon、InputGroupButton、InputGroupText、InputGroupInput、InputGroupTextarea，完整组合方式参见组件详情页演示源码。\nimport { InputGroup } from \"@/components/linyi/input-group\";\n\nexport function Example() {\n  return (\n    <InputGroup />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "item",
+      "slug": "item",
+      "section": "ui",
+      "code": "U.47",
+      "title": "列表行",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "ItemGroup",
+          "kind": "component"
+        },
+        {
+          "name": "ItemSeparator",
+          "kind": "component"
+        },
+        {
+          "name": "Item",
+          "kind": "component"
+        },
+        {
+          "name": "ItemMedia",
+          "kind": "component"
+        },
+        {
+          "name": "ItemContent",
+          "kind": "component"
+        },
+        {
+          "name": "ItemTitle",
+          "kind": "component"
+        },
+        {
+          "name": "ItemDescription",
+          "kind": "component"
+        },
+        {
+          "name": "ItemActions",
+          "kind": "component"
+        },
+        {
+          "name": "ItemHeader",
+          "kind": "component"
+        },
+        {
+          "name": "ItemFooter",
+          "kind": "component"
+        },
+        {
+          "name": "itemVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ItemProps",
+          "kind": "type"
+        },
+        {
+          "name": "itemMediaVariants",
+          "kind": "variants"
+        }
+      ],
+      "components": [
+        {
+          "name": "ItemGroup",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemSeparator",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tone",
+              "type": "\"strong\" | \"subtle\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "Item",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"default\" | \"xs\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"default\" | \"outline\" | \"muted\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\"",
+              "description": "样式"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "own",
+              "description": "把整行换成链接或按钮。链接包在列表项里，回车可以打开"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 279
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemMedia",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"image\" | \"default\" | \"icon\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"default\"",
+              "description": "样式"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemContent",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemTitle",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemDescription",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemActions",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemHeader",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ItemFooter",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Item",
+      "example": "// 组合部件：ItemGroup、ItemSeparator、ItemMedia、ItemContent、ItemTitle、ItemDescription、ItemActions、ItemHeader，完整组合方式参见组件详情页演示源码。\nimport { Item } from \"@/components/linyi/item\";\n\nexport function Example() {\n  return (\n    <Item />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "kbd",
+      "slug": "kbd",
+      "section": "ui",
+      "code": "U.48",
+      "title": "按键",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "Kbd",
+          "kind": "component"
+        },
+        {
+          "name": "KbdGroup",
+          "kind": "component"
+        }
+      ],
+      "components": [
+        {
+          "name": "Kbd",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "KbdGroup",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Kbd",
+      "example": "// 组合部件：KbdGroup，完整组合方式参见组件详情页演示源码。\nimport { Kbd } from \"@/components/linyi/kbd\";\n\nexport function Example() {\n  return (\n    <Kbd />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "spinner",
+      "slug": "spinner",
+      "section": "ui",
+      "code": "U.49",
+      "title": "加载指示",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "Spinner",
+          "kind": "component"
+        },
+        {
+          "name": "SpinnerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Spinner",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"正在加载\"",
+              "description": "读屏时朗读的状态。装饰用时改传 decorative"
+            },
+            {
+              "name": "decorative",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "放进已有名字的按钮里时关掉读屏，避免说两遍"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 486
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Spinner",
+      "example": "import { Spinner } from \"@/components/linyi/spinner\";\n\nexport function Example() {\n  return (\n    <Spinner />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "native-select",
+      "slug": "native-select",
+      "section": "ui",
+      "code": "U.50",
+      "title": "原生选择",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "NativeSelect",
+          "kind": "component"
+        },
+        {
+          "name": "NativeSelectOption",
+          "kind": "component"
+        },
+        {
+          "name": "NativeSelectOptGroup",
+          "kind": "component"
+        },
+        {
+          "name": "NativeSelectProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NativeSelect",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "控件高度，跟输入框的三档对齐"
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "从有效变成错误时，外框横向轻晃一次"
+            },
+            {
+              "name": "wrapperClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "外层定位盒的类名，选择框本身用 className"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 285
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NativeSelectOption",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 282
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NativeSelectOptGroup",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 280
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "NativeSelect",
+      "example": "// 组合部件：NativeSelectOption、NativeSelectOptGroup，完整组合方式参见组件详情页演示源码。\nimport { NativeSelect } from \"@/components/linyi/native-select\";\n\nexport function Example() {\n  return (\n    <NativeSelect />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
       "name": "liquid-glass-lens",
       "slug": "liquid-glass-lens",
       "section": "motion",
@@ -22636,6 +23442,4081 @@
       "exampleVerified": true
     },
     {
+      "name": "wheel-picker",
+      "slug": "wheel-picker",
+      "section": "motion",
+      "code": "M.50",
+      "title": "滚轮选择",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "WheelPicker",
+          "kind": "component"
+        },
+        {
+          "name": "WheelPickerOption",
+          "kind": "type"
+        },
+        {
+          "name": "WheelPickerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "WheelPicker",
+          "props": [
+            {
+              "name": "options",
+              "type": "WheelPickerOption[]",
+              "required": true,
+              "source": "own",
+              "description": "滚轮上的行，字符串或带标签的值"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "当前值。传入后由外部控制"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "未受控时的初始值"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "中心行换成另一项时调用，拖动经过每一行也会调用"
+            },
+            {
+              "name": "visibleCount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "5",
+              "description": "窗口里能看见的行数，取奇数。默认 5"
+            },
+            {
+              "name": "itemHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "36",
+              "description": "每行高度，单位像素。默认 36"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "关掉拖拽、滚轮和键盘"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "每经过一行播放一声短音。默认关闭"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在外框上的类名"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "滚轮的可读名称"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "WheelPicker",
+      "example": "import { WheelPicker } from \"@/components/linyi/wheel-picker\";\n\nexport function Example() {\n  return (\n    <WheelPicker options={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "sortable-stack",
+      "slug": "sortable-stack",
+      "section": "motion",
+      "code": "M.51",
+      "title": "可排序列表",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "useSortableStack",
+          "kind": "function"
+        },
+        {
+          "name": "SortableStack",
+          "kind": "component"
+        },
+        {
+          "name": "SortableStackGroup",
+          "kind": "component"
+        },
+        {
+          "name": "SortableStackItem",
+          "kind": "component"
+        },
+        {
+          "name": "SortableStackHandle",
+          "kind": "component"
+        },
+        {
+          "name": "SortableStackItemContent",
+          "kind": "component"
+        },
+        {
+          "name": "SortableStackUndo",
+          "kind": "component"
+        },
+        {
+          "name": "SortableStackLabels",
+          "kind": "type"
+        },
+        {
+          "name": "SortableStackProps",
+          "kind": "type"
+        },
+        {
+          "name": "SortableStackGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "SortableStackItemProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SortableStack",
+          "props": [
+            {
+              "name": "items",
+              "type": "T[]",
+              "required": false,
+              "source": "own",
+              "description": "当前顺序。传入后由外部控制"
+            },
+            {
+              "name": "defaultItems",
+              "type": "T[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "未受控时的初始顺序"
+            },
+            {
+              "name": "onItemsChange",
+              "type": "((items: T[]) => void)",
+              "required": false,
+              "source": "own",
+              "description": "拖动、按键或撤销完成后给出新顺序"
+            },
+            {
+              "name": "renderItem",
+              "type": "((item: T, index: number) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "description": "不写 children 时，用它画每一行的内容"
+            },
+            {
+              "name": "getItemLabel",
+              "type": "(item: T) => string",
+              "required": true,
+              "source": "own",
+              "description": "行的名字，用于手柄标签和位置播报"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode | ((items: T[]) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "description": "自己组合部件。函数会收到当前顺序"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "列表的可读名称"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "关掉拖动、按键和撤销"
+            },
+            {
+              "name": "showUndo",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "简便写法里是否放撤销按钮。默认显示"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加到每一行上的类名"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<{ label: string; instructions: string; moved: string; restored: string; reorder: string; undo: string; }>",
+              "required": false,
+              "source": "own",
+              "description": "替换内置文案"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        },
+        {
+          "name": "SortableStackGroup",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLUListElement, Element>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultChecked",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "suppressContentEditableWarning",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "suppressHydrationWarning",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "accessKey",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoCapitalize",
+              "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoFocus",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "contentEditable",
+              "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "contextMenu",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "draggable",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "enterKeyHint",
+              "type": "\"done\" | \"search\" | \"enter\" | \"go\" | \"next\" | \"previous\" | \"send\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "hidden",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "lang",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "nonce",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "spellCheck",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tabIndex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "translate",
+              "type": "\"yes\" | \"no\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "radioGroup",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "role",
+              "type": "AriaRole",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "about",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "datatype",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "inlist",
+              "type": "any",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "prefix",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "property",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rel",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "resource",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rev",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "typeof",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "vocab",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoCorrect",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoSave",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemProp",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemScope",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemType",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemID",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemRef",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "results",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "security",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "unselectable",
+              "type": "\"off\" | \"on\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "popover",
+              "type": "\"\" | \"auto\" | \"manual\" | \"hint\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "popoverTargetAction",
+              "type": "\"toggle\" | \"show\" | \"hide\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "popoverTarget",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "inert",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "inputMode",
+              "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "is",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "exportparts",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "part",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-activedescendant",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-atomic",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-autocomplete",
+              "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-braillelabel",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-brailleroledescription",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-busy",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-checked",
+              "type": "boolean | \"true\" | \"false\" | \"mixed\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colcount",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colindex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colindextext",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colspan",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-controls",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-current",
+              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-describedby",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-description",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-details",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-disabled",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-dropeffect",
+              "type": "\"link\" | \"none\" | \"copy\" | \"execute\" | \"move\" | \"popup\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-errormessage",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-expanded",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-flowto",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-grabbed",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-haspopup",
+              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-hidden",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-invalid",
+              "type": "boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-keyshortcuts",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-level",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-live",
+              "type": "\"off\" | \"assertive\" | \"polite\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-modal",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-multiline",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-multiselectable",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-owns",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-posinset",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-pressed",
+              "type": "boolean | \"true\" | \"false\" | \"mixed\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-readonly",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-relevant",
+              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-required",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-roledescription",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowcount",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowindex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowindextext",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowspan",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-selected",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-setsize",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-sort",
+              "type": "\"none\" | \"ascending\" | \"descending\" | \"other\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuemax",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuemin",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuenow",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuetext",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "dangerouslySetInnerHTML",
+              "type": "{ __html: string | TrustedHTML; }",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCopy",
+              "type": "ClipboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCopyCapture",
+              "type": "ClipboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCut",
+              "type": "ClipboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCutCapture",
+              "type": "ClipboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPaste",
+              "type": "ClipboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPasteCapture",
+              "type": "ClipboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionEnd",
+              "type": "CompositionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionEndCapture",
+              "type": "CompositionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionStart",
+              "type": "CompositionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionStartCapture",
+              "type": "CompositionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionUpdate",
+              "type": "CompositionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionUpdateCapture",
+              "type": "CompositionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onFocus",
+              "type": "FocusEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onFocusCapture",
+              "type": "FocusEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBlur",
+              "type": "FocusEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBlurCapture",
+              "type": "FocusEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChangeCapture",
+              "type": "ChangeEventHandler<HTMLUListElement, Element>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBeforeInput",
+              "type": "InputEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBeforeInputCapture",
+              "type": "InputEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInput",
+              "type": "InputEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInputCapture",
+              "type": "InputEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onReset",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onResetCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSubmit",
+              "type": "SubmitEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSubmitCapture",
+              "type": "SubmitEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInvalid",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInvalidCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoad",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onError",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onErrorCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyDown",
+              "type": "KeyboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyDownCapture",
+              "type": "KeyboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyPress",
+              "type": "KeyboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyPressCapture",
+              "type": "KeyboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyUp",
+              "type": "KeyboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyUpCapture",
+              "type": "KeyboardEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAbort",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAbortCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlay",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlayCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlayThrough",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlayThroughCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDurationChange",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDurationChangeCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEmptied",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEmptiedCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEncrypted",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEncryptedCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEnded",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEndedCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedData",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedDataCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedMetadata",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedMetadataCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadStart",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadStartCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPause",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPauseCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlay",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlayCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlaying",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlayingCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onProgress",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onProgressCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRateChange",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRateChangeCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeeked",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeekedCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeeking",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeekingCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onStalled",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onStalledCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSuspend",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSuspendCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTimeUpdate",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTimeUpdateCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onVolumeChange",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onVolumeChangeCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWaiting",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWaitingCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAuxClick",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAuxClickCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onClick",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onClickCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onContextMenu",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onContextMenuCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDoubleClick",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDoubleClickCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragEndCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragEnter",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragEnterCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragExit",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragExitCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragLeave",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragLeaveCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragOver",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragOverCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragStartCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDrop",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDropCapture",
+              "type": "DragEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseDown",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseDownCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseEnter",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseLeave",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseMove",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseMoveCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOut",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOutCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOver",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOverCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseUp",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseUpCapture",
+              "type": "MouseEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSelect",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSelectCapture",
+              "type": "ReactEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchCancel",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchCancelCapture",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchEnd",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchEndCapture",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchMove",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchMoveCapture",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchStart",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchStartCapture",
+              "type": "TouchEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerDown",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerDownCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerMove",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerMoveCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerUp",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerUpCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerCancel",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerCancelCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerEnter",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerLeave",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOver",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOverCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOut",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOutCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onGotPointerCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onGotPointerCaptureCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLostPointerCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLostPointerCaptureCapture",
+              "type": "PointerEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScroll",
+              "type": "UIEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScrollCapture",
+              "type": "UIEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScrollEnd",
+              "type": "UIEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScrollEndCapture",
+              "type": "UIEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWheel",
+              "type": "WheelEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWheelCapture",
+              "type": "WheelEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationStartCapture",
+              "type": "AnimationEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationEnd",
+              "type": "AnimationEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationEndCapture",
+              "type": "AnimationEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationIteration",
+              "type": "AnimationEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationIterationCapture",
+              "type": "AnimationEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onToggle",
+              "type": "ToggleEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBeforeToggle",
+              "type": "ToggleEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionCancel",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionCancelCapture",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionEnd",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionEndCapture",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionRun",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionRunCapture",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionStart",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionStartCapture",
+              "type": "TransitionEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "motion",
+              "count": 68
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SortableStackItem",
+          "props": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "与根组件里某一项的 id 相同，也用作列表键"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLLIElement, Element>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultChecked",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "suppressContentEditableWarning",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "suppressHydrationWarning",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "accessKey",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoCapitalize",
+              "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoFocus",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "contentEditable",
+              "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "contextMenu",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "draggable",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "enterKeyHint",
+              "type": "\"done\" | \"search\" | \"enter\" | \"go\" | \"next\" | \"previous\" | \"send\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "hidden",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "lang",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "nonce",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "spellCheck",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tabIndex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "translate",
+              "type": "\"yes\" | \"no\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "radioGroup",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "role",
+              "type": "AriaRole",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "about",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "datatype",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "inlist",
+              "type": "any",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "prefix",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "property",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rel",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "resource",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rev",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "typeof",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "vocab",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoCorrect",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoSave",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemProp",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemScope",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemType",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemID",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemRef",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "results",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "security",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "unselectable",
+              "type": "\"off\" | \"on\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "popover",
+              "type": "\"\" | \"auto\" | \"manual\" | \"hint\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "popoverTargetAction",
+              "type": "\"toggle\" | \"show\" | \"hide\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "popoverTarget",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "inert",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "inputMode",
+              "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "is",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "exportparts",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "part",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-activedescendant",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-atomic",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-autocomplete",
+              "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-braillelabel",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-brailleroledescription",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-busy",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-checked",
+              "type": "boolean | \"true\" | \"false\" | \"mixed\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colcount",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colindex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colindextext",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-colspan",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-controls",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-current",
+              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-describedby",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-description",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-details",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-disabled",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-dropeffect",
+              "type": "\"link\" | \"none\" | \"copy\" | \"execute\" | \"move\" | \"popup\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-errormessage",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-expanded",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-flowto",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-grabbed",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-haspopup",
+              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-hidden",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-invalid",
+              "type": "boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-keyshortcuts",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-level",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-live",
+              "type": "\"off\" | \"assertive\" | \"polite\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-modal",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-multiline",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-multiselectable",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-owns",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-posinset",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-pressed",
+              "type": "boolean | \"true\" | \"false\" | \"mixed\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-readonly",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-relevant",
+              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-required",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-roledescription",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowcount",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowindex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowindextext",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-rowspan",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-selected",
+              "type": "Booleanish",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-setsize",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-sort",
+              "type": "\"none\" | \"ascending\" | \"descending\" | \"other\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuemax",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuemin",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuenow",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "aria-valuetext",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "dangerouslySetInnerHTML",
+              "type": "{ __html: string | TrustedHTML; }",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCopy",
+              "type": "ClipboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCopyCapture",
+              "type": "ClipboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCut",
+              "type": "ClipboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCutCapture",
+              "type": "ClipboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPaste",
+              "type": "ClipboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPasteCapture",
+              "type": "ClipboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionEnd",
+              "type": "CompositionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionEndCapture",
+              "type": "CompositionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionStart",
+              "type": "CompositionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionStartCapture",
+              "type": "CompositionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionUpdate",
+              "type": "CompositionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCompositionUpdateCapture",
+              "type": "CompositionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onFocus",
+              "type": "FocusEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onFocusCapture",
+              "type": "FocusEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBlur",
+              "type": "FocusEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBlurCapture",
+              "type": "FocusEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChangeCapture",
+              "type": "ChangeEventHandler<HTMLLIElement, Element>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBeforeInput",
+              "type": "InputEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBeforeInputCapture",
+              "type": "InputEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInput",
+              "type": "InputEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInputCapture",
+              "type": "InputEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onReset",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onResetCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSubmit",
+              "type": "SubmitEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSubmitCapture",
+              "type": "SubmitEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInvalid",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInvalidCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoad",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onError",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onErrorCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyDown",
+              "type": "KeyboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyDownCapture",
+              "type": "KeyboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyPress",
+              "type": "KeyboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyPressCapture",
+              "type": "KeyboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyUp",
+              "type": "KeyboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onKeyUpCapture",
+              "type": "KeyboardEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAbort",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAbortCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlay",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlayCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlayThrough",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCanPlayThroughCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDurationChange",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDurationChangeCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEmptied",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEmptiedCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEncrypted",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEncryptedCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEnded",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onEndedCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedData",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedDataCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedMetadata",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadedMetadataCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadStart",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLoadStartCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPause",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPauseCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlay",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlayCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlaying",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPlayingCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onProgress",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onProgressCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRateChange",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRateChangeCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeeked",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeekedCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeeking",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSeekingCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onStalled",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onStalledCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSuspend",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSuspendCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTimeUpdate",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTimeUpdateCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onVolumeChange",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onVolumeChangeCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWaiting",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWaitingCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAuxClick",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAuxClickCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onClick",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onClickCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onContextMenu",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onContextMenuCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDoubleClick",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDoubleClickCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragEndCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragEnter",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragEnterCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragExit",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragExitCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragLeave",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragLeaveCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragOver",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragOverCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDragStartCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDrop",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDropCapture",
+              "type": "DragEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseDown",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseDownCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseEnter",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseLeave",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseMove",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseMoveCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOut",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOutCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOver",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseOverCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseUp",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMouseUpCapture",
+              "type": "MouseEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSelect",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSelectCapture",
+              "type": "ReactEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchCancel",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchCancelCapture",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchEnd",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchEndCapture",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchMove",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchMoveCapture",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchStart",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTouchStartCapture",
+              "type": "TouchEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerDown",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerDownCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerMove",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerMoveCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerUp",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerUpCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerCancel",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerCancelCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerEnter",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerLeave",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOver",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOverCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOut",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPointerOutCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onGotPointerCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onGotPointerCaptureCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLostPointerCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onLostPointerCaptureCapture",
+              "type": "PointerEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScroll",
+              "type": "UIEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScrollCapture",
+              "type": "UIEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScrollEnd",
+              "type": "UIEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onScrollEndCapture",
+              "type": "UIEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWheel",
+              "type": "WheelEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWheelCapture",
+              "type": "WheelEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationStartCapture",
+              "type": "AnimationEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationEnd",
+              "type": "AnimationEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationEndCapture",
+              "type": "AnimationEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationIteration",
+              "type": "AnimationEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onAnimationIterationCapture",
+              "type": "AnimationEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onToggle",
+              "type": "ToggleEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBeforeToggle",
+              "type": "ToggleEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionCancel",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionCancelCapture",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionEnd",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionEndCapture",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionRun",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionRunCapture",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionStart",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTransitionStartCapture",
+              "type": "TransitionEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "motion",
+              "count": 68
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SortableStackHandle",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SortableStackItemContent",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "SortableStackUndo",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "SortableStack",
+      "example": "// 组合部件：SortableStackGroup、SortableStackItem、SortableStackHandle、SortableStackItemContent、SortableStackUndo，完整组合方式参见组件详情页演示源码。\nimport { SortableStack } from \"@/components/linyi/sortable-stack\";\n\nexport function Example() {\n  return (\n    <SortableStack getItemLabel={() => \"示例\"} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "pull-to-refresh",
+      "slug": "pull-to-refresh",
+      "section": "motion",
+      "code": "M.52",
+      "title": "下拉刷新",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "PullToRefresh",
+          "kind": "component"
+        },
+        {
+          "name": "PullToRefreshStatus",
+          "kind": "type"
+        },
+        {
+          "name": "PullToRefreshProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PullToRefresh",
+          "props": [
+            {
+              "name": "onRefresh",
+              "type": "() => void",
+              "required": true,
+              "source": "own",
+              "description": "超过阈值松手后执行。写成异步函数时，指示会等到它结束"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "refreshing",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "外部刷新进行中时，指示保持展开"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "关掉下拉和刷新按钮"
+            },
+            {
+              "name": "threshold",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "76",
+              "description": "触发刷新需要下拉的距离，单位像素。默认 76"
+            },
+            {
+              "name": "maxPull",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "132",
+              "description": "下拉的最远距离，单位像素。默认 132"
+            },
+            {
+              "name": "holdDistance",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "68",
+              "description": "刷新时内容停留的偏移，单位像素。默认 68"
+            },
+            {
+              "name": "pullingLabel",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "还没到阈值时的提示"
+            },
+            {
+              "name": "releaseLabel",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "已经超过阈值时的提示"
+            },
+            {
+              "name": "refreshingLabel",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "正在刷新时的提示"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "滚动区域的可读名称"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<{ pulling: string; release: string; refreshing: string; refresh: string; label: string; }>",
+              "required": false,
+              "source": "own",
+              "description": "替换内置文案"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在滚动容器上的类名"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在跟着下拉移动的内容上的类名"
+            },
+            {
+              "name": "indicatorClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在顶部指示上的类名"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "PullToRefresh",
+      "example": "import { PullToRefresh } from \"@/components/linyi/pull-to-refresh\";\n\nexport function Example() {\n  return (\n    <PullToRefresh onRefresh={() => null}>\"示例\"</PullToRefresh>\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "bouncy-accordion",
+      "slug": "bouncy-accordion",
+      "section": "motion",
+      "code": "M.53",
+      "title": "弹性折叠",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "BouncyAccordion",
+          "kind": "component"
+        },
+        {
+          "name": "BouncyAccordionItem",
+          "kind": "type"
+        },
+        {
+          "name": "BouncyAccordionClassNames",
+          "kind": "type"
+        },
+        {
+          "name": "BouncyAccordionProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BouncyAccordion",
+          "props": [
+            {
+              "name": "items",
+              "type": "BouncyAccordionItem[]",
+              "required": true,
+              "source": "own",
+              "description": "每一行"
+            },
+            {
+              "name": "value",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "当前展开行的 id，null 表示全部收起。传入后由外部控制"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null",
+              "description": "未受控时一开始展开的行"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string | null) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开的行变化时调用，全部收起时为 null"
+            },
+            {
+              "name": "collapsible",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "再点当前行可以收起。默认可以"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "classNames",
+              "type": "BouncyAccordionClassNames",
+              "required": false,
+              "source": "own",
+              "description": "分部位覆盖类名"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "BouncyAccordion",
+      "example": "import { BouncyAccordion } from \"@/components/linyi/bouncy-accordion\";\n\nexport function Example() {\n  return (\n    <BouncyAccordion items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "copy-button",
+      "slug": "copy-button",
+      "section": "motion",
+      "code": "M.54",
+      "title": "复制按钮",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "CopyButton",
+          "kind": "component"
+        },
+        {
+          "name": "CopyButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CopyButton",
+          "props": [
+            {
+              "name": "value",
+              "type": "string | (() => string)",
+              "required": true,
+              "source": "own",
+              "description": "要复制的文字。传入函数时，在点击那一刻才读取"
+            },
+            {
+              "name": "onCopy",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "写入剪贴板成功后调用，参数是刚刚复制的文字"
+            },
+            {
+              "name": "timeout",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1400",
+              "description": "对勾停留多久再回到复制图标，单位毫秒。默认 1400"
+            },
+            {
+              "name": "showLabel",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "在图标旁边显示「复制 / 已复制」"
+            },
+            {
+              "name": "copyLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"复制\"",
+              "description": "复制二字。默认「复制」"
+            },
+            {
+              "name": "copiedLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已复制\"",
+              "description": "完成二字。默认「已复制」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不可点"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "复制按钮：图标自己收成对勾，停一会儿再回到复制图标，可以反复播放。"
+        }
+      ],
+      "primary": "CopyButton",
+      "example": "import { CopyButton } from \"@/components/linyi/copy-button\";\n\nexport function Example() {\n  return (\n    <CopyButton value=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "send-button",
+      "slug": "send-button",
+      "section": "motion",
+      "code": "M.55",
+      "title": "发送按钮",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "SendButton",
+          "kind": "component"
+        },
+        {
+          "name": "SendButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SendButton",
+          "props": [
+            {
+              "name": "onSend",
+              "type": "(() => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "执行发送。返回 Promise 时，结束前保持发送中；抛出则回到待发送"
+            },
+            {
+              "name": "holdMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "720",
+              "description": "对勾停留多久再让纸飞机回来，单位毫秒。默认 720"
+            },
+            {
+              "name": "sendLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"发送\"",
+              "description": "待发送时的名字。默认「发送」"
+            },
+            {
+              "name": "sendingLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"正在发送\"",
+              "description": "发送中的名字。默认「正在发送」"
+            },
+            {
+              "name": "sentLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已发送\"",
+              "description": "完成后的名字。默认「已发送」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不可点"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "发送按钮：纸飞机飞出，发送结束后画出对勾，再飞回原位，可以再点一次。"
+        }
+      ],
+      "primary": "SendButton",
+      "example": "import { SendButton } from \"@/components/linyi/send-button\";\n\nexport function Example() {\n  return (\n    <SendButton />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "notification-bell",
+      "slug": "notification-bell",
+      "section": "motion",
+      "code": "M.56",
+      "title": "通知铃铛",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "NotificationBell",
+          "kind": "component"
+        },
+        {
+          "name": "NotificationBellProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NotificationBell",
+          "props": [
+            {
+              "name": "count",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "未读条数。传入后由外部控制"
+            },
+            {
+              "name": "defaultCount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "未受控时一开始的未读条数。默认 0"
+            },
+            {
+              "name": "onCountChange",
+              "type": "((count: number) => void)",
+              "required": false,
+              "source": "own",
+              "description": "未读数变化时调用。按下铃铛时传入 0"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "9",
+              "description": "超过这个数时角标显示「9+」。默认 9"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不可点"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "通知铃铛：未读增加时铃铛摆动、角标滚入数字，按下后清零。"
+        }
+      ],
+      "primary": "NotificationBell",
+      "example": "import { NotificationBell } from \"@/components/linyi/notification-bell\";\n\nexport function Example() {\n  return (\n    <NotificationBell />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
       "name": "ru-kiln-surface",
       "slug": "ru-kiln-surface",
       "section": "oriental",
@@ -26729,6 +31610,28 @@
               "defaultValue": "\"上下文用量\""
             },
             {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "用量明细是否展开。传入后由外部控制"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "未受控时是否一开始就展开。默认收起"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开状态变化时调用"
+            },
+            {
               "name": "variant",
               "type": "\"bar\" | \"ring\" | null",
               "required": false,
@@ -27219,6 +32122,198 @@
       ],
       "primary": "McpServerCard",
       "example": "import { McpServerCard } from \"@/components/linyi/mcp-server-card\";\n\nexport function Example() {\n  return (\n    <McpServerCard name=\"示例\" status=\"error\" />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "message-scroller",
+      "slug": "message-scroller",
+      "section": "agents",
+      "code": "A.26",
+      "title": "对话滚动",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "MessageScroller",
+          "kind": "component"
+        },
+        {
+          "name": "MessageScrollerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MessageScroller",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "followOutput",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "读者留在末尾时，新内容继续贴着底部。默认开着"
+            },
+            {
+              "name": "followThreshold",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "56",
+              "description": "离底部小于这个距离（像素）时，算还在末尾。默认 56"
+            },
+            {
+              "name": "smooth",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "跟随末尾时平滑滚动。默认开着"
+            },
+            {
+              "name": "onFollowChange",
+              "type": "((following: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "跟随状态变化时调用。true 表示正贴着末尾"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"对话记录\"",
+              "description": "滚动区域的名字。默认「对话记录」"
+            },
+            {
+              "name": "busy",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "还在接收新内容"
+            },
+            {
+              "name": "jumpButton",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "离开末尾后显示回到底部的按钮。默认显示"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "viewportClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在滚动视口上的类名"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在内容包裹层上的类名"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "对话滚动：流式输出时贴着底部，读者向上滚之后不再被拉回去。"
+        }
+      ],
+      "primary": "MessageScroller",
+      "example": "import { MessageScroller } from \"@/components/linyi/message-scroller\";\n\nexport function Example() {\n  return (\n    <MessageScroller>\"示例\"</MessageScroller>\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "voice-note",
+      "slug": "voice-note",
+      "section": "agents",
+      "code": "A.27",
+      "title": "语音条",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "VoiceNote",
+          "kind": "component"
+        },
+        {
+          "name": "VoiceNoteProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "VoiceNote",
+          "props": [
+            {
+              "name": "level",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "当前音量，0 到 1。不传时波形自己轻轻起伏"
+            },
+            {
+              "name": "onRecordStart",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "开始录音时调用。组件不会自己打开麦克风"
+            },
+            {
+              "name": "onDiscard",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "丢掉录音时调用，包括按下 Escape"
+            },
+            {
+              "name": "onSend",
+              "type": "((durationMs: number) => void)",
+              "required": false,
+              "source": "own",
+              "description": "发出去时调用，参数是录音时长，单位毫秒"
+            },
+            {
+              "name": "maxDuration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最长录音秒数，到了就自动发出去"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不能开始录音"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "语音条：麦克风圆钮张开成录音条。录音由外部开始，这里只负责形状和按钮。"
+        }
+      ],
+      "primary": "VoiceNote",
+      "example": "import { VoiceNote } from \"@/components/linyi/voice-note\";\n\nexport function Example() {\n  return (\n    <VoiceNote />\n  );\n}\n",
       "exampleVerified": true
     },
     {
@@ -28471,7 +33566,7 @@
               "type": "string",
               "required": false,
               "source": "own",
-              "defaultValue": "\"v2.6 · 186 个源码组件\""
+              "defaultValue": "\"v2.6 · 201 个源码组件\""
             },
             {
               "name": "title",

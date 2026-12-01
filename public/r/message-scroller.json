@@ -1,0 +1,150 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-scroller",
+  "type": "registry:ui",
+  "title": "对话滚动",
+  "description": "新消息出来时贴着底部，向上滚之后就停在原地。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/message-scroller/component.tsx",
+      "target": "components/linyi/message-scroller.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowDown } from \"lucide-react\";\nimport { useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface MessageScrollerProps {\n  children: React.ReactNode;\n  /** 读者留在末尾时，新内容继续贴着底部。默认开着 */\n  followOutput?: boolean;\n  /** 离底部小于这个距离（像素）时，算还在末尾。默认 56 */\n  followThreshold?: number;\n  /** 跟随末尾时平滑滚动。默认开着 */\n  smooth?: boolean;\n  /** 跟随状态变化时调用。true 表示正贴着末尾 */\n  onFollowChange?: (following: boolean) => void;\n  /** 滚动区域的名字。默认「对话记录」 */\n  label?: string;\n  /** 还在接收新内容 */\n  busy?: boolean;\n  /** 离开末尾后显示回到底部的按钮。默认显示 */\n  jumpButton?: boolean;\n  className?: string;\n  /** 加在滚动视口上的类名 */\n  viewportClassName?: string;\n  /** 加在内容包裹层上的类名 */\n  contentClassName?: string;\n}\n\n/**\n * 对话滚动：流式输出时贴着底部，读者向上滚之后不再被拉回去。\n */\nexport function MessageScroller({\n  children,\n  followOutput = true,\n  followThreshold = 56,\n  smooth = true,\n  onFollowChange,\n  label = \"对话记录\",\n  busy = false,\n  jumpButton = true,\n  className,\n  viewportClassName,\n  contentClassName,\n}: MessageScrollerProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const viewportRef = React.useRef<HTMLDivElement>(null);\n  const followingRef = React.useRef(followOutput);\n  const [following, setFollowing] = React.useState(followOutput);\n  const programmatic = React.useRef(false);\n  const lastTop = React.useRef(0);\n  const onFollowChangeRef = React.useRef(onFollowChange);\n  onFollowChangeRef.current = onFollowChange;\n\n  const commitFollowing = React.useCallback((next: boolean) => {\n    if (followingRef.current === next) return;\n    followingRef.current = next;\n    setFollowing(next);\n    onFollowChangeRef.current?.(next);\n  }, []);\n\n  const pin = React.useCallback(() => {\n    const el = viewportRef.current;\n    if (!el || !followOutput || !followingRef.current) return;\n    programmatic.current = true;\n    const top = el.scrollHeight;\n    if (typeof el.scrollTo === \"function\") {\n      el.scrollTo({ top, behavior: reduce || !smooth ? \"auto\" : \"smooth\" });\n    } else {\n      el.scrollTop = top;\n    }\n    lastTop.current = top;\n    requestAnimationFrame(() => {\n      programmatic.current = false;\n    });\n  }, [followOutput, reduce, smooth]);\n\n  React.useLayoutEffect(() => {\n    pin();\n  });\n\n  const release = () => commitFollowing(false);\n\n  const resume = () => {\n    commitFollowing(true);\n    pin();\n  };\n\n  const onScroll = () => {\n    const el = viewportRef.current;\n    if (!el || programmatic.current) return;\n    const top = el.scrollTop;\n    const delta = top - lastTop.current;\n    lastTop.current = top;\n    const distance = el.scrollHeight - top - el.clientHeight;\n    if (!followingRef.current) {\n      if (delta > 0 && distance <= followThreshold) resume();\n      return;\n    }\n    if (delta < 0 || distance > followThreshold) release();\n  };\n\n  const touchY = React.useRef<number | null>(null);\n\n  return (\n    <div className={cn(\"relative min-h-0\", className)}>\n      <div\n        ref={viewportRef}\n        role=\"log\"\n        aria-label={label}\n        aria-busy={busy || undefined}\n        aria-live=\"polite\"\n        aria-relevant=\"additions\"\n        tabIndex={0}\n        data-following={following ? \"true\" : \"false\"}\n        className={cn(\n          \"h-full min-h-0 overflow-y-auto overscroll-y-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35\",\n          viewportClassName\n        )}\n        onScroll={onScroll}\n        onWheel={(event) => {\n          if (event.deltaY < 0) release();\n        }}\n        onKeyDown={(event) => {\n          if (event.key === \"ArrowUp\" || event.key === \"PageUp\" || event.key === \"Home\") {\n            release();\n          } else if (event.key === \"End\") {\n            event.preventDefault();\n            resume();\n          }\n        }}\n        onTouchStart={(event) => {\n          touchY.current = event.touches[0]?.clientY ?? null;\n        }}\n        onTouchMove={(event) => {\n          const y = event.touches[0]?.clientY;\n          if (y == null || touchY.current == null) return;\n          if (y - touchY.current > 8) release();\n        }}\n      >\n        <div className={cn(\"flex flex-col gap-3\", contentClassName)}>{children}</div>\n      </div>\n      {jumpButton && !following ? (\n        <button\n          type=\"button\"\n          onClick={resume}\n          className=\"absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1 rounded-pill border border-line bg-surface px-3 text-xs text-fg shadow-panel outline-none focus-visible:ring-2 focus-visible:ring-accent/35\"\n        >\n          <ArrowDown className=\"size-3.5\" aria-hidden=\"true\" />\n          回到最新\n        </button>\n      ) : null}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "message-scroller",
+    "section": "agents",
+    "code": "A.26",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/message-scroller",
+    "specs": [
+      {
+        "label": "贴着末尾",
+        "content": "followOutput 开着、读者还在底部时，内容变长会把视口送到最新一行。离底部不超过 followThreshold 像素仍算在末尾。"
+      },
+      {
+        "label": "向上就放开",
+        "content": "滚轮向上、手指上滑，或按上方向键、Page Up、Home，会马上停止跟随。之后的流式输出不再把视口拉回底部。"
+      },
+      {
+        "label": "回到最新",
+        "content": "离开末尾后出现「回到最新」。点它、按 End，或自己向下滚回阈值内，会重新开始跟随。减弱动效时滚动一步到位。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MessageScroller",
+          "kind": "component"
+        },
+        {
+          "name": "MessageScrollerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MessageScroller",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "followOutput",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "读者留在末尾时，新内容继续贴着底部。默认开着"
+            },
+            {
+              "name": "followThreshold",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "56",
+              "description": "离底部小于这个距离（像素）时，算还在末尾。默认 56"
+            },
+            {
+              "name": "smooth",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "跟随末尾时平滑滚动。默认开着"
+            },
+            {
+              "name": "onFollowChange",
+              "type": "((following: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "跟随状态变化时调用。true 表示正贴着末尾"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"对话记录\"",
+              "description": "滚动区域的名字。默认「对话记录」"
+            },
+            {
+              "name": "busy",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "还在接收新内容"
+            },
+            {
+              "name": "jumpButton",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "离开末尾后显示回到底部的按钮。默认显示"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "viewportClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在滚动视口上的类名"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "加在内容包裹层上的类名"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "对话滚动：流式输出时贴着底部，读者向上滚之后不再被拉回去。"
+        }
+      ],
+      "primary": "MessageScroller",
+      "example": "import { MessageScroller } from \"@/components/linyi/message-scroller\";\n\nexport function Example() {\n  return (\n    <MessageScroller>\"示例\"</MessageScroller>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

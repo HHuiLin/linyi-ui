@@ -102,7 +102,16 @@ const TOPIC_BY_HEADING: Array<{ match: RegExp; id: string }> = [
   { match: /迭代执行/, id: "workflow" },
   { match: /踩过的坑/, id: "pitfalls" },
   { match: /路由导航与内容口径/, id: "content" },
+  { match: /参照源码/, id: "reference" },
 ];
+
+/** 规范正文在 docs/规范，按文件名顺序拼回二级标题，供设计规范清单拆分。 */
+async function readDesignChapters(root: string): Promise<string> {
+  const dir = path.join(root, "docs/规范");
+  const files = (await fs.readdir(dir)).filter((name) => /^\d{2}-.+\.md$/.test(name)).sort();
+  const bodies = await Promise.all(files.map((name) => fs.readFile(path.join(dir, name), "utf8")));
+  return bodies.map((body) => body.replace(/^# /, "## ")).join("\n\n");
+}
 
 function splitMarkdownSections(markdown: string): Array<{ id: string; title: string; content: string }> {
   const sections: Array<{ id: string; title: string; content: string }> = [];
@@ -175,7 +184,7 @@ export async function writeAgentManifests(root: string, outDir: string, siteUrl:
   };
   await fs.writeFile(path.join(outDir, "presets.json"), JSON.stringify(presetsJson, null, 2) + "\n", "utf8");
 
-  const principles = await fs.readFile(path.join(root, "DESIGN_PRINCIPLES.md"), "utf8");
+  const principles = await readDesignChapters(root);
   const agentsGuide = await fs.readFile(path.join(root, "public/AGENTS.md"), "utf8");
   const themeBlock = tokensCss.slice(tokensCss.indexOf("@theme inline"), tokensCss.indexOf("}", tokensCss.indexOf("@theme inline")));
   const colorUtilities = Array.from(themeBlock.matchAll(/--color-([\w-]+)\s*:/g)).map((m) => m[1]);
@@ -184,7 +193,7 @@ export async function writeAgentManifests(root: string, outDir: string, siteUrl:
   const designRules = {
     name: "linyi-ui",
     homepage: siteUrl,
-    source: "DESIGN_PRINCIPLES.md",
+    source: "docs/规范",
     topics: [
       ...splitMarkdownSections(principles),
       {

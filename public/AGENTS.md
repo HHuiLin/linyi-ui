@@ -34,7 +34,7 @@ args = ["/path/to/linyi-ui/packages/mcp/src/index.mjs"]
 { "mcpServers": { "linyi-ui": { "command": "node", "args": ["/path/to/linyi-ui/packages/mcp/src/index.mjs"] } } }
 ```
 
-Workflow: `search_components` → `get_component` (source + prop contract + verified example + install command) → `get_design_rules` before writing UI → `list_presets` when switching theme or density. Before adding or editing a block, read “区块舞台、宽度与切换” in `DESIGN_PRINCIPLES.md`: the preview shell changes document width once and scales the frame. Do not animate iframe `width` or preview `max-width`, and do not size a block root with `100vh`.
+Workflow: `search_components` → `get_component` (source + prop contract + verified example + install command) → `get_design_rules` before writing UI → `list_presets` when switching theme or density. Before adding or editing a block, read “区块舞台、宽度与切换” in `docs/规范/04-动效.md`: the preview shell changes document width once and scales the frame. Do not animate iframe `width` or preview `max-width`, and do not size a block root with `100vh`.
 
 ## Installing Components
 
@@ -69,13 +69,13 @@ npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json
 
 ## Design & Engineering Baseline
 
-- **Source of Truth (In-Repo Contributions)**: Read `DESIGN_PRINCIPLES.md` (copy & writing, visual, motion, performance, accessibility, component contracts, testing, backfill protocol, pitfalls) before changing the repository. In `ROADMAP.md`, read only the execution pointer and the single unfinished task card. Completed phases live in `docs/历程/` and are opened only when that card says to compare an earlier implementation. A project-agnostic copy of the rules lives in `docs/通用规范.md`.
+- **Source of Truth (In-Repo Contributions)**: Open `DESIGN_PRINCIPLES.md` and read only the one chapter in `docs/规范/` that matches the change. In `ROADMAP.md`, read only the execution pointer and the single unfinished task card. Completed phases live in `docs/历程/` and are opened only when that card says to compare an earlier implementation. A project-agnostic copy lives in `docs/通用规范.md` with chapters in `docs/通用/`.
 - **Copy Check**: All UI copy, docs and comments must pass `npm run writing:check` (word list in `scripts/writing-rules.mjs`, run automatically before `npm run build`).
 - **Canvas & Presets**: Light Eastern Xuan Paper (`#EFECE4` / `#F9F7F1`) and dark Inkstone Lacquer (`#12110F` / `#1A1815`), switched with `data-theme`, plus three information density modes (`data-density="compact" | "default" | "comfortable"`), 1px hairline borders, and 20px / 12px concentric radii.
 - **Button Material & Tactility**: Default buttons (`Button` / `.ui-btn`) use flat 1px hairline styling with restrained press feedback (`scale(0.975)`). Thin optical Liquid Glass (`LiquidGlassButton` / `.lg-btn`) and 1px border beam (`.btn-beam`) are reserved strictly for 1–2 primary CTA buttons per page; curved refractive lenses use WebGL 1 Snell refraction shaders.
 - **Single Accent**: Cinnabar Vermilion (`#C23B26`, dark `#DA523B`) with Pine-Jade (`#2C6B5E`) for positive status.
 - **Interactive Primitives**: Built on headless `@base-ui/react` primitives (MIT) + `cva` + `cn()`, with zero global site coupling.
-- **Motion**: Use low-mass calibrated springs (`mass: 0.3–0.6`) and exponential easing `[0.16, 1, 0.3, 1]` from `@/lib/motion`. Prefer `useMotionValue` + `useSpring` for continuous gestures to avoid React re-renders. Animate GPU properties (`transform`, `opacity`, `clipPath`) instead of `width`/`height` layout thrashing. Chapter 12 of `DESIGN_PRINCIPLES.md` lists the state expression each control must show (drawn checks, a single error shake, a gliding indicator). Read the reference source before copying a look.
+- **Motion**: Use low-mass calibrated springs (`mass: 0.3–0.6`) and exponential easing `[0.16, 1, 0.3, 1]` from `@/lib/motion`. Prefer `useMotionValue` + `useSpring` for continuous gestures to avoid React re-renders. Animate GPU properties (`transform`, `opacity`, `clipPath`) instead of `width`/`height` layout thrashing. State expression for each control (drawn checks, a single error shake, a gliding indicator) is in `docs/规范/12-参照与表达.md`. Read the reference source before copying a look.
 - **Performance Isolation**: Never use full-viewport `fixed` `mix-blend-mode` overlays. Always wrap dense live-preview grids with `useInView({ once: true, margin: "200px 0px" })` and `contain: paint`.
 - **Restrained Chrome & Copy**: Keep component cards clean without redundant `ArrowUpRight` icons on cards or Pro buttons; reveal card title pills gently on hover/focus. Use natural, plain Chinese copy without promotional filler.
 - **Sound**: Use `@/lib/sound` (`playSound`) for tactile Web Audio API feedback without external audio assets, respecting the global mute toggle and `prefers-reduced-motion: reduce`.

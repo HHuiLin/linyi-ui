@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bouncy-accordion",
+  "type": "registry:ui",
+  "title": "弹性折叠",
+  "description": "一次只展开一行，外框先张开，说明随后出现。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/bouncy-accordion/component.tsx",
+      "target": "components/linyi/bouncy-accordion.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronDown } from \"lucide-react\";\nimport { motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_BOUNCY, SPRING_SMOOTH, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface BouncyAccordionItem {\n  /** 唯一标识，也是展开值 */\n  id: string;\n  /** 行上的标题 */\n  title: React.ReactNode;\n  /** 展开后出现的说明。不写就没有面板 */\n  description?: React.ReactNode;\n  /** 标题前的图标 */\n  icon?: React.ReactNode;\n  /** 变淡并不可点 */\n  disabled?: boolean;\n}\n\nexport interface BouncyAccordionClassNames {\n  root?: string;\n  item?: string;\n  trigger?: string;\n  icon?: string;\n  title?: string;\n  chevron?: string;\n  content?: string;\n  description?: string;\n}\n\nexport interface BouncyAccordionProps {\n  /** 每一行 */\n  items: BouncyAccordionItem[];\n  /** 当前展开行的 id，null 表示全部收起。传入后由外部控制 */\n  value?: string | null;\n  /** 未受控时一开始展开的行 */\n  defaultValue?: string | null;\n  /** 展开的行变化时调用，全部收起时为 null */\n  onValueChange?: (value: string | null) => void;\n  /** 再点当前行可以收起。默认可以 */\n  collapsible?: boolean;\n  className?: string;\n  /** 分部位覆盖类名 */\n  classNames?: BouncyAccordionClassNames;\n}\n\nexport function BouncyAccordion({\n  items,\n  value,\n  defaultValue = null,\n  onValueChange,\n  collapsible = true,\n  className,\n  classNames,\n}: BouncyAccordionProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const baseId = React.useId();\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const controlled = value !== undefined;\n  const [internal, setInternal] = React.useState<string | null>(defaultValue);\n  const activeValue = controlled ? value : internal;\n  const activeIndex = items.findIndex((item) => item.id === activeValue);\n  const [previousValue, setPreviousValue] = React.useState(activeValue);\n  const [closedValue, setClosedValue] = React.useState<string | null>(null);\n  if (previousValue !== activeValue) {\n    setPreviousValue(activeValue);\n    setClosedValue(previousValue);\n  }\n  const closedIndex = items.findIndex((item) => item.id === closedValue);\n\n  const setValue = React.useCallback(\n    (next: string | null) => {\n      if (!controlled) setInternal(next);\n      onValueChange?.(next);\n    },\n    [controlled, onValueChange]\n  );\n\n  const moveFocus = (to: \"next\" | \"prev\" | \"first\" | \"last\") => {\n    const buttons = rootRef.current?.querySelectorAll<HTMLButtonElement>(\"button[data-accordion-id]\");\n    const enabled = Array.from(buttons ?? []).filter((button) => !button.disabled);\n    if (!enabled.length) return;\n    const current = enabled.findIndex((button) => button === document.activeElement);\n    const start = current < 0 ? 0 : current;\n    const next =\n      to === \"first\"\n        ? 0\n        : to === \"last\"\n          ? enabled.length - 1\n          : (start + (to === \"next\" ? 1 : -1) + enabled.length) % enabled.length;\n    enabled[next]?.focus();\n  };\n\n  return (\n    <div ref={rootRef} className={cn(\"flex flex-col\", className, classNames?.root)}>\n      {items.map((item, index) => {\n        const open = activeValue === item.id;\n        const previousIsOpen = activeIndex === index - 1;\n        const nextIsOpen = activeIndex === index + 1;\n        const starts = open || index === 0 || previousIsOpen;\n        const ends = open || index === items.length - 1 || nextIsOpen;\n        const separated = index > 0 && (open || previousIsOpen);\n        const closing = closedIndex >= 0 && index >= closedIndex && !open;\n        const motionTransition = reduce ? { duration: 0 } : closing ? SPRING_SMOOTH : SPRING_BOUNCY;\n        const triggerId = `${baseId}-${item.id}-trigger`;\n        const contentId = `${baseId}-${item.id}-content`;\n\n        return (\n          <motion.div\n            key={item.id}\n            initial={false}\n            animate={{ marginTop: index === 0 ? 0 : separated ? 10 : -1 }}\n            transition={motionTransition}\n          >\n            <motion.div\n              data-state={open ? \"open\" : \"closed\"}\n              initial={false}\n              animate={{\n                borderTopLeftRadius: starts ? 16 : 0,\n                borderTopRightRadius: starts ? 16 : 0,\n                borderBottomLeftRadius: ends ? 16 : 0,\n                borderBottomRightRadius: ends ? 16 : 0,\n              }}\n              transition={reduce ? { duration: 0 } : SPRING_SNAPPY}\n              className={cn(\n                \"overflow-hidden border border-line bg-surface\",\n                item.disabled && \"opacity-45\",\n                classNames?.item\n              )}\n            >\n              <button\n                id={triggerId}\n                type=\"button\"\n                data-accordion-id={item.id}\n                disabled={item.disabled}\n                aria-expanded={open}\n                aria-controls={item.description ? contentId : undefined}\n                onClick={() => {\n                  if (item.disabled) return;\n                  if (activeValue === item.id) {\n                    if (collapsible) setValue(null);\n                    return;\n                  }\n                  setValue(item.id);\n                }}\n                onKeyDown={(event) => {\n                  if (![\"ArrowDown\", \"ArrowUp\", \"Home\", \"End\"].includes(event.key)) return;\n                  event.preventDefault();\n                  if (event.key === \"ArrowDown\") moveFocus(\"next\");\n                  else if (event.key === \"ArrowUp\") moveFocus(\"prev\");\n                  else if (event.key === \"Home\") moveFocus(\"first\");\n                  else moveFocus(\"last\");\n                }}\n                className={cn(\n                  \"flex min-h-11 w-full items-center gap-3 px-4 text-left text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:cursor-not-allowed\",\n                  classNames?.trigger\n                )}\n              >\n                {item.icon ? (\n                  <span className={cn(\"grid size-7 shrink-0 place-items-center text-fg-muted\", classNames?.icon)} aria-hidden=\"true\">\n                    {item.icon}\n                  </span>\n                ) : null}\n                <span className={cn(\"min-w-0 flex-1 truncate font-medium\", classNames?.title)}>{item.title}</span>\n                <motion.span\n                  aria-hidden=\"true\"\n                  initial={false}\n                  animate={{ rotate: open ? 180 : 0 }}\n                  transition={reduce ? { duration: 0 } : SPRING_SNAPPY}\n                  className={cn(\"grid size-6 shrink-0 place-items-center text-fg-muted\", classNames?.chevron)}\n                >\n                  <ChevronDown className=\"size-4\" />\n                </motion.span>\n              </button>\n              {item.description ? (\n                <motion.section\n                  id={contentId}\n                  role=\"region\"\n                  aria-labelledby={triggerId}\n                  aria-hidden={!open}\n                  inert={!open}\n                  initial={false}\n                  animate={{ height: open ? \"auto\" : 0 }}\n                  transition={motionTransition}\n                  className={cn(\"overflow-hidden\", classNames?.content)}\n                >\n                  <motion.div\n                    initial={false}\n                    animate={{ opacity: open ? 1 : 0 }}\n                    transition={\n                      reduce ? { duration: 0 } : { ...EASE_OUT, delay: open ? 0.12 : 0 }\n                    }\n                    className={cn(\"px-4 pb-4 text-xs leading-relaxed text-fg-secondary\", classNames?.description)}\n                  >\n                    {item.description}\n                  </motion.div>\n                </motion.section>\n              ) : null}\n            </motion.div>\n          </motion.div>\n        );\n      })}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "bouncy-accordion",
+    "section": "motion",
+    "code": "M.53",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/bouncy-accordion",
+    "specs": [
+      {
+        "label": "外形先变",
+        "content": "展开时外框高度和圆角先动，说明文字晚一拍再出现。收起时相邻行一起回到同一条曲线。"
+      },
+      {
+        "label": "一次一行",
+        "content": "打开新的一行会关上原来的。collapsible 为假时，当前行再点一次仍保持展开。"
+      },
+      {
+        "label": "键盘与减弱动效",
+        "content": "方向键在各行之间移动焦点。减弱动效时高度、圆角和箭头都直接到位，文字不再延迟。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BouncyAccordion",
+          "kind": "component"
+        },
+        {
+          "name": "BouncyAccordionItem",
+          "kind": "type"
+        },
+        {
+          "name": "BouncyAccordionClassNames",
+          "kind": "type"
+        },
+        {
+          "name": "BouncyAccordionProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BouncyAccordion",
+          "props": [
+            {
+              "name": "items",
+              "type": "BouncyAccordionItem[]",
+              "required": true,
+              "source": "own",
+              "description": "每一行"
+            },
+            {
+              "name": "value",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "当前展开行的 id，null 表示全部收起。传入后由外部控制"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null",
+              "description": "未受控时一开始展开的行"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string | null) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开的行变化时调用，全部收起时为 null"
+            },
+            {
+              "name": "collapsible",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "再点当前行可以收起。默认可以"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "classNames",
+              "type": "BouncyAccordionClassNames",
+              "required": false,
+              "source": "own",
+              "description": "分部位覆盖类名"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false
+        }
+      ],
+      "primary": "BouncyAccordion",
+      "example": "import { BouncyAccordion } from \"@/components/linyi/bouncy-accordion\";\n\nexport function Example() {\n  return (\n    <BouncyAccordion items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

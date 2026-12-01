@@ -9,8 +9,8 @@ export const meta: RegistryMeta = {
   tier: "free",
   blockCategory: "saas",
   stageWidth: "wide",
-  dependencies: [],
-  registryDependencies: [],
+  dependencies: ["motion"],
+  registryDependencies: ["cn", "motion", "linyi-theme"],
   params: [
     {
       key: "length",
@@ -34,8 +34,8 @@ export const meta: RegistryMeta = {
       content: "粘贴短信或邮件中的多位数字验证码时，自动提取纯数字并按序填入对应格子。",
     },
     {
-      label: "状态语义完整",
-      content: "支持受控与非受控模式、4/6 位切换、校验回调、错误态高亮及禁用态无障碍标注。",
+      label: "按位滚入",
+      content: "新数字从格子下方滚进来，原来的数字先向上离开。减弱动效时数字直接换上，不再发生位移。",
     },
   ],
 };

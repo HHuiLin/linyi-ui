@@ -1,0 +1,253 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-group",
+  "type": "registry:ui",
+  "title": "输入组",
+  "description": "前缀、后缀和按钮与输入框排在同一行，点文字或图标会把焦点送进输入框。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "button"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/input-group/component.tsx",
+      "target": "components/linyi/input-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Input as BaseInput } from \"@base-ui/react/input\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { Button, type ButtonProps } from \"@/components/linyi/button\";\n\nexport const inputGroupVariants = cva(\n  [\n    \"ui-input-group group/input-group relative flex w-full min-w-0 items-center rounded-control border border-line bg-surface text-fg\",\n    \"transition-[background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n    \"outline-none has-[:focus-visible]:border-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35\",\n    \"has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50\",\n    \"has-[>textarea]:h-auto has-[>textarea]:items-stretch\",\n    \"has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col\",\n    \"has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"h-control-sm text-xs\",\n        md: \"h-control-md text-xs\",\n        lg: \"h-control-lg text-sm\",\n      },\n      invalid: {\n        true: \"border-danger has-[:focus-visible]:border-danger has-[:focus-visible]:ring-danger/30\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n      invalid: false,\n    },\n  }\n);\n\nexport const inputGroupAddonVariants = cva(\n  \"flex cursor-text items-center justify-center gap-1.5 text-fg-muted select-none\",\n  {\n    variants: {\n      align: {\n        \"inline-start\": \"order-first pl-2.5\",\n        \"inline-end\": \"order-last pr-2.5\",\n        \"block-start\": \"order-first w-full justify-start px-3 pt-2\",\n        \"block-end\": \"order-last w-full justify-start px-3 pb-2\",\n      },\n    },\n    defaultVariants: {\n      align: \"inline-start\",\n    },\n  }\n);\n\nconst inputGroupButtonSize = {\n  xs: \"sm\",\n  sm: \"md\",\n  \"icon-xs\": \"icon-sm\",\n  \"icon-sm\": \"icon\",\n} as const;\n\nexport interface InputGroupProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"size\">,\n    VariantProps<typeof inputGroupVariants> {\n  /** 从有效变成错误时，整组横向轻晃一次 */\n  invalid?: boolean;\n}\n\nexport function InputGroup({\n  className,\n  size = \"md\",\n  invalid = false,\n  ...props\n}: InputGroupProps) {\n  const wasInvalid = React.useRef(invalid);\n  const [shake, setShake] = React.useState(false);\n\n  React.useEffect(() => {\n    if (!invalid) {\n      wasInvalid.current = false;\n      return;\n    }\n    if (wasInvalid.current) return;\n    wasInvalid.current = true;\n    setShake(true);\n    const id = window.setTimeout(() => setShake(false), 220);\n    return () => window.clearTimeout(id);\n  }, [invalid]);\n\n  return (\n    <div\n      role=\"group\"\n      data-slot=\"input-group\"\n      data-size={size}\n      data-invalid={invalid ? \"true\" : undefined}\n      className={cn(\n        inputGroupVariants({ size, invalid }),\n        shake && \"ui-input-shake\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport type InputGroupAddonProps = React.ComponentPropsWithRef<\"div\"> &\n  VariantProps<typeof inputGroupAddonVariants>;\n\nexport function InputGroupAddon({\n  className,\n  align = \"inline-start\",\n  onClick,\n  ...props\n}: InputGroupAddonProps) {\n  return (\n    <div\n      role=\"group\"\n      data-slot=\"input-group-addon\"\n      data-align={align}\n      className={cn(inputGroupAddonVariants({ align }), className)}\n      onClick={(event) => {\n        onClick?.(event);\n        if (event.defaultPrevented) return;\n        const target = event.target;\n        if (target instanceof Element && target.closest(\"button\")) return;\n        const field = event.currentTarget.parentElement?.querySelector(\"input, textarea\");\n        if (field instanceof HTMLElement) field.focus();\n      }}\n      {...props}\n    />\n  );\n}\n\nconst inputGroupButtonVariants = cva(\"shadow-none\", {\n  variants: {\n    size: {\n      xs: \"px-2\",\n      sm: \"px-2.5\",\n      \"icon-xs\": \"p-0\",\n      \"icon-sm\": \"p-0\",\n    },\n  },\n  defaultVariants: {\n    size: \"xs\",\n  },\n});\n\nexport type InputGroupButtonProps = Omit<ButtonProps, \"size\"> &\n  VariantProps<typeof inputGroupButtonVariants>;\n\nexport function InputGroupButton({\n  className,\n  type = \"button\",\n  variant = \"ghost\",\n  size = \"xs\",\n  ...props\n}: InputGroupButtonProps) {\n  return (\n    <Button\n      type={type}\n      variant={variant}\n      size={inputGroupButtonSize[size ?? \"xs\"]}\n      data-size={size}\n      className={cn(inputGroupButtonVariants({ size }), className)}\n      {...props}\n    />\n  );\n}\n\nexport function InputGroupText({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"span\">) {\n  return (\n    <span\n      data-slot=\"input-group-text\"\n      className={cn(\n        \"flex items-center gap-1.5 text-fg-muted [&_svg]:pointer-events-none\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function InputGroupInput({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<typeof BaseInput>) {\n  return (\n    <BaseInput\n      data-slot=\"input-group-control\"\n      className={cn(\n        \"h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-fg-muted focus-visible:outline-none disabled:cursor-not-allowed\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function InputGroupTextarea({\n  className,\n  ...props\n}: React.ComponentPropsWithRef<\"textarea\">) {\n  return (\n    <textarea\n      data-slot=\"input-group-control\"\n      className={cn(\n        \"min-h-16 w-full min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-inherit outline-none placeholder:text-fg-muted focus-visible:outline-none disabled:cursor-not-allowed\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "input-group",
+    "section": "ui",
+    "code": "U.46",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/input-group",
+    "specs": [
+      {
+        "label": "插件对齐",
+        "content": "前缀、后缀、按钮和按键与输入框同一行。放在上方或下方时，整组改成纵向。"
+      },
+      {
+        "label": "点插件聚焦",
+        "content": "点插件里的文字或图标，焦点进入输入框。点到按钮时，仍触发按钮自己的点击。"
+      },
+      {
+        "label": "错误轻晃",
+        "content": "从有效变成错误时整组横向轻晃一次，边框换成危险色。减弱动效时不晃。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "InputGroup",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupAddon",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupButton",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupText",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupInput",
+          "kind": "component"
+        },
+        {
+          "name": "InputGroupTextarea",
+          "kind": "component"
+        },
+        {
+          "name": "inputGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "inputGroupAddonVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "InputGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "InputGroupAddonProps",
+          "kind": "type"
+        },
+        {
+          "name": "InputGroupButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "InputGroup",
+          "props": [
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "从有效变成错误时，整组横向轻晃一次"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupAddon",
+          "props": [
+            {
+              "name": "align",
+              "type": "\"inline-end\" | \"inline-start\" | \"block-start\" | \"block-end\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"inline-start\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupButton",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ghost\""
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "radius",
+              "type": "\"rect\" | \"pill\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"xs\" | \"icon-sm\" | \"icon-xs\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"xs\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupText",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupInput",
+          "props": [
+            {
+              "name": "defaultValue",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The default value of the input."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPro…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the `value` changes."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, InputState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "base-ui",
+              "description": "The value of the input."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 305
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "InputGroupTextarea",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 292
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "InputGroup",
+      "example": "// 组合部件：InputGroupAddon、InputGroupButton、InputGroupText、InputGroupInput、InputGroupTextarea，完整组合方式参见组件详情页演示源码。\nimport { InputGroup } from \"@/components/linyi/input-group\";\n\nexport function Example() {\n  return (\n    <InputGroup />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

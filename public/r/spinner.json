@@ -1,0 +1,88 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "加载指示",
+  "description": "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/spinner/component.tsx",
+      "target": "components/linyi/spinner.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentPropsWithRef } from \"react\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface SpinnerProps extends ComponentPropsWithRef<\"svg\"> {\n  /** 读屏时朗读的状态。装饰用时改传 decorative */\n  label?: string;\n  /** 放进已有名字的按钮里时关掉读屏，避免说两遍 */\n  decorative?: boolean;\n}\n\nexport function Spinner({\n  className,\n  label = \"正在加载\",\n  decorative = false,\n  ...props\n}: SpinnerProps) {\n  if (decorative) {\n    return (\n      <Loader2\n        aria-hidden=\"true\"\n        className={cn(\"size-4 animate-spin motion-reduce:animate-none\", className)}\n        {...props}\n      />\n    );\n  }\n\n  return (\n    <Loader2\n      role=\"status\"\n      aria-label={label}\n      className={cn(\"size-4 animate-spin motion-reduce:animate-none text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "spinner",
+    "section": "ui",
+    "code": "U.49",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/spinner",
+    "specs": [
+      {
+        "label": "状态",
+        "content": "默认 role=status，读作「正在加载」。文案可以用 label 换掉。"
+      },
+      {
+        "label": "放进按钮",
+        "content": "作为图标放进已有文字的按钮时，设 decorative，读屏只念按钮上的字。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统开启减少动态效果时停止旋转，图形还留在原处。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Spinner",
+          "kind": "component"
+        },
+        {
+          "name": "SpinnerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Spinner",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"正在加载\"",
+              "description": "读屏时朗读的状态。装饰用时改传 decorative"
+            },
+            {
+              "name": "decorative",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "放进已有名字的按钮里时关掉读屏，避免说两遍"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 486
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "Spinner",
+      "example": "import { Spinner } from \"@/components/linyi/spinner\";\n\nexport function Example() {\n  return (\n    <Spinner />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

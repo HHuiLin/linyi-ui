@@ -39,7 +39,7 @@ export function GET() {
     "- **shadcn CLI (`components.json`)**：配置 `\"registries\": { \"@linyi-ui\": \"https://linyiui.cn/r/{name}.json\" }` 后可直接使用 `bunx --bun shadcn@latest add @linyi-ui/<slug>`。",
     "",
     "## 设计与文案规范",
-    "- 仓库协作真源：参与源码迭代前先读 `DESIGN_PRINCIPLES.md`。`ROADMAP.md` 只读开头的执行指针和下一张未完成的任务卡。已完成阶段在 `docs/历程/`，任务卡写明要对照旧实现时再打开。跨项目通用版为 `docs/通用规范.md`。",
+    "- 仓库协作真源：参与源码迭代前先打开 `DESIGN_PRINCIPLES.md`，只读 `docs/规范/` 里跟这次改动有关的一份。`ROADMAP.md` 只读开头的执行指针和下一张未完成的任务卡。已完成阶段在 `docs/历程/`，任务卡写明要对照旧实现时再打开。跨项目通用版的目录为 `docs/通用规范.md`，细则在 `docs/通用/`。",
     "- 文案：自然、平实的中文，不用身体感动词、促销用语、网感词与模板句；词表在 `scripts/writing-rules.mjs`，`npm run writing:check` 在构建前自动检查。",
     "- 画布底色：东方素宣 #EFECE4 / 端砚黑漆 #12110F，1px 发丝描边，20/12px 同心圆角。",
     "- 按钮材质与触感：默认按钮（`Button` / `.ui-btn`）保持 1px 细描边平面触感与克制按压微收缩（`scale(0.975)`）；薄液态玻璃（`LiquidGlassButton` / `.lg-btn`）与 1px 边框流光（`.btn-beam`）仅用于每页 1–2 处核心主操作按钮；曲面折射透镜采用 WebGL 1 Snell 着色器。",

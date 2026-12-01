@@ -18,7 +18,7 @@
       "path": "src/registry/ui/button/component.tsx",
       "target": "components/linyi/button.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const buttonVariants = cva(\n  \"ui-btn outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45\",\n  {\n    variants: {\n      variant: {\n        surface: \"ui-btn-default\",\n        dark: \"ui-btn-solid\",\n        accent: \"ui-btn-accent\",\n        clear: \"ui-btn-default bg-transparent\",\n        ghost: \"ui-btn-ghost\",\n        danger: \"ui-btn-danger\",\n      },\n      size: {\n        sm: \"h-control-sm px-3 text-xs\",\n        md: \"h-control-md px-4 text-xs\",\n        lg: \"h-control-lg px-5 text-sm\",\n        \"icon-sm\": \"h-control-sm w-control-sm p-0\",\n        icon: \"h-control-md w-control-md p-0\",\n      },\n      radius: {\n        rect: \"rounded-[8px]\",\n        pill: \"rounded-pill\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      radius: \"rect\",\n    },\n  }\n);\n\nexport interface ButtonProps\n  extends useRender.ComponentProps<\"button\">,\n    VariantProps<typeof buttonVariants> {\n  loading?: boolean;\n}\n\nexport function Button({\n  className,\n  variant = \"surface\",\n  size = \"md\",\n  radius = \"rect\",\n  loading = false,\n  disabled,\n  type,\n  render,\n  ref,\n  children,\n  ...props\n}: ButtonProps) {\n  const isDisabled = Boolean(disabled || loading);\n\n  const content =\n    loading || children !== undefined ? (\n      <>\n        {loading && (\n          <Loader2 className=\"w-3.5 h-3.5 animate-spin flex-shrink-0\" aria-hidden=\"true\" />\n        )}\n        {children}\n      </>\n    ) : undefined;\n\n  const defaultProps: useRender.ElementProps<\"button\"> = {\n    type: render ? type : (type ?? \"button\"),\n    disabled: render ? undefined : isDisabled,\n    \"aria-disabled\": isDisabled || undefined,\n    \"aria-busy\": loading || undefined,\n    className: cn(buttonVariants({ variant, size, radius }), className),\n    ...(content !== undefined ? { children: content } : {}),\n  };\n\n  return useRender({\n    defaultTagName: \"button\",\n    render,\n    ref,\n    props: mergeProps<\"button\">(defaultProps, props),\n  });\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const buttonVariants = cva(\n  \"ui-btn outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45\",\n  {\n    variants: {\n      variant: {\n        surface: \"ui-btn-default\",\n        dark: \"ui-btn-solid\",\n        accent: \"ui-btn-accent\",\n        clear: \"ui-btn-default bg-transparent\",\n        ghost: \"ui-btn-ghost\",\n        danger: \"ui-btn-danger\",\n      },\n      size: {\n        sm: \"h-control-sm px-3 text-xs\",\n        md: \"h-control-md px-4 text-xs\",\n        lg: \"h-control-lg px-5 text-sm\",\n        \"icon-sm\": \"h-control-sm w-control-sm p-0\",\n        icon: \"h-control-md w-control-md p-0\",\n      },\n      radius: {\n        rect: \"rounded-[8px]\",\n        pill: \"rounded-pill\",\n      },\n    },\n    defaultVariants: {\n      variant: \"surface\",\n      size: \"md\",\n      radius: \"rect\",\n    },\n  }\n);\n\nexport interface ButtonProps\n  extends useRender.ComponentProps<\"button\">,\n    VariantProps<typeof buttonVariants> {\n  loading?: boolean;\n}\n\n/** 按钮组把尺寸写在组上，组内没单独写尺寸的按钮读这里。 */\nexport const ButtonGroupContext = React.createContext<{\n  size?: NonNullable<ButtonProps[\"size\"]>;\n} | null>(null);\n\nexport function Button({\n  className,\n  variant = \"surface\",\n  size,\n  radius = \"rect\",\n  loading = false,\n  disabled,\n  type,\n  render,\n  ref,\n  children,\n  ...props\n}: ButtonProps) {\n  const group = React.useContext(ButtonGroupContext);\n  const resolvedSize = size ?? group?.size ?? \"md\";\n  const isDisabled = Boolean(disabled || loading);\n\n  const content =\n    loading || children !== undefined ? (\n      <>\n        {loading && (\n          <Loader2\n            className=\"w-3.5 h-3.5 animate-spin motion-reduce:animate-none flex-shrink-0\"\n            aria-hidden=\"true\"\n          />\n        )}\n        {children}\n      </>\n    ) : undefined;\n\n  const defaultProps: useRender.ElementProps<\"button\"> = {\n    type: render ? type : (type ?? \"button\"),\n    disabled: render ? undefined : isDisabled,\n    \"aria-disabled\": isDisabled || undefined,\n    \"aria-busy\": loading || undefined,\n    className: cn(buttonVariants({ variant, size: resolvedSize, radius }), className),\n    ...(content !== undefined ? { children: content } : {}),\n  };\n\n  return useRender({\n    defaultTagName: \"button\",\n    render,\n    ref,\n    props: mergeProps<\"button\">(defaultProps, props),\n  });\n}\n"
     }
   ],
   "meta": {
@@ -54,6 +54,10 @@
         {
           "name": "ButtonProps",
           "kind": "type"
+        },
+        {
+          "name": "ButtonGroupContext",
+          "kind": "component"
         }
       ],
       "components": [
@@ -107,10 +111,22 @@
             }
           ],
           "acceptsRef": true
+        },
+        {
+          "name": "ButtonGroupContext",
+          "props": [],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 2
+            }
+          ],
+          "acceptsRef": false,
+          "description": "按钮组把尺寸写在组上，组内没单独写尺寸的按钮读这里。"
         }
       ],
       "primary": "Button",
-      "example": "import { Button } from \"@/components/linyi/button\";\n\nexport function Example() {\n  return (\n    <Button />\n  );\n}\n",
+      "example": "// 组合部件：ButtonGroupContext，完整组合方式参见组件详情页演示源码。\nimport { Button } from \"@/components/linyi/button\";\n\nexport function Example() {\n  return (\n    <Button />\n  );\n}\n",
       "exampleVerified": true
     }
   }

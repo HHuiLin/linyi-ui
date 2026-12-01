@@ -45,6 +45,12 @@ export interface TokenUsageMeterProps
   /** 货币符号，默认 ¥ */
   currency?: string;
   label?: string;
+  /** 用量明细是否展开。传入后由外部控制 */
+  open?: boolean;
+  /** 未受控时是否一开始就展开。默认收起 */
+  defaultOpen?: boolean;
+  /** 展开状态变化时调用 */
+  onOpenChange?: (open: boolean) => void;
 }
 
 const SEGMENTS = [
@@ -64,6 +70,9 @@ export function TokenUsageMeter({
   estimatedCost,
   currency = "¥",
   label = "上下文用量",
+  open,
+  defaultOpen = false,
+  onOpenChange,
   variant = "bar",
   className,
   ...props
@@ -73,6 +82,62 @@ export function TokenUsageMeter({
   const percent = Math.round(ratio * 100);
   const valueText = `已用 ${formatTokens(used)}，上限 ${formatTokens(limit)}，${percent}%`;
   const parts = SEGMENTS.filter((s) => (breakdown?.[s.key] ?? 0) > 0);
+  const detailsId = React.useId();
+  const controlledOpen = open !== undefined;
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
+  const expanded = controlledOpen ? open : internalOpen;
+  const hasDetails = parts.length > 0 || estimatedCost !== undefined;
+
+  const toggleDetails = () => {
+    const next = !expanded;
+    if (!controlledOpen) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
+  const details = hasDetails ? (
+    <div className="mt-2 basis-full">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={detailsId}
+        onClick={toggleDetails}
+        className="rounded-[6px] text-[11px] text-fg-secondary outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35"
+      >
+        用量明细
+      </button>
+      <div
+        id={detailsId}
+        role="region"
+        aria-label="用量明细"
+        aria-hidden={expanded ? undefined : true}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+          expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        )}
+      >
+        <div className="overflow-hidden">
+          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-[11px] text-fg-muted">
+            {parts.map((p) => (
+              <div key={p.key} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className={cn("size-2 rounded-pill", p.className)} />
+                <dt>{p.label}</dt>
+                <dd className="font-mono-num text-fg-secondary">{formatTokens(breakdown?.[p.key] ?? 0)}</dd>
+              </div>
+            ))}
+            {estimatedCost !== undefined && (
+              <div className="ml-auto flex items-center gap-1.5">
+                <dt>估算费用</dt>
+                <dd className="font-mono-num text-fg-secondary">
+                  {currency}
+                  {estimatedCost.toFixed(2)}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   const meter = {
     role: "meter",
@@ -87,7 +152,7 @@ export function TokenUsageMeter({
     const r = 18;
     const c = 2 * Math.PI * r;
     return (
-      <div className={cn(tokenUsageMeterVariants({ variant }), className)} {...props}>
+      <div className={cn(tokenUsageMeterVariants({ variant }), "flex-wrap", className)} {...props}>
         <svg {...meter} viewBox="0 0 44 44" className="size-12 shrink-0 -rotate-90">
           <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" className="stroke-line" />
           <circle
@@ -108,9 +173,9 @@ export function TokenUsageMeter({
           <span className={cn("block font-mono-num text-sm", level.text)}>{percent}%</span>
           <span className="block font-mono-num text-[11px] text-fg-secondary">
             {formatTokens(used)} / {formatTokens(limit)}
-            {estimatedCost !== undefined && ` · ${currency}${estimatedCost.toFixed(2)}`}
           </span>
         </div>
+        {details}
       </div>
     );
   }
@@ -148,26 +213,7 @@ export function TokenUsageMeter({
           />
         )}
       </div>
-      {(parts.length > 0 || estimatedCost !== undefined) && (
-        <dl className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-fg-muted">
-          {parts.map((p) => (
-            <div key={p.key} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className={cn("size-2 rounded-pill", p.className)} />
-              <dt>{p.label}</dt>
-              <dd className="font-mono-num text-fg-secondary">{formatTokens(breakdown?.[p.key] ?? 0)}</dd>
-            </div>
-          ))}
-          {estimatedCost !== undefined && (
-            <div className="ml-auto flex items-center gap-1.5">
-              <dt>估算费用</dt>
-              <dd className="font-mono-num text-fg-secondary">
-                {currency}
-                {estimatedCost.toFixed(2)}
-              </dd>
-            </div>
-          )}
-        </dl>
-      )}
+      {details}
     </div>
   );
 }

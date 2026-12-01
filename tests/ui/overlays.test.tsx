@@ -142,7 +142,9 @@ describe("Popover 气泡浮层", () => {
     );
     const trigger = screen.getByRole("button", { name: "详情" });
     await user.click(trigger);
-    expect(await screen.findByText("版本信息")).toBeInTheDocument();
+    const popup = (await screen.findByText("版本信息")).closest(".ui-overlay-grow");
+    expect(popup).not.toBeNull();
+    expect(popup).toHaveAttribute("data-side", "bottom");
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByText("版本信息")).not.toBeInTheDocument());
@@ -169,11 +171,28 @@ describe("DropdownMenu 下拉菜单", () => {
     trigger.focus();
     await user.keyboard("{Enter}");
     const menu = await screen.findByRole("menu");
-    expect(menu).toBeInTheDocument();
+    expect(menu).toHaveClass("ui-overlay-grow");
+    expect(menu).toHaveAttribute("data-side", "bottom");
     await user.click(screen.getByRole("menuitem", { name: "删除" }));
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onRename).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+  });
+
+  it("菜单面板记着弹出方向，方便从按钮那边长出", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>向上打开</DropdownMenuTrigger>
+        <DropdownMenuContent side="top">
+          <DropdownMenuItem>置顶</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+    await user.click(screen.getByRole("button", { name: "向上打开" }));
+    const menu = await screen.findByRole("menu");
+    expect(menu).toHaveClass("ui-overlay-grow");
+    expect(menu).toHaveAttribute("data-side", "top");
   });
 });
 
@@ -213,6 +232,8 @@ describe("Select 选择器", () => {
       </Select>
     );
     await user.click(screen.getByRole("combobox", { name: "主题" }));
+    const popup = (await screen.findByRole("option", { name: "深色" })).closest(".ui-select-grow");
+    expect(popup).not.toBeNull();
     await user.click(await screen.findByRole("option", { name: "深色" }));
     expect(onValueChange).toHaveBeenCalledWith("dark", expect.anything());
   });

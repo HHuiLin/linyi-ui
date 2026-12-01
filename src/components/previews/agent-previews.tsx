@@ -113,6 +113,16 @@ const McpServerCardDemo = dynamic(
   { loading: PreviewFallback }
 );
 
+const MessageScrollerDemo = dynamic(
+  () => import("@/registry/agents/message-scroller/demo").then((m) => ({ default: m.MessageScrollerDemo })),
+  { loading: PreviewFallback }
+);
+
+const VoiceNoteDemo = dynamic(
+  () => import("@/registry/agents/voice-note/demo").then((m) => ({ default: m.VoiceNoteDemo })),
+  { loading: PreviewFallback }
+);
+
 export function AgentPreview({
   slug,
   values = {},
@@ -197,6 +207,10 @@ export function AgentPreview({
       return <PromptSuggestionsDemo variant={(values.variant as "card" | "chip") ?? "card"} grouped={values.grouped !== false} compact={compact} />;
     case "mcp-server-card":
       return <McpServerCardDemo status={(values.status as "online" | "connecting" | "error" | "offline") ?? "online"} compact={compact} />;
+    case "message-scroller":
+      return <MessageScrollerDemo compact={compact} />;
+    case "voice-note":
+      return <VoiceNoteDemo compact={compact} />;
     default:
       return null;
   }

@@ -184,9 +184,13 @@ describe("RadioGroup 单选组", () => {
     );
     const free = screen.getByRole("radio", { name: "免费版" });
     expect(free).toHaveAttribute("aria-checked", "true");
+    expect(free.querySelectorAll("[data-slot='radio-dot']")).toHaveLength(1);
     await user.click(free);
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("radio", { name: "专业版" })).toHaveAttribute("aria-checked", "true");
+    const pro = screen.getByRole("radio", { name: "专业版" });
+    expect(pro).toHaveAttribute("aria-checked", "true");
+    expect(document.querySelectorAll("[data-slot='radio-dot']")).toHaveLength(1);
+    expect(pro.querySelector("[data-slot='radio-dot']")).toBeInTheDocument();
     expect(onValueChange).toHaveBeenLastCalledWith("pro", expect.anything());
   });
 });

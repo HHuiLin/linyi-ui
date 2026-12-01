@@ -1,0 +1,130 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "type": "registry:ui",
+  "title": "复制按钮",
+  "description": "把文字写入剪贴板，图标收成对勾，停一会儿再回到原样。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/copy-button/component.tsx",
+      "target": "components/linyi/copy-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Copy } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nasync function writeClipboard(text: string) {\n  try {\n    if (navigator.clipboard?.writeText && window.isSecureContext) {\n      await navigator.clipboard.writeText(text);\n      return true;\n    }\n  } catch {\n    // 受限环境改走下面的兼容写法\n  }\n  try {\n    const area = document.createElement(\"textarea\");\n    area.value = text;\n    area.setAttribute(\"readonly\", \"\");\n    area.style.position = \"fixed\";\n    area.style.opacity = \"0\";\n    document.body.appendChild(area);\n    area.select();\n    const ok = document.execCommand(\"copy\");\n    area.remove();\n    return ok;\n  } catch {\n    return false;\n  }\n}\n\nfunction DrawnCheck({ draw }: { draw: boolean }) {\n  return (\n    <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n      <path\n        d=\"M3.2 8.3 6.5 11.5 12.8 4.7\"\n        pathLength={1}\n        className={draw ? \"ui-check-draw\" : undefined}\n        stroke=\"currentColor\"\n        strokeWidth={2}\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n      />\n    </svg>\n  );\n}\n\nexport interface CopyButtonProps {\n  /** 要复制的文字。传入函数时，在点击那一刻才读取 */\n  value: string | (() => string);\n  /** 写入剪贴板成功后调用，参数是刚刚复制的文字 */\n  onCopy?: (value: string) => void;\n  /** 对勾停留多久再回到复制图标，单位毫秒。默认 1400 */\n  timeout?: number;\n  /** 在图标旁边显示「复制 / 已复制」 */\n  showLabel?: boolean;\n  /** 复制二字。默认「复制」 */\n  copyLabel?: string;\n  /** 完成二字。默认「已复制」 */\n  copiedLabel?: string;\n  /** 不可点 */\n  disabled?: boolean;\n  className?: string;\n}\n\n/**\n * 复制按钮：图标自己收成对勾，停一会儿再回到复制图标，可以反复播放。\n */\nexport function CopyButton({\n  value,\n  onCopy,\n  timeout = 1400,\n  showLabel = false,\n  copyLabel = \"复制\",\n  copiedLabel = \"已复制\",\n  disabled = false,\n  className,\n}: CopyButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [copied, setCopied] = React.useState(false);\n  const [failed, setFailed] = React.useState(false);\n  const [play, setPlay] = React.useState(0);\n  const timer = React.useRef<number | null>(null);\n\n  React.useEffect(\n    () => () => {\n      if (timer.current !== null) window.clearTimeout(timer.current);\n    },\n    []\n  );\n\n  const resetLater = () => {\n    if (timer.current !== null) window.clearTimeout(timer.current);\n    timer.current = window.setTimeout(() => {\n      setCopied(false);\n      setFailed(false);\n    }, timeout);\n  };\n\n  const handleClick = async () => {\n    if (disabled) return;\n    const text = typeof value === \"function\" ? value() : value;\n    const ok = await writeClipboard(text);\n    if (!ok) {\n      setCopied(false);\n      setFailed(true);\n      resetLater();\n      return;\n    }\n    setFailed(false);\n    setCopied(true);\n    setPlay((n) => n + 1);\n    onCopy?.(text);\n    resetLater();\n  };\n\n  const label = copied ? copiedLabel : copyLabel;\n  const settle = reduce ? { duration: 0 } : EASE_OUT;\n  const leave = reduce ? { duration: 0 } : EASE_EXIT;\n\n  return (\n    <>\n      <motion.button\n        type=\"button\"\n        data-state={copied ? \"copied\" : failed ? \"failed\" : \"idle\"}\n        disabled={disabled}\n        aria-label={showLabel ? undefined : label}\n        whileTap={reduce || disabled ? undefined : { scale: 0.975 }}\n        onClick={handleClick}\n        className={cn(\n          \"inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-fg outline-none\",\n          \"transition-[background-color,border-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]\",\n          \"hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent/35\",\n          \"disabled:cursor-not-allowed disabled:opacity-45\",\n          copied && \"border-success-border text-success\",\n          failed && \"border-danger-border text-danger\",\n          showLabel ? \"gap-1.5 rounded-pill px-3\" : \"w-10\",\n          className\n        )}\n      >\n        <span className=\"relative grid size-4 place-items-center\">\n          <AnimatePresence mode=\"wait\" initial={false}>\n            {copied ? (\n              <motion.span\n                key={`check-${play}`}\n                initial={reduce ? false : { opacity: 0, scale: 0.9 }}\n                animate={{ opacity: 1, scale: 1 }}\n                exit={{ opacity: 0 }}\n                transition={settle}\n                className=\"col-start-1 row-start-1\"\n              >\n                <DrawnCheck draw={!reduce} />\n              </motion.span>\n            ) : (\n              <motion.span\n                key=\"copy\"\n                initial={reduce ? false : { opacity: 0 }}\n                animate={{ opacity: 1 }}\n                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}\n                transition={leave}\n                className=\"col-start-1 row-start-1\"\n              >\n                <Copy className=\"size-4\" aria-hidden=\"true\" />\n              </motion.span>\n            )}\n          </AnimatePresence>\n        </span>\n        {showLabel ? (\n          <span className=\"relative inline-grid overflow-hidden text-xs\">\n            <AnimatePresence mode=\"wait\" initial={false}>\n              <motion.span\n                key={label}\n                initial={reduce ? false : { y: 4, opacity: 0 }}\n                animate={{ y: 0, opacity: 1 }}\n                exit={reduce ? { opacity: 0 } : { y: -4, opacity: 0 }}\n                transition={copied ? settle : leave}\n              >\n                {label}\n              </motion.span>\n            </AnimatePresence>\n          </span>\n        ) : null}\n      </motion.button>\n      <span role=\"status\" className=\"sr-only\">\n        {copied ? copiedLabel : failed ? \"复制失败，请手动选择内容\" : \"\"}\n      </span>\n    </>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "copy-button",
+    "section": "motion",
+    "code": "M.54",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/copy-button",
+    "specs": [
+      {
+        "label": "收成对勾",
+        "content": "点下去之后复制图标让开，对勾沿描边画出。剪贴板写不进去时保持原样，也不会报已复制。"
+      },
+      {
+        "label": "可以再来一次",
+        "content": "对勾停住 timeout 毫秒后回到复制图标。再点一次会重新复制，并把对勾再画一遍。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统要求减少动态效果时，两个图标直接交叉换成最终样子，不再缩放，对勾也不再描边。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CopyButton",
+          "kind": "component"
+        },
+        {
+          "name": "CopyButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CopyButton",
+          "props": [
+            {
+              "name": "value",
+              "type": "string | (() => string)",
+              "required": true,
+              "source": "own",
+              "description": "要复制的文字。传入函数时，在点击那一刻才读取"
+            },
+            {
+              "name": "onCopy",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "写入剪贴板成功后调用，参数是刚刚复制的文字"
+            },
+            {
+              "name": "timeout",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1400",
+              "description": "对勾停留多久再回到复制图标，单位毫秒。默认 1400"
+            },
+            {
+              "name": "showLabel",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "在图标旁边显示「复制 / 已复制」"
+            },
+            {
+              "name": "copyLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"复制\"",
+              "description": "复制二字。默认「复制」"
+            },
+            {
+              "name": "copiedLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已复制\"",
+              "description": "完成二字。默认「已复制」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不可点"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "复制按钮：图标自己收成对勾，停一会儿再回到复制图标，可以反复播放。"
+        }
+      ],
+      "primary": "CopyButton",
+      "example": "import { CopyButton } from \"@/components/linyi/copy-button\";\n\nexport function Example() {\n  return (\n    <CopyButton value=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

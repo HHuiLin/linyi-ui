@@ -26,7 +26,7 @@ export const meta: RegistryMeta = {
   ],
   specs: [
     { label: "键盘与焦点", content: "内置方向键切换、首字母定位与 Esc 关闭，焦点自动回到触发按钮。" },
-    { label: "同宽弹层", content: "使用 Base UI --anchor-width 变量自动对齐触发器宽度，避免错位。" },
+    { label: "同宽弹层", content: "面板宽度对齐触发器，打开时从触发器一侧长出。系统开启减少动态效果时直接出现。" },
     { label: "分组与分隔", content: "原生支持 SelectGroup、SelectLabel 与 SelectSeparator 结构化编排。" },
   ],
 };

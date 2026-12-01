@@ -49,6 +49,7 @@ import type { FormattedInputMode } from "@/registry/ui/formatted-input/component
 import type { RatingProps } from "@/registry/ui/rating/component";
 import type { CopyFieldProps } from "@/registry/ui/copy-field/component";
 import type { MentionInputProps } from "@/registry/ui/mention-input/component";
+import type { ItemProps } from "@/registry/ui/item/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
 const ButtonDemo = dynamic(
@@ -232,6 +233,30 @@ const MentionInputDemo = dynamic(
   () => import("@/registry/ui/mention-input/demo").then((m) => ({ default: m.MentionInputDemo })),
   { loading: PreviewFallback }
 );
+const ButtonGroupDemo = dynamic(
+  () => import("@/registry/ui/button-group/demo").then((m) => ({ default: m.ButtonGroupDemo })),
+  { loading: PreviewFallback }
+);
+const InputGroupDemo = dynamic(
+  () => import("@/registry/ui/input-group/demo").then((m) => ({ default: m.InputGroupDemo })),
+  { loading: PreviewFallback }
+);
+const ItemDemo = dynamic(
+  () => import("@/registry/ui/item/demo").then((m) => ({ default: m.ItemDemo })),
+  { loading: PreviewFallback }
+);
+const KbdDemo = dynamic(
+  () => import("@/registry/ui/kbd/demo").then((m) => ({ default: m.KbdDemo })),
+  { loading: PreviewFallback }
+);
+const SpinnerDemo = dynamic(
+  () => import("@/registry/ui/spinner/demo").then((m) => ({ default: m.SpinnerDemo })),
+  { loading: PreviewFallback }
+);
+const NativeSelectDemo = dynamic(
+  () => import("@/registry/ui/native-select/demo").then((m) => ({ default: m.NativeSelectDemo })),
+  { loading: PreviewFallback }
+);
 
 export function UiPreview({
   slug,
@@ -260,6 +285,7 @@ export function UiPreview({
           variant={(values.variant as InputProps["variant"]) ?? "surface"}
           size={(values.size as InputProps["size"]) ?? "md"}
           invalid={Boolean(values.invalid)}
+          success={Boolean(values.success)}
           disabled={Boolean(values.disabled)}
           compact={compact}
         />
@@ -596,6 +622,42 @@ export function UiPreview({
       return <ColorPickerDemo inline={values.inline !== false} showAlpha={values.showAlpha !== false} compact={compact} />;
     case "mention-input":
       return <MentionInputDemo size={(values.size as MentionInputProps["size"]) ?? "md"} withCommands={values.withCommands !== false} compact={compact} />;
+    case "button-group":
+      return (
+        <ButtonGroupDemo
+          orientation={(values.orientation as "horizontal" | "vertical") ?? "horizontal"}
+          size={(values.size as "sm" | "md" | "lg") ?? "md"}
+          compact={compact}
+        />
+      );
+    case "input-group":
+      return (
+        <InputGroupDemo
+          size={(values.size as "sm" | "md" | "lg") ?? "md"}
+          invalid={Boolean(values.invalid)}
+          compact={compact}
+        />
+      );
+    case "item":
+      return (
+        <ItemDemo
+          variant={(values.variant as ItemProps["variant"]) ?? "default"}
+          size={(values.size as "default" | "sm" | "xs") ?? "default"}
+          compact={compact}
+        />
+      );
+    case "kbd":
+      return <KbdDemo compact={compact} />;
+    case "spinner":
+      return <SpinnerDemo decorative={Boolean(values.decorative)} compact={compact} />;
+    case "native-select":
+      return (
+        <NativeSelectDemo
+          size={(values.size as "sm" | "md" | "lg") ?? "md"}
+          invalid={Boolean(values.invalid)}
+          compact={compact}
+        />
+      );
     default:
       return null;
   }

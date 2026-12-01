@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { cn } from "@/lib/cn";
+import { EASE_OUT } from "@/lib/motion";
 
 export interface OtpInputProps {
   length?: number;
@@ -39,6 +41,7 @@ export function OtpInput({
   );
 
   const inputRefs = React.useRef<Array<HTMLInputElement | null>>([]);
+  const reduce = useReducedMotionConfig() ?? false;
 
   React.useEffect(() => {
     if (!isControlled) {
@@ -161,36 +164,57 @@ export function OtpInput({
       className={cn("inline-flex items-center", compact ? "gap-1.5" : "gap-2", className)}
     >
       {slots.map((digit, idx) => (
-        <input
-          key={idx}
-          ref={(el) => {
-            inputRefs.current[idx] = el;
-          }}
-          type="text"
-          inputMode="numeric"
-          autoComplete={idx === 0 ? "one-time-code" : "off"}
-          pattern="[0-9]*"
-          maxLength={safeLength}
-          disabled={disabled}
-          value={digit}
-          aria-label={`第 ${idx + 1} 位验证码`}
-          aria-invalid={invalid || undefined}
-          onChange={(e) => handleChange(idx, e.target.value)}
-          onKeyDown={(e) => handleKeyDown(idx, e)}
-          onPaste={(e) => handlePaste(idx, e)}
-          onFocus={(e) => e.currentTarget.select()}
-          className={cn(
-            "rounded-control border bg-surface text-center font-mono-num font-semibold text-fg transition outline-none",
-            "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25",
-            "disabled:cursor-not-allowed disabled:opacity-45",
-            compact ? "h-10 w-8 text-xs" : "h-12 w-10 text-base sm:h-13 sm:w-11",
-            invalid
-              ? "border-danger bg-danger-soft/35 text-danger"
-              : digit
-                ? "border-accent shadow-panel"
-                : "border-line-strong hover:border-fg-muted"
-          )}
-        />
+        <span key={idx} className="relative inline-flex">
+          <input
+            ref={(el) => {
+              inputRefs.current[idx] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            autoComplete={idx === 0 ? "one-time-code" : "off"}
+            pattern="[0-9]*"
+            maxLength={safeLength}
+            disabled={disabled}
+            value={digit}
+            aria-label={`第 ${idx + 1} 位验证码`}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => handleChange(idx, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(idx, e)}
+            onPaste={(e) => handlePaste(idx, e)}
+            onFocus={(e) => e.currentTarget.select()}
+            className={cn(
+              "rounded-control border bg-surface text-center font-mono-num font-semibold text-transparent caret-fg transition outline-none",
+              "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25",
+              "disabled:cursor-not-allowed disabled:opacity-45",
+              compact ? "h-10 w-8 text-xs" : "h-12 w-10 text-base sm:h-13 sm:w-11",
+              invalid
+                ? "border-danger bg-danger-soft/35"
+                : digit
+                  ? "border-accent shadow-panel"
+                  : "border-line-strong hover:border-fg-muted"
+            )}
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          >
+            {digit ? (
+              <motion.span
+                key={digit}
+                initial={reduce ? false : { y: "70%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={reduce ? { duration: 0 } : EASE_OUT}
+                className={cn(
+                  "font-mono-num font-semibold",
+                  invalid ? "text-danger" : "text-fg",
+                  compact ? "text-xs" : "text-base"
+                )}
+              >
+                {digit}
+              </motion.span>
+            ) : null}
+          </span>
+        </span>
       ))}
     </div>
   );

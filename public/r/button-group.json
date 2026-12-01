@@ -1,0 +1,182 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-group",
+  "type": "registry:ui",
+  "title": "按钮组",
+  "description": "一组相关按钮共用外框，方向、分隔和尺寸从组上带下来。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "button",
+    "separator"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/button-group/component.tsx",
+      "target": "components/linyi/button-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { ButtonGroupContext, type ButtonProps } from \"@/components/linyi/button\";\nimport { Separator } from \"@/components/linyi/separator\";\n\ntype ButtonGroupOrientation = \"horizontal\" | \"vertical\";\n\nconst ButtonGroupLayoutContext = React.createContext<{\n  orientation: ButtonGroupOrientation;\n}>({ orientation: \"horizontal\" });\n\nexport const buttonGroupVariants = cva(\n  \"ui-button-group inline-flex w-fit max-w-full items-stretch [&>.ui-btn]:focus-visible:ring-0\",\n  {\n    variants: {\n      orientation: {\n        horizontal: \"flex-row\",\n        vertical: \"flex-col\",\n      },\n    },\n    defaultVariants: {\n      orientation: \"horizontal\",\n    },\n  }\n);\n\nexport interface ButtonGroupProps\n  extends React.ComponentPropsWithRef<\"div\">,\n    VariantProps<typeof buttonGroupVariants> {\n  /** 组内按钮没单独写尺寸时，用这一档 */\n  size?: NonNullable<ButtonProps[\"size\"]>;\n  /** 这一组的名字，读屏时朗读。也可以直接写 aria-label */\n  label?: string;\n}\n\nexport function ButtonGroup({\n  className,\n  orientation = \"horizontal\",\n  size = \"md\",\n  label,\n  children,\n  ...props\n}: ButtonGroupProps) {\n  const resolvedOrientation = orientation ?? \"horizontal\";\n  const resolvedSize = size ?? \"md\";\n  const group = React.useMemo(() => ({ size: resolvedSize }), [resolvedSize]);\n  const layout = React.useMemo(\n    () => ({ orientation: resolvedOrientation }),\n    [resolvedOrientation]\n  );\n\n  return (\n    <ButtonGroupContext.Provider value={group}>\n      <ButtonGroupLayoutContext.Provider value={layout}>\n        <div\n          role=\"group\"\n          data-slot=\"button-group\"\n          data-orientation={resolvedOrientation}\n          data-size={resolvedSize}\n          aria-label={label}\n          className={cn(\n            buttonGroupVariants({ orientation: resolvedOrientation }),\n            className\n          )}\n          {...props}\n        >\n          {children}\n        </div>\n      </ButtonGroupLayoutContext.Provider>\n    </ButtonGroupContext.Provider>\n  );\n}\n\nexport type ButtonGroupTextProps = useRender.ComponentProps<\"div\">;\n\nexport function ButtonGroupText({ className, render, ref, ...props }: ButtonGroupTextProps) {\n  return useRender({\n    defaultTagName: \"div\",\n    render,\n    ref,\n    props: mergeProps<\"div\">(\n      {\n        className: cn(\n          \"flex items-center px-3 text-xs text-fg-secondary select-none [&_svg]:pointer-events-none\",\n          className\n        ),\n      },\n      props\n    ),\n    state: {\n      slot: \"button-group-text\",\n    },\n  });\n}\n\nexport type ButtonGroupSeparatorProps = React.ComponentPropsWithRef<typeof Separator>;\n\nexport function ButtonGroupSeparator({\n  className,\n  orientation,\n  ...props\n}: ButtonGroupSeparatorProps) {\n  const layout = React.useContext(ButtonGroupLayoutContext);\n  const resolved =\n    orientation ?? (layout.orientation === \"vertical\" ? \"horizontal\" : \"vertical\");\n\n  return (\n    <Separator\n      data-slot=\"button-group-separator\"\n      orientation={resolved}\n      className={cn(\"relative self-stretch\", className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "button-group",
+    "section": "ui",
+    "code": "U.45",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/button-group",
+    "specs": [
+      {
+        "label": "共用外框",
+        "content": "描边画在组上。组内按钮去掉各自的阴影，按下仍收缩到 0.975。"
+      },
+      {
+        "label": "从组继承",
+        "content": "方向、尺寸和分隔方向写在组上。没单独写尺寸的按钮跟着组走。"
+      },
+      {
+        "label": "键盘",
+        "content": "每一颗按钮仍可 Tab 聚焦，回车或空格触发。焦点环画在按钮内侧。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ButtonGroup",
+          "kind": "component"
+        },
+        {
+          "name": "ButtonGroupText",
+          "kind": "component"
+        },
+        {
+          "name": "ButtonGroupSeparator",
+          "kind": "component"
+        },
+        {
+          "name": "buttonGroupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ButtonGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "ButtonGroupTextProps",
+          "kind": "type"
+        },
+        {
+          "name": "ButtonGroupSeparatorProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ButtonGroup",
+          "props": [
+            {
+              "name": "size",
+              "type": "NonNullable<\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null | undefined>",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "组内按钮没单独写尺寸时，用这一档"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "这一组的名字，读屏时朗读。也可以直接写 aria-label"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "方向"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ButtonGroupText",
+          "props": [
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ButtonGroupSeparator",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tone",
+              "type": "\"strong\" | \"subtle\" | null",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "方向"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SeparatorState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "ButtonGroup",
+      "example": "// 组合部件：ButtonGroupText、ButtonGroupSeparator，完整组合方式参见组件详情页演示源码。\nimport { ButtonGroup } from \"@/components/linyi/button-group\";\n\nexport function Example() {\n  return (\n    <ButtonGroup />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -4,10 +4,14 @@ import * as React from "react";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { cva, type VariantProps } from "class-variance-authority";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 interface RadioGroupContextValue {
   invalid?: boolean;
+  /** 同一组里只有一个圆点，切换时从旧选项滑到新选项 */
+  dotId?: string;
 }
 
 const RadioGroupContext = React.createContext<RadioGroupContextValue>({});
@@ -26,13 +30,13 @@ export const radioGroupVariants = cva("flex", {
 
 export const radioItemVariants = cva(
   [
-    "relative inline-flex shrink-0 items-center justify-center rounded-pill border cursor-pointer select-none outline-none",
-    "bg-surface border-line-strong text-accent-fg",
+    "group relative inline-flex shrink-0 items-center justify-center rounded-pill border cursor-pointer select-none outline-none",
+    "bg-surface border-line-strong",
     "transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
     "hover:not([data-disabled]):border-fg/40",
     "active:not([data-disabled]):scale-[0.94]",
     "focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
-    "data-[checked]:border-accent data-[checked]:bg-accent",
+    "data-[checked]:border-accent",
     "data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed",
   ].join(" "),
   {
@@ -43,7 +47,7 @@ export const radioItemVariants = cva(
         lg: "size-5",
       },
       invalid: {
-        true: "border-danger hover:not([data-disabled]):border-danger focus-visible:ring-danger/30 data-[checked]:border-danger data-[checked]:bg-danger",
+        true: "border-danger hover:not([data-disabled]):border-danger focus-visible:ring-danger/30 data-[checked]:border-danger",
         false: "",
       },
     },
@@ -55,12 +59,7 @@ export const radioItemVariants = cva(
 );
 
 export const radioIndicatorVariants = cva(
-  [
-    "block rounded-pill bg-current pointer-events-none",
-    "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-    "data-[starting-style]:opacity-0 data-[starting-style]:scale-50",
-    "data-[ending-style]:opacity-0 data-[ending-style]:scale-50",
-  ].join(" "),
+  "z-10 block rounded-pill bg-accent pointer-events-none group-data-[invalid]:bg-danger",
   {
     variants: {
       size: {
@@ -117,8 +116,10 @@ export function RadioGroup<Value = string>({
   invalid = false,
   ...props
 }: RadioGroupProps<Value>) {
+  const dotId = React.useId();
+
   return (
-    <RadioGroupContext.Provider value={{ invalid }}>
+    <RadioGroupContext.Provider value={{ invalid, dotId }}>
       <BaseRadioGroup<Value>
         aria-invalid={invalid || undefined}
         data-invalid={invalid ? "true" : undefined}
@@ -144,17 +145,35 @@ export function RadioGroupItem<Value = string>({
   ...props
 }: RadioGroupItemProps<Value>) {
   const ctx = React.useContext(RadioGroupContext);
+  const ownDotId = React.useId();
+  const reduce = useReducedMotion();
   const isInvalid = invalid ?? ctx.invalid ?? false;
+  const dotId = ctx.dotId ?? ownDotId;
 
   return (
     <BaseRadio.Root<Value>
       aria-invalid={isInvalid || undefined}
       data-invalid={isInvalid ? "true" : undefined}
       className={cn(radioItemVariants({ size, invalid: isInvalid }), className)}
+      render={(elementProps, state) => {
+        const { children, ...rest } = elementProps;
+        return (
+          <span {...rest}>
+            {state.checked ? (
+              <motion.span
+                data-slot="radio-dot"
+                layoutId={dotId}
+                initial={false}
+                transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
+                className={radioIndicatorVariants({ size })}
+              />
+            ) : null}
+            {children}
+          </span>
+        );
+      }}
       {...props}
-    >
-      <BaseRadio.Indicator className={radioIndicatorVariants({ size })} />
-    </BaseRadio.Root>
+    />
   );
 }
 

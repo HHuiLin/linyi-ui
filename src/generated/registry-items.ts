@@ -176,6 +176,12 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": false
       },
       {
+        "key": "success",
+        "label": "校验通过",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
         "key": "disabled",
         "label": "禁用",
         "type": "toggle",
@@ -193,7 +199,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "状态反馈",
-        "content": "内置 hover 边框增强、focus-visible 朱砂焦点环与 invalid 语义红描边。"
+        "content": "悬停加深边框，聚焦为朱砂焦点环。变成错误时轻晃一次并改用红色描边。传入 success 时在右侧画出对勾。"
       }
     ]
   },
@@ -344,12 +350,13 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "ui",
     "code": "U.05",
     "name": "标签页",
-    "summary": "基于 Base UI Tabs 与原生滑块指示器，支持胶囊、分段与下划线三种形态。",
+    "summary": "基于 Base UI Tabs，支持胶囊、分段与下划线三种形态，指示条跟当前标签走。",
     "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
-      "class-variance-authority"
+      "class-variance-authority",
+      "motion"
     ],
     "registryDependencies": [],
     "params": [
@@ -392,8 +399,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "specs": [
       {
-        "label": "平滑指示器",
-        "content": "基于 Base UI Tabs.Indicator 原生测量变量驱动滑动，多实例零 ID 冲突。"
+        "label": "指示条",
+        "content": "当前标签上的指示条用共享布局滑到下一项，位置和宽窄一起过去。系统开启减少动态效果时直接到位。"
       },
       {
         "label": "键盘导航",
@@ -596,7 +603,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "同宽弹层",
-        "content": "使用 Base UI --anchor-width 变量自动对齐触发器宽度，避免错位。"
+        "content": "面板宽度对齐触发器，打开时从触发器一侧长出。系统开启减少动态效果时直接出现。"
       },
       {
         "label": "分组与分隔",
@@ -668,8 +675,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
-      "class-variance-authority",
-      "lucide-react"
+      "class-variance-authority"
     ],
     "registryDependencies": [],
     "params": [
@@ -733,7 +739,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "克制动效",
-        "content": "勾选框按压微缩并采用低延迟缩放显现指示符，自动响应系统减弱动效偏好。"
+        "content": "勾选时对勾沿描边画出，半选时画出短横线。按下微缩。系统开启减少动态效果时标记直接出现。"
       }
     ]
   },
@@ -748,7 +754,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
-      "class-variance-authority"
+      "class-variance-authority",
+      "motion"
     ],
     "registryDependencies": [],
     "params": [
@@ -827,8 +834,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "同时提供轻量化 RadioGroupItem 与带标题说明的 RadioGroupCard，适配表单设置与方案切换。"
       },
       {
-        "label": "语义状态",
-        "content": "统一消费表面、描边与朱砂强调令牌，错误态与禁用态从容器自动透传至子项。"
+        "label": "选中圆点",
+        "content": "同一组共用一个圆点，切换时滑到新的选中项。系统开启减少动态效果时，圆点直接出现在新位置。"
       }
     ]
   },
@@ -3011,6 +3018,341 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "button-group",
+    "section": "ui",
+    "code": "U.45",
+    "name": "按钮组",
+    "summary": "一组相关按钮共用外框，方向、分隔和尺寸从组上带下来。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "button",
+      "separator",
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "orientation",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "横向"
+          },
+          {
+            "value": "vertical",
+            "label": "纵向"
+          }
+        ],
+        "defaultValue": "horizontal"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      }
+    ],
+    "specs": [
+      {
+        "label": "共用外框",
+        "content": "描边画在组上。组内按钮去掉各自的阴影，按下仍收缩到 0.975。"
+      },
+      {
+        "label": "从组继承",
+        "content": "方向、尺寸和分隔方向写在组上。没单独写尺寸的按钮跟着组走。"
+      },
+      {
+        "label": "键盘",
+        "content": "每一颗按钮仍可 Tab 聚焦，回车或空格触发。焦点环画在按钮内侧。"
+      }
+    ]
+  },
+  {
+    "slug": "input-group",
+    "section": "ui",
+    "code": "U.46",
+    "name": "输入组",
+    "summary": "前缀、后缀和按钮与输入框排在同一行，点文字或图标会把焦点送进输入框。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "button",
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "invalid",
+        "label": "错误",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "插件对齐",
+        "content": "前缀、后缀、按钮和按键与输入框同一行。放在上方或下方时，整组改成纵向。"
+      },
+      {
+        "label": "点插件聚焦",
+        "content": "点插件里的文字或图标，焦点进入输入框。点到按钮时，仍触发按钮自己的点击。"
+      },
+      {
+        "label": "错误轻晃",
+        "content": "从有效变成错误时整组横向轻晃一次，边框换成危险色。减弱动效时不晃。"
+      }
+    ]
+  },
+  {
+    "slug": "item",
+    "section": "ui",
+    "code": "U.47",
+    "name": "列表行",
+    "summary": "媒体、标题、描述和动作排成一行，可以放进菜单或侧栏。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "separator",
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "variant",
+        "label": "样式",
+        "type": "select",
+        "options": [
+          {
+            "value": "default",
+            "label": "默认"
+          },
+          {
+            "value": "outline",
+            "label": "描边"
+          },
+          {
+            "value": "muted",
+            "label": "浅底"
+          }
+        ],
+        "defaultValue": "default"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "default",
+            "label": "标准"
+          },
+          {
+            "value": "sm",
+            "label": "紧凑"
+          },
+          {
+            "value": "xs",
+            "label": "更小"
+          }
+        ],
+        "defaultValue": "default"
+      }
+    ],
+    "specs": [
+      {
+        "label": "一行结构",
+        "content": "媒体、标题、描述、动作分成槽位。标题和页脚可以各自占满一行。"
+      },
+      {
+        "label": "整行链接",
+        "content": "用 render 把整行换成链接时，链接包在列表项里面，回车可以打开。"
+      },
+      {
+        "label": "列表",
+        "content": "多行放进 ItemGroup，读屏按列表朗读。行与行之间可以用分割线隔开。"
+      }
+    ]
+  },
+  {
+    "slug": "kbd",
+    "section": "ui",
+    "code": "U.48",
+    "name": "按键",
+    "summary": "画出一枚键盘按键，能嵌进列表行和按钮，自己不接收点击。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "按键外形",
+        "content": "1px 细边和浅底，高度约 20px。指针事件关掉，避免挡住外层按钮。"
+      },
+      {
+        "label": "成组",
+        "content": "KbdGroup 把多枚按键排在一行，中间留出小间隙。"
+      },
+      {
+        "label": "嵌套",
+        "content": "放进按钮或列表行时，外层仍可 Tab 聚焦，回车或空格照常触发。"
+      }
+    ]
+  },
+  {
+    "slug": "spinner",
+    "section": "ui",
+    "code": "U.49",
+    "name": "加载指示",
+    "summary": "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "decorative",
+        "label": "只做装饰",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "状态",
+        "content": "默认 role=status，读作「正在加载」。文案可以用 label 换掉。"
+      },
+      {
+        "label": "放进按钮",
+        "content": "作为图标放进已有文字的按钮时，设 decorative，读屏只念按钮上的字。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统开启减少动态效果时停止旋转，图形还留在原处。"
+      }
+    ]
+  },
+  {
+    "slug": "native-select",
+    "section": "ui",
+    "code": "U.50",
+    "name": "原生选择",
+    "summary": "给系统自带的选择框套一层样式，选项列表仍由系统弹出。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "invalid",
+        "label": "错误",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "系统列表",
+        "content": "只画外框和下拉箭头。选项仍是原生 option，不另做浮层。"
+      },
+      {
+        "label": "键盘",
+        "content": "聚焦后用方向键改选项，跟系统选择框一致。禁用时不能打开。"
+      },
+      {
+        "label": "错误轻晃",
+        "content": "从有效变成错误时外框横向轻晃一次，并标上 aria-invalid。减弱动效时不晃。"
+      }
+    ]
+  },
+  {
     "slug": "liquid-glass-lens",
     "section": "motion",
     "code": "M.01",
@@ -5101,6 +5443,273 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "触屏与键盘",
         "content": "图形区设置 touch-pan-y，不挡页面滚动；右侧每一步都是按钮，Tab 聚焦时读屏读出数值与两项转化率。"
+      }
+    ]
+  },
+  {
+    "slug": "wheel-picker",
+    "section": "motion",
+    "code": "M.50",
+    "name": "滚轮选择",
+    "summary": "选项排成圆柱，拨动或滚动后靠惯性停在最近的一行。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "sound",
+        "label": "刻度音",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "惯性与吸附",
+        "content": "松手后按离开速度滑行，再停到最近一行。滚轮连续拨动，停稳后再吸附。"
+      },
+      {
+        "label": "不逐帧重渲染",
+        "content": "拖拽位置记在引用里，每一帧只改圆柱的旋转。换行时才更新选中值。"
+      },
+      {
+        "label": "键盘与减弱动效",
+        "content": "上下方向键逐行移动，Home 与 End 跳到两端。减弱动效时改成平铺列表，点选即中。"
+      }
+    ]
+  },
+  {
+    "slug": "sortable-stack",
+    "section": "motion",
+    "code": "M.51",
+    "name": "可排序列表",
+    "summary": "按住左侧手柄拖动，或用方向键调整先后，松开后各行弹簧归位。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "拖动手柄",
+        "content": "只有手柄能拖。行身可以放链接和按钮。拖动中的位移由运动库直接绘制。"
+      },
+      {
+        "label": "键盘排序",
+        "content": "手柄聚焦后，上下方向键移动一行，Home 与 End 移到两端。每次移动都会播报新位置。"
+      },
+      {
+        "label": "撤销与减弱动效",
+        "content": "撤销回到上一次顺序。减弱动效时行直接换位，不再抬起或弹簧过冲。"
+      }
+    ]
+  },
+  {
+    "slug": "pull-to-refresh",
+    "section": "motion",
+    "code": "M.52",
+    "name": "下拉刷新",
+    "summary": "在列表顶部继续下拉，超过一段距离后松手重新加载。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "threshold",
+        "label": "触发距离",
+        "type": "range",
+        "min": 48,
+        "max": 120,
+        "step": 4,
+        "unit": "px",
+        "defaultValue": 76
+      }
+    ],
+    "specs": [
+      {
+        "label": "阻尼下拉",
+        "content": "只在已经滚到顶部时接管下拉。拉得越远越沉，到阈值后提示松开。位移直接写在运动值上。"
+      },
+      {
+        "label": "等待加载",
+        "content": "onRefresh 返回承诺时，指示保持到结束再收回。外部 refreshing 也可以把指示按住。"
+      },
+      {
+        "label": "键盘与减弱动效",
+        "content": "顶部有刷新按钮，回车即可重新加载。减弱动效时内容不再跟着下拉移动，指示只改变透明度。"
+      }
+    ]
+  },
+  {
+    "slug": "bouncy-accordion",
+    "section": "motion",
+    "code": "M.53",
+    "name": "弹性折叠",
+    "summary": "一次只展开一行，外框先张开，说明随后出现。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "collapsible",
+        "label": "可收起",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "外形先变",
+        "content": "展开时外框高度和圆角先动，说明文字晚一拍再出现。收起时相邻行一起回到同一条曲线。"
+      },
+      {
+        "label": "一次一行",
+        "content": "打开新的一行会关上原来的。collapsible 为假时，当前行再点一次仍保持展开。"
+      },
+      {
+        "label": "键盘与减弱动效",
+        "content": "方向键在各行之间移动焦点。减弱动效时高度、圆角和箭头都直接到位，文字不再延迟。"
+      }
+    ]
+  },
+  {
+    "slug": "copy-button",
+    "section": "motion",
+    "code": "M.54",
+    "name": "复制按钮",
+    "summary": "把文字写入剪贴板，图标收成对勾，停一会儿再回到原样。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showLabel",
+        "label": "显示文字",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "收成对勾",
+        "content": "点下去之后复制图标让开，对勾沿描边画出。剪贴板写不进去时保持原样，也不会报已复制。"
+      },
+      {
+        "label": "可以再来一次",
+        "content": "对勾停住 timeout 毫秒后回到复制图标。再点一次会重新复制，并把对勾再画一遍。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统要求减少动态效果时，两个图标直接交叉换成最终样子，不再缩放，对勾也不再描边。"
+      }
+    ]
+  },
+  {
+    "slug": "send-button",
+    "section": "motion",
+    "code": "M.55",
+    "name": "发送按钮",
+    "summary": "纸飞机先飞出按钮，发出去之后画出对勾，再飞回来。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "飞出去",
+        "content": "点下去之后纸飞机向上离开，按钮里换成三个点。回调返回的 Promise 结束前一直停在发送中。"
+      },
+      {
+        "label": "飞回来",
+        "content": "发送成功后画出对勾，停 holdMs 毫秒，纸飞机再从下方回到原位。失败则直接回到待发送，不画对勾。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "减少动态效果时纸飞机不位移，三个点停住，图标之间只做透明度切换。发送中按钮标记为忙碌。"
+      }
+    ]
+  },
+  {
+    "slug": "notification-bell",
+    "section": "motion",
+    "code": "M.56",
+    "name": "通知铃铛",
+    "summary": "未读变多时从铃铛顶部摆一下，角标数字滚进来，点一下清零。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "未读才摆",
+        "content": "未读数变大时，铃铛以顶部为轴摆一下，角标从肩部弹出，数字按位滚入。变小或清零时不摆。"
+      },
+      {
+        "label": "点一下清零",
+        "content": "按下后把未读数交给 onCountChange(0)。受控时只回调，角标等外部把 count 改成 0 再收回。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "减少动态效果时铃铛不旋转，角标只改透明度，数字直接换成新的。按钮名字会带上未读条数。"
       }
     ]
   },
@@ -7203,8 +7812,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "条形按累计占比叠层 scaleX，环形只改 strokeDashoffset；数字用等宽字体，12.4k、1.25M 自动换算。"
       },
       {
-        "label": "读屏",
-        "content": "整体为 role=meter，aria-valuetext 读出「已用 124k，上限 200k，62%」。"
+        "label": "展开明细",
+        "content": "有拆分或估算费用时，用「用量明细」展开。收起后只留总量。减弱动效时高度直接到位。"
       }
     ]
   },
@@ -7442,6 +8051,71 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "操作",
         "content": "非连接状态显示重连按钮，连接中禁用并转动图标；configSnippet 提供一键复制，复制后短暂显示已复制。"
+      }
+    ]
+  },
+  {
+    "slug": "message-scroller",
+    "section": "agents",
+    "code": "A.26",
+    "name": "对话滚动",
+    "summary": "新消息出来时贴着底部，向上滚之后就停在原地。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "贴着末尾",
+        "content": "followOutput 开着、读者还在底部时，内容变长会把视口送到最新一行。离底部不超过 followThreshold 像素仍算在末尾。"
+      },
+      {
+        "label": "向上就放开",
+        "content": "滚轮向上、手指上滑，或按上方向键、Page Up、Home，会马上停止跟随。之后的流式输出不再把视口拉回底部。"
+      },
+      {
+        "label": "回到最新",
+        "content": "离开末尾后出现「回到最新」。点它、按 End，或自己向下滚回阈值内，会重新开始跟随。减弱动效时滚动一步到位。"
+      }
+    ]
+  },
+  {
+    "slug": "voice-note",
+    "section": "agents",
+    "code": "A.27",
+    "name": "语音条",
+    "summary": "圆钮向两边张开成录音条，可以丢掉或发出去。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "从圆钮长出",
+        "content": "点麦克风之后，录音条以圆钮为中心向两边张开。里面有丢弃、计时、波形和发送。组件不打开麦克风。"
+      },
+      {
+        "label": "丢掉或发出",
+        "content": "开始后焦点移到发送。Escape 或丢弃会收回录音条，并把焦点还给麦克风。发送后圆钮短暂显示对勾，再回到可再录。"
+      },
+      {
+        "label": "音量与减弱动效",
+        "content": "level 从 0 到 1 推动波形。不传时波形自己轻轻起伏。减弱动效时录音条只淡入，波形和圆点都停住。"
       }
     ]
   },
@@ -7745,8 +8419,14 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "tier": "free",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "dependencies": [],
-    "registryDependencies": [],
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
     "params": [
       {
         "key": "length",
@@ -7781,8 +8461,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "粘贴短信或邮件中的多位数字验证码时，自动提取纯数字并按序填入对应格子。"
       },
       {
-        "label": "状态语义完整",
-        "content": "支持受控与非受控模式、4/6 位切换、校验回调、错误态高亮及禁用态无障碍标注。"
+        "label": "按位滚入",
+        "content": "新数字从格子下方滚进来，原来的数字先向上离开。减弱动效时数字直接换上，不再发生位移。"
       }
     ]
   },
@@ -8388,7 +9068,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "stageWidth": "wide",
     "isNew": true,
     "dependencies": [
-      "lucide-react"
+      "lucide-react",
+      "motion"
     ],
     "registryDependencies": [
       "dropdown-menu",

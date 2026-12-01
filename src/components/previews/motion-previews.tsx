@@ -228,6 +228,41 @@ const FunnelChartDemo = dynamic(
   { loading: PreviewFallback }
 );
 
+const WheelPickerDemo = dynamic(
+  () => import("@/registry/motion/wheel-picker/demo").then((m) => ({ default: m.WheelPickerDemo })),
+  { loading: PreviewFallback }
+);
+
+const SortableStackDemo = dynamic(
+  () => import("@/registry/motion/sortable-stack/demo").then((m) => ({ default: m.SortableStackDemo })),
+  { loading: PreviewFallback }
+);
+
+const PullToRefreshDemo = dynamic(
+  () => import("@/registry/motion/pull-to-refresh/demo").then((m) => ({ default: m.PullToRefreshDemo })),
+  { loading: PreviewFallback }
+);
+
+const BouncyAccordionDemo = dynamic(
+  () => import("@/registry/motion/bouncy-accordion/demo").then((m) => ({ default: m.BouncyAccordionDemo })),
+  { loading: PreviewFallback }
+);
+
+const CopyButtonDemo = dynamic(
+  () => import("@/registry/motion/copy-button/demo").then((m) => ({ default: m.CopyButtonDemo })),
+  { loading: PreviewFallback }
+);
+
+const SendButtonDemo = dynamic(
+  () => import("@/registry/motion/send-button/demo").then((m) => ({ default: m.SendButtonDemo })),
+  { loading: PreviewFallback }
+);
+
+const NotificationBellDemo = dynamic(
+  () => import("@/registry/motion/notification-bell/demo").then((m) => ({ default: m.NotificationBellDemo })),
+  { loading: PreviewFallback }
+);
+
 export function MotionPreview({
   slug,
   values = {},
@@ -436,6 +471,20 @@ export function MotionPreview({
       return <KanbanBoardDemo columnWidth={Number(values.columnWidth ?? 220)} compact={compact} />;
     case "funnel-chart":
       return <FunnelChartDemo variant={(values.variant as "surface" | "well") ?? "surface"} rowHeight={Number(values.rowHeight ?? 44)} compact={compact} />;
+    case "wheel-picker":
+      return <WheelPickerDemo sound={Boolean(values.sound)} compact={compact} />;
+    case "sortable-stack":
+      return <SortableStackDemo compact={compact} />;
+    case "pull-to-refresh":
+      return <PullToRefreshDemo threshold={Number(values.threshold ?? 76)} compact={compact} />;
+    case "bouncy-accordion":
+      return <BouncyAccordionDemo collapsible={values.collapsible !== false} compact={compact} />;
+    case "copy-button":
+      return <CopyButtonDemo showLabel={values.showLabel !== false} compact={compact} />;
+    case "send-button":
+      return <SendButtonDemo compact={compact} />;
+    case "notification-bell":
+      return <NotificationBellDemo compact={compact} />;
     default:
       return null;
   }

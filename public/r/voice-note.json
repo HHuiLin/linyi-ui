@@ -1,0 +1,119 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "voice-note",
+  "type": "registry:ui",
+  "title": "语音条",
+  "description": "圆钮向两边张开成录音条，可以丢掉或发出去。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/voice-note/component.tsx",
+      "target": "components/linyi/voice-note.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Mic, Send, Trash2 } from \"lucide-react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nconst BARS = 14;\n\nfunction formatClock(ms: number) {\n  const total = Math.max(0, Math.floor(ms / 1000));\n  const minutes = Math.floor(total / 60);\n  const seconds = total % 60;\n  return `${minutes}:${String(seconds).padStart(2, \"0\")}`;\n}\n\nexport interface VoiceNoteProps {\n  /** 当前音量，0 到 1。不传时波形自己轻轻起伏 */\n  level?: number;\n  /** 开始录音时调用。组件不会自己打开麦克风 */\n  onRecordStart?: () => void;\n  /** 丢掉录音时调用，包括按下 Escape */\n  onDiscard?: () => void;\n  /** 发出去时调用，参数是录音时长，单位毫秒 */\n  onSend?: (durationMs: number) => void;\n  /** 最长录音秒数，到了就自动发出去 */\n  maxDuration?: number;\n  /** 不能开始录音 */\n  disabled?: boolean;\n  className?: string;\n}\n\n/**\n * 语音条：麦克风圆钮张开成录音条。录音由外部开始，这里只负责形状和按钮。\n */\nexport function VoiceNote({\n  level,\n  onRecordStart,\n  onDiscard,\n  onSend,\n  maxDuration,\n  disabled = false,\n  className,\n}: VoiceNoteProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [phase, setPhase] = React.useState<\"idle\" | \"recording\" | \"sent\">(\"idle\");\n  const [elapsed, setElapsed] = React.useState(0);\n  const startedAt = React.useRef(0);\n  const phaseRef = React.useRef(phase);\n  const micRef = React.useRef<HTMLButtonElement>(null);\n  const sendRef = React.useRef<HTMLButtonElement>(null);\n  const resetTimer = React.useRef<number | null>(null);\n  const onStartRef = React.useRef(onRecordStart);\n  const onDiscardRef = React.useRef(onDiscard);\n  const onSendRef = React.useRef(onSend);\n  phaseRef.current = phase;\n  onStartRef.current = onRecordStart;\n  onDiscardRef.current = onDiscard;\n  onSendRef.current = onSend;\n\n  React.useEffect(\n    () => () => {\n      if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);\n    },\n    []\n  );\n\n  const showSent = React.useCallback(() => {\n    phaseRef.current = \"sent\";\n    setPhase(\"sent\");\n    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);\n    resetTimer.current = window.setTimeout(() => {\n      phaseRef.current = \"idle\";\n      setPhase(\"idle\");\n      micRef.current?.focus();\n    }, 700);\n  }, []);\n\n  const send = React.useCallback(() => {\n    if (phaseRef.current !== \"recording\") return;\n    const duration = Date.now() - startedAt.current;\n    onSendRef.current?.(duration);\n    showSent();\n  }, [showSent]);\n\n  const discard = React.useCallback(() => {\n    if (phaseRef.current !== \"recording\") return;\n    phaseRef.current = \"idle\";\n    setPhase(\"idle\");\n    onDiscardRef.current?.();\n    requestAnimationFrame(() => micRef.current?.focus());\n  }, []);\n\n  React.useEffect(() => {\n    if (phase !== \"recording\") return;\n    const timer = window.setInterval(() => {\n      const ms = Date.now() - startedAt.current;\n      const shown = Math.floor(ms / 1000) * 1000;\n      setElapsed((prev) => (prev === shown ? prev : shown));\n      if (maxDuration && maxDuration > 0 && ms >= maxDuration * 1000) send();\n    }, 200);\n    return () => window.clearInterval(timer);\n  }, [phase, maxDuration, send]);\n\n  const start = () => {\n    if (disabled || phaseRef.current !== \"idle\") return;\n    startedAt.current = Date.now();\n    setElapsed(0);\n    phaseRef.current = \"recording\";\n    setPhase(\"recording\");\n    onStartRef.current?.();\n    requestAnimationFrame(() => sendRef.current?.focus());\n  };\n\n  const clamped = level === undefined ? undefined : Math.min(1, Math.max(0, level));\n\n  return (\n    <div\n      data-state={phase}\n      className={cn(\"relative flex h-10 w-full items-center justify-center\", className)}\n      onKeyDown={(event) => {\n        if (event.key === \"Escape\" && phase === \"recording\") {\n          event.preventDefault();\n          discard();\n        }\n      }}\n    >\n      <span role=\"status\" className=\"sr-only\">\n        {phase === \"recording\" ? \"正在录音\" : phase === \"sent\" ? \"语音已发送\" : \"\"}\n      </span>\n      <motion.button\n        ref={micRef}\n        type=\"button\"\n        aria-label={phase === \"sent\" ? \"语音已发送\" : \"开始录音\"}\n        aria-hidden={phase === \"recording\" || undefined}\n        tabIndex={phase === \"recording\" ? -1 : 0}\n        disabled={disabled}\n        onClick={start}\n        animate={{ opacity: phase === \"recording\" ? 0 : 1 }}\n        transition={{ duration: 0 }}\n        className={cn(\n          \"inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary outline-none\",\n          \"transition-[background-color,color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]\",\n          \"hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\",\n          \"disabled:cursor-not-allowed disabled:opacity-45\",\n          phase === \"recording\" && \"pointer-events-none\",\n          phase === \"sent\" && \"border-success-border text-success\"\n        )}\n      >\n        {phase === \"sent\" ? <Check className=\"size-4\" aria-hidden=\"true\" /> : <Mic className=\"size-4\" aria-hidden=\"true\" />}\n      </motion.button>\n\n      <AnimatePresence>\n        {phase === \"recording\" ? (\n          <motion.div\n            key=\"bar\"\n            role=\"group\"\n            aria-label=\"正在录音\"\n            initial={reduce ? { opacity: 0 } : { scaleX: 0.08, opacity: 1 }}\n            animate={{ opacity: 1, scaleX: 1 }}\n            exit={reduce ? { opacity: 0 } : { scaleX: 0.08, opacity: 0 }}\n            transition={reduce ? { duration: 0.15 } : SPRING_SNAPPY}\n            style={{ transformOrigin: \"center\" }}\n            className=\"absolute inset-x-0 flex h-10 items-center gap-2 rounded-pill border border-line bg-surface px-1.5\"\n          >\n            <button\n              type=\"button\"\n              aria-label=\"丢弃录音\"\n              onClick={discard}\n              className=\"inline-flex size-8 shrink-0 items-center justify-center rounded-full text-fg-secondary outline-none hover:bg-well hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n            >\n              <Trash2 className=\"size-4\" aria-hidden=\"true\" />\n            </button>\n            <span aria-hidden=\"true\" className=\"size-1.5 shrink-0 rounded-full bg-danger animate-pulse motion-reduce:animate-none\" />\n            <span aria-hidden=\"true\" className=\"w-9 shrink-0 font-mono-num text-xs text-fg\">\n              {formatClock(elapsed)}\n            </span>\n            <span aria-hidden=\"true\" className=\"flex h-5 min-w-0 flex-1 items-center justify-center gap-[3px]\">\n              {Array.from({ length: BARS }, (_, index) => {\n                const scale =\n                  clamped === undefined ? undefined : 0.28 + clamped * (0.35 + ((index * 17) % 5) * 0.12);\n                return (\n                  <motion.span\n                    key={index}\n                    className=\"w-[2px] origin-center rounded-pill bg-fg-secondary\"\n                    style={{ height: 16 }}\n                    animate={\n                      reduce\n                        ? { scaleY: scale ?? 0.45 }\n                        : clamped === undefined\n                          ? { scaleY: [0.35, 0.9, 0.35] }\n                          : { scaleY: scale }\n                    }\n                    transition={\n                      reduce || clamped !== undefined\n                        ? { duration: reduce ? 0 : 0.12 }\n                        : { duration: 0.8, repeat: Infinity, delay: (index % 7) * 0.06, ease: \"easeInOut\" }\n                    }\n                  />\n                );\n              })}\n            </span>\n            <button\n              ref={sendRef}\n              type=\"button\"\n              aria-label=\"发送语音\"\n              onClick={send}\n              className=\"inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg outline-none hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent/35\"\n            >\n              <Send className=\"size-3.5\" aria-hidden=\"true\" />\n            </button>\n          </motion.div>\n        ) : null}\n      </AnimatePresence>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "voice-note",
+    "section": "agents",
+    "code": "A.27",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/voice-note",
+    "specs": [
+      {
+        "label": "从圆钮长出",
+        "content": "点麦克风之后，录音条以圆钮为中心向两边张开。里面有丢弃、计时、波形和发送。组件不打开麦克风。"
+      },
+      {
+        "label": "丢掉或发出",
+        "content": "开始后焦点移到发送。Escape 或丢弃会收回录音条，并把焦点还给麦克风。发送后圆钮短暂显示对勾，再回到可再录。"
+      },
+      {
+        "label": "音量与减弱动效",
+        "content": "level 从 0 到 1 推动波形。不传时波形自己轻轻起伏。减弱动效时录音条只淡入，波形和圆点都停住。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "VoiceNote",
+          "kind": "component"
+        },
+        {
+          "name": "VoiceNoteProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "VoiceNote",
+          "props": [
+            {
+              "name": "level",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "当前音量，0 到 1。不传时波形自己轻轻起伏"
+            },
+            {
+              "name": "onRecordStart",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "开始录音时调用。组件不会自己打开麦克风"
+            },
+            {
+              "name": "onDiscard",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "丢掉录音时调用，包括按下 Escape"
+            },
+            {
+              "name": "onSend",
+              "type": "((durationMs: number) => void)",
+              "required": false,
+              "source": "own",
+              "description": "发出去时调用，参数是录音时长，单位毫秒"
+            },
+            {
+              "name": "maxDuration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最长录音秒数，到了就自动发出去"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不能开始录音"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "语音条：麦克风圆钮张开成录音条。录音由外部开始，这里只负责形状和按钮。"
+        }
+      ],
+      "primary": "VoiceNote",
+      "example": "import { VoiceNote } from \"@/components/linyi/voice-note\";\n\nexport function Example() {\n  return (\n    <VoiceNote />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

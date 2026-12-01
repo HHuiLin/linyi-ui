@@ -1,0 +1,114 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notification-bell",
+  "type": "registry:ui",
+  "title": "通知铃铛",
+  "description": "未读变多时从铃铛顶部摆一下，角标数字滚进来，点一下清零。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/notification-bell/component.tsx",
+      "target": "components/linyi/notification-bell.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Bell } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_SNAPPY } from \"@/lib/motion\";\n\nfunction RollingValue({ value, reduce }: { value: string; reduce: boolean }) {\n  return (\n    <span className=\"inline-grid overflow-hidden font-mono-num leading-none\">\n      <motion.span\n        key={value}\n        initial={reduce ? false : { y: \"70%\", opacity: 0 }}\n        animate={{ y: \"0%\", opacity: 1 }}\n        transition={reduce ? { duration: 0 } : EASE_OUT}\n      >\n        {value}\n      </motion.span>\n    </span>\n  );\n}\n\nexport interface NotificationBellProps {\n  /** 未读条数。传入后由外部控制 */\n  count?: number;\n  /** 未受控时一开始的未读条数。默认 0 */\n  defaultCount?: number;\n  /** 未读数变化时调用。按下铃铛时传入 0 */\n  onCountChange?: (count: number) => void;\n  /** 超过这个数时角标显示「9+」。默认 9 */\n  max?: number;\n  /** 不可点 */\n  disabled?: boolean;\n  className?: string;\n}\n\n/**\n * 通知铃铛：未读增加时铃铛摆动、角标滚入数字，按下后清零。\n */\nexport function NotificationBell({\n  count,\n  defaultCount = 0,\n  onCountChange,\n  max = 9,\n  disabled = false,\n  className,\n}: NotificationBellProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const controlled = count !== undefined;\n  const [internal, setInternal] = React.useState(defaultCount);\n  const current = Math.max(0, Math.round(controlled ? (count ?? 0) : internal));\n  const [previous, setPrevious] = React.useState(current);\n  const [ringId, setRingId] = React.useState(0);\n  if (current !== previous) {\n    setPrevious(current);\n    if (current > previous) setRingId((n) => n + 1);\n  }\n\n  const shown = current > max ? `${max}+` : String(current);\n  const name = current > 0 ? `通知，${current} 条未读` : \"通知\";\n\n  const clear = () => {\n    if (disabled || current === 0) return;\n    if (!controlled) setInternal(0);\n    onCountChange?.(0);\n  };\n\n  return (\n    <motion.button\n      type=\"button\"\n      data-state={current > 0 ? \"unread\" : \"idle\"}\n      data-ring={ringId}\n      disabled={disabled}\n      aria-label={name}\n      whileTap={reduce || disabled ? undefined : { scale: 0.975 }}\n      onClick={clear}\n      className={cn(\n        \"relative inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-fg outline-none\",\n        \"transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]\",\n        \"hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent/35\",\n        \"disabled:cursor-not-allowed disabled:opacity-45\",\n        className\n      )}\n    >\n      <motion.span\n        key={ringId}\n        aria-hidden=\"true\"\n        initial={{ rotate: 0 }}\n        animate={{ rotate: reduce || ringId === 0 ? 0 : [0, 16, -12, 8, -3, 0] }}\n        transition={reduce || ringId === 0 ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }}\n        style={{ transformOrigin: \"50% 12%\" }}\n        className=\"inline-flex\"\n      >\n        <Bell className=\"size-4\" />\n      </motion.span>\n      <AnimatePresence>\n        {current > 0 ? (\n          <motion.span\n            key=\"badge\"\n            initial={reduce ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}\n            animate={{ scale: 1, opacity: 1 }}\n            exit={reduce ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}\n            transition={reduce ? { duration: 0 } : SPRING_SNAPPY}\n            aria-hidden=\"true\"\n            className=\"absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 text-[10px] text-accent-fg\"\n          >\n            <RollingValue value={shown} reduce={reduce} />\n          </motion.span>\n        ) : null}\n      </AnimatePresence>\n    </motion.button>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "notification-bell",
+    "section": "motion",
+    "code": "M.56",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/notification-bell",
+    "specs": [
+      {
+        "label": "未读才摆",
+        "content": "未读数变大时，铃铛以顶部为轴摆一下，角标从肩部弹出，数字按位滚入。变小或清零时不摆。"
+      },
+      {
+        "label": "点一下清零",
+        "content": "按下后把未读数交给 onCountChange(0)。受控时只回调，角标等外部把 count 改成 0 再收回。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "减少动态效果时铃铛不旋转，角标只改透明度，数字直接换成新的。按钮名字会带上未读条数。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NotificationBell",
+          "kind": "component"
+        },
+        {
+          "name": "NotificationBellProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NotificationBell",
+          "props": [
+            {
+              "name": "count",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "未读条数。传入后由外部控制"
+            },
+            {
+              "name": "defaultCount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "未受控时一开始的未读条数。默认 0"
+            },
+            {
+              "name": "onCountChange",
+              "type": "((count: number) => void)",
+              "required": false,
+              "source": "own",
+              "description": "未读数变化时调用。按下铃铛时传入 0"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "9",
+              "description": "超过这个数时角标显示「9+」。默认 9"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "不可点"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "通知铃铛：未读增加时铃铛摆动、角标滚入数字，按下后清零。"
+        }
+      ],
+      "primary": "NotificationBell",
+      "example": "import { NotificationBell } from \"@/components/linyi/notification-bell\";\n\nexport function Example() {\n  return (\n    <NotificationBell />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}
