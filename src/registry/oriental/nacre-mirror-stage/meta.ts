@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "E.07",
   name: "唐镜螺钿光晕台",
   summary: "八瓣葵花唐镜轮廓配曜黑髹漆与珍珠母贝微折射虹彩，随 3D 指针倾角流转温润贝光。",
-  tier: "pro",
+  tier: "free",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

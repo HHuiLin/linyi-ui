@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppProvider } from "@/components/app-provider";
-import { SiteHeader } from "@/components/site-header";
-import { CommandPalette } from "@/components/command-palette";
+import { SiteChrome } from "@/components/site-chrome";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -55,6 +54,14 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 (function () {
   try {
+    var path = location.pathname || "";
+    if (path.indexOf("/preview/") !== -1) {
+      document.documentElement.dataset.preview = "true";
+      var params = new URLSearchParams(location.search);
+      document.documentElement.dataset.theme = params.get("theme") === "obsidian" ? "obsidian" : "paper";
+      document.documentElement.dataset.preset = params.get("preset") === "neutral" ? "neutral" : "xuan";
+      return;
+    }
     var pref = localStorage.getItem("linyi-theme-pref");
     var hasDarkMQ = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
     var resolved = pref === "obsidian" || pref === "dark"
@@ -65,8 +72,6 @@ const THEME_INIT_SCRIPT = `
     document.documentElement.dataset.theme = resolved;
     var preset = localStorage.getItem("linyi-theme-preset");
     document.documentElement.dataset.preset = preset === "neutral" ? "neutral" : "xuan";
-    localStorage.removeItem("linyi-density");
-    delete document.documentElement.dataset.density;
   } catch (e) {
     document.documentElement.dataset.theme = "paper";
     document.documentElement.dataset.preset = "xuan";
@@ -81,17 +86,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen supports-[min-height:100dvh]:min-h-dvh antialiased">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[var(--z-toast)] focus:px-3.5 focus:py-2 focus:rounded-full focus:text-xs"
-          style={{ background: "var(--bg-inverse)", color: "var(--fg-inverse)" }}
-        >
-          跳至正文
-        </a>
         <AppProvider>
-          <SiteHeader />
-          <div id="main-content">{children}</div>
-          <CommandPalette />
+          <SiteChrome>{children}</SiteChrome>
         </AppProvider>
       </body>
     </html>

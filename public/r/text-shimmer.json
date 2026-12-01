@@ -1,0 +1,119 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-shimmer",
+  "type": "registry:ui",
+  "title": "扫光文字",
+  "description": "一道高光从文字上反复扫过，常放在生成中、检索中这类等待状态的提示里。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/text-shimmer/component.tsx",
+      "target": "components/linyi/text-shimmer.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\ntype ShimmerTag = \"span\" | \"p\" | \"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"strong\";\n\nexport interface TextShimmerProps extends Omit<React.HTMLAttributes<HTMLElement>, \"children\"> {\n  children: string;\n  /** 渲染的标签，默认 span */\n  as?: ShimmerTag;\n  /** 扫过一次的时长（秒），默认 2 */\n  duration?: number;\n  /** 高光宽度系数，按字数放大，默认 2 */\n  spread?: number;\n  /** 底色，默认次要文字色 */\n  baseColor?: string;\n  /** 高光色，默认主文字色 */\n  highlightColor?: string;\n}\n\n/**\n * 扫光文字：渐变铺在文字上，用 background-position 平移高光。\n * 减弱动效时去掉渐变，只显示底色文字。\n */\nexport function TextShimmer({\n  children,\n  as: Tag = \"span\",\n  duration = 2,\n  spread = 2,\n  baseColor = \"var(--fg-muted)\",\n  highlightColor = \"var(--fg-primary)\",\n  className,\n  style,\n  ...props\n}: TextShimmerProps) {\n  const width = Math.max(24, children.length * spread * 4);\n\n  return (\n    <Tag\n      className={cn(\n        \"linyi-text-shimmer inline-block bg-clip-text text-transparent\",\n        className\n      )}\n      style={\n        {\n          \"--shimmer-duration\": `${duration}s`,\n          \"--shimmer-base\": baseColor,\n          \"--shimmer-spread\": `${width}px`,\n          backgroundSize: \"250% 100%, auto\",\n          backgroundRepeat: \"no-repeat\",\n          backgroundImage: `linear-gradient(90deg, transparent calc(50% - var(--shimmer-spread)), ${highlightColor}, transparent calc(50% + var(--shimmer-spread))), linear-gradient(${baseColor}, ${baseColor})`,\n          WebkitBackgroundClip: \"text\",\n          ...style,\n        } as React.CSSProperties\n      }\n      {...props}\n    >\n      {children}\n    </Tag>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "text-shimmer",
+    "section": "motion",
+    "code": "M.34",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/text-shimmer",
+    "specs": [
+      {
+        "label": "纯 CSS",
+        "content": "渐变铺在文字上，用 background-clip:text 裁出字形，只平移背景位置，不需要脚本。"
+      },
+      {
+        "label": "多态标签",
+        "content": "as 可渲染为 span、p、h1–h4 等，baseColor 与 highlightColor 默认取语义文字色，跟随明暗主题。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统开启减弱动效时去掉渐变，只显示底色文字，内容仍然清晰可读。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TextShimmer",
+          "kind": "component"
+        },
+        {
+          "name": "TextShimmerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TextShimmer",
+          "props": [
+            {
+              "name": "children",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "as",
+              "type": "ShimmerTag",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"span\"",
+              "description": "渲染的标签，默认 span"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "扫过一次的时长（秒），默认 2"
+            },
+            {
+              "name": "spread",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "高光宽度系数，按字数放大，默认 2"
+            },
+            {
+              "name": "baseColor",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"var(--fg-muted)\"",
+              "description": "底色，默认次要文字色"
+            },
+            {
+              "name": "highlightColor",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"var(--fg-primary)\"",
+              "description": "高光色，默认主文字色"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "扫光文字：渐变铺在文字上，用 background-position 平移高光。"
+        }
+      ],
+      "primary": "TextShimmer",
+      "example": "import { TextShimmer } from \"@/components/linyi/text-shimmer\";\n\nexport function Example() {\n  return (\n    <TextShimmer>\"示例\"</TextShimmer>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

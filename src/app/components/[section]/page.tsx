@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SECTION_META, type CatalogSection } from "@/data/catalog";
+import { BlocksShowcase } from "@/components/blocks/blocks-showcase";
 import { SectionCatalogClient } from "./section-catalog-client";
 
 const SECTIONS: CatalogSection[] = ["ui", "motion", "oriental", "agents", "blocks"];
@@ -30,5 +31,6 @@ export default async function SectionCatalogPage({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
+  if (section === "blocks") return <BlocksShowcase />;
   return <SectionCatalogClient rawSection={section} />;
 }

@@ -57,10 +57,8 @@ interface MatrixGroup {
   title: string;
   rows: {
     feature: string;
-    uiYearly: CellVal;
-    uiLifetime: CellVal;
-    orientalKit: CellVal;
-    aiKit: CellVal;
+    free: CellVal;
+    blocks: CellVal;
     bundle: CellVal;
   }[];
 }
@@ -88,11 +86,11 @@ function renderCell(val: CellVal, accent = false) {
   );
 }
 
-type PlanKey = "uiYearly" | "uiLifetime" | "orientalKit" | "aiKit" | "bundle";
+type PlanKey = "free" | "blocks" | "bundle";
 
 interface PlanColumn {
   key: PlanKey;
-  sku: Exclude<PricingSkuId, "free">;
+  sku: PricingSkuId;
   name: string;
   short: string;
   price: string;
@@ -102,30 +100,32 @@ interface PlanColumn {
 
 /** Single source of truth for both the desktop table and the mobile focus view. */
 const PLANS: PlanColumn[] = [
-  { key: "uiYearly", sku: "ui-yearly", name: "UI 年度", short: "UI 年度", price: `一年 ${yuan(PRICES.uiYearly)}`, btn: "ui-btn ui-btn-default" },
-  { key: "uiLifetime", sku: "ui-lifetime", name: "UI 买断", short: "UI 买断", price: `一次 ${yuan(PRICES.uiLifetime)}`, btn: "ui-btn ui-btn-default" },
-  { key: "orientalKit", sku: "oriental-kit", name: "东方雅集", short: "东方", price: `一次 ${yuan(PRICES.oriental)}`, btn: "ui-btn ui-btn-default" },
-  { key: "aiKit", sku: "ai-kit", name: "AI 套件", short: "AI", price: `一次 ${yuan(PRICES.ai)}`, btn: "ui-btn ui-btn-solid" },
-  { key: "bundle", sku: "bundle", name: "全量合集", short: "全量", price: `一次 ${yuan(PRICES.bundle)}`, btn: "lg-btn lg-accent btn-beam", featured: true },
+  { key: "free", sku: "free", name: "开源免费", short: "免费", price: "¥0", btn: "ui-btn ui-btn-default" },
+  { key: "blocks", sku: "blocks-lifetime", name: "Pro 区块与整页", short: "区块", price: `一次 ${yuan(PRICES.blocksLifetime)}`, btn: "ui-btn ui-btn-default" },
+  { key: "bundle", sku: "bundle", name: "Pro 全量含模板", short: "全量", price: `一次 ${yuan(PRICES.bundle)}`, btn: "lg-btn lg-accent btn-beam", featured: true },
 ];
 const BUNDLE = PLANS[PLANS.length - 1];
 
 export interface LicenseComparisonTableProps {
   freeCount?: number;
-  uiProCount: number;
-  orientalProCount: number;
-  aiProCount: number;
-  onSelectPlan?: (sku: Exclude<PricingSkuId, "free">) => void;
+  blocksProCount?: number;
+  pagesCount?: number;
+  templatesCount?: number;
+  /** 旧调用仍可传入，三档表不再使用这些分项 */
+  uiProCount?: number;
+  orientalProCount?: number;
+  aiProCount?: number;
+  onSelectPlan?: (sku: PricingSkuId) => void;
 }
 
 export function LicenseComparisonTable({
-  freeCount = 87,
-  uiProCount,
-  orientalProCount,
-  aiProCount,
+  freeCount = 113,
+  blocksProCount = 15,
+  pagesCount = 0,
+  templatesCount = 4,
   onSelectPlan,
 }: LicenseComparisonTableProps) {
-  const [focus, setFocus] = useState<PlanKey>("uiLifetime");
+  const [focus, setFocus] = useState<PlanKey>("blocks");
   const focusPlan = PLANS.find((p) => p.key === focus) ?? BUNDLE;
 
   const groups: MatrixGroup[] = [
@@ -133,51 +133,27 @@ export function LicenseComparisonTable({
       title: "组件与区块目录",
       rows: [
         {
-          feature: `基础原语与开源体验组件（MIT ${freeCount} 个）`,
-          uiYearly: true,
-          uiLifetime: true,
-          orientalKit: true,
-          aiKit: true,
+          feature: `免费组件（MIT ${freeCount} 个）`,
+          free: true,
+          blocks: true,
           bundle: true,
         },
         {
-          feature: `动效组件与业务区块 Pro（${uiProCount} 个）`,
-          uiYearly: true,
-          uiLifetime: true,
-          orientalKit: false,
-          aiKit: false,
+          feature: `Pro 区块（${blocksProCount} 个）与完整单页${pagesCount > 0 ? `（${pagesCount} 套）` : ""}`,
+          free: false,
+          blocks: true,
           bundle: true,
         },
         {
-          feature: `东方雅集历代器物与材质 Pro（${orientalProCount} 个）`,
-          uiYearly: false,
-          uiLifetime: false,
-          orientalKit: true,
-          aiKit: false,
+          feature: `整站模板（${templatesCount} 套）`,
+          free: false,
+          blocks: false,
           bundle: true,
         },
         {
-          feature: `AI 代理高阶组件 Pro（${aiProCount} 个）`,
-          uiYearly: false,
-          uiLifetime: false,
-          orientalKit: false,
-          aiKit: true,
-          bundle: true,
-        },
-        {
-          feature: "完整整站模板（官网 / 东方器物 / 代理工作台 / 控制台）",
-          uiYearly: false,
-          uiLifetime: "2 套",
-          orientalKit: "1 套 + 五代材质",
-          aiKit: "1 套",
-          bundle: "全部 4 套",
-        },
-        {
-          feature: "四套主题预设与代理配置",
-          uiYearly: false,
-          uiLifetime: true,
-          orientalKit: true,
-          aiKit: true,
+          feature: "四套主题预设与 MCP",
+          free: true,
+          blocks: true,
           bundle: true,
         },
       ],
@@ -186,44 +162,28 @@ export function LicenseComparisonTable({
       title: "交付与授权范围",
       rows: [
         {
-          feature: "标准 shadcn CLI 与完整本地源码交付",
-          uiYearly: true,
-          uiLifetime: true,
-          orientalKit: true,
-          aiKit: true,
+          feature: "公开清单可直接安装源码",
+          free: true,
+          blocks: false,
+          bundle: false,
+        },
+        {
+          feature: "私有源安装 Pro 实现",
+          free: false,
+          blocks: true,
           bundle: true,
         },
         {
-          feature: "个人与客户商业项目数量",
-          uiYearly: "不限",
-          uiLifetime: "不限",
-          orientalKit: "不限",
-          aiKit: "不限",
-          bundle: "不限",
+          feature: "后续更新",
+          free: "MIT 仓库",
+          blocks: "年度一年 / 买断长期",
+          bundle: "买断后长期更新",
         },
         {
-          feature: "后续新增 Pro 组件更新",
-          uiYearly: "1 年内",
-          uiLifetime: "UI 长期更新",
-          orientalKit: "东方长期更新",
-          aiKit: "AI 长期更新",
-          bundle: "全量长期更新",
-        },
-        {
-          feature: "团队多席位阶梯折扣与商用授权",
-          uiYearly: "2–50 席",
-          uiLifetime: "2–50 席",
-          orientalKit: "2–50 席",
-          aiKit: "2–50 席",
+          feature: "团队席位",
+          free: "不限",
+          blocks: "2–50 席",
           bundle: "2–50 席",
-        },
-        {
-          feature: "GitHub Issue 反馈与文档同步",
-          uiYearly: true,
-          uiLifetime: true,
-          orientalKit: true,
-          aiKit: true,
-          bundle: true,
         },
       ],
     },
@@ -235,8 +195,8 @@ export function LicenseComparisonTable({
 
       {/* ≥ md: full comparison table, fits without horizontal scrolling */}
       <div className="lacquer-panel rounded-panel overflow-hidden hidden md:block">
-        <div className="grid grid-cols-14 border-b border-line text-xs">
-          <div className="col-span-4 px-5 py-4 font-medium text-fg-secondary flex items-end">能力项</div>
+        <div className="grid grid-cols-12 border-b border-line text-xs">
+          <div className="col-span-6 px-5 py-4 font-medium text-fg-secondary flex items-end">能力项</div>
           {PLANS.map((plan) => (
             <div
               key={plan.key}
@@ -258,8 +218,8 @@ export function LicenseComparisonTable({
               {group.title}
             </div>
             {group.rows.map((row) => (
-              <div key={row.feature} className="grid grid-cols-14 items-stretch text-xs border-b border-line">
-                <div className="col-span-4 px-5 py-3.5 text-fg flex items-center">{row.feature}</div>
+              <div key={row.feature} className="grid grid-cols-12 items-stretch text-xs border-b border-line">
+                <div className="col-span-6 px-5 py-3.5 text-fg flex items-center">{row.feature}</div>
                 {PLANS.map((plan) => (
                   <div
                     key={plan.key}
@@ -274,8 +234,8 @@ export function LicenseComparisonTable({
           </div>
         ))}
 
-        <div className="grid grid-cols-14 items-stretch text-xs">
-          <div className="col-span-4 px-5 py-4" />
+        <div className="grid grid-cols-12 items-stretch text-xs">
+          <div className="col-span-6 px-5 py-4" />
           {PLANS.map((plan) => (
             <div
               key={plan.key}

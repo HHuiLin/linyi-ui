@@ -2,15 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
-import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
-import { ProBadge } from "@/components/ui/pro-badge";
-import { CatalogPreview } from "@/components/previews/catalog-preview";
-import { preloadPreview } from "@/components/previews/preload-preview";
-import { LazyStage } from "@/components/ui/lazy-stage";
+import { SpecimenCard } from "@/components/previews/specimen-card";
 
 const FEATURED_PRO_SLUGS = [
   "rubbing-reveal",
@@ -93,49 +88,22 @@ export function ProBentoWall({
         )}
       </div>
 
-      <motion.div
-        key={`${mode}-${filter}`}
-        initial={{ opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={EASE_OUT}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 auto-rows-[268px]"
-      >
-        {visibleItems.map((item, idx) => {
-          const sec = SECTION_META[item.section as CatalogSection];
-          return (
-            <article
-              key={`${item.section}-${item.slug}`}
-              onMouseEnter={() => preloadPreview(item.section, item.slug)}
-              className="specimen-panel lift flex flex-col"
-            >
-              <LazyStage
-                eager={idx < 4}
-                className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden"
-              >
-                <CatalogPreview section={item.section} slug={item.slug} compact />
-              </LazyStage>
-
-              <Link
-                href={`/components/${item.section}/${item.slug}`}
-                onFocus={() => preloadPreview(item.section, item.slug)}
-                className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[54px] rounded-[10px] flex items-center justify-between gap-2.5 group"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold truncate">{item.name}</span>
-                    <ProBadge />
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-                    <span className="font-mono-num opacity-70">{item.code}</span>
-                    <span>·</span>
-                    <span className="truncate">{sec.label}</span>
-                  </div>
-                </div>
-              </Link>
-            </article>
-          );
-        })}
-      </motion.div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 auto-rows-[268px]">
+        {visibleItems.map((item, idx) => (
+          <SpecimenCard
+            key={`${item.section}-${item.slug}`}
+            section={item.section}
+            slug={item.slug}
+            name={item.name}
+            code={item.code}
+            tier={item.tier}
+            sectionLabel={SECTION_META[item.section as CatalogSection].label}
+            titleAs="span"
+            caption="meta"
+            eager={idx < 4}
+          />
+        ))}
+      </div>
     </section>
   );
 }

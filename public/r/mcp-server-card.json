@@ -1,0 +1,157 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mcp-server-card",
+  "type": "registry:ui",
+  "title": "MCP 服务状态卡",
+  "description": "显示一个 MCP 服务是否连上、延迟多少、提供哪些工具，断开时可以一键重连，也能复制配置片段。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/mcp-server-card/component.tsx",
+      "target": "components/linyi/mcp-server-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { Check, ChevronDown, Copy, RefreshCw, Server } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nexport type McpServerStatus = \"online\" | \"connecting\" | \"error\" | \"offline\";\n\nexport interface McpTool {\n  name: string;\n  description?: string;\n}\n\nexport interface McpServerCardProps extends Omit<React.ComponentPropsWithRef<\"article\">, \"children\"> {\n  name: string;\n  status: McpServerStatus;\n  /** 传输方式，如 stdio、http */\n  transport?: string;\n  /** 最近一次往返延迟（毫秒） */\n  latencyMs?: number;\n  tools?: McpTool[];\n  /** 错误说明，status 为 error 时显示 */\n  errorMessage?: string;\n  onReconnect?: () => void;\n  /** 可复制的配置片段 */\n  configSnippet?: string;\n  /** 受控：工具列表是否展开 */\n  toolsOpen?: boolean;\n  defaultToolsOpen?: boolean;\n  onToolsOpenChange?: (open: boolean) => void;\n}\n\nconst STATUS: Record<McpServerStatus, { label: string; dot: string; text: string }> = {\n  online: { label: \"已连接\", dot: \"bg-success\", text: \"text-success\" },\n  connecting: { label: \"连接中\", dot: \"bg-warning animate-pulse motion-reduce:animate-none\", text: \"text-warning\" },\n  error: { label: \"连接失败\", dot: \"bg-danger\", text: \"text-danger\" },\n  offline: { label: \"未连接\", dot: \"bg-fg-muted\", text: \"text-fg-muted\" },\n};\n\n/** MCP 服务状态卡：连接状态、延迟、工具清单、重连与配置复制 */\nexport function McpServerCard({\n  name,\n  status,\n  transport,\n  latencyMs,\n  tools = [],\n  errorMessage,\n  onReconnect,\n  configSnippet,\n  toolsOpen,\n  defaultToolsOpen = false,\n  onToolsOpenChange,\n  className,\n  ...props\n}: McpServerCardProps) {\n  const reduceMotion = useReducedMotion();\n  const [innerOpen, setInnerOpen] = React.useState(defaultToolsOpen);\n  const open = toolsOpen ?? innerOpen;\n  const [copied, setCopied] = React.useState(false);\n  const timer = React.useRef<number | null>(null);\n  const listId = React.useId();\n  const s = STATUS[status];\n\n  React.useEffect(() => () => {\n    if (timer.current !== null) window.clearTimeout(timer.current);\n  }, []);\n\n  const toggle = () => {\n    if (toolsOpen === undefined) setInnerOpen(!open);\n    onToolsOpenChange?.(!open);\n  };\n\n  const copy = async () => {\n    if (!configSnippet) return;\n    try {\n      await navigator.clipboard?.writeText(configSnippet);\n    } catch {\n      // 剪贴板被拒时只给出视觉反馈\n    }\n    setCopied(true);\n    if (timer.current !== null) window.clearTimeout(timer.current);\n    timer.current = window.setTimeout(() => setCopied(false), 1400);\n  };\n\n  const btn =\n    \"inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] border border-line bg-surface px-2 text-[11px] text-fg-secondary outline-none transition-colors hover:bg-well hover:text-fg focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50\";\n\n  return (\n    <article\n      aria-label={`${name} MCP 服务`}\n      data-status={status}\n      className={cn(\"w-full rounded-well border border-line bg-surface text-fg\", className)}\n      {...props}\n    >\n      <header className=\"flex items-start gap-3 p-3\">\n        <span aria-hidden=\"true\" className=\"inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-well text-fg-secondary\">\n          <Server className=\"size-4\" />\n        </span>\n        <div className=\"min-w-0 flex-1 space-y-1\">\n          <div className=\"flex items-center gap-2\">\n            <h3 className=\"truncate font-mono-num text-xs font-medium\">{name}</h3>\n            {transport && <span className=\"rounded-pill border border-line px-1.5 font-mono-num text-[10px] text-fg-muted\">{transport}</span>}\n          </div>\n          <p className=\"flex flex-wrap items-center gap-x-2 text-[11px]\" role=\"status\">\n            <span className=\"flex items-center gap-1.5\">\n              <span aria-hidden=\"true\" className={cn(\"size-1.5 rounded-pill\", s.dot)} />\n              <span className={s.text}>{s.label}</span>\n            </span>\n            {status === \"online\" && latencyMs !== undefined && (\n              <span className=\"font-mono-num text-fg-muted\">延迟 {Math.round(latencyMs)}ms</span>\n            )}\n            {status === \"online\" && <span className=\"text-fg-muted\">{tools.length} 个工具</span>}\n          </p>\n          {status === \"error\" && errorMessage && <p className=\"text-[11px] leading-relaxed text-danger\">{errorMessage}</p>}\n        </div>\n        <div className=\"flex shrink-0 gap-1\">\n          {configSnippet && (\n            <button type=\"button\" className={btn} onClick={copy} aria-label=\"复制配置\">\n              {copied ? <Check className=\"size-3 text-success\" aria-hidden=\"true\" /> : <Copy className=\"size-3\" aria-hidden=\"true\" />}\n              <span className=\"hidden sm:inline\">{copied ? \"已复制\" : \"配置\"}</span>\n            </button>\n          )}\n          {onReconnect && status !== \"online\" && (\n            <button type=\"button\" className={btn} onClick={onReconnect} disabled={status === \"connecting\"}>\n              <RefreshCw className={cn(\"size-3\", status === \"connecting\" && \"animate-spin motion-reduce:animate-none\")} aria-hidden=\"true\" />\n              重连\n            </button>\n          )}\n        </div>\n      </header>\n      {tools.length > 0 && (\n        <div className=\"border-t border-line\">\n          <button\n            type=\"button\"\n            aria-expanded={open}\n            aria-controls={listId}\n            onClick={toggle}\n            className=\"flex w-full cursor-pointer items-center justify-between px-3 py-2 text-[11px] text-fg-secondary outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent\"\n          >\n            <span>工具清单</span>\n            <ChevronDown className={cn(\"size-3.5 transition-transform motion-reduce:transition-none\", open && \"rotate-180\")} aria-hidden=\"true\" />\n          </button>\n          <AnimatePresence initial={false}>\n            {open && (\n              <motion.ul\n                id={listId}\n                key=\"tools\"\n                initial={reduceMotion ? false : { height: 0, opacity: 0 }}\n                animate={{ height: \"auto\", opacity: 1, transition: EASE_OUT }}\n                exit={reduceMotion ? undefined : { height: 0, opacity: 0, transition: EASE_EXIT }}\n                className=\"list-none overflow-hidden px-3\"\n              >\n                {tools.map((tool) => (\n                  <li key={tool.name} className=\"flex gap-2 border-t border-line py-1.5 text-[11px] first:border-t-0\">\n                    <span className=\"shrink-0 font-mono-num text-fg\">{tool.name}</span>\n                    {tool.description && <span className=\"min-w-0 truncate text-fg-muted\">{tool.description}</span>}\n                  </li>\n                ))}\n                <li aria-hidden=\"true\" className=\"h-1.5\" />\n              </motion.ul>\n            )}\n          </AnimatePresence>\n        </div>\n      )}\n    </article>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "mcp-server-card",
+    "section": "agents",
+    "code": "A.25",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/mcp-server-card",
+    "specs": [
+      {
+        "label": "四种状态",
+        "content": "已连接、连接中、连接失败、未连接各有颜色与文字，连接失败时显示错误原因；状态行是 status 区域，变化会被播报。"
+      },
+      {
+        "label": "工具清单",
+        "content": "工具列表可折叠，展开状态可受控；每个工具显示名称与说明，长说明单行截断。"
+      },
+      {
+        "label": "操作",
+        "content": "非连接状态显示重连按钮，连接中禁用并转动图标；configSnippet 提供一键复制，复制后短暂显示已复制。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "McpServerCard",
+          "kind": "component"
+        },
+        {
+          "name": "McpServerStatus",
+          "kind": "type"
+        },
+        {
+          "name": "McpTool",
+          "kind": "type"
+        },
+        {
+          "name": "McpServerCardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "McpServerCard",
+          "props": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "status",
+              "type": "McpServerStatus",
+              "required": true,
+              "source": "own",
+              "description": "连接状态"
+            },
+            {
+              "name": "transport",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "传输方式，如 stdio、http"
+            },
+            {
+              "name": "latencyMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最近一次往返延迟（毫秒）"
+            },
+            {
+              "name": "tools",
+              "type": "McpTool[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "errorMessage",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "错误说明，status 为 error 时显示"
+            },
+            {
+              "name": "onReconnect",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "configSnippet",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "可复制的配置片段"
+            },
+            {
+              "name": "toolsOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：工具列表是否展开"
+            },
+            {
+              "name": "defaultToolsOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onToolsOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "MCP 服务状态卡：连接状态、延迟、工具清单、重连与配置复制"
+        }
+      ],
+      "primary": "McpServerCard",
+      "example": "import { McpServerCard } from \"@/components/linyi/mcp-server-card\";\n\nexport function Example() {\n  return (\n    <McpServerCard name=\"示例\" status=\"error\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

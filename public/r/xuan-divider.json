@@ -1,0 +1,114 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "xuan-divider",
+  "type": "registry:ui",
+  "title": "宣纸印款分割线",
+  "description": "两段细墨线中间落一方小印或一行题字，用于长文分节、器物说明和页脚。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/oriental/xuan-divider/component.tsx",
+      "target": "components/linyi/xuan-divider.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const xuanDividerVariants = cva(\"flex w-full items-center\", {\n  variants: {\n    line: {\n      solid: \"\",\n      dashed: \"\",\n      brush: \"\",\n    },\n    spacing: {\n      sm: \"gap-2 py-2\",\n      md: \"gap-3 py-4\",\n      lg: \"gap-4 py-6\",\n    },\n  },\n  defaultVariants: { line: \"brush\", spacing: \"md\" },\n});\n\nexport interface XuanDividerProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\">,\n    VariantProps<typeof xuanDividerVariants> {\n  /** 居中的印款文字，1–4 字 */\n  seal?: string;\n  /** 朱文（红字红框）或白文（红底白字） */\n  sealType?: \"zhu\" | \"bai\";\n  /** 居中的文字落款，与 seal 二选一 */\n  label?: string;\n}\n\nfunction InkLine({ line, side }: { line: \"solid\" | \"dashed\" | \"brush\"; side: \"left\" | \"right\" }) {\n  // 默认跟随主题文字色，深色预设下仍然清楚；需要固定墨色时覆盖 --oriental-divider-ink\n  const ink = \"var(--oriental-divider-ink, var(--fg-secondary))\";\n  if (line === \"brush\") {\n    // 墨线两端渐淡，模拟一笔拖出的浓淡\n    return (\n      <span\n        aria-hidden=\"true\"\n        className=\"h-[1.5px] flex-1 rounded-pill\"\n        style={{\n          background: `linear-gradient(${side === \"left\" ? \"to right\" : \"to left\"}, transparent, color-mix(in oklab, ${ink} 55%, transparent) 35%, ${ink})`,\n        }}\n      />\n    );\n  }\n  return (\n    <span\n      aria-hidden=\"true\"\n      className=\"flex-1 border-t\"\n      style={{ borderTopStyle: line, borderColor: `color-mix(in oklab, ${ink} 45%, transparent)` }}\n    />\n  );\n}\n\n/**\n * 宣纸印款分割线：细墨线中间落一方篆章或一行题字，用于长文分节、页脚与卡片分隔。\n * 墨色、印泥与白文字色可通过 --oriental-divider-* 变量覆盖。\n */\nexport function XuanDivider({\n  seal,\n  sealType = \"zhu\",\n  label,\n  line = \"brush\",\n  spacing,\n  className,\n  ...props\n}: XuanDividerProps) {\n  const cinnabar = \"var(--oriental-divider-seal, var(--oriental-cinnabar, #C23B26))\";\n  const chars = seal ? [...seal].slice(0, 4) : [];\n  const grid = chars.length >= 3 ? \"grid-cols-2\" : \"grid-cols-1\";\n  const l = line ?? \"brush\";\n\n  return (\n    <div role=\"separator\" aria-orientation=\"horizontal\" aria-label={label ?? seal} className={cn(xuanDividerVariants({ line, spacing }), className)} {...props}>\n      <InkLine line={l} side=\"left\" />\n      {chars.length > 0 && (\n        <span\n          aria-hidden=\"true\"\n          className={cn(\"grid shrink-0 place-items-center gap-px rounded-[3px] p-1 font-kai leading-none\", grid)}\n          style={\n            sealType === \"bai\"\n              ? { background: cinnabar, color: \"var(--oriental-divider-seal-fg, #FBF8F1)\", minWidth: 26, minHeight: 26 }\n              : { border: `1.5px solid ${cinnabar}`, color: cinnabar, minWidth: 26, minHeight: 26 }\n          }\n        >\n          {(chars.length === 3 ? [chars[0], chars[1], chars[2]] : chars).map((c, i) => (\n            <span key={i} className={cn(\"text-[11px]\", chars.length === 3 && i === 2 && \"col-span-2\")}>\n              {c}\n            </span>\n          ))}\n        </span>\n      )}\n      {!seal && label && (\n        <span className=\"shrink-0 font-kai text-xs tracking-[0.3em] text-fg-secondary\">{label}</span>\n      )}\n      <InkLine line={l} side=\"right\" />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "xuan-divider",
+    "section": "oriental",
+    "code": "E.24",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/xuan-divider",
+    "specs": [
+      {
+        "label": "朱文与白文",
+        "content": "朱文为红字红框，白文为红底白字；seal 填 1–4 字，三字时按传统排成两行。"
+      },
+      {
+        "label": "浓淡墨线",
+        "content": "brush 墨线从两端渐淡到印章处最浓，也可切换为实线或虚线；印泥与墨色走 --oriental-divider-* 变量。"
+      },
+      {
+        "label": "分隔语义",
+        "content": "整体是 role=separator，印文或题字作为可访问名称，装饰部分对读屏隐藏。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "XuanDivider",
+          "kind": "component"
+        },
+        {
+          "name": "xuanDividerVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "XuanDividerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "XuanDivider",
+          "props": [
+            {
+              "name": "seal",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "居中的印款文字，1–4 字"
+            },
+            {
+              "name": "sealType",
+              "type": "\"zhu\" | \"bai\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"zhu\"",
+              "description": "朱文（红字红框）或白文（红底白字）"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "居中的文字落款，与 seal 二选一"
+            },
+            {
+              "name": "line",
+              "type": "\"solid\" | \"dashed\" | \"brush\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"brush\"",
+              "description": "墨线"
+            },
+            {
+              "name": "spacing",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "宣纸印款分割线：细墨线中间落一方篆章或一行题字，用于长文分节、页脚与卡片分隔。"
+        }
+      ],
+      "primary": "XuanDivider",
+      "example": "import { XuanDivider } from \"@/components/linyi/xuan-divider\";\n\nexport function Example() {\n  return (\n    <XuanDivider />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { ComponentsShell } from "@/components/components-shell";
-import { SectionCatalogClient } from "@/app/components/[section]/section-catalog-client";
+import { BlocksShowcase } from "@/components/blocks/blocks-showcase";
+import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
-  title: "业务区块",
-  description: "Linyi UI 整页与复合业务区块目录，含数据表格、定价矩阵、认证面板、指标大屏与工作区布局。",
+  title: "区块与整页",
+  description: "按营销、SaaS 与 AI 场景查看 Linyi UI 区块，桌面、平板和手机宽度都可以直接预览。",
 };
 
-export default function BlocksCatalogPage() {
+export default function BlocksPage() {
   return (
-    <ComponentsShell>
-      <SectionCatalogClient rawSection="blocks" />
-    </ComponentsShell>
+    <>
+      <div className="mx-auto max-w-[1440px] px-3 pb-16 pt-6 sm:px-6 lg:px-8">
+        <BlocksShowcase />
+      </div>
+      <SiteFooter maxWidthClass="max-w-[1440px]" />
+    </>
   );
 }

@@ -25,7 +25,7 @@
     "slug": "file-diff",
     "section": "agents",
     "code": "A.05",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/file-diff",
     "specs": [
       {

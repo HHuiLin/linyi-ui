@@ -46,6 +46,16 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "ui/calendar": () => import("@/registry/ui/calendar/demo"),
   "ui/date-picker": () => import("@/registry/ui/date-picker/demo"),
   "ui/toast": () => import("@/registry/ui/toast/demo"),
+  "ui/drawer": () => import("@/registry/ui/drawer/demo"),
+  "ui/navigation-menu": () => import("@/registry/ui/navigation-menu/demo"),
+  "ui/tree-view": () => import("@/registry/ui/tree-view/demo"),
+  "ui/resizable-panels": () => import("@/registry/ui/resizable-panels/demo"),
+  "ui/password-input": () => import("@/registry/ui/password-input/demo"),
+  "ui/formatted-input": () => import("@/registry/ui/formatted-input/demo"),
+  "ui/rating": () => import("@/registry/ui/rating/demo"),
+  "ui/copy-field": () => import("@/registry/ui/copy-field/demo"),
+  "ui/color-picker": () => import("@/registry/ui/color-picker/demo"),
+  "ui/mention-input": () => import("@/registry/ui/mention-input/demo"),
   // motion
   "motion/liquid-glass-lens": () => import("@/registry/motion/liquid-glass-lens/demo"),
   "motion/liquid-glass-button": () => import("@/registry/motion/liquid-glass-button/demo"),
@@ -80,6 +90,22 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "motion/area-chart": () => import("@/registry/motion/area-chart/demo"),
   "motion/donut-chart": () => import("@/registry/motion/donut-chart/demo"),
   "motion/download-button": () => import("@/registry/motion/download-button/demo"),
+  "motion/text-shimmer": () => import("@/registry/motion/text-shimmer/demo"),
+  "motion/text-scramble": () => import("@/registry/motion/text-scramble/demo"),
+  "motion/word-rotate": () => import("@/registry/motion/word-rotate/demo"),
+  "motion/scroll-text-reveal": () => import("@/registry/motion/scroll-text-reveal/demo"),
+  "motion/marquee": () => import("@/registry/motion/marquee/demo"),
+  "motion/scroll-progress": () => import("@/registry/motion/scroll-progress/demo"),
+  "motion/sticky-scroll-reveal": () => import("@/registry/motion/sticky-scroll-reveal/demo"),
+  "motion/morphing-dialog": () => import("@/registry/motion/morphing-dialog/demo"),
+  "motion/spotlight-card": () => import("@/registry/motion/spotlight-card/demo"),
+  "motion/border-beam": () => import("@/registry/motion/border-beam/demo"),
+  "motion/magnetic-button": () => import("@/registry/motion/magnetic-button/demo"),
+  "motion/device-mockup": () => import("@/registry/motion/device-mockup/demo"),
+  "motion/animated-list": () => import("@/registry/motion/animated-list/demo"),
+  "motion/bloom-menu": () => import("@/registry/motion/bloom-menu/demo"),
+  "motion/kanban-board": () => import("@/registry/motion/kanban-board/demo"),
+  "motion/funnel-chart": () => import("@/registry/motion/funnel-chart/demo"),
   // oriental
   "oriental/ru-kiln-surface": () => import("@/registry/oriental/ru-kiln-surface/demo"),
   "oriental/lattice-aperture": () => import("@/registry/oriental/lattice-aperture/demo"),
@@ -103,6 +129,10 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "oriental/seal-badge": () => import("@/registry/oriental/seal-badge/demo"),
   "oriental/ink-ring": () => import("@/registry/oriental/ink-ring/demo"),
   "oriental/ink-paper": () => import("@/registry/oriental/ink-paper/demo"),
+  "oriental/scroll-roller": () => import("@/registry/oriental/scroll-roller/demo"),
+  "oriental/xuan-divider": () => import("@/registry/oriental/xuan-divider/demo"),
+  "oriental/vertical-colophon": () => import("@/registry/oriental/vertical-colophon/demo"),
+  "oriental/gongbi-frame": () => import("@/registry/oriental/gongbi-frame/demo"),
   // agents
   "agents/voice-orb": () => import("@/registry/agents/voice-orb/demo"),
   "agents/dot-matrix-loader": () => import("@/registry/agents/dot-matrix-loader/demo"),
@@ -123,6 +153,12 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "agents/agent-kanban": () => import("@/registry/agents/agent-kanban/demo"),
   "agents/prompt-library": () => import("@/registry/agents/prompt-library/demo"),
   "agents/markdown-renderer": () => import("@/registry/agents/markdown-renderer/demo"),
+  "agents/token-usage-meter": () => import("@/registry/agents/token-usage-meter/demo"),
+  "agents/chain-of-thought": () => import("@/registry/agents/chain-of-thought/demo"),
+  "agents/tool-call-timeline": () => import("@/registry/agents/tool-call-timeline/demo"),
+  "agents/branch-switcher": () => import("@/registry/agents/branch-switcher/demo"),
+  "agents/prompt-suggestions": () => import("@/registry/agents/prompt-suggestions/demo"),
+  "agents/mcp-server-card": () => import("@/registry/agents/mcp-server-card/demo"),
   // blocks
   "blocks/ai-workspace": () => import("@/registry/blocks/ai-workspace/demo"),
   "blocks/dual-pricing": () => import("@/registry/blocks/dual-pricing/demo"),
@@ -240,6 +276,8 @@ export function preloadRoutePreviews(href: string) {
   const normalized = href.replace(/\/+$/, "") || "/";
   if (normalized === "/components") {
     preloadSectionPreviews("all");
+  } else if (normalized === "/blocks") {
+    preloadSectionPreviews("blocks");
   } else if (normalized === "/charts") {
     preloadSectionPreviews("charts");
   } else if (normalized === "/sounds") {

@@ -25,7 +25,7 @@
     "slug": "artifact-split",
     "section": "agents",
     "code": "A.15",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/artifact-split",
     "specs": [
       {

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magnetic-button",
+  "type": "registry:ui",
+  "title": "磁吸交互容器",
+  "description": "包住任意按钮，鼠标靠近时按钮朝指针偏几个像素，离开后弹回，常用在首屏主按钮和社交图标上。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/magnetic-button/component.tsx",
+      "target": "components/linyi/magnetic-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useSpring } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nconst { stiffness, damping, mass } = SPRING_SNAPPY as { stiffness: number; damping: number; mass: number };\n\nexport interface MagneticButtonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, \"onDrag\" | \"onDragStart\" | \"onDragEnd\" | \"onAnimationStart\"> {\n  children: React.ReactNode;\n  /** 跟随强度，0–1，默认 0.35 */\n  strength?: number;\n  /** 最大偏移（像素），默认 8 */\n  max?: number;\n  /** 感应范围向外扩展的像素，默认 12 */\n  padding?: number;\n  disabled?: boolean;\n}\n\n/**\n * 磁吸交互容器：包住任意按钮或图标，鼠标靠近时朝指针轻微偏移，离开后弹回原位。\n * 偏移由 MotionValue 驱动 transform，不重渲染；触屏与减弱动效下不偏移，点击直接透传。\n */\nexport function MagneticButton({\n  children,\n  strength = 0.35,\n  max = 8,\n  padding = 12,\n  disabled = false,\n  className,\n  style,\n  onPointerMove,\n  onPointerLeave,\n  ...props\n}: MagneticButtonProps) {\n  const reduceMotion = useReducedMotion();\n  const x = useSpring(0, { stiffness, damping, mass });\n  const y = useSpring(0, { stiffness, damping, mass });\n  const active = !disabled && !reduceMotion;\n\n  const clamp = (v: number) => Math.max(-max, Math.min(max, v));\n\n  return (\n    <div\n      className={cn(\"inline-block\", className)}\n      style={{ padding, margin: -padding, ...style }}\n      onPointerMove={(event) => {\n        onPointerMove?.(event);\n        if (!active || event.pointerType === \"touch\") return;\n        const rect = event.currentTarget.getBoundingClientRect();\n        x.set(clamp((event.clientX - (rect.left + rect.width / 2)) * strength));\n        y.set(clamp((event.clientY - (rect.top + rect.height / 2)) * strength));\n      }}\n      onPointerLeave={(event) => {\n        onPointerLeave?.(event);\n        x.set(0);\n        y.set(0);\n      }}\n      {...props}\n    >\n      <motion.div className=\"inline-block\" style={{ x, y }}>\n        {children}\n      </motion.div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "magnetic-button",
+    "section": "motion",
+    "code": "M.44",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/magnetic-button",
+    "specs": [
+      {
+        "label": "弹簧直驱",
+        "content": "偏移写入两个 useSpring（SPRING_SNAPPY），只改 transform，指针移动时不重渲染。"
+      },
+      {
+        "label": "不改按钮本身",
+        "content": "只包一层容器，按钮的焦点、点击与语义原样保留；padding 扩大感应范围但不占布局。"
+      },
+      {
+        "label": "触屏与减弱动效",
+        "content": "触屏指针与开启减弱动效时不偏移，点击直接透传给按钮。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MagneticButton",
+          "kind": "component"
+        },
+        {
+          "name": "MagneticButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MagneticButton",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "strength",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "跟随强度，0–1，默认 0.35"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8",
+              "description": "最大偏移（像素），默认 8"
+            },
+            {
+              "name": "padding",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "12",
+              "description": "感应范围向外扩展的像素，默认 12"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": false,
+          "description": "磁吸交互容器：包住任意按钮或图标，鼠标靠近时朝指针轻微偏移，离开后弹回原位。"
+        }
+      ],
+      "primary": "MagneticButton",
+      "example": "import { MagneticButton } from \"@/components/linyi/magnetic-button\";\n\nexport function Example() {\n  return (\n    <MagneticButton>\"示例\"</MagneticButton>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

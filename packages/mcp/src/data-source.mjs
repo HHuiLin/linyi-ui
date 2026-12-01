@@ -45,6 +45,41 @@ export function createDataSource(options = {}) {
     return res.json();
   }
 
+  /**
+   * 读取私有 Pro 清单。仅当配置了本地目录，或远程地址加令牌时才访问。
+   * @param {string} name
+   */
+  async function readProFile(name) {
+    if (!/^[a-z0-9-]+$/.test(name)) {
+      throw new Error(`非法组件名：${name}`);
+    }
+    const dir = options.proRegistryDir ?? process.env.LINYI_PRO_REGISTRY_DIR;
+    if (dir) {
+      try {
+        const text = await readFile(path.join(path.resolve(dir), `${name}.json`), "utf8");
+        return JSON.parse(text);
+      } catch (err) {
+        if (err && err.code === "ENOENT") return null;
+        throw err;
+      }
+    }
+    const remote = options.proRegistryUrl ?? process.env.LINYI_PRO_REGISTRY_URL;
+    const token = options.proToken ?? process.env.LINYI_PRO_TOKEN;
+    if (remote && token) {
+      const res = await fetchImpl(`${String(remote).replace(/\/$/, "")}/${name}.json`, {
+        headers: { accept: "application/json", authorization: `Bearer ${token}` },
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const error = new Error(`读取私有清单失败：HTTP ${res.status}`);
+        error.status = res.status;
+        throw error;
+      }
+      return res.json();
+    }
+    return null;
+  }
+
   /** @param {string} file */
   function readJson(file) {
     if (!/^[a-z0-9-]+\.json$/.test(file)) {
@@ -65,5 +100,6 @@ export function createDataSource(options = {}) {
     mode: registryDir ? "local" : "remote",
     location: registryDir ?? `${baseUrl}/r`,
     readJson,
+    readProFile,
   };
 }

@@ -1,3 +1,5 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -58,6 +60,40 @@ describe("Linyi UI MCP 服务", () => {
     const own = await call("get_component", { name: "switch", includeSource: false, includeBaseUiProps: false });
     expect(own.structuredContent?.source).toBeUndefined();
     expect(own.structuredContent?.api.components[0].props.every((p: Structured) => p.source === "own")).toBe(true);
+  });
+
+  it("Pro 组件默认不返回源码，免费组件照常返回", async () => {
+    const freeItem = await call("get_component", { name: "switch" });
+    expect(freeItem.structuredContent?.source).toContain("export function Switch");
+    expect(freeItem.structuredContent?.licenseRequired).toBeUndefined();
+
+    const proItem = await call("get_component", { name: "data-table" });
+    const pro = proItem.structuredContent!;
+    expect(pro.licenseRequired).toBe(true);
+    expect(pro.source).toBeUndefined();
+    expect(pro.install.note).toContain("LINYI_PRO_TOKEN");
+    expect(JSON.stringify(pro)).not.toContain("export function DataTable");
+
+    const motion = await call("search_components", { section: "motion", limit: 1 });
+    expect(motion.structuredContent?.results[0].sectionLabel).toBe("动效组件");
+  });
+
+  it("配置私有目录后才返回 Pro 源码", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "linyi-pro-"));
+    writeFileSync(
+      path.join(dir, "data-table.json"),
+      JSON.stringify({ files: [{ content: "export function DataTable() { return null; }\n" }] })
+    );
+    const previous = process.env.LINYI_PRO_REGISTRY_DIR;
+    process.env.LINYI_PRO_REGISTRY_DIR = dir;
+    try {
+      const res = await call("get_component", { name: "data-table" });
+      expect(res.structuredContent?.source).toContain("export function DataTable");
+      expect(res.structuredContent?.licenseRequired).toBe(true);
+    } finally {
+      if (previous === undefined) delete process.env.LINYI_PRO_REGISTRY_DIR;
+      else process.env.LINYI_PRO_REGISTRY_DIR = previous;
+    }
   });
 
   it("get_component 未命中时返回错误与相近组件", async () => {

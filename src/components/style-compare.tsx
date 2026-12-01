@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProBadge } from "./ui/pro-badge";
+import { Reveal } from "./ui/reveal";
 import { PRICES, yuan } from "@/data/pricing";
 
 interface RulesState {
@@ -44,7 +45,9 @@ export function StyleCompare() {
       <span className="crosshair ch-br" aria-hidden="true" />
 
       <div className="flex items-center justify-between px-1 pb-3">
-        <h2 className="text-xs font-semibold">样式对比</h2>
+        <Reveal y={4} duration={0.22} immediate>
+          <h2 className="text-xs font-semibold">样式对比</h2>
+        </Reveal>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setAll(false)} className="ui-btn ui-btn-default text-xs px-3.5 min-h-control-sm">
             <span>还原</span>

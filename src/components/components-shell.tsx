@@ -5,7 +5,7 @@ import { SidebarNav } from "./sidebar-nav";
 import { ProBadge } from "./ui/pro-badge";
 import { SpringTabs } from "./ui/spring-tabs";
 import { useApp, type ThemePreset } from "./app-provider";
-import { kitFrom, yuan } from "@/data/pricing";
+import { PRICES, yuan } from "@/data/pricing";
 
 const PRESET_OPTIONS = [
   { id: "xuan" as ThemePreset, label: "东方素宣" },
@@ -42,7 +42,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
                 <span>Linyi</span>
                 <ProBadge />
               </span>
-              <span className="font-mono-num text-sm font-semibold">{yuan(kitFrom)} 起</span>
+              <span className="font-mono-num text-sm font-semibold">{yuan(PRICES.blocksYearly)} 起</span>
             </div>
             <div className="space-y-2">
               <Link href="/pricing" className="ui-btn ui-btn-accent w-full py-2.5 text-xs">

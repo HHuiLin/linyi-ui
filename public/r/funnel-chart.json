@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "funnel-chart",
+  "type": "registry:ui",
+  "title": "交互转化漏斗图",
+  "description": "按数值比例绘制的转化漏斗，悬停或聚焦某一步时显示较上一步与累计的转化率，不依赖图表库。",
+  "dependencies": [
+    "class-variance-authority",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/funnel-chart/component.tsx",
+      "target": "components/linyi/funnel-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT } from \"@/lib/motion\";\n\nexport interface FunnelStep {\n  label: string;\n  value: number;\n  /** 1–8，对应 --chart-1..8；不填按顺序取色 */\n  colorIndex?: number;\n}\n\nexport const funnelChartVariants = cva(\"w-full rounded-[16px] border p-4 text-fg select-none\", {\n  variants: {\n    variant: {\n      surface: \"border-line-strong bg-surface shadow-panel\",\n      well: \"border-line-well bg-well/55\",\n    },\n  },\n  defaultVariants: { variant: \"surface\" },\n});\n\nexport interface FunnelChartProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\">,\n    VariantProps<typeof funnelChartVariants> {\n  steps: FunnelStep[];\n  title?: string;\n  subtitle?: string;\n  /** 每一层的高度（像素），默认 44 */\n  rowHeight?: number;\n  valueFormatter?: (value: number) => string;\n  /** 受控：当前高亮的步骤 */\n  activeIndex?: number | null;\n  onActiveChange?: (index: number | null) => void;\n}\n\nconst pct = (n: number) => `${(n * 100).toFixed(n < 0.1 ? 1 : 0)}%`;\nconst defaultFormat = (n: number) => n.toLocaleString(\"zh-CN\");\n\n/**\n * 交互转化漏斗图：零依赖 SVG，宽度按数值比例，相邻两层用梯形相连。\n * 悬停、轻点或键盘聚焦某一层，显示该步转化率与累计转化率。\n */\nexport function FunnelChart({\n  steps,\n  title,\n  subtitle,\n  rowHeight = 44,\n  valueFormatter = defaultFormat,\n  activeIndex: activeProp,\n  onActiveChange,\n  variant,\n  className,\n  ...props\n}: FunnelChartProps) {\n  const reduceMotion = useReducedMotion();\n  const [innerActive, setInnerActive] = React.useState<number | null>(null);\n  const active = activeProp === undefined ? innerActive : activeProp;\n  const setActive = (i: number | null) => {\n    if (activeProp === undefined) setInnerActive(i);\n    onActiveChange?.(i);\n  };\n\n  const max = Math.max(1, ...steps.map((s) => s.value));\n  const first = steps[0]?.value || 1;\n  const W = 100;\n  const gap = 4;\n  const H = steps.length * rowHeight;\n  const focusIndex = active ?? steps.length - 1;\n  const focused = steps[focusIndex];\n\n  return (\n    <div className={cn(funnelChartVariants({ variant }), className)} {...props}>\n      {(title || subtitle) && (\n        <div className=\"mb-3\">\n          {title && <h3 className=\"text-sm font-semibold tracking-tight\">{title}</h3>}\n          {subtitle && <p className=\"text-[11px] text-fg-muted\">{subtitle}</p>}\n        </div>\n      )}\n      <div className=\"grid grid-cols-[minmax(0,1fr)_auto] gap-x-4\">\n        <svg\n          viewBox={`0 0 ${W} ${H}`}\n          preserveAspectRatio=\"none\"\n          className=\"w-full touch-pan-y overflow-visible\"\n          style={{ height: H }}\n          aria-hidden=\"true\"\n        >\n          {steps.map((step, i) => {\n            const top = (step.value / max) * W;\n            const nextValue = steps[i + 1]?.value ?? step.value * 0.82;\n            const bottom = (nextValue / max) * W;\n            const y = i * rowHeight;\n            const h = rowHeight - gap;\n            const color = `var(--chart-${(((step.colorIndex ?? i + 1) - 1) % 8) + 1})`;\n            const dim = active !== null && active !== i;\n            return (\n              <motion.path\n                key={step.label}\n                d={`M ${(W - top) / 2} ${y} L ${(W + top) / 2} ${y} L ${(W + bottom) / 2} ${y + h} L ${(W - bottom) / 2} ${y + h} Z`}\n                fill={color}\n                initial={reduceMotion ? false : { scaleX: 0, opacity: 0 }}\n                animate={{ scaleX: 1, opacity: dim ? 0.35 : 1 }}\n                transition={{ ...EASE_OUT, delay: reduceMotion ? 0 : i * 0.06 }}\n                style={{ transformOrigin: \"50% 50%\", transformBox: \"fill-box\" }}\n                onPointerEnter={() => setActive(i)}\n                onPointerLeave={() => setActive(null)}\n                onClick={() => setActive(active === i ? null : i)}\n              />\n            );\n          })}\n        </svg>\n        <ol className=\"flex list-none flex-col p-0\" aria-label={title ? `${title}各步骤` : \"漏斗各步骤\"}>\n          {steps.map((step, i) => {\n            const prev = steps[i - 1];\n            const stepRate = prev ? step.value / (prev.value || 1) : 1;\n            return (\n              <li key={step.label} className=\"flex\" style={{ height: rowHeight }}>\n                <button\n                  type=\"button\"\n                  aria-pressed={active === i}\n                  aria-label={`${step.label}：${valueFormatter(step.value)}，较上一步 ${pct(stepRate)}，累计 ${pct(step.value / first)}`}\n                  onPointerEnter={() => setActive(i)}\n                  onPointerLeave={() => setActive(null)}\n                  onFocus={() => setActive(i)}\n                  onBlur={() => setActive(null)}\n                  onClick={() => setActive(active === i ? null : i)}\n                  className={cn(\n                    \"flex min-w-[7.5rem] cursor-pointer flex-col justify-center rounded-[8px] px-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent\",\n                    active === i ? \"bg-well\" : \"hover:bg-well/60\"\n                  )}\n                  style={{ height: rowHeight - gap }}\n                >\n                  <span className=\"text-[11px] text-fg-secondary\">{step.label}</span>\n                  <span className=\"font-mono-num text-xs text-fg\">\n                    {valueFormatter(step.value)}\n                    {prev && <span className=\"ml-1.5 text-[10px] text-fg-muted\">{pct(stepRate)}</span>}\n                  </span>\n                </button>\n              </li>\n            );\n          })}\n        </ol>\n      </div>\n      {focused && (\n        <p className=\"mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2.5 text-[11px] text-fg-muted\" aria-live=\"polite\">\n          <span className=\"text-fg\">{focused.label}</span>\n          {focusIndex > 0 && (\n            <span>\n              较上一步 <span className=\"font-mono-num text-fg\">{pct(focused.value / (steps[focusIndex - 1].value || 1))}</span>\n            </span>\n          )}\n          <span>\n            累计转化 <span className=\"font-mono-num text-fg\">{pct(focused.value / first)}</span>\n          </span>\n        </p>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "funnel-chart",
+    "section": "motion",
+    "code": "M.49",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/funnel-chart",
+    "specs": [
+      {
+        "label": "零依赖 SVG",
+        "content": "宽度按数值比例换算，相邻两层用梯形相连，颜色取 --chart-1..8，入场只动 scaleX 与 opacity。"
+      },
+      {
+        "label": "转化率",
+        "content": "每一步显示较上一步的转化率，底部汇总累计转化；activeIndex 可受控，与表格或筛选联动。"
+      },
+      {
+        "label": "触屏与键盘",
+        "content": "图形区设置 touch-pan-y，不挡页面滚动；右侧每一步都是按钮，Tab 聚焦时读屏读出数值与两项转化率。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "FunnelChart",
+          "kind": "component"
+        },
+        {
+          "name": "FunnelStep",
+          "kind": "type"
+        },
+        {
+          "name": "funnelChartVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "FunnelChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FunnelChart",
+          "props": [
+            {
+              "name": "steps",
+              "type": "FunnelStep[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rowHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "44",
+              "description": "每一层的高度（像素），默认 44"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "defaultFormat"
+            },
+            {
+              "name": "activeIndex",
+              "type": "number | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前高亮的步骤"
+            },
+            {
+              "name": "onActiveChange",
+              "type": "((index: number | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "表面"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "交互转化漏斗图：零依赖 SVG，宽度按数值比例，相邻两层用梯形相连。"
+        }
+      ],
+      "primary": "FunnelChart",
+      "example": "import { FunnelChart } from \"@/components/linyi/funnel-chart\";\n\nexport function Example() {\n  return (\n    <FunnelChart steps={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -8,6 +8,7 @@ import {
 } from "@/data/catalog";
 import { playSound } from "@/lib/sound";
 import { LazyStage } from "@/components/ui/lazy-stage";
+import { PreviewFit } from "@/components/ui/preview-fit";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { preloadPreview, preloadRoutePreviews } from "@/components/previews/preload-preview";
 
@@ -15,21 +16,71 @@ interface BentoTileSpec {
   section: CatalogSection;
   slug: string;
   className: string;
-  /** 空间型组件铺满卡片；按钮类保持居中 */
-  stage?: boolean;
+  /** 小控件用 240，其余按 460 桌面宽度排版后再缩小 */
+  stageWidth: number;
 }
 
 const TILES: BentoTileSpec[] = [
-  { section: "motion", slug: "before-after-slider", className: "lg:col-span-3 min-h-[280px] sm:min-h-[300px]", stage: true },
-  { section: "motion", slug: "sparkline-chart", className: "lg:col-span-3 min-h-[280px] sm:min-h-[300px]", stage: true },
-  { section: "motion", slug: "bookshelf", className: "lg:col-span-2 min-h-[220px] sm:min-h-[250px]", stage: true },
-  { section: "motion", slug: "sound-pad", className: "lg:col-span-2 min-h-[220px] sm:min-h-[250px]", stage: true },
-  { section: "oriental", slug: "cinnabar-seal", className: "lg:col-span-2 min-h-[220px] sm:min-h-[250px]" },
-  { section: "motion", slug: "download-button", className: "lg:col-span-2 min-h-[148px] sm:min-h-[168px]" },
-  { section: "motion", slug: "hold-to-confirm", className: "lg:col-span-2 min-h-[148px] sm:min-h-[168px]" },
-  { section: "motion", slug: "liquid-switch", className: "lg:col-span-2 min-h-[148px] sm:min-h-[168px]" },
-  { section: "motion", slug: "liquid-glass-lens", className: "sm:col-span-2 lg:col-span-6 min-h-[240px] sm:min-h-[280px]", stage: true },
-  { section: "agents", slug: "prompt-input", className: "sm:col-span-2 lg:col-span-6 min-h-[148px]", stage: true },
+  {
+    section: "motion",
+    slug: "before-after-slider",
+    className: "min-h-[280px] lg:col-span-3 lg:row-span-3 lg:min-h-0",
+    stageWidth: 460,
+  },
+  {
+    section: "motion",
+    slug: "sparkline-chart",
+    className: "min-h-[280px] lg:col-span-3 lg:row-span-3 lg:min-h-0",
+    stageWidth: 460,
+  },
+  {
+    section: "motion",
+    slug: "bookshelf",
+    className: "min-h-[220px] lg:col-span-2 lg:row-span-2 lg:min-h-0",
+    stageWidth: 460,
+  },
+  {
+    section: "motion",
+    slug: "sound-pad",
+    className: "min-h-[220px] lg:col-span-2 lg:row-span-2 lg:min-h-0",
+    stageWidth: 460,
+  },
+  {
+    section: "oriental",
+    slug: "cinnabar-seal",
+    className: "min-h-[220px] lg:col-span-2 lg:row-span-2 lg:min-h-0",
+    stageWidth: 240,
+  },
+  {
+    section: "motion",
+    slug: "download-button",
+    className: "min-h-[148px] lg:col-span-2 lg:row-span-2 lg:min-h-0",
+    stageWidth: 240,
+  },
+  {
+    section: "motion",
+    slug: "hold-to-confirm",
+    className: "min-h-[148px] lg:col-span-2 lg:row-span-2 lg:min-h-0",
+    stageWidth: 240,
+  },
+  {
+    section: "motion",
+    slug: "liquid-switch",
+    className: "min-h-[148px] lg:col-span-2 lg:row-span-2 lg:min-h-0",
+    stageWidth: 240,
+  },
+  {
+    section: "motion",
+    slug: "liquid-glass-lens",
+    className: "min-h-[240px] sm:col-span-2 lg:col-span-6 lg:row-span-3 lg:min-h-0",
+    stageWidth: 460,
+  },
+  {
+    section: "agents",
+    slug: "prompt-input",
+    className: "min-h-[148px] sm:col-span-2 lg:col-span-6 lg:row-span-2 lg:min-h-0",
+    stageWidth: 460,
+  },
 ];
 
 function BentoTileCard({ tile, eager }: { tile: BentoTileSpec; eager: boolean }) {
@@ -39,23 +90,12 @@ function BentoTileCard({ tile, eager }: { tile: BentoTileSpec; eager: boolean })
   return (
     <article
       onMouseEnter={() => preloadPreview(tile.section, tile.slug)}
-      className={`group/tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-[var(--line-subtle)] transition-[border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--line-strong)] ${tile.className}`}
-      style={{ background: "var(--bg-surface)" }}
+      className={`group/tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] bg-[var(--bg-surface)] ${tile.className}`}
     >
-      <LazyStage
-        eager={eager}
-        className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden ${
-          tile.stage ? "p-3" : "p-4"
-        }`}
-      >
-        <div className={tile.stage ? "h-full w-full" : "flex w-full items-center justify-center"}>
-          <CatalogPreview
-            section={tile.section}
-            slug={tile.slug}
-            compact
-            stage={tile.stage}
-          />
-        </div>
+      <LazyStage eager={eager} className="relative min-h-0 flex-1">
+        <PreviewFit interactive stageWidth={tile.stageWidth}>
+          <CatalogPreview section={tile.section} slug={tile.slug} />
+        </PreviewFit>
       </LazyStage>
 
       <Link
@@ -65,7 +105,7 @@ function BentoTileCard({ tile, eager }: { tile: BentoTileSpec; eager: boolean })
         className="absolute bottom-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] translate-y-1 items-center rounded-full px-2.5 py-1 text-xs font-medium opacity-0 backdrop-blur-sm transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/tile:translate-y-0 group-hover/tile:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100"
         style={{
           background: "color-mix(in oklab, var(--bg-surface) 92%, transparent)",
-          border: "1px solid var(--line-strong)",
+          border: "1px solid var(--line-subtle)",
           color: "var(--fg-primary)",
         }}
       >
@@ -92,7 +132,7 @@ export function LiveBentoWall() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-flow-dense lg:grid-cols-6 lg:[grid-auto-rows:7.5rem]">
         {TILES.map((tile, idx) => (
           <BentoTileCard
             key={`${tile.section}-${tile.slug}`}

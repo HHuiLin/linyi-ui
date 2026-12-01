@@ -41,6 +41,14 @@ import type { TagInputProps } from "@/registry/ui/tag-input/component";
 import type { CalendarProps } from "@/registry/ui/calendar/component";
 import type { DatePickerProps } from "@/registry/ui/date-picker/component";
 import type { ToastPosition } from "@/registry/ui/toast/component";
+import type { NavigationMenuTriggerProps } from "@/registry/ui/navigation-menu/component";
+import type { TreeViewProps } from "@/registry/ui/tree-view/component";
+import type { ResizableDirection } from "@/registry/ui/resizable-panels/component";
+import type { PasswordInputProps } from "@/registry/ui/password-input/component";
+import type { FormattedInputMode } from "@/registry/ui/formatted-input/component";
+import type { RatingProps } from "@/registry/ui/rating/component";
+import type { CopyFieldProps } from "@/registry/ui/copy-field/component";
+import type { MentionInputProps } from "@/registry/ui/mention-input/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
 const ButtonDemo = dynamic(
@@ -177,6 +185,51 @@ const DatePickerDemo = dynamic(
 );
 const ToastDemo = dynamic(
   () => import("@/registry/ui/toast/demo").then((m) => ({ default: m.ToastDemo })),
+  { loading: PreviewFallback }
+);
+const DrawerDemo = dynamic(
+  () => import("@/registry/ui/drawer/demo").then((m) => ({ default: m.DrawerDemo })),
+  { loading: PreviewFallback }
+);
+const NavigationMenuDemo = dynamic(
+  () => import("@/registry/ui/navigation-menu/demo").then((m) => ({ default: m.NavigationMenuDemo })),
+  { loading: PreviewFallback }
+);
+const TreeViewDemo = dynamic(
+  () => import("@/registry/ui/tree-view/demo").then((m) => ({ default: m.TreeViewDemo })),
+  { loading: PreviewFallback }
+);
+const ResizablePanelsDemo = dynamic(
+  () => import("@/registry/ui/resizable-panels/demo").then((m) => ({ default: m.ResizablePanelsDemo })),
+  { loading: PreviewFallback }
+);
+const PasswordInputDemo = dynamic(
+  () => import("@/registry/ui/password-input/demo").then((m) => ({ default: m.PasswordInputDemo })),
+  { loading: PreviewFallback }
+);
+
+const FormattedInputDemo = dynamic(
+  () => import("@/registry/ui/formatted-input/demo").then((m) => ({ default: m.FormattedInputDemo })),
+  { loading: PreviewFallback }
+);
+
+const RatingDemo = dynamic(
+  () => import("@/registry/ui/rating/demo").then((m) => ({ default: m.RatingDemo })),
+  { loading: PreviewFallback }
+);
+
+const CopyFieldDemo = dynamic(
+  () => import("@/registry/ui/copy-field/demo").then((m) => ({ default: m.CopyFieldDemo })),
+  { loading: PreviewFallback }
+);
+
+const ColorPickerDemo = dynamic(
+  () => import("@/registry/ui/color-picker/demo").then((m) => ({ default: m.ColorPickerDemo })),
+  { loading: PreviewFallback }
+);
+
+const MentionInputDemo = dynamic(
+  () => import("@/registry/ui/mention-input/demo").then((m) => ({ default: m.MentionInputDemo })),
   { loading: PreviewFallback }
 );
 
@@ -491,6 +544,58 @@ export function UiPreview({
           compact={compact}
         />
       );
+    case "drawer":
+      return (
+        <DrawerDemo
+          lowSnap={Number(values.lowSnap ?? 0.45) || 0.45}
+          dismissible={values.dismissible !== false}
+          compact={compact}
+        />
+      );
+    case "navigation-menu":
+      return (
+        <NavigationMenuDemo
+          size={(values.size as NavigationMenuTriggerProps["size"]) ?? "sm"}
+          align={(values.align as "start" | "center") ?? "start"}
+          compact={compact}
+        />
+      );
+    case "tree-view":
+      return (
+        <TreeViewDemo
+          selectionMode={(values.selectionMode as TreeViewProps["selectionMode"]) ?? "single"}
+          size={(values.size as TreeViewProps["size"]) ?? "sm"}
+          showBadges={values.showBadges !== false}
+          compact={compact}
+        />
+      );
+    case "resizable-panels":
+      return (
+        <ResizablePanelsDemo
+          direction={(values.direction as ResizableDirection) ?? "horizontal"}
+          withGrip={values.withGrip !== false}
+          compact={compact}
+        />
+      );
+    case "password-input":
+      return (
+        <PasswordInputDemo
+          size={(values.size as PasswordInputProps["size"]) ?? "md"}
+          showStrength={values.showStrength !== false}
+          showChecklist={values.showChecklist !== false}
+          compact={compact}
+        />
+      );
+    case "formatted-input":
+      return <FormattedInputDemo mode={(values.mode as FormattedInputMode) ?? "phone"} size={(values.size as "sm" | "md" | "lg") ?? "md"} compact={compact} />;
+    case "rating":
+      return <RatingDemo allowHalf={values.allowHalf !== false} size={(values.size as RatingProps["size"]) ?? "md"} tone={(values.tone as RatingProps["tone"]) ?? "warning"} readOnly={Boolean(values.readOnly)} compact={compact} />;
+    case "copy-field":
+      return <CopyFieldDemo variant={(values.variant as CopyFieldProps["variant"]) ?? "surface"} size={(values.size as CopyFieldProps["size"]) ?? "md"} maskable={values.maskable !== false} compact={compact} />;
+    case "color-picker":
+      return <ColorPickerDemo inline={values.inline !== false} showAlpha={values.showAlpha !== false} compact={compact} />;
+    case "mention-input":
+      return <MentionInputDemo size={(values.size as MentionInputProps["size"]) ?? "md"} withCommands={values.withCommands !== false} compact={compact} />;
     default:
       return null;
   }

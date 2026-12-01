@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "border-beam",
+  "type": "registry:ui",
+  "title": "边框流光轨",
+  "description": "一小段光沿容器边框循环绕行，可叠两条错开相位，用来标出页面上唯一的主推卡片。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/border-beam/component.tsx",
+      "target": "components/linyi/border-beam.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface BorderBeamProps extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\"> {\n  /** 光束长度（像素），默认 72 */\n  size?: number;\n  /** 绕一圈的时长（秒），默认 6 */\n  duration?: number;\n  /** 起始延迟（秒），多条光束错开时使用 */\n  delay?: number;\n  /** 边框宽度（像素），默认 1 */\n  borderWidth?: number;\n  /** 光束尾部颜色，默认透明 */\n  colorFrom?: string;\n  /** 光束头部颜色，默认强调色 */\n  colorTo?: string;\n  /** 反向绕行 */\n  reverse?: boolean;\n}\n\n/**\n * 边框流光轨：放进任意 relative + 圆角容器内，沿 offset-path 绕边框走一圈。\n * 只占边框宽度，不影响内容点击；减弱动效时隐藏。\n */\nexport function BorderBeam({\n  size = 72,\n  duration = 6,\n  delay = 0,\n  borderWidth = 1,\n  colorFrom = \"transparent\",\n  colorTo = \"var(--accent)\",\n  reverse = false,\n  className,\n  style,\n  ...props\n}: BorderBeamProps) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      className={cn(\"pointer-events-none absolute inset-0 rounded-[inherit]\", className)}\n      style={{\n        // 只露出与 padding 等宽的一圈，光束在圈内移动\n        padding: borderWidth,\n        mask: \"linear-gradient(black, black) content-box exclude, linear-gradient(black, black)\",\n        WebkitMask: \"linear-gradient(black, black) content-box, linear-gradient(black, black)\",\n        WebkitMaskComposite: \"xor\",\n        ...style,\n      }}\n      {...props}\n    >\n      <span\n        className=\"linyi-border-beam absolute aspect-square\"\n        style={\n          {\n            width: size,\n            offsetPath: `rect(0 auto auto 0 round ${size}px)`,\n            offsetDistance: \"0%\",\n            background: `linear-gradient(to left, ${colorTo}, ${colorFrom})`,\n            \"--beam-duration\": `${duration}s`,\n            \"--beam-delay\": `${-delay}s`,\n            animationDirection: reverse ? \"reverse\" : \"normal\",\n          } as React.CSSProperties\n        }\n      />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "border-beam",
+    "section": "motion",
+    "code": "M.43",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/border-beam",
+    "specs": [
+      {
+        "label": "即插即用",
+        "content": "放进任意 relative 且有圆角的容器，自动继承圆角，只占边框宽度，不挡内容点击。"
+      },
+      {
+        "label": "CSS 绕行",
+        "content": "光束沿 offset-path 的圆角矩形移动，动画只改 offset-distance；delay 与 reverse 用于多条光束错开。"
+      },
+      {
+        "label": "克制使用",
+        "content": "按规范每页只放在 1–2 处主操作上；开启减弱动效时直接隐藏。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BorderBeam",
+          "kind": "component"
+        },
+        {
+          "name": "BorderBeamProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BorderBeam",
+          "props": [
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "72",
+              "description": "光束长度（像素），默认 72"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "6",
+              "description": "绕一圈的时长（秒），默认 6"
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "起始延迟（秒），多条光束错开时使用"
+            },
+            {
+              "name": "borderWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1",
+              "description": "边框宽度（像素），默认 1"
+            },
+            {
+              "name": "colorFrom",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"transparent\"",
+              "description": "光束尾部颜色，默认透明"
+            },
+            {
+              "name": "colorTo",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"var(--accent)\"",
+              "description": "光束头部颜色，默认强调色"
+            },
+            {
+              "name": "reverse",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "反向绕行"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "边框流光轨：放进任意 relative + 圆角容器内，沿 offset-path 绕边框走一圈。"
+        }
+      ],
+      "primary": "BorderBeam",
+      "example": "import { BorderBeam } from \"@/components/linyi/border-beam\";\n\nexport function Example() {\n  return (\n    <BorderBeam />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

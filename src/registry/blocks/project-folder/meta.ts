@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "项目文件夹",
   summary: "悬停展开内部预览卡片的立体文件夹组件。",
   tier: "pro",
+  blockCategory: "saas",
+  stageWidth: "wide",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
-import { PRICES, kitFrom, yuan } from "@/data/pricing";
+import { PRICES, yuan } from "@/data/pricing";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
 import { TemplatesShowcase } from "@/components/templates/templates-showcase";
@@ -56,7 +56,7 @@ export default function ProPage() {
           </div>
 
           <p className="font-mono-num text-xs text-fg-secondary">
-            {yuan(kitFrom)} 起
+            {yuan(PRICES.blocksYearly)} 起
             <span className="mx-1.5 opacity-40">·</span>
             全量合集 {yuan(PRICES.bundle)} 一次买断
           </p>

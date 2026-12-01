@@ -7,6 +7,7 @@ import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { CopyButton } from "@/components/ui/copy-button";
+import { Reveal } from "@/components/ui/reveal";
 import {
   SUPPORTED_AGENTS,
   type SupportedAgentId,
@@ -147,9 +148,11 @@ export function AgentBento({
     <section id="landing-agents" className="space-y-5 scroll-mt-20">
       {/* Two-tone section header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight max-w-2xl">
-          检索组件，写入源码
-        </h2>
+        <Reveal y={5} duration={0.24} immediate className="max-w-2xl">
+          <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
+            检索组件，写入源码
+          </h2>
+        </Reveal>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto flex-shrink-0">
           <a
@@ -209,15 +212,14 @@ export function AgentBento({
               </div>
             </div>
 
-            <motion.div
-              key={scenario.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={EASE_OUT}
-              className="space-y-2.5"
-            >
-              {/* User prompt bubble */}
-              <div className="flex justify-end">
+            <div key={scenario.id} className="space-y-2.5">
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px" }}
+                transition={EASE_OUT}
+                className="flex justify-end"
+              >
                 <div
                   className="px-3.5 py-2 rounded-[14px] text-xs max-w-[85%]"
                   style={{
@@ -227,10 +229,15 @@ export function AgentBento({
                 >
                   {scenario.prompt}
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Tool call boxes */}
-              <div className="space-y-1.5">
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px" }}
+                transition={{ ...EASE_OUT, delay: 0.08 }}
+                className="space-y-1.5"
+              >
                 <div
                   className="px-3 py-2 rounded-[10px] font-mono-num text-[11px] flex items-center gap-2 overflow-x-auto no-scrollbar"
                   style={{
@@ -259,10 +266,13 @@ export function AgentBento({
                   />
                   <span className="truncate">{scenario.installCall}</span>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Agent summary reply */}
-              <div
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px" }}
+                transition={{ ...EASE_OUT, delay: 0.16 }}
                 className="px-3.5 py-2.5 rounded-[12px] text-xs leading-relaxed"
                 style={{
                   background: "var(--bg-surface)",
@@ -271,8 +281,8 @@ export function AgentBento({
                 }}
               >
                 {scenario.reply}
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </div>
 
         </div>
@@ -348,18 +358,23 @@ export function AgentBento({
                   color: "var(--fg-secondary)",
                 }}
               >
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span>正在读取清单</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span>正在安装 {currentCli.deps}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span className="truncate">已写入 {currentCli.file}</span>
-                </div>
+                {[
+                  "正在读取清单",
+                  `正在安装 ${currentCli.deps}`,
+                  `已写入 ${currentCli.file}`,
+                ].map((line, index) => (
+                  <Reveal
+                    key={index}
+                    y={4}
+                    delay={index * 0.08}
+                    duration={0.24}
+                    immediate
+                    className="flex items-center gap-1.5"
+                  >
+                    <Check className="w-3 h-3 flex-shrink-0" style={{ color: "var(--status-success)" }} />
+                    <span className={index === 2 ? "truncate" : undefined}>{line}</span>
+                  </Reveal>
+                ))}
               </div>
             </div>
           </div>

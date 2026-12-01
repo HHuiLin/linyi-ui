@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "A.15",
   name: "产物分屏预览",
   summary: "左侧指令记录与右侧实时预览 / 源码切换的产物面板，支持多版本对比。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [

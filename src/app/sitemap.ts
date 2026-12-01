@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${BASE_URL}/`, lastModified: now, priority: 1 },
     { url: `${BASE_URL}/components/`, lastModified: now, priority: 0.92 },
+    { url: `${BASE_URL}/blocks/`, lastModified: now, priority: 0.9 },
     { url: `${BASE_URL}/charts/`, lastModified: now, priority: 0.85 },
     { url: `${BASE_URL}/sounds/`, lastModified: now, priority: 0.85 },
     { url: `${BASE_URL}/pro/`, lastModified: now, priority: 0.9 },

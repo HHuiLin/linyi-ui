@@ -23,7 +23,7 @@
     "slug": "agent-kanban",
     "section": "agents",
     "code": "A.17",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/agent-kanban",
     "specs": [
       {

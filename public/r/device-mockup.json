@@ -1,0 +1,114 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "device-mockup",
+  "type": "registry:ui",
+  "title": "设备展示样机",
+  "description": "浏览器、手机和终端三种外框，把截图或实时组件放进去展示，常用在首屏和功能介绍里。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/device-mockup/component.tsx",
+      "target": "components/linyi/device-mockup.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { Lock } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport const deviceMockupVariants = cva(\"relative overflow-hidden text-fg\", {\n  variants: {\n    variant: {\n      browser: \"w-full rounded-[14px] border border-line-strong bg-surface shadow-panel\",\n      mobile: \"aspect-[9/19.5] w-[260px] max-w-full rounded-[40px] border border-line-strong bg-inverse p-2.5 shadow-panel\",\n      terminal: \"w-full rounded-[12px] border border-line-strong bg-inverse text-fg-inverse shadow-panel\",\n    },\n  },\n  defaultVariants: { variant: \"browser\" },\n});\n\nexport interface DeviceMockupProps\n  extends Omit<React.ComponentPropsWithRef<\"figure\">, \"title\">,\n    VariantProps<typeof deviceMockupVariants> {\n  /** 窗口标题，浏览器与终端显示在顶栏 */\n  title?: string;\n  /** 浏览器地址栏内容 */\n  url?: string;\n  /** 屏幕区域的类名 */\n  screenClassName?: string;\n  /** 读屏说明，默认按样机类型生成 */\n  label?: string;\n}\n\nfunction Lights() {\n  return (\n    <span aria-hidden=\"true\" className=\"flex items-center gap-1.5\">\n      <span className=\"size-2.5 rounded-pill bg-danger/70\" />\n      <span className=\"size-2.5 rounded-pill bg-warning/70\" />\n      <span className=\"size-2.5 rounded-pill bg-success/70\" />\n    </span>\n  );\n}\n\n/** 设备展示样机：浏览器、手机与终端三种外框，屏幕区域放任意内容 */\nexport function DeviceMockup({\n  variant = \"browser\",\n  title,\n  url,\n  label,\n  screenClassName,\n  className,\n  children,\n  ...props\n}: DeviceMockupProps) {\n  const fallbackLabel = variant === \"mobile\" ? \"手机界面预览\" : variant === \"terminal\" ? \"终端预览\" : \"浏览器窗口预览\";\n\n  return (\n    <figure aria-label={label ?? title ?? fallbackLabel} className={cn(deviceMockupVariants({ variant }), className)} {...props}>\n      {variant === \"browser\" && (\n        <div className=\"flex h-9 items-center gap-3 border-b border-line bg-well px-3\">\n          <Lights />\n          <div className=\"mx-auto flex h-6 min-w-0 max-w-[60%] flex-1 items-center justify-center gap-1.5 rounded-[7px] border border-line bg-surface px-2.5 text-[11px] text-fg-muted\">\n            <Lock className=\"size-3 shrink-0\" aria-hidden=\"true\" />\n            <span className=\"truncate font-mono-num\">{url ?? title ?? \"localhost:3000\"}</span>\n          </div>\n          <span aria-hidden=\"true\" className=\"w-[42px]\" />\n        </div>\n      )}\n      {variant === \"terminal\" && (\n        <div className=\"flex h-8 items-center gap-3 border-b border-[color-mix(in_oklab,currentColor_14%,transparent)] px-3\">\n          <Lights />\n          <span className=\"flex-1 truncate text-center font-mono-num text-[11px] opacity-60\">{title ?? \"zsh\"}</span>\n          <span aria-hidden=\"true\" className=\"w-[42px]\" />\n        </div>\n      )}\n      {variant === \"mobile\" ? (\n        <div className={cn(\"relative h-full w-full overflow-hidden rounded-[30px] bg-surface\", screenClassName)}>\n          <span\n            aria-hidden=\"true\"\n            className=\"absolute top-2 left-1/2 z-[1] h-5 w-20 -translate-x-1/2 rounded-pill bg-inverse\"\n          />\n          <div className=\"h-full w-full overflow-hidden pt-9\">{children}</div>\n        </div>\n      ) : (\n        <div className={cn(variant === \"terminal\" ? \"p-4 font-mono-num text-xs leading-relaxed\" : \"\", screenClassName)}>\n          {children}\n        </div>\n      )}\n    </figure>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "device-mockup",
+    "section": "motion",
+    "code": "M.45",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/device-mockup",
+    "specs": [
+      {
+        "label": "放实时内容",
+        "content": "屏幕区域就是普通容器，可以放截图，也可以直接放可交互的组件；screenClassName 调整屏幕内边距与背景。"
+      },
+      {
+        "label": "语义变量",
+        "content": "外框、地址栏和窗口按钮全部取语义色与 1px 描边，四套预设和明暗主题下都协调。"
+      },
+      {
+        "label": "语义",
+        "content": "整体是带名称的 figure，读屏读出「浏览器窗口预览」或自定义 label，装饰性的窗口按钮对读屏隐藏。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DeviceMockup",
+          "kind": "component"
+        },
+        {
+          "name": "deviceMockupVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "DeviceMockupProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DeviceMockup",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "窗口标题，浏览器与终端显示在顶栏"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "浏览器地址栏内容"
+            },
+            {
+              "name": "screenClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "屏幕区域的类名"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "读屏说明，默认按样机类型生成"
+            },
+            {
+              "name": "variant",
+              "type": "\"browser\" | \"mobile\" | \"terminal\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"browser\"",
+              "description": "外框"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "设备展示样机：浏览器、手机与终端三种外框，屏幕区域放任意内容"
+        }
+      ],
+      "primary": "DeviceMockup",
+      "example": "import { DeviceMockup } from \"@/components/linyi/device-mockup\";\n\nexport function Example() {\n  return (\n    <DeviceMockup />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

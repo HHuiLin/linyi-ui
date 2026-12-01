@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "E.11",
   name: "宋画烟岚山水首屏",
   summary: "以水墨晕染云岚与三远景深替代矢量线条，支持素宣晨雾、端砚夜泊与青绿江山三种画境切换。",
-  tier: "pro",
+  tier: "free",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

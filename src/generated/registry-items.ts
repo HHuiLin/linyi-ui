@@ -2377,12 +2377,645 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "drawer",
+    "section": "ui",
+    "code": "U.35",
+    "name": "手势底部抽屉",
+    "summary": "从底部滑出的多档位抽屉，拖动把手在 45% 与 90% 等高度间停靠，下拉超过阈值即关闭，适合移动端筛选与详情。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "lowSnap",
+        "label": "最低档位",
+        "type": "select",
+        "options": [
+          {
+            "value": "0.35",
+            "label": "35%"
+          },
+          {
+            "value": "0.45",
+            "label": "45%"
+          },
+          {
+            "value": "0.6",
+            "label": "60%"
+          }
+        ],
+        "defaultValue": "0.45"
+      },
+      {
+        "key": "dismissible",
+        "label": "下拉关闭",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "停靠档位",
+        "content": "snapPoints 按视口高度比例填写，支持受控 snapPoint；把手可点击或用上下方向键切换档位。"
+      },
+      {
+        "label": "拖拽直驱",
+        "content": "拖动时由 MotionValue 直接写 transform，不触发 React 重渲染；松手按位移与速度回弹或关闭。"
+      },
+      {
+        "label": "焦点与安全区",
+        "content": "复用 Base UI Dialog 的焦点陷阱与 Esc 关闭，底部操作栏按 safe-area-inset-bottom 留白。"
+      }
+    ]
+  },
+  {
+    "slug": "navigation-menu",
+    "section": "ui",
+    "code": "U.36",
+    "name": "多列导航菜单",
+    "summary": "顶栏用的多列展开菜单，相邻项共用一个浮层，切换时面板宽高过渡、内容按方向平移淡入。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "size",
+        "label": "触发器尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          }
+        ],
+        "defaultValue": "sm"
+      },
+      {
+        "key": "align",
+        "label": "面板对齐",
+        "type": "select",
+        "options": [
+          {
+            "value": "start",
+            "label": "左对齐"
+          },
+          {
+            "value": "center",
+            "label": "居中"
+          }
+        ],
+        "defaultValue": "start"
+      }
+    ],
+    "specs": [
+      {
+        "label": "共享浮层",
+        "content": "全部项的内容渲染进同一个面板，切换相邻项时面板跟随触发器移动并过渡宽高，不重复开合。"
+      },
+      {
+        "label": "键盘导航",
+        "content": "左右方向键在触发器间移动，回车或下方向键展开，Esc 关闭并把焦点还给触发器。"
+      },
+      {
+        "label": "路由接入",
+        "content": "NavigationMenuLink 通过 render 换成框架路由组件，active 属性标记当前页面。"
+      }
+    ]
+  },
+  {
+    "slug": "tree-view",
+    "section": "ui",
+    "code": "U.37",
+    "name": "层级目录树",
+    "summary": "泛型节点的层级树，用于文件目录、文档大纲与权限分组，展开和选中都可以受控。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "selectionMode",
+        "label": "选择模式",
+        "type": "select",
+        "options": [
+          {
+            "value": "single",
+            "label": "单选"
+          },
+          {
+            "value": "multiple",
+            "label": "多选"
+          },
+          {
+            "value": "none",
+            "label": "不选择"
+          }
+        ],
+        "defaultValue": "single"
+      },
+      {
+        "key": "size",
+        "label": "行高",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "紧凑"
+          },
+          {
+            "value": "md",
+            "label": "标准"
+          }
+        ],
+        "defaultValue": "sm"
+      },
+      {
+        "key": "showBadges",
+        "label": "状态徽章",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "树形语义",
+        "content": "输出 role=tree / treeitem / group，带层级、序号与展开状态，读屏可以读出节点位置。"
+      },
+      {
+        "label": "键盘操作",
+        "content": "上下移动，右键展开或进入子级，左键收起或回到父级，Home/End 跳首尾，输入首字母跳转。"
+      },
+      {
+        "label": "插槽",
+        "content": "renderIcon 与 renderBadge 按展开、选中与叶子状态返回图标和徽章，onActivate 用于打开文件。"
+      }
+    ]
+  },
+  {
+    "slug": "resizable-panels",
+    "section": "ui",
+    "code": "U.38",
+    "name": "可调分栏容器",
+    "summary": "横向或纵向可拖拽的分栏布局，可以嵌套，适合编辑器、文件管理与左右对照的工作区。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "direction",
+        "label": "排列方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "横向"
+          },
+          {
+            "value": "vertical",
+            "label": "纵向"
+          }
+        ],
+        "defaultValue": "horizontal"
+      },
+      {
+        "key": "withGrip",
+        "label": "显示握把",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "拖拽不重渲染",
+        "content": "拖动中直接写面板的 flex-grow，松手后才写回状态并回调 onLayout，大面板内容不会逐帧重绘。"
+      },
+      {
+        "label": "约束与复位",
+        "content": "每块面板可设 minSize 与 maxSize，只在相邻两块之间转移占比；双击或回车恢复初始比例。"
+      },
+      {
+        "label": "分隔条语义",
+        "content": "分隔条为 role=separator，带当前值与可调范围，方向键按 keyboardStep 步进，Home/End 到边界。"
+      }
+    ]
+  },
+  {
+    "slug": "password-input",
+    "section": "ui",
+    "code": "U.39",
+    "name": "密码强度输入",
+    "summary": "带显隐切换的密码框，按自定义规则计算四档强度，并逐条列出还没满足的要求。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "showStrength",
+        "label": "强度条",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "showChecklist",
+        "label": "规则清单",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "自定义规则",
+        "content": "rules 传入 { id, label, test } 数组，通过条数换算为弱、一般、较强、强四档，文字可替换。"
+      },
+      {
+        "label": "强度条",
+        "content": "四段强度条只改 scaleX，不改宽度；强度文字放在 aria-live 区域，读屏会播报变化。"
+      },
+      {
+        "label": "显隐与受控",
+        "content": "显隐按钮的读屏名称随状态切换；value 与 visible 都可受控，onValueChange 同时给出强度。"
+      }
+    ]
+  },
+  {
+    "slug": "formatted-input",
+    "section": "ui",
+    "code": "U.40",
+    "name": "格式化输入",
+    "summary": "手机号、金额与卡号的边输边排版输入框，可选区号或币种前缀，回调同时给出原始值和展示值。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "mode",
+        "label": "格式",
+        "type": "select",
+        "options": [
+          {
+            "value": "phone",
+            "label": "手机号"
+          },
+          {
+            "value": "currency",
+            "label": "金额"
+          },
+          {
+            "value": "card",
+            "label": "卡号"
+          }
+        ],
+        "defaultValue": "phone"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      }
+    ],
+    "specs": [
+      {
+        "label": "光标稳定",
+        "content": "按光标前的有效字符数恢复位置，中间插入或删除不会跳到末尾；退格遇到空格或逗号时删掉前一位数字。"
+      },
+      {
+        "label": "双值回调",
+        "content": "value 与 onValueChange 使用不含分隔符的原始值，第二个参数给出展示值，提交表单时不用再清洗。"
+      },
+      {
+        "label": "移动端键盘",
+        "content": "按格式设置 inputMode 与 autoComplete，手机上弹出数字键盘，并能自动填充手机号与卡号。"
+      }
+    ]
+  },
+  {
+    "slug": "rating",
+    "section": "ui",
+    "code": "U.41",
+    "name": "星级评分",
+    "summary": "可选半星的评分控件，悬停预览分值，方向键与数字键都能改分，每次改分带一声轻触音效。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "allowHalf",
+        "label": "半星",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "tone",
+        "label": "填充色",
+        "type": "select",
+        "options": [
+          {
+            "value": "warning",
+            "label": "琥珀"
+          },
+          {
+            "value": "accent",
+            "label": "强调色"
+          },
+          {
+            "value": "ink",
+            "label": "墨色"
+          }
+        ],
+        "defaultValue": "warning"
+      },
+      {
+        "key": "readOnly",
+        "label": "只读",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "键盘与读屏",
+        "content": "整体是一个 role=slider，方向键按半星或整星步进，Home/End 到两端，数字键直接给分，读屏读出「几星，满分几星」。"
+      },
+      {
+        "label": "半星绘制",
+        "content": "每颗星叠两层图标，上层用 clipPath 裁出填充比例，不改宽度；悬停只在跨过半格时更新状态。"
+      },
+      {
+        "label": "可替换",
+        "content": "icon 可换成任意图标组件，tone 切换填充色，getValueText 自定义读屏文字。"
+      }
+    ]
+  },
+  {
+    "slug": "copy-field",
+    "section": "ui",
+    "code": "U.42",
+    "name": "复制密钥条",
+    "summary": "展示密钥、令牌或命令行的只读条，可以脱敏显示，复制后短暂显示成功态再自动复位。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "表面",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "纸面"
+          },
+          {
+            "value": "well",
+            "label": "内凹"
+          },
+          {
+            "value": "ink",
+            "label": "墨底"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "lg",
+            "label": "大"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "maskable",
+        "label": "脱敏切换",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "脱敏",
+        "content": "默认保留前后各 4 位，mask 可自定义规则；masked 可受控，切换按钮的读屏名称随状态改变。"
+      },
+      {
+        "label": "复制反馈",
+        "content": "复制成功后图标变为对勾并在 status 区域播报，resetDelay 后复位；卸载时清理定时器。"
+      },
+      {
+        "label": "兼容写法",
+        "content": "非安全上下文或剪贴板被拒时退回 textarea 复制，失败时提示手动选择，并通过 onCopy 回调结果。"
+      }
+    ]
+  },
+  {
+    "slug": "color-picker",
+    "section": "ui",
+    "code": "U.43",
+    "name": "调色面板",
+    "summary": "饱和度明度画板加色相、透明度轨道的取色器，HEX、RGB 与 OKLCH 互转，可内嵌或放进浮层。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "inline",
+        "label": "内嵌面板",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "showAlpha",
+        "label": "透明度轨道",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "拖拽不重渲染",
+        "content": "拖动画板和色轨时只更新 MotionValue 与 CSS 变量，指示点用 transform 移动，松手后才写回状态并回调。"
+      },
+      {
+        "label": "三种色值",
+        "content": "HEX 可直接编辑，RGB 与 OKLCH 只读可复制；OKLCH 按 OKLab 公式换算，便于写进设计变量。"
+      },
+      {
+        "label": "键盘",
+        "content": "画板、色相与透明度都是 role=slider，方向键微调，Shift 加大步长，Home/End 到两端。"
+      }
+    ]
+  },
+  {
+    "slug": "mention-input",
+    "section": "ui",
+    "code": "U.44",
+    "name": "提及输入框",
+    "summary": "输入 @ 或 / 弹出候选的多行输入框，键盘上下挑选，提交时一并给出纯文本和提及实体。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "sm",
+            "label": "小"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          }
+        ],
+        "defaultValue": "md"
+      },
+      {
+        "key": "withCommands",
+        "label": "斜杠指令",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "多个触发符",
+        "content": "triggers 可同时配置 @ 成员与 / 指令，各自一份候选；filter 与 renderItem 自定义匹配和行内容。"
+      },
+      {
+        "label": "中文输入法",
+        "content": "组字中的回车只确认候选字，不会选中提及或提交；判断同时看 isComposing 与 keyCode 229。"
+      },
+      {
+        "label": "焦点不离开输入框",
+        "content": "候选浮层以输入框为锚点且不抢焦点，通过 aria-activedescendant 指向当前项，读屏可以跟读。"
+      }
+    ]
+  },
+  {
     "slug": "liquid-glass-lens",
     "section": "motion",
     "code": "M.01",
     "name": "WebGL 折射透镜",
     "summary": "实时 Snell 曲面折射、RGB 边缘色散与液态融合。",
-    "tier": "pro",
+    "tier": "free",
     "isNew": true,
     "featuredHome": true,
     "dependencies": [],
@@ -2589,7 +3222,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "M.05",
     "name": "阳极金属翻转卡",
     "summary": "3D 光泽跟手倾斜，点击 180° 翻转查看背面参数。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [],
     "registryDependencies": [],
@@ -2635,7 +3268,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "M.06",
     "name": "光学悬浮 Dock",
     "summary": "液态玻璃托盘配距离余弦感应放大。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -2838,7 +3471,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "M.12",
     "name": "弧形选择器",
     "summary": "沿圆弧分布的刻度选择器，适合档位与时段调节。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -3061,7 +3694,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "M.20",
     "name": "通知堆叠",
     "summary": "多层叠放轻提示，悬停自动展开全部条目。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -3665,6 +4298,810 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "text-shimmer",
+    "section": "motion",
+    "code": "M.34",
+    "name": "扫光文字",
+    "summary": "一道高光从文字上反复扫过，常放在生成中、检索中这类等待状态的提示里。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "duration",
+        "label": "扫过时长",
+        "type": "range",
+        "min": 1,
+        "max": 5,
+        "step": 0.5,
+        "unit": "s",
+        "defaultValue": 2
+      },
+      {
+        "key": "spread",
+        "label": "高光宽度",
+        "type": "range",
+        "min": 1,
+        "max": 5,
+        "step": 0.5,
+        "defaultValue": 2
+      }
+    ],
+    "specs": [
+      {
+        "label": "纯 CSS",
+        "content": "渐变铺在文字上，用 background-clip:text 裁出字形，只平移背景位置，不需要脚本。"
+      },
+      {
+        "label": "多态标签",
+        "content": "as 可渲染为 span、p、h1–h4 等，baseColor 与 highlightColor 默认取语义文字色，跟随明暗主题。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统开启减弱动效时去掉渐变，只显示底色文字，内容仍然清晰可读。"
+      }
+    ]
+  },
+  {
+    "slug": "text-scramble",
+    "section": "motion",
+    "code": "M.35",
+    "name": "字符解码",
+    "summary": "文字先变成随机字符，再从左到右逐个落定，适合版本号、口令和终端风格的标题。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "trigger",
+        "label": "触发方式",
+        "type": "select",
+        "options": [
+          {
+            "value": "hover",
+            "label": "悬停"
+          },
+          {
+            "value": "mount",
+            "label": "挂载时"
+          },
+          {
+            "value": "manual",
+            "label": "手动"
+          }
+        ],
+        "defaultValue": "hover"
+      },
+      {
+        "key": "duration",
+        "label": "时长",
+        "type": "range",
+        "min": 300,
+        "max": 2000,
+        "step": 100,
+        "unit": "ms",
+        "defaultValue": 800
+      }
+    ],
+    "specs": [
+      {
+        "label": "不逐帧渲染",
+        "content": "requestAnimationFrame 中直接写 textContent，React 只渲染一次；卸载或重新触发时取消上一帧。"
+      },
+      {
+        "label": "宽度稳定",
+        "content": "底层放一份不可见的原文占位，随机字符叠在上面，等宽数字字体下不会左右抖动。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "读屏只读一份隐藏的原文，随机字符对读屏不可见；开启减弱动效时直接显示原文并回调 onScrambleComplete。"
+      }
+    ]
+  },
+  {
+    "slug": "word-rotate",
+    "section": "motion",
+    "code": "M.36",
+    "name": "词组轮换",
+    "summary": "标题里的一个词按间隔上下替换，宽度按最长的词预留，切换时整行不跳动。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "interval",
+        "label": "停留时长",
+        "type": "range",
+        "min": 1200,
+        "max": 5000,
+        "step": 200,
+        "unit": "ms",
+        "defaultValue": 2400
+      }
+    ],
+    "specs": [
+      {
+        "label": "零布局偏移",
+        "content": "全部词叠在同一格里撑出最大宽度，可见的那个只动 y 与 opacity，进入用 EASE_OUT，离开用 EASE_EXIT。"
+      },
+      {
+        "label": "按需计时",
+        "content": "离开视口、paused 为真或开启减弱动效时停止计时；index 可受控，配合 onIndexChange 与外部联动。"
+      },
+      {
+        "label": "读屏",
+        "content": "动画部分对读屏隐藏，另放一份用顿号连起来的全部词，可用 srText 改写。"
+      }
+    ]
+  },
+  {
+    "slug": "scroll-text-reveal",
+    "section": "motion",
+    "code": "M.37",
+    "name": "滚动逐词显色",
+    "summary": "长句随滚动从左到右逐字提亮，中文按字、英文按词拆分，常用于品牌主张或产品理念段落。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "dimOpacity",
+        "label": "未显色不透明度",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.5,
+        "step": 0.05,
+        "defaultValue": 0.18
+      }
+    ],
+    "specs": [
+      {
+        "label": "滚动直驱",
+        "content": "useScroll 的进度经 useTransform 映射到每个字词的 opacity，滚动中不触发 React 重渲染。"
+      },
+      {
+        "label": "任意滚动容器",
+        "content": "container 传入滚动元素即可在卡片、抽屉里使用；offset 调整开始与结束显色的位置。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "拆开的字词对读屏隐藏，另放一份完整原文；开启减弱动效时整段直接全亮。"
+      }
+    ]
+  },
+  {
+    "slug": "marquee",
+    "section": "motion",
+    "code": "M.38",
+    "name": "无缝跑马灯",
+    "summary": "横向或纵向循环滚动的内容带，用于客户标识墙、用户评价和公告，悬停时暂停。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "direction",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "横向"
+          },
+          {
+            "value": "vertical",
+            "label": "纵向"
+          }
+        ],
+        "defaultValue": "horizontal"
+      },
+      {
+        "key": "reverse",
+        "label": "反向",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "pauseOnHover",
+        "label": "悬停暂停",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "speed",
+        "label": "速度",
+        "type": "range",
+        "min": 10,
+        "max": 120,
+        "step": 10,
+        "unit": "px/s",
+        "defaultValue": 40
+      }
+    ],
+    "specs": [
+      {
+        "label": "纯 CSS 循环",
+        "content": "内容复制多组，每组用 translate3d 平移自身尺寸加间距；时长按内容尺寸和 speed 换算，只在尺寸变化时更新。"
+      },
+      {
+        "label": "边缘渐隐",
+        "content": "两端用 mask-image 渐隐，背景无论是纸色还是墨色都能自然过渡，fade 可以关闭。"
+      },
+      {
+        "label": "暂停与读屏",
+        "content": "悬停或内部元素获得焦点时暂停，开启减弱动效时停住；复制出的几组对读屏隐藏，只读一遍。"
+      }
+    ]
+  },
+  {
+    "slug": "scroll-progress",
+    "section": "motion",
+    "code": "M.39",
+    "name": "阅读进度条",
+    "summary": "贴在页面或容器顶部的细进度条，跟随滚动伸长，可只统计某篇正文的阅读进度。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "tone",
+        "label": "颜色",
+        "type": "select",
+        "options": [
+          {
+            "value": "accent",
+            "label": "强调色"
+          },
+          {
+            "value": "ink",
+            "label": "墨色"
+          },
+          {
+            "value": "gradient",
+            "label": "渐变"
+          }
+        ],
+        "defaultValue": "accent"
+      },
+      {
+        "key": "thickness",
+        "label": "粗细",
+        "type": "select",
+        "options": [
+          {
+            "value": "thin",
+            "label": "2px"
+          },
+          {
+            "value": "regular",
+            "label": "3px"
+          },
+          {
+            "value": "bold",
+            "label": "4px"
+          }
+        ],
+        "defaultValue": "regular"
+      },
+      {
+        "key": "instant",
+        "label": "关闭弹簧",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "scaleX 直驱",
+        "content": "滚动进度经 SPRING_PROGRESS 平滑后写入 scaleX，origin-left，不改宽度、不重渲染。"
+      },
+      {
+        "label": "页面或容器",
+        "content": "container 指定滚动元素，target 只统计某个元素的阅读进度；position 支持 fixed、sticky 与 absolute。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "开启减弱动效或设 instant 时去掉弹簧，进度与滚动严格同步。"
+      }
+    ]
+  },
+  {
+    "slug": "sticky-scroll-reveal",
+    "section": "motion",
+    "code": "M.40",
+    "name": "吸顶滚动联动",
+    "summary": "左侧分段介绍随滚动推进，右侧吸顶面板同步切换画面；组件变窄时改为图文逐段堆叠。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "分段切换",
+        "content": "useScroll 的进度按条目数分段，只在跨过分段时更新一次状态；activeId 可受控，onActiveChange 通知外部。"
+      },
+      {
+        "label": "按自身宽度排版",
+        "content": "用容器查询判断布局，放在侧栏或卡片里也能正确切换到单列堆叠，不依赖视口断点。"
+      },
+      {
+        "label": "过渡",
+        "content": "面板进入用 EASE_OUT、离开用 EASE_EXIT，只动 opacity 与 y；开启减弱动效时直接替换。"
+      }
+    ]
+  },
+  {
+    "slug": "morphing-dialog",
+    "section": "motion",
+    "code": "M.41",
+    "name": "共享变形弹层",
+    "summary": "点击卡片后，卡片本身放大成居中的详情浮层，封面和标题沿原位置过渡，适合作品集与展品详情。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "共享元素",
+        "content": "触发卡片与浮层共用 layoutId，MorphingDialogShared 让封面、标题等子元素各自对应变形，过渡用 SPRING_SMOOTH。"
+      },
+      {
+        "label": "对话框语义",
+        "content": "浮层为 role=dialog 且 aria-modal，标题与描述自动关联；打开时锁定滚动并把焦点移入，Tab 在浮层内循环。"
+      },
+      {
+        "label": "关闭",
+        "content": "Esc、遮罩与关闭按钮都能关闭，关闭后焦点回到触发卡片；开启减弱动效时直接切换不做变形。"
+      }
+    ]
+  },
+  {
+    "slug": "spotlight-card",
+    "section": "motion",
+    "code": "M.42",
+    "name": "边界追光卡片",
+    "summary": "鼠标移过卡片时，1px 边框和卡面跟着指针亮起一圈柔光，适合特性网格和价格卡。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "表面",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "纸面"
+          },
+          {
+            "value": "well",
+            "label": "内凹"
+          },
+          {
+            "value": "ink",
+            "label": "墨底"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "size",
+        "label": "光斑直径",
+        "type": "range",
+        "min": 160,
+        "max": 560,
+        "step": 40,
+        "unit": "px",
+        "defaultValue": 320
+      },
+      {
+        "key": "borderGlow",
+        "label": "边界发亮",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "零重渲染",
+        "content": "指针移动只在卡片上写 --mx 与 --my 两个变量，光斑由径向渐变跟随，React 不参与。"
+      },
+      {
+        "label": "只亮边框",
+        "content": "边框层用 mask 的 exclude 合成只露出 1px 边，卡面柔光单独一层，两者都能关闭。"
+      },
+      {
+        "label": "触屏",
+        "content": "触屏指针直接忽略，不会在点按后留下光斑；颜色与直径通过 spotlightColor、size 调整。"
+      }
+    ]
+  },
+  {
+    "slug": "border-beam",
+    "section": "motion",
+    "code": "M.43",
+    "name": "边框流光轨",
+    "summary": "一小段光沿容器边框循环绕行，可叠两条错开相位，用来标出页面上唯一的主推卡片。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "size",
+        "label": "光束长度",
+        "type": "range",
+        "min": 32,
+        "max": 160,
+        "step": 8,
+        "unit": "px",
+        "defaultValue": 72
+      },
+      {
+        "key": "duration",
+        "label": "绕行时长",
+        "type": "range",
+        "min": 2,
+        "max": 12,
+        "step": 1,
+        "unit": "s",
+        "defaultValue": 6
+      },
+      {
+        "key": "dual",
+        "label": "双光束",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "即插即用",
+        "content": "放进任意 relative 且有圆角的容器，自动继承圆角，只占边框宽度，不挡内容点击。"
+      },
+      {
+        "label": "CSS 绕行",
+        "content": "光束沿 offset-path 的圆角矩形移动，动画只改 offset-distance；delay 与 reverse 用于多条光束错开。"
+      },
+      {
+        "label": "克制使用",
+        "content": "按规范每页只放在 1–2 处主操作上；开启减弱动效时直接隐藏。"
+      }
+    ]
+  },
+  {
+    "slug": "magnetic-button",
+    "section": "motion",
+    "code": "M.44",
+    "name": "磁吸交互容器",
+    "summary": "包住任意按钮，鼠标靠近时按钮朝指针偏几个像素，离开后弹回，常用在首屏主按钮和社交图标上。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "strength",
+        "label": "跟随强度",
+        "type": "range",
+        "min": 0.1,
+        "max": 0.8,
+        "step": 0.05,
+        "defaultValue": 0.35
+      },
+      {
+        "key": "max",
+        "label": "最大偏移",
+        "type": "range",
+        "min": 2,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "defaultValue": 8
+      }
+    ],
+    "specs": [
+      {
+        "label": "弹簧直驱",
+        "content": "偏移写入两个 useSpring（SPRING_SNAPPY），只改 transform，指针移动时不重渲染。"
+      },
+      {
+        "label": "不改按钮本身",
+        "content": "只包一层容器，按钮的焦点、点击与语义原样保留；padding 扩大感应范围但不占布局。"
+      },
+      {
+        "label": "触屏与减弱动效",
+        "content": "触屏指针与开启减弱动效时不偏移，点击直接透传给按钮。"
+      }
+    ]
+  },
+  {
+    "slug": "device-mockup",
+    "section": "motion",
+    "code": "M.45",
+    "name": "设备展示样机",
+    "summary": "浏览器、手机和终端三种外框，把截图或实时组件放进去展示，常用在首屏和功能介绍里。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "外框",
+        "type": "select",
+        "options": [
+          {
+            "value": "browser",
+            "label": "浏览器"
+          },
+          {
+            "value": "mobile",
+            "label": "手机"
+          },
+          {
+            "value": "terminal",
+            "label": "终端"
+          }
+        ],
+        "defaultValue": "browser"
+      }
+    ],
+    "specs": [
+      {
+        "label": "放实时内容",
+        "content": "屏幕区域就是普通容器，可以放截图，也可以直接放可交互的组件；screenClassName 调整屏幕内边距与背景。"
+      },
+      {
+        "label": "语义变量",
+        "content": "外框、地址栏和窗口按钮全部取语义色与 1px 描边，四套预设和明暗主题下都协调。"
+      },
+      {
+        "label": "语义",
+        "content": "整体是带名称的 figure，读屏读出「浏览器窗口预览」或自定义 label，装饰性的窗口按钮对读屏隐藏。"
+      }
+    ]
+  },
+  {
+    "slug": "animated-list",
+    "section": "motion",
+    "code": "M.46",
+    "name": "动态事件队列",
+    "summary": "新事件从顶部弹入、旧事件依次下移的列表，用于通知流、部署记录和代理执行日志。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "interval",
+        "label": "演示间隔",
+        "type": "range",
+        "min": 800,
+        "max": 4000,
+        "step": 200,
+        "unit": "ms",
+        "defaultValue": 1600
+      }
+    ],
+    "specs": [
+      {
+        "label": "受控数据",
+        "content": "items 完全由外部传入，第一项显示在最上面；maxVisible 限制条数，超出的从底部淡出。"
+      },
+      {
+        "label": "只动 transform",
+        "content": "新条目以 SPRING_SNAPPY 压入，其余条目用 layout 位移让位，不改高度；开启减弱动效时直接出现。"
+      },
+      {
+        "label": "演示步进与读屏",
+        "content": "useAnimatedListStepper 按间隔逐条压入，可暂停与清空；列表是 aria-live 区域，只播报新增条目。"
+      }
+    ]
+  },
+  {
+    "slug": "bloom-menu",
+    "section": "motion",
+    "code": "M.47",
+    "name": "花瓣展开菜单",
+    "summary": "圆形按钮点开后，几个操作沿圆弧或整圈错峰弹出，适合移动端的添加附件、快捷发布入口。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "layout",
+        "label": "展开方式",
+        "type": "select",
+        "options": [
+          {
+            "value": "arc",
+            "label": "上半圆"
+          },
+          {
+            "value": "circle",
+            "label": "整圈"
+          }
+        ],
+        "defaultValue": "arc"
+      },
+      {
+        "key": "radius",
+        "label": "半径",
+        "type": "range",
+        "min": 56,
+        "max": 110,
+        "step": 2,
+        "unit": "px",
+        "defaultValue": 76
+      }
+    ],
+    "specs": [
+      {
+        "label": "错峰展开",
+        "content": "花瓣按 startAngle 到 endAngle 排布，每片延迟 30ms 用 SPRING_SNAPPY 弹出，只动 transform 与 opacity。"
+      },
+      {
+        "label": "菜单语义",
+        "content": "触发按钮带 aria-expanded 与 aria-haspopup，花瓣为 menuitem；方向键移动，Home/End 跳首尾，Esc 收起并还焦点。"
+      },
+      {
+        "label": "收起状态",
+        "content": "收起时整组设为 inert，退出动画照常播放但不可聚焦；点击外部收起，open 可受控。"
+      }
+    ]
+  },
+  {
+    "slug": "kanban-board",
+    "section": "motion",
+    "code": "M.48",
+    "name": "拖拽任务看板",
+    "summary": "通用的多列看板，卡片可以拖动换列，也能用按钮或 Alt 加方向键移动，卡片内容由你渲染。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "columnWidth",
+        "label": "列宽",
+        "type": "range",
+        "min": 180,
+        "max": 300,
+        "step": 10,
+        "unit": "px",
+        "defaultValue": 220
+      }
+    ],
+    "specs": [
+      {
+        "label": "三种移动方式",
+        "content": "鼠标拖放按落点插入；触屏用卡片上的左右按钮；键盘聚焦卡片后 Alt+左右换列、Alt+上下排序。"
+      },
+      {
+        "label": "受控数据",
+        "content": "columns 与 onMove 受控，回调同时给出移动描述和新数组；applyKanbanMove 可在服务端复用同一逻辑。"
+      },
+      {
+        "label": "播报与过渡",
+        "content": "每次移动通过 status 区域播报位置；其余卡片用 layout 位移让位，开启减弱动效时直接换位。"
+      }
+    ]
+  },
+  {
+    "slug": "funnel-chart",
+    "section": "motion",
+    "code": "M.49",
+    "name": "交互转化漏斗图",
+    "summary": "按数值比例绘制的转化漏斗，悬停或聚焦某一步时显示较上一步与累计的转化率，不依赖图表库。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "表面",
+        "type": "select",
+        "options": [
+          {
+            "value": "surface",
+            "label": "卡片"
+          },
+          {
+            "value": "well",
+            "label": "内凹"
+          }
+        ],
+        "defaultValue": "surface"
+      },
+      {
+        "key": "rowHeight",
+        "label": "层高",
+        "type": "range",
+        "min": 32,
+        "max": 64,
+        "step": 4,
+        "unit": "px",
+        "defaultValue": 44
+      }
+    ],
+    "specs": [
+      {
+        "label": "零依赖 SVG",
+        "content": "宽度按数值比例换算，相邻两层用梯形相连，颜色取 --chart-1..8，入场只动 scaleX 与 opacity。"
+      },
+      {
+        "label": "转化率",
+        "content": "每一步显示较上一步的转化率，底部汇总累计转化；activeIndex 可受控，与表格或筛选联动。"
+      },
+      {
+        "label": "触屏与键盘",
+        "content": "图形区设置 touch-pan-y，不挡页面滚动；右侧每一步都是按钮，Tab 聚焦时读屏读出数值与两项转化率。"
+      }
+    ]
+  },
+  {
     "slug": "ru-kiln-surface",
     "section": "oriental",
     "code": "E.01",
@@ -3947,7 +5384,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.05",
     "name": "金石拓片揭示板",
     "summary": "Canvas 模拟拓包擦拭传拓显影，支持乌金拓、蝉翼拓与朱拓三种真实纸墨质感切换。",
-    "tier": "pro",
+    "tier": "free",
     "isNew": true,
     "featuredHome": true,
     "dependencies": [],
@@ -4007,7 +5444,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.06",
     "name": "汉简编联简册",
     "summary": "仿居延汉简韦编连简结构，立式竹简带木理包浆质感，点击抽简上浮并平滑展开考据释文。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -4059,7 +5496,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.07",
     "name": "唐镜螺钿光晕台",
     "summary": "八瓣葵花唐镜轮廓配曜黑髹漆与珍珠母贝微折射虹彩，随 3D 指针倾角流转温润贝光。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -4120,7 +5557,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.08",
     "name": "藻井同心罗盘",
     "summary": "源自敦煌与唐构斗八藻井的叠层穹顶罗盘，方、八角与圆三层以不同角速度精密对位旋锁。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -4157,7 +5594,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.09",
     "name": "茶百戏点茶涟漪台",
     "summary": "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [],
     "registryDependencies": [
       "cn"
@@ -4214,7 +5651,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.10",
     "name": "宋版蝴蝶装对页",
     "summary": "还原宋刻善本版心、黑鱼尾与中缝纸页弧面折影的双叶对开阅读器，翻叶平滑柔润。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -4265,7 +5702,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.11",
     "name": "宋画烟岚山水首屏",
     "summary": "以水墨晕染云岚与三远景深替代矢量线条，支持素宣晨雾、端砚夜泊与青绿江山三种画境切换。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -4326,7 +5763,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.12",
     "name": "和田玉透光触控盘",
     "summary": "模拟羊脂白玉、碧玉与墨玉的油脂温润光泽与按压内部次表面透光，可连续拖滑调节数值。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -4386,7 +5823,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.13",
     "name": "苏绣经纬光泽卡",
     "summary": "以正交双轴各向异性丝光模拟江南素绢与织锦，随指针角度变化呈现柔和经纬游光。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -4450,7 +5887,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.14",
     "name": "漆器堆朱质感层卡",
     "summary": "多层推光大漆阶梯包浆容器，支持朱漆、推光黑漆与犀皮斑漆三态温润镜面漆光切换。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -4510,7 +5947,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.15",
     "name": "多宝格错落展柜",
     "summary": "源自清宫博古架的东方原生非对称 Bento 展陈区块，含月格、错格与可滑出暗格抽屉。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion"
     ],
@@ -4557,7 +5994,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.16",
     "name": "历代材质样式工坊",
     "summary": "将商周青铜、汉唐朱漆、宋代素宣天青、明代花梨与清代霁蓝封装为可实时切换并复制的 CSS 样式系统。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -4829,7 +6266,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "E.22",
     "name": "宣纸洇墨",
     "summary": "实时物理模拟的宣纸画布：墨沿纸纤维洇开，干后边缘积墨，运笔越快越长越见飞白，支持鼠标、触屏与压感笔。",
-    "tier": "pro",
+    "tier": "free",
     "isNew": true,
     "dependencies": [],
     "registryDependencies": [
@@ -4891,12 +6328,229 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "scroll-roller",
+    "section": "oriental",
+    "code": "E.23",
+    "name": "卷轴展开容器",
+    "summary": "像打开手卷一样从中间向两侧展开内容，两根木轴随之滚到两端，可在进入视口时自动展开。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "duration",
+        "label": "展开时长",
+        "type": "range",
+        "min": 0.4,
+        "max": 2.4,
+        "step": 0.2,
+        "unit": "s",
+        "defaultValue": 1.2
+      },
+      {
+        "key": "openOnView",
+        "label": "进入视口展开",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "clipPath 舒展",
+        "content": "画心用 clipPath inset 从中缝向两侧打开，木轴只做 x 位移，整个过程不改宽度与布局。"
+      },
+      {
+        "label": "材质变量",
+        "content": "木轴、轴头、绫边与画心底色分别由 --oriental-scroll-axis、-knob、-mount、-paper 等变量控制，可整体换色。"
+      },
+      {
+        "label": "受控与无障碍",
+        "content": "open 可受控；展开按钮带 aria-expanded，收起时画心设为 inert，减弱动效时直接切换。"
+      }
+    ]
+  },
+  {
+    "slug": "xuan-divider",
+    "section": "oriental",
+    "code": "E.24",
+    "name": "宣纸印款分割线",
+    "summary": "两段细墨线中间落一方小印或一行题字，用于长文分节、器物说明和页脚。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "line",
+        "label": "墨线",
+        "type": "select",
+        "options": [
+          {
+            "value": "brush",
+            "label": "浓淡墨线"
+          },
+          {
+            "value": "solid",
+            "label": "实线"
+          },
+          {
+            "value": "dashed",
+            "label": "虚线"
+          }
+        ],
+        "defaultValue": "brush"
+      },
+      {
+        "key": "sealType",
+        "label": "印款",
+        "type": "select",
+        "options": [
+          {
+            "value": "zhu",
+            "label": "朱文"
+          },
+          {
+            "value": "bai",
+            "label": "白文"
+          }
+        ],
+        "defaultValue": "zhu"
+      }
+    ],
+    "specs": [
+      {
+        "label": "朱文与白文",
+        "content": "朱文为红字红框，白文为红底白字；seal 填 1–4 字，三字时按传统排成两行。"
+      },
+      {
+        "label": "浓淡墨线",
+        "content": "brush 墨线从两端渐淡到印章处最浓，也可切换为实线或虚线；印泥与墨色走 --oriental-divider-* 变量。"
+      },
+      {
+        "label": "分隔语义",
+        "content": "整体是 role=separator，印文或题字作为可访问名称，装饰部分对读屏隐藏。"
+      }
+    ]
+  },
+  {
+    "slug": "vertical-colophon",
+    "section": "oriental",
+    "code": "E.25",
+    "name": "竖排题跋卡",
+    "summary": "按古籍习惯自右向左竖排的题跋卡片，带落款与印章位置；卡片变窄时自动改为横排，也能手动切换。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "direction",
+        "label": "阅读方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "vertical",
+            "label": "竖排"
+          },
+          {
+            "value": "horizontal",
+            "label": "横排"
+          }
+        ],
+        "defaultValue": "auto"
+      }
+    ],
+    "specs": [
+      {
+        "label": "竖排版心",
+        "content": "竖排时用 writing-mode: vertical-rl，标题、正文、落款自右向左排列，版心高度由 height 控制。"
+      },
+      {
+        "label": "按宽度切换",
+        "content": "auto 模式用容器查询判断，卡片足够宽才竖排，放进窄侧栏或手机上自动横排，不会挤成一列一字。"
+      },
+      {
+        "label": "插槽与切换",
+        "content": "signature 与 seal 是落款和印章插槽；切换按钮带 aria-pressed，direction 可受控。"
+      }
+    ]
+  },
+  {
+    "slug": "gongbi-frame",
+    "section": "oriental",
+    "code": "E.26",
+    "name": "绢本装裱画框",
+    "summary": "按立轴、册页、横披的比例留出绫边和天头地头，画心外压一道细墨框，可装任意图片或器物组件。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "format",
+        "label": "装裱形制",
+        "type": "select",
+        "options": [
+          {
+            "value": "album",
+            "label": "册页"
+          },
+          {
+            "value": "hanging",
+            "label": "立轴"
+          },
+          {
+            "value": "horizontal",
+            "label": "横披"
+          }
+        ],
+        "defaultValue": "album"
+      }
+    ],
+    "specs": [
+      {
+        "label": "传统比例",
+        "content": "立轴天头最长、地头次之并带两条惊燕带，册页四边接近等宽，横披左右更宽；比例用百分比内边距，随宽度缩放。"
+      },
+      {
+        "label": "牌记与画心",
+        "content": "title 显示在右上角的竖排题签上，caption 放在地头；children 是画心，可放图片、插画或器物组件。"
+      },
+      {
+        "label": "材质变量",
+        "content": "绫、绫影、惊燕、题签、画心底与墨框分别由 --oriental-mount-* 变量控制，深色预设下可整体换色。"
+      }
+    ]
+  },
+  {
     "slug": "voice-orb",
     "section": "agents",
     "code": "A.01",
     "name": "语音光球",
     "summary": "随对话状态切换静音、聆听与输出波形。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -5072,7 +6726,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.05",
     "name": "文件差异对比",
     "summary": "等宽行号与增删高亮，适配代码代理输出审阅。",
-    "tier": "pro",
+    "tier": "free",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5243,7 +6897,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.11",
     "name": "引用来源条",
     "summary": "可点击展开网页与文档来源的编号胶囊。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5270,7 +6924,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.12",
     "name": "代理活动流",
     "summary": "按时间顺序记录读取、检索与构建步骤。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5297,7 +6951,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.13",
     "name": "推理过程树",
     "summary": "可折叠的多阶段推理轨迹组件，支持耗时标记、执行状态与批量展开收起。",
-    "tier": "pro",
+    "tier": "free",
     "isNew": true,
     "dependencies": [
       "lucide-react",
@@ -5325,7 +6979,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.14",
     "name": "模型参数切换器",
     "summary": "展示上下文窗口与响应档位的模型选择器，内置温度与输出长度调节滑块。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react"
     ],
@@ -5351,7 +7005,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.15",
     "name": "产物分屏预览",
     "summary": "左侧指令记录与右侧实时预览 / 源码切换的产物面板，支持多版本对比。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5378,7 +7032,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.16",
     "name": "知识库检索面板",
     "summary": "面向 RAG 场景的文档片段命中面板，支持关键词筛选、分类标签与相似度进度条。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react"
     ],
@@ -5404,7 +7058,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.17",
     "name": "多代理任务看板",
     "summary": "展示待执行、执行中与已完成三列状态的多代理协同任务流，点击任务卡片可推进状态。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react"
     ],
@@ -5430,7 +7084,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "A.18",
     "name": "提示词模板库",
     "summary": "带占位变量编辑与实时拼装预览的结构化提示词模板选择器。",
-    "tier": "pro",
+    "tier": "free",
     "dependencies": [
       "lucide-react"
     ],
@@ -5497,12 +7151,306 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "token-usage-meter",
+    "section": "agents",
+    "code": "A.20",
+    "name": "上下文用量表",
+    "summary": "显示当前对话已用多少 token、离上限还剩多少，可按输入、输出、缓存命中拆分并附上估算费用。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "样式",
+        "type": "select",
+        "options": [
+          {
+            "value": "bar",
+            "label": "条形"
+          },
+          {
+            "value": "ring",
+            "label": "环形"
+          }
+        ],
+        "defaultValue": "bar"
+      },
+      {
+        "key": "usage",
+        "label": "用量",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "defaultValue": 62
+      }
+    ],
+    "specs": [
+      {
+        "label": "分档提示",
+        "content": "用量超过 70% 变为警示色，超过 90% 变为危险色，提醒用户压缩上下文或新开对话。"
+      },
+      {
+        "label": "只改变换",
+        "content": "条形按累计占比叠层 scaleX，环形只改 strokeDashoffset；数字用等宽字体，12.4k、1.25M 自动换算。"
+      },
+      {
+        "label": "读屏",
+        "content": "整体为 role=meter，aria-valuetext 读出「已用 124k，上限 200k，62%」。"
+      }
+    ]
+  },
+  {
+    "slug": "chain-of-thought",
+    "section": "agents",
+    "code": "A.21",
+    "name": "流式思考折叠条",
+    "summary": "模型思考时展开并实时计时，思考结束后自动收起成一行「思考了几秒」，点开可回看每一步。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "status",
+        "label": "状态",
+        "type": "select",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动演示"
+          },
+          {
+            "value": "idle",
+            "label": "待开始"
+          },
+          {
+            "value": "streaming",
+            "label": "流式中"
+          },
+          {
+            "value": "done",
+            "label": "已完成"
+          },
+          {
+            "value": "error",
+            "label": "出错"
+          }
+        ],
+        "defaultValue": "auto"
+      }
+    ],
+    "specs": [
+      {
+        "label": "四态契约",
+        "content": "status 取 idle、streaming、done、error；流式时自动展开，完成后自动收起，出错时保持展开，open 可受控。"
+      },
+      {
+        "label": "计时不重渲染",
+        "content": "流式中每 100ms 直接改写计时文字，React 不参与；完成后显示 durationMs 换算的总耗时。"
+      },
+      {
+        "label": "步骤与读屏",
+        "content": "每步带完成、进行中、出错、未开始四种标记，读屏读出状态文字；完成与出错时通过 aria-live 播报。"
+      }
+    ]
+  },
+  {
+    "slug": "tool-call-timeline",
+    "section": "agents",
+    "code": "A.22",
+    "name": "工具调用瀑布流",
+    "summary": "按开始时间和耗时把一轮里的工具调用画成瀑布条，哪些并发、哪一步最慢一眼可见，点开看输入输出。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "live",
+        "label": "实时推进",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "相对时间轴",
+        "content": "每条调用给出 startMs 与 durationMs，横轴按本轮总耗时等比排布；运行中的调用按 nowMs 画到此刻。"
+      },
+      {
+        "label": "裁切而非拉伸",
+        "content": "条形用 clipPath inset 裁出起止区间并保留圆角，变化时只过渡 clip-path，不改宽度与位置。"
+      },
+      {
+        "label": "可展开详情",
+        "content": "每行是带 aria-expanded 的按钮，展开后并排显示输入与输出；expandedId 可受控，读屏读出状态与开始时间。"
+      }
+    ]
+  },
+  {
+    "slug": "branch-switcher",
+    "section": "agents",
+    "code": "A.23",
+    "name": "消息分支切换",
+    "summary": "一条回复重新生成多次后，用「2 / 3」左右切换各个版本，并提示这一版和上一版改了什么。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "showDiff",
+        "label": "差异提示",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "受控切换",
+        "content": "count、activeIndex 与 onChange 受控，默认停在最新版本；到两端时对应按钮禁用。"
+      },
+      {
+        "label": "重新生成",
+        "content": "传入 onRegenerate 才显示重新生成按钮，regenerating 期间按钮禁用并转动图标。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "组内左右方向键切换，Home/End 到首尾；切换后通过 aria-live 播报「第几个版本，共几个」。"
+      }
+    ]
+  },
+  {
+    "slug": "prompt-suggestions",
+    "section": "agents",
+    "code": "A.24",
+    "name": "快捷指令卡片",
+    "summary": "空对话时摆出几张可点击的起始指令，可以分组或平铺，点击后把完整提示词回填到输入框。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "variant",
+        "label": "样式",
+        "type": "select",
+        "options": [
+          {
+            "value": "card",
+            "label": "卡片"
+          },
+          {
+            "value": "chip",
+            "label": "胶囊"
+          }
+        ],
+        "defaultValue": "card"
+      },
+      {
+        "key": "grouped",
+        "label": "分组",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "标题与提示词分开",
+        "content": "卡片显示简短标题，点击时回传 prompt 中的完整提示词；没有 prompt 时使用标题。"
+      },
+      {
+        "label": "按宽度排列",
+        "content": "卡片模式用容器查询，窄时单列、变宽后两列或三列；胶囊模式自动换行，适合放在输入框上方。"
+      },
+      {
+        "label": "图标插槽",
+        "content": "每条指令可带图标，分组标题作为区域名称供读屏识别，按钮都有清晰的可访问名称。"
+      }
+    ]
+  },
+  {
+    "slug": "mcp-server-card",
+    "section": "agents",
+    "code": "A.25",
+    "name": "MCP 服务状态卡",
+    "summary": "显示一个 MCP 服务是否连上、延迟多少、提供哪些工具，断开时可以一键重连，也能复制配置片段。",
+    "tier": "free",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "params": [
+      {
+        "key": "status",
+        "label": "连接状态",
+        "type": "select",
+        "options": [
+          {
+            "value": "online",
+            "label": "已连接"
+          },
+          {
+            "value": "connecting",
+            "label": "连接中"
+          },
+          {
+            "value": "error",
+            "label": "连接失败"
+          },
+          {
+            "value": "offline",
+            "label": "未连接"
+          }
+        ],
+        "defaultValue": "online"
+      }
+    ],
+    "specs": [
+      {
+        "label": "四种状态",
+        "content": "已连接、连接中、连接失败、未连接各有颜色与文字，连接失败时显示错误原因；状态行是 status 区域，变化会被播报。"
+      },
+      {
+        "label": "工具清单",
+        "content": "工具列表可折叠，展开状态可受控；每个工具显示名称与说明，长说明单行截断。"
+      },
+      {
+        "label": "操作",
+        "content": "非连接状态显示重连按钮，连接中禁用并转动图标；configSnippet 提供一键复制，复制后短暂显示已复制。"
+      }
+    ]
+  },
+  {
     "slug": "ai-workspace",
     "section": "blocks",
     "code": "B.01",
     "name": "AI 对话工作台",
     "summary": "完整问答流、点阵思考态与液态玻璃输入栏。",
-    "tier": "free",
+    "tier": "pro",
+    "blockCategory": "ai",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5531,6 +7479,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "双栏定价区块",
     "summary": "浅色 Free 与暖曜石反色 Pro 对称组合。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5559,6 +7509,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "Bento 指标大屏",
     "summary": "1px 发丝分隔与等宽数字关键指标网格。",
     "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5587,6 +7539,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "灵动岛状态条",
     "summary": "点击在紧凑胶囊与展开控制面板间平滑形变。",
     "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5637,6 +7591,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "命令面板",
     "summary": "支持任意自定义分组、自定义图标、内联/受控弹窗双模式与 ⌘K 快捷键的命令面板。",
     "tier": "free",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5665,6 +7621,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "通知中心",
     "summary": "支持已读切换与清空操作的通知列表区块。",
     "tier": "free",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5693,6 +7651,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "项目文件夹",
     "summary": "悬停展开内部预览卡片的立体文件夹组件。",
     "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5721,6 +7681,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "悬浮操作栏",
     "summary": "选中条目后浮现的液态玻璃批量操作栏。",
     "tier": "free",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5749,6 +7711,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "文件上传区",
     "summary": "带拖拽状态反馈与模拟上传进度的文件槽。",
     "tier": "free",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5776,6 +7740,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "验证码输入",
     "summary": "6 位自动跳转等宽验证码格子，支持粘贴填充。",
     "tier": "free",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "dependencies": [],
     "registryDependencies": [],
     "params": [
@@ -5824,6 +7790,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多维定价矩阵",
     "summary": "个人/团队席位滑块联动、三组产品 SKU 卡片（含卡内年度/买断切换）与开源基线条。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "isNew": true,
     "featuredHome": true,
     "dependencies": [
@@ -5838,7 +7806,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "按产品维度拆 SKU",
-        "content": "区分 UI 与区块版（内置年度/买断切换）、Pro 全量合集与 AI 代理专项套件，Free MIT 开源版以底部精简条呈现。"
+        "content": "三档为开源免费、Pro 区块与整页（年度或买断）、Pro 全量含模板。保留 legacy 模式以兼容既有调用。"
       },
       {
         "label": "双层同心结构",
@@ -5853,6 +7821,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "研发成本计算器",
     "summary": "交互式项目工时与研发成本对比估算器，支持场景预设与水平条动画对比。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5880,6 +7850,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "双栏产品首屏",
     "summary": "非对称双栏着陆页首屏区块，右侧内置可切换实时状态卡片与底部指标栏。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -5908,6 +7880,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "特性网格区块",
     "summary": "5 格非对称 Bento 特性展示网格，内置 CLI 命令槽与实时双主题变量切换卡片。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "dependencies": [
       "lucide-react"
     ],
@@ -5934,6 +7908,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "登录与注册面板",
     "summary": "基于基础原语组合的受控登录/注册面板，支持异步提交、错误成功反馈与可配置 OAuth 入口。",
     "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "dependencies": [
       "lucide-react"
     ],
@@ -5964,6 +7940,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "工作区设置区块",
     "summary": "含左侧分类导航、液态开关、脱敏密钥复制与成员席位列表的后台设置区块。",
     "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "dependencies": [
       "lucide-react"
     ],
@@ -5990,6 +7968,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "用户反馈墙",
     "summary": "按研发角色筛选的双栏真实反馈网格，保持克制单色卡片与清晰信息分隔。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "dependencies": [],
     "registryDependencies": [],
     "specs": [
@@ -6014,6 +7994,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "版本更新日志",
     "summary": "按新增、优化与修复分类筛选的版本发布时间流区块，适配产品文档与发版页。",
     "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "dependencies": [],
     "registryDependencies": [],
     "specs": [
@@ -6037,7 +8019,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "code": "B.19",
     "name": "节点流光拓扑",
     "summary": "面向 AI 代理与多端集成的贝塞尔光束拓扑图，支持点击切换聚焦链路并触发轻触音效。",
-    "tier": "free",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
     "isNew": true,
     "featuredHome": true,
     "dependencies": [
@@ -6083,6 +8067,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "数据表格",
     "summary": "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
     "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
     "isNew": true,
     "dependencies": [
       "@base-ui/react",

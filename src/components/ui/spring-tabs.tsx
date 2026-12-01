@@ -98,7 +98,9 @@ export function SpringTabs<T extends string>({
                 : isSegmented
                 ? "min-h-[30px] px-1 py-1 text-[11px] whitespace-nowrap"
                 : isIconOnly
-                ? "w-control-sm h-control-sm"
+                ? size === "sm"
+                  ? "h-7 w-7"
+                  : "w-control-sm h-control-sm"
                 : size === "sm"
                 ? "min-h-control-sm px-3 py-1 text-[11px]"
                 : "min-h-control-md px-3.5 py-1.5 text-xs"

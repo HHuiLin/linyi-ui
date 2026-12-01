@@ -1,0 +1,135 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kanban-board",
+  "type": "registry:ui",
+  "title": "拖拽任务看板",
+  "description": "通用的多列看板，卡片可以拖动换列，也能用按钮或 Alt 加方向键移动，卡片内容由你渲染。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/kanban-board/component.tsx",
+      "target": "components/linyi/kanban-board.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { ChevronLeft, ChevronRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface KanbanColumn<T> {\n  id: string;\n  title: string;\n  cards: T[];\n}\n\nexport interface KanbanMove {\n  cardId: string;\n  fromColumnId: string;\n  toColumnId: string;\n  toIndex: number;\n}\n\nexport interface KanbanBoardProps<T> extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\"> {\n  /** 受控列数据 */\n  columns?: KanbanColumn<T>[];\n  defaultColumns?: KanbanColumn<T>[];\n  /** 每次移动后回调，受控时据此更新 columns */\n  onMove?: (move: KanbanMove, next: KanbanColumn<T>[]) => void;\n  getCardId: (card: T) => string;\n  /** 卡片的读屏名称 */\n  getCardLabel: (card: T) => string;\n  renderCard: (card: T, state: { columnId: string; dragging: boolean }) => React.ReactNode;\n  /** 列的最小宽度，默认 220px */\n  columnWidth?: number;\n}\n\n/** 按移动描述生成新的列数组，不改原数组 */\nexport function applyKanbanMove<T>(columns: KanbanColumn<T>[], move: KanbanMove, getCardId: (card: T) => string) {\n  const from = columns.find((c) => c.id === move.fromColumnId);\n  const card = from?.cards.find((c) => getCardId(c) === move.cardId);\n  if (!from || !card) return columns;\n  return columns.map((col) => {\n    let cards = col.cards;\n    if (col.id === move.fromColumnId) cards = cards.filter((c) => getCardId(c) !== move.cardId);\n    if (col.id === move.toColumnId) {\n      cards = [...cards];\n      cards.splice(Math.min(move.toIndex, cards.length), 0, card);\n    }\n    return cards === col.cards ? col : { ...col, cards };\n  });\n}\n\n/**\n * 拖拽任务看板：鼠标可拖动卡片跨列，键盘与触屏用卡片上的左右按钮或 Alt+方向键移动。\n * 每次移动都通过 aria-live 播报结果。\n */\nexport function KanbanBoard<T>({\n  columns: columnsProp,\n  defaultColumns = [],\n  onMove,\n  getCardId,\n  getCardLabel,\n  renderCard,\n  columnWidth = 220,\n  className,\n  ...props\n}: KanbanBoardProps<T>) {\n  const [inner, setInner] = React.useState(defaultColumns);\n  const columns = columnsProp ?? inner;\n  const [dragging, setDragging] = React.useState<{ cardId: string; fromColumnId: string } | null>(null);\n  const [over, setOver] = React.useState<{ columnId: string; index: number } | null>(null);\n  const [message, setMessage] = React.useState(\"\");\n  const cardRefs = React.useRef(new Map<string, HTMLDivElement>());\n  const pendingFocus = React.useRef<string | null>(null);\n  const reduceMotion = useReducedMotion();\n\n  React.useEffect(() => {\n    if (!pendingFocus.current) return;\n    cardRefs.current.get(pendingFocus.current)?.focus();\n    pendingFocus.current = null;\n  });\n\n  const move = (m: KanbanMove, keepFocus = false) => {\n    const next = applyKanbanMove(columns, m, getCardId);\n    if (next === columns) return;\n    if (columnsProp === undefined) setInner(next);\n    onMove?.(m, next);\n    const col = next.find((c) => c.id === m.toColumnId);\n    const card = col?.cards.find((c) => getCardId(c) === m.cardId);\n    if (card && col) setMessage(`「${getCardLabel(card)}」已移到「${col.title}」第 ${m.toIndex + 1} 位`);\n    if (keepFocus) pendingFocus.current = m.cardId;\n  };\n\n  const dropIndex = (event: React.DragEvent<HTMLElement>, columnId: string) => {\n    const col = columns.find((c) => c.id === columnId);\n    if (!col) return 0;\n    let index = col.cards.length;\n    for (let i = 0; i < col.cards.length; i += 1) {\n      const el = cardRefs.current.get(getCardId(col.cards[i]));\n      if (!el) continue;\n      const rect = el.getBoundingClientRect();\n      if (event.clientY < rect.top + rect.height / 2) {\n        index = i;\n        break;\n      }\n    }\n    return index;\n  };\n\n  return (\n    <div\n      role=\"group\"\n      className={cn(\"flex w-full gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]\", className)}\n      {...props}\n    >\n      {columns.map((col, colIndex) => (\n        <section\n          key={col.id}\n          aria-label={col.title}\n          className={cn(\n            \"flex shrink-0 flex-col gap-2 rounded-well border border-line bg-well p-2 transition-colors\",\n            over?.columnId === col.id && \"border-accent-border bg-accent-soft/40\"\n          )}\n          style={{ width: columnWidth }}\n          onDragOver={(event) => {\n            if (!dragging) return;\n            event.preventDefault();\n            const index = dropIndex(event, col.id);\n            if (over?.columnId !== col.id || over.index !== index) setOver({ columnId: col.id, index });\n          }}\n          onDragLeave={(event) => {\n            if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(null);\n          }}\n          onDrop={(event) => {\n            event.preventDefault();\n            if (!dragging) return;\n            let index = dropIndex(event, col.id);\n            if (dragging.fromColumnId === col.id) {\n              const from = col.cards.findIndex((c) => getCardId(c) === dragging.cardId);\n              if (from < index) index -= 1;\n            }\n            move({ cardId: dragging.cardId, fromColumnId: dragging.fromColumnId, toColumnId: col.id, toIndex: index });\n            setDragging(null);\n            setOver(null);\n          }}\n        >\n          <header className=\"flex items-center justify-between px-1 pt-0.5\">\n            <h3 className=\"text-xs font-medium text-fg\">{col.title}</h3>\n            <span className=\"rounded-pill bg-surface px-1.5 font-mono-num text-[10px] text-fg-muted\">{col.cards.length}</span>\n          </header>\n          <div role=\"list\" aria-label={`${col.title}的卡片`} className=\"flex min-h-16 flex-col gap-2\">\n            {col.cards.map((card, cardIndex) => {\n              const id = getCardId(card);\n              const isDragging = dragging?.cardId === id;\n              const prev = columns[colIndex - 1];\n              const next = columns[colIndex + 1];\n              return (\n                <motion.div\n                  key={id}\n                  layout={reduceMotion ? false : \"position\"}\n                  transition={SPRING_SNAPPY}\n                  ref={(el: HTMLDivElement | null) => {\n                    if (el) cardRefs.current.set(id, el);\n                    else cardRefs.current.delete(id);\n                  }}\n                  role=\"listitem\"\n                  tabIndex={0}\n                  aria-label={`${getCardLabel(card)}，${col.title}第 ${cardIndex + 1} 项，Alt 加方向键移动`}\n                  draggable\n                  onDragStartCapture={(event: React.DragEvent<HTMLDivElement>) => {\n                    event.dataTransfer.effectAllowed = \"move\";\n                    event.dataTransfer.setData(\"text/plain\", id);\n                    setDragging({ cardId: id, fromColumnId: col.id });\n                  }}\n                  onDragEndCapture={() => {\n                    setDragging(null);\n                    setOver(null);\n                  }}\n                  onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {\n                    if (!event.altKey || event.target !== event.currentTarget) return;\n                    let m: KanbanMove | null = null;\n                    if (event.key === \"ArrowLeft\" && prev) m = { cardId: id, fromColumnId: col.id, toColumnId: prev.id, toIndex: prev.cards.length };\n                    if (event.key === \"ArrowRight\" && next) m = { cardId: id, fromColumnId: col.id, toColumnId: next.id, toIndex: next.cards.length };\n                    if (event.key === \"ArrowUp\" && cardIndex > 0) m = { cardId: id, fromColumnId: col.id, toColumnId: col.id, toIndex: cardIndex - 1 };\n                    if (event.key === \"ArrowDown\" && cardIndex < col.cards.length - 1) m = { cardId: id, fromColumnId: col.id, toColumnId: col.id, toIndex: cardIndex + 1 };\n                    if (!m) return;\n                    event.preventDefault();\n                    move(m, true);\n                  }}\n                  className={cn(\n                    \"group/card relative cursor-grab rounded-[10px] border border-line bg-surface outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-accent\",\n                    isDragging && \"opacity-40\",\n                    over?.columnId === col.id && over.index === cardIndex && \"shadow-[0_-2px_0_0_var(--accent)]\"\n                  )}\n                >\n                  {renderCard(card, { columnId: col.id, dragging: isDragging })}\n                  <div className=\"flex justify-end gap-1 px-2 pb-2 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:group-focus-within/card:opacity-100\">\n                    {prev && (\n                      <button\n                        type=\"button\"\n                        aria-label={`移到${prev.title}`}\n                        onClick={() => move({ cardId: id, fromColumnId: col.id, toColumnId: prev.id, toIndex: prev.cards.length })}\n                        className=\"inline-flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-fg-muted outline-none hover:bg-well hover:text-fg focus-visible:ring-2 focus-visible:ring-accent\"\n                      >\n                        <ChevronLeft className=\"size-3.5\" aria-hidden=\"true\" />\n                      </button>\n                    )}\n                    {next && (\n                      <button\n                        type=\"button\"\n                        aria-label={`移到${next.title}`}\n                        onClick={() => move({ cardId: id, fromColumnId: col.id, toColumnId: next.id, toIndex: next.cards.length })}\n                        className=\"inline-flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-fg-muted outline-none hover:bg-well hover:text-fg focus-visible:ring-2 focus-visible:ring-accent\"\n                      >\n                        <ChevronRight className=\"size-3.5\" aria-hidden=\"true\" />\n                      </button>\n                    )}\n                  </div>\n                </motion.div>\n              );\n            })}\n            {over?.columnId === col.id && over.index === col.cards.length && (\n              <div role=\"presentation\" className=\"h-0.5 rounded-pill bg-accent\" />\n            )}\n          </div>\n        </section>\n      ))}\n      <p role=\"status\" className=\"sr-only\">\n        {message}\n      </p>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "kanban-board",
+    "section": "motion",
+    "code": "M.48",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/kanban-board",
+    "specs": [
+      {
+        "label": "三种移动方式",
+        "content": "鼠标拖放按落点插入；触屏用卡片上的左右按钮；键盘聚焦卡片后 Alt+左右换列、Alt+上下排序。"
+      },
+      {
+        "label": "受控数据",
+        "content": "columns 与 onMove 受控，回调同时给出移动描述和新数组；applyKanbanMove 可在服务端复用同一逻辑。"
+      },
+      {
+        "label": "播报与过渡",
+        "content": "每次移动通过 status 区域播报位置；其余卡片用 layout 位移让位，开启减弱动效时直接换位。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "applyKanbanMove",
+          "kind": "function"
+        },
+        {
+          "name": "KanbanBoard",
+          "kind": "component"
+        },
+        {
+          "name": "KanbanColumn",
+          "kind": "type"
+        },
+        {
+          "name": "KanbanMove",
+          "kind": "type"
+        },
+        {
+          "name": "KanbanBoardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "KanbanBoard",
+          "props": [
+            {
+              "name": "columns",
+              "type": "KanbanColumn<T>[]",
+              "required": false,
+              "source": "own",
+              "description": "受控列数据"
+            },
+            {
+              "name": "defaultColumns",
+              "type": "KanbanColumn<T>[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onMove",
+              "type": "((move: KanbanMove, next: KanbanColumn<T>[]) => void)",
+              "required": false,
+              "source": "own",
+              "description": "每次移动后回调，受控时据此更新 columns"
+            },
+            {
+              "name": "getCardId",
+              "type": "(card: T) => string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "getCardLabel",
+              "type": "(card: T) => string",
+              "required": true,
+              "source": "own",
+              "description": "卡片的读屏名称"
+            },
+            {
+              "name": "renderCard",
+              "type": "(card: T, state: { columnId: string; dragging: boolean; }) => ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "columnWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "220",
+              "description": "列的最小宽度，默认 220px"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "拖拽任务看板：鼠标可拖动卡片跨列，键盘与触屏用卡片上的左右按钮或 Alt+方向键移动。"
+        }
+      ],
+      "primary": "KanbanBoard",
+      "example": "import { KanbanBoard } from \"@/components/linyi/kanban-board\";\n\nexport function Example() {\n  return (\n    <KanbanBoard getCardId={() => \"示例\"} getCardLabel={() => \"示例\"} renderCard={() => null} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -187,7 +187,7 @@ export async function writeAgentManifests(root: string, outDir: string, siteUrl:
     homepage: siteUrl,
     install: `npx shadcn@latest add ${siteUrl}/r/linyi-theme.json`,
     usage:
-      "安装主题样式包后在入口样式中引入 styles/linyi-theme.css；在 <html> 上设置 data-theme（light / dark）切换明暗，设置 data-preset=\"neutral\" 切换为中性预设，设置 data-density 调整信息密度。",
+      "安装主题样式包后在入口样式中引入 styles/linyi-theme.css；在 <html> 上设置 data-theme（light / dark）切换明暗，设置 data-preset=\"neutral\" 切换为中性预设。data-density 用于表格或工作区等局部容器，不作为全站开关。",
     themes,
     densities,
   };

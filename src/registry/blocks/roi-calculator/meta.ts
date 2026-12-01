@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "研发成本计算器",
   summary: "交互式项目工时与研发成本对比估算器，支持场景预设与水平条动画对比。",
   tier: "pro",
+  blockCategory: "marketing",
+  stageWidth: "wide",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [

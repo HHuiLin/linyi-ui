@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "E.08",
   name: "藻井同心罗盘",
   summary: "源自敦煌与唐构斗八藻井的叠层穹顶罗盘，方、八角与圆三层以不同角速度精密对位旋锁。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],
   params: [

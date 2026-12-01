@@ -23,7 +23,7 @@
     "slug": "model-selector",
     "section": "agents",
     "code": "A.14",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/model-selector",
     "specs": [
       {

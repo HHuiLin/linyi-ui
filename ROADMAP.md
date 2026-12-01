@@ -9,12 +9,12 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 阶段 9 首页交互收口（`P9-1` 已完成） |
-| **下一待执行任务** | 无 |
-| **总进度** | `39 / 39` 项已完成（阶段 0 至阶段 9） |
-| **基线提交记录** | 本次提交按写作与设计规范收口全站文案和版式 |
-| **当前组件总数** | `128`（基础原语 `ui: 34 [U.01–U.34]` / 动效组件 `motion: 33 [M.01–M.33]` / 东方雅集 `oriental: 22 [E.01–E.22]` / AI 代理 `agents: 19 [A.01–A.19]` / 业务区块 `blocks: 20 [B.01–B.20]`） |
-| **最后同步日期** | `2026-11-30` |
+| **当前阶段** | 阶段 12 免费打底组件扩充（已完成） |
+| **下一待执行任务** | `P13-1` 营销动效区块 |
+| **总进度** | `49 / 56` 项已完成（阶段 0 至阶段 12） |
+| **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
+| **当前组件总数** | `164`（基础原语 `ui: 44 [U.01–U.44]` / 动效组件 `motion: 49 [M.01–M.49]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 25 [A.01–A.25]` / 业务区块 `blocks: 20 [B.01–B.20]`；其中免费 `149`、Pro `15`，Pro 全部在区块） |
+| **最后同步日期** | `2026-12-01` |
 
 ### 状态标记说明
 - `[ ]` 未开始
@@ -65,6 +65,11 @@
 | **阶段 7** | 规范整合与跨项目复用 | 把阶段 0 至阶段 6 沉淀的做法与写作规范并入设计规范，导出跨项目通用版，并把写作词表接入构建；清偿 `oriental/` 材质裸色值基线；增补阶段 8 与后续修复沉淀的规范 | `3 / 3` | `[x]` |
 | **阶段 8** | 官网路由架构、加载体验与全站口径校准 | 对照 `beui.dev` 解决跳转卡顿、双层动态加载闪烁、分类胶囊错指单页、首屏文案照抄失真与全站过时数字/重复页面问题 | `5 / 5` | `[x]` |
 | **阶段 9** | 首页真实可操作与微交互收口 | 去掉首页上只模仿参考站、切换时整墙重挂的筛选，让卡片里的组件按真实尺寸可操作，并收紧滑块与按压反馈 | `1 / 1` | `[x]` |
+| **阶段 10** | 源码门禁、分层重划与全站口径收口 | 免费与 Pro 边界重划，公开清单去掉 Pro 实现，定价收成三档，密度改为组件级 | `3 / 3` | `[x]` |
+| **阶段 11** | 区块全宽舞台与官网 UI 升级 | 区块页改为单列全宽舞台，首页补区块实景与模板横览，定价页收成 5 块 | `2 / 2` | `[x]` |
+| **阶段 12** | 免费打底组件扩充 | 新增 36 个免费组件：基础原语 10、动效 16、AI 代理 6、东方雅集 4 | `5 / 5` | `[x]` |
+| **阶段 13** | Pro 动效区块与完整单页 | 新增 22 个 Pro 区块和 6 套完整单页 | `0 / 4` | `[ ]` |
+| **阶段 14** | 整站模板与终检验收 | 新增 4 套整站模板，并做全阶段终检 | `0 / 3` | `[ ]` |
 
 ---
 
@@ -461,6 +466,126 @@
 
 ---
 
+### 阶段 10：源码门禁、分层重划与全站口径收口
+
+- [x] **`P10-1` 存量 128 项免费与 Pro 边界重划**
+  - **执行内容**：
+    1. 按本文档 2.1 清单修改 30 个组件的 `meta.ts`（28 项释放为 `free`，`B.01`/`B.19` 调整为 `pro`）。
+    2. 为全部 20 个存量 `blocks` 补齐 `blockCategory` 与 `stageWidth: "wide"`，并在 `src/registry/types.ts`、`scripts/build-registry.ts` 与 `scripts/verify-registry.ts` 中加入字段类型与校验。
+  - **涉及文件**：`src/registry/types.ts`、`src/registry/{motion,agents,oriental,blocks}/**/meta.ts`、`scripts/build-registry.ts`、`scripts/verify-registry.ts`
+  - **验收标准**：`128` 项中 `free: 113`、`pro: 15`（全部位于 `blocks`）；`npm run registry:verify` 与 `npm run build` 通过。
+
+  - **完成情况（`2026-11-30`）**：128 项里免费 113、Pro 15，Pro 全部在区块。20 个存量区块已补 `blockCategory` 与 `stageWidth: "wide"`。`npm run registry:verify` 与完整构建通过。
+- [x] **`P10-2` 源码门禁分层构建、详情页 CLI 收口、参数联动与 MCP 权限分级**
+  - **执行内容**：
+    1. 改造 `scripts/build-registry.ts`：公开 `public/r/<slug>.json` 对 Pro 条目移除 `files[].content` 并写入 `meta.requiresLicense: true`；完整 Pro JSON 输出至 `.pro-registry/`（加入 `.gitignore`）；`src/generated/registry-sources.ts` 对 Pro 条目仅输出 `previewSnippet`（最多 12 行头部签名），不打包完整实现。
+    2. 改造 `src/app/components/[section]/[slug]/component-detail-client.tsx` 与 `src/data/catalog.ts`：锁定态同时覆盖「源码」与「CLI」标签（移除公开直链与原始 JSON 按钮，展示私有源配置）；为含 `params` 的组件新增随参数面板联动的可复制示例片段。
+    3. 清理 `src/components/app-provider.tsx` 中的客户端明文激活码白名单与 `LINYI-` 泛前缀放行，改为 `NEXT_PUBLIC_LICENSE_VERIFY_URL` 可插拔校验，静态演示站如实提示。
+    4. 改造 `packages/mcp/src/server.mjs` 与 `data-source.mjs`：Pro 组件默认不返回 `source`（仅返回接口契约与预览链接，配置私有环境变量后才读取源码）；修正 `motion` 分类名称为 `动效组件`；补齐 `tests/mcp/server.test.ts` 用例。
+  - **涉及文件**：`.gitignore`、`scripts/build-registry.ts`、`src/data/catalog.ts`、`src/app/components/[section]/[slug]/component-detail-client.tsx`、`src/components/app-provider.tsx`、`src/components/pricing/license-workbench.tsx`、`packages/mcp/src/{server,data-source}.mjs`、`tests/mcp/server.test.ts`
+  - **验收标准**：脚本核验 `public/r/` 与 `out/` 不含任一 Pro 组件完整源码；Pro 详情页源码与 CLI 标签均无公开源码泄露；免费组件调参后可复制对应参数示例；`npm test`、`npm run mcp:smoke`、`npm run build` 通过。
+
+  - **完成情况（`2026-11-30`）**：Pro 完整 JSON 只写入 `.pro-registry/`，公开 `public/r` 与 `out/r` 不含实现。详情页源码与 CLI 不再给出公开直链。激活码改为访问 `NEXT_PUBLIC_LICENSE_VERIFY_URL`，未配置时直接说明是静态预览站。MCP 对 Pro 默认不返回源码，`motion` 分类名为动效组件。`npm test` 333 条、`npm run mcp:smoke` 通过。
+- [x] **`P10-3` 定价 SKU 收束为三档、信息密度收缩为组件级与全站口径清理**
+  - **执行内容**：
+    1. 更新 `src/data/pricing.ts` 收束为三档主价格；升级 `PricingMatrix`（`B.11`）支持三档模式并保持既有 props 向后兼容；同步收束 `comparison-and-cost.tsx`、`value-props-split.tsx`、`pricing-faq.tsx`、`src/app/pricing/page.tsx`、`src/app/pro/page.tsx`、`src/app/llms.txt/route.ts` 与 `src/app/llms-full.txt/route.ts`。
+    2. 清除全站残留的硬编码 `128` / `87` 数字，改为由数据源动态读取；统一 `pricing-faq.tsx` 展开动效为 `EASE_OUT`（`0.22s`）。
+    3. 按 2.4 节将 `data-density` 明确收缩为组件级变量能力，清理 `app-provider.tsx` 残余代码并同步更新 `DESIGN_PRINCIPLES.md`、`docs/通用规范.md`、`scripts/agent-manifests.ts` 与 `packages/mcp/src/server.mjs`。
+  - **涉及文件**：`src/data/pricing.ts`、`src/registry/blocks/pricing-matrix/component.tsx`、`src/components/pricing/**`、`src/app/{pricing,pro}/page.tsx`、`src/app/{llms.txt,llms-full.txt}/route.ts`、`src/components/app-provider.tsx`、`DESIGN_PRINCIPLES.md`、`docs/通用规范.md`、`scripts/agent-manifests.ts`、`packages/mcp/src/server.mjs`
+  - **验收标准**：全仓无过时数字、无 `光学与动效` 命名残留、密度口径在代码/文档/MCP 三处一致；`npm run writing:check`、`npm run lint`、`npm test`、`npm run mcp:smoke`、`npm run build` 全部通过。
+
+  - **完成情况（`2026-11-30`）**：价格收成免费、区块与整页（年度 599 / 买断 899）、全量含模板 1199，模板单购 399。`PricingMatrix` 增加 `three-tier`，旧参数仍可用。信息密度改为组件级，顶栏不再清密度记录。全仓已无「光学与动效」。写作检查、lint、测试与构建通过。
+
+### 阶段 11：区块全宽舞台与官网 UI 升级
+
+- [x] **`P11-1` `PreviewFit` 三档宽度与独立区块预览路由、全宽舞台 `BlockStage`**
+  - **执行内容**：
+    1. 升级 `src/components/ui/preview-fit.tsx` 支持 `narrow`（`240`）/ `card`（`460`）/ `wide`（`960`）三档，优先读取 `meta.stageWidth`。
+    2. 新增 `src/app/preview/blocks/[slug]/page.tsx` 独立静态预览页，支持 `postMessage` 同步明暗主题、预设与重播动效并上报高度。
+    3. 新增 `src/components/blocks/block-stage.tsx`（`BlockStage`）与 `src/components/blocks/blocks-showcase-client.tsx`，改造 `/blocks` 与 `/components/blocks` 为「场景筛选 + 粘性侧目录 + 单列全宽 `BlockStage`」。
+  - **涉及文件**：`src/components/ui/preview-fit.tsx`、`src/components/previews/specimen-card.tsx`、`src/app/preview/blocks/[slug]/page.tsx`、`src/components/blocks/{block-stage,blocks-showcase-client}.tsx`、`src/app/blocks/page.tsx`、`src/app/components/[section]/section-catalog-client.tsx`
+  - **验收标准**：`/blocks` 在 1440px 下以完整桌面多栏展示宽幅区块，切换 768px / 390px 断点真实触发响应式布局；重播动效与主题预设切换正常；375/768/1024/1440/1920 五档视口零横向溢出；`npm run build` 通过。
+
+  - **完成情况（`2026-11-30`）**：区块页改成单列全宽舞台。预览宽度分成 240、460、960。独立预览页同步明暗、预设和重播，并把内容高度报回外层。1440 宽下双栏定价左右并排；切到平板是 768，切到手机是 390。375、768、1024、1440、1920 都没有横向溢出。副本中的 `npm run build` 通过。
+
+- [x] **`P11-2` 顶栏收束、首页实景区块舞台与模板横览、详情页与定价页瘦身**
+  - **执行内容**：
+    1. 收束 `SiteHeader` 主导航为「组件（下拉） / 区块与整页 / 模板 / 定价」，同步更新 `SiteFooter`、`command-palette.tsx` 与 `sitemap.ts`。
+    2. 升级首页 `src/app/page.tsx`：新增 `HomeBlocksShowcase`（4 场景可切换全宽实景区块舞台）与 `HomeTemplatesStrip`（4 套模板横览），精简 Hero 文案与首页 FAQ（去掉与定价页重复项）。
+    3. 升级 `ComponentDetailClient`（`blocks` 宽屏舞台 + 全屏预览按钮）与 `TemplateDetailClient`（在 `src/data/templates.ts` 补齐 `blockSlugs`/`fileTree`/`setupSteps`，详情页下方新增三张结构化交付信息卡）。
+    4. 按 3.4 节完成 `/pricing` 页面瘦身（9 块收束为 5 块）。
+  - **涉及文件**：`src/components/{site-header,site-footer,command-palette}.tsx`、`src/app/sitemap.ts`、`src/app/page.tsx`、`src/components/home/{home-blocks-showcase,home-templates-strip}.tsx`、`src/app/components/[section]/[slug]/component-detail-client.tsx`、`src/data/templates.ts`、`src/app/templates/[slug]/template-detail-client.tsx`、`src/app/pricing/page.tsx`
+  - **验收标准**：首页首帧无 `opacity: 0` 遮挡，CLS 保持为 0；五档视口无溢出；`npm run writing:check`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 全部通过。
+
+  - **完成情况（`2026-11-30`）**：顶栏改成「组件」下拉、区块与整页、模板、定价。首页加上 4 个可切换区块和 4 套模板，常见问题收成安装和使用。定价页收成页头、三档价格、对比、授权和问答。模板详情补了包含内容、目录和接入步骤。首页标题不透明度为 1，累计布局偏移为 0。写作检查、lint、测试 334 条、无障碍 128 条和构建都通过。
+
+### 阶段 12：免费打底组件扩充（+36 项）
+
+- [x] **`P12-1` 新增基础交互原语第一批（`U.35`–`U.39`：`drawer`、`navigation-menu`、`tree-view`、`resizable-panels`、`password-input`）**
+  - **涉及文件**：`src/registry/ui/{drawer,navigation-menu,tree-view,resizable-panels,password-input}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`、`tests/ui/*.test.tsx`
+  - **验收标准**：三件套与动态预览完整、键盘与无障碍测试通过、零裸色值、`npm test` 与 `npm run build` 通过。
+  - **完成情况（`2026-12-01`）**：新增手势底部抽屉、多列导航菜单、层级目录树、可调分栏容器、密码强度输入 5 个免费原语，均已接入预览、预热映射与 MCP 场景词。抽屉拖拽和分栏拖拽都不逐帧重渲染。新增 10 条交互用例，`npm test` 354 条、无障碍 133 条、完整构建 179 个静态页都通过。
+
+- [x] **`P12-2` 新增基础交互原语第二批（`U.40`–`U.44`：`formatted-input`、`rating`、`copy-field`、`color-picker`、`mention-input`）**
+  - **涉及文件**：`src/registry/ui/{formatted-input,rating,copy-field,color-picker,mention-input}/{meta.ts,component.tsx,demo.tsx}`、`src/components/previews/ui-previews.tsx`、`tests/ui/*.test.tsx`
+  - **验收标准**：中文输入法组合态回车不误提交；连续拖拽不逐帧重渲染；`npm test`、`npm run test:a11y`、`npm run build` 通过。
+  - **完成情况（`2026-12-01`）**：新增格式化输入、星级评分、复制密钥条、调色面板、提及输入框 5 个免费原语。格式化输入按有效字符数恢复光标；调色面板拖拽时只写 MotionValue 与 CSS 变量；提及输入框在输入法组字时不响应回车。新增 11 条用例，`npm test` 374 条、无障碍 138 条、副本构建都通过。
+
+- [x] **`P12-3` 新增文本与滚动动效原语（`M.34`–`M.41`：`text-shimmer`、`text-scramble`、`word-rotate`、`scroll-text-reveal`、`marquee`、`scroll-progress`、`sticky-scroll-reveal`、`morphing-dialog`）**
+  - **涉及文件**：`src/registry/motion/{text-shimmer,text-scramble,word-rotate,scroll-text-reveal,marquee,scroll-progress,sticky-scroll-reveal,morphing-dialog}/**`、`src/components/previews/motion-previews.tsx`
+  - **验收标准**：全部仅动画合成层属性并遵循 `prefers-reduced-motion: reduce`；`npm test`、`npm run test:a11y`、`npm run build` 通过。
+  - **完成情况（`2026-12-01`）**：新增扫光文字、字符解码、词组轮换、滚动逐词显色、无缝跑马灯、阅读进度条、吸顶滚动联动、共享变形弹层 8 个免费动效。都只动合成层属性或直接写 DOM，并按减弱动效降级。新增 `tests/motion/text-scroll.test.tsx` 9 条用例，`npm test` 399 条、无障碍 146 条、副本构建都通过。
+
+- [x] **`P12-4` 新增光效容器、交互控件与转化漏斗图（`M.42`–`M.49`：`spotlight-card`、`border-beam`、`magnetic-button`、`device-mockup`、`animated-list`、`bloom-menu`、`kanban-board`、`funnel-chart`）**
+  - **涉及文件**：`src/registry/motion/{spotlight-card,border-beam,magnetic-button,device-mockup,animated-list,bloom-menu,kanban-board,funnel-chart}/**`、`src/components/previews/motion-previews.tsx`、`src/data/catalog.ts`（`funnel-chart` 加入 `CHART_COLLECTION`）
+  - **验收标准**：指针光效与磁吸不逐帧 `setState`、触屏自动回退；`/charts` 页面展示 6 个图表组件；`npm test`、`npm run test:a11y`、`npm run build` 通过。
+  - **完成情况（`2026-12-01`）**：新增边界追光卡片、边框流光轨、磁吸交互容器、设备展示样机、动态事件队列、花瓣展开菜单、拖拽任务看板、交互转化漏斗图 8 个免费组件，漏斗图已加入图表集合，`/charts` 现为 6 个。指针光效与磁吸都不逐帧重渲染，触屏不响应。新增 `tests/motion/effects-controls.test.tsx` 11 条用例，`npm test` 426 条、无障碍 154 条、副本构建都通过。
+
+- [x] **`P12-5` 新增 AI 代理打底原语（`A.20`–`A.25`）与东方雅集免费原子件（`E.23`–`E.26`）**
+  - **涉及文件**：`src/registry/agents/{token-usage-meter,chain-of-thought,tool-call-timeline,branch-switcher,prompt-suggestions,mcp-server-card}/**`、`src/registry/oriental/{scroll-roller,xuan-divider,vertical-colophon,gongbi-frame}/**`、`src/components/previews/{agent,oriental}-previews.tsx`、`tests/agents-blocks/core.test.tsx`
+  - **验收标准**：AI 组件遵循四态受控契约，东方器物材质色全部采用 `--oriental-<组件>-*` 可覆盖变量；`npm run writing:check`、`npm test`、`npm run test:a11y`、`npm run build` 通过。
+  - **完成情况（`2026-12-01`）**：新增上下文用量表、流式思考折叠条、工具调用瀑布流、消息分支切换、快捷指令卡片、MCP 服务状态卡 6 个 AI 代理原语，以及卷轴展开容器、宣纸印款分割线、竖排题跋卡、绢本装裱画框 4 个东方原子件。代理组件按四态或受控契约实现；东方材质色全部写成 `--oriental-<组件>-*` 变量加默认值。阶段 12 的 36 个组件全部完成，`npm test` 457 条、无障碍 164 条、最终副本构建 204 个页面都通过。
+
+### 阶段 13：Pro 动效与业务区块（+22 项）及完整单页（+6 套）
+
+- [ ] **`P13-1` 新增营销动效区块（`B.21`–`B.27`：`hero-showcase-scroll` 至 `site-footer-matrix`）**
+  - **涉及文件**：`src/registry/blocks/{hero-showcase-scroll,hero-interactive-terminal,logo-marquee-wall,feature-scroll-story,comparison-table-block,cta-ambient-banner,site-footer-matrix}/**`、`src/components/previews/block-previews.tsx`
+  - **验收标准**：全部 `tier: "pro"`、`blockCategory: "marketing"`，在 `/blocks` `BlockStage` 与 `/preview/blocks/[slug]` 下四套预设与多视口正常，`public/r/` 无 Pro 实现源码泄露；`npm test` 与 `npm run build` 通过。
+
+- [ ] **`P13-2` 新增 SaaS 应用与控制台区块（`B.28`–`B.33`：`app-shell-sidebar` 至 `audit-log-timeline`）**
+  - **涉及文件**：`src/registry/blocks/{app-shell-sidebar,analytics-dashboard-block,billing-subscription-block,onboarding-wizard,team-rbac-panel,audit-log-timeline}/**`、`src/components/previews/block-previews.tsx`
+  - **验收标准**：全部 `blockCategory: "saas"`，数据与操作回调均受控，`DataTable` 与日志表窄屏安全横向滚动；`npm test`、`npm run test:a11y`、`npm run build` 通过。
+
+- [ ] **`P13-3` 新增 AI 编排工作台区块（`B.34`–`B.38`）与东方展陈区块（`B.39`–`B.42`）**
+  - **涉及文件**：`src/registry/blocks/{agent-chat-shell,workflow-node-canvas,eval-benchmark-matrix,knowledge-base-manager,voice-assistant-stage,oriental-exhibition-hero,artifact-collection-wall,craft-process-timeline,atelier-editorial-split}/**`、`src/components/previews/block-previews.tsx`、`src/components/home/home-blocks-showcase.tsx`（更新首页 4 条线旗舰区块展示）
+  - **验收标准**：AI 与东方展陈 9 块均通过多视口与四套预设检查，工作流画布拖拽不逐帧重渲染，东方材质色零裸 `#hex`；`npm test`、`npm run test:a11y`、`npm run build` 通过。
+
+- [ ] **`P13-4` 落地 6 套 Pro 完整单页（`P.01`–`P.06`）并接入 `/blocks` 与独立预览路由**
+  - **执行内容**：新增 `src/data/pages.ts`、`src/components/pages/**`（单页按需 `next/dynamic`）、`src/app/pages/[slug]/page.tsx` 与 `src/app/preview/pages/[slug]/page.tsx`；在 `/blocks` 新增「完整单页」分类标签；同步 `sitemap.ts`、`llms.txt`、`command-palette.tsx` 与定价页计数。
+  - **涉及文件**：`src/data/pages.ts`、`src/components/pages/**`、`src/app/{pages,preview/pages}/[slug]/**`、`src/components/blocks/blocks-showcase-client.tsx`、`src/app/{sitemap.ts,llms.txt/route.ts}`、`src/components/command-palette.tsx`
+  - **验收标准**：6 套完整单页在桌面/平板/手机三档视口完整可交互、无横向溢出；`npm run writing:check`、`npm test`、`npm run build` 通过。
+
+### 阶段 14：新增 4 套整站模板与全链路终检验收
+
+- [ ] **`P14-1` 新增开发者工具与文档站（`T.05`）及 AI 知识库与评测平台（`T.06`）**
+  - **涉及文件**：`src/data/templates.ts`、`src/components/templates/{devtool-docs-template,ai-eval-hub-template,template-renderer}.tsx`
+  - **验收标准**：单独 `next/dynamic` 拆分、含完整 `blockSlugs`/`fileTree`/`setupSteps`、四套预设与五档视口正常；`npm run build` 通过。
+
+- [ ] **`P14-2` 新增作品集与设计工作室站（`T.07`）及东方器物与茶室商店（`T.08`）**
+  - **涉及文件**：`src/data/templates.ts`、`src/components/templates/{design-studio-template,oriental-commerce-template,template-renderer}.tsx`、`src/components/home/home-templates-strip.tsx`
+  - **验收标准**：全部 8 套模板接入 `/templates`、`/pro`、`sitemap.ts`、`llms.txt` 与 `⌘K` 搜索；`npm run build` 通过。
+
+- [ ] **`P14-3` 全阶段终检验收与回填收口**
+  - **执行内容**：
+    1. 逐条复核阶段 10 至阶段 14 验收标准及 [DESIGN_PRINCIPLES.md](../DESIGN_PRINCIPLES.md) 第五章反模式清单。
+    2. 抽检公开静态产物 `public/r/` 与 `out/`，确认不含任何 Pro 组件完整实现源码。
+    3. 抽检 `375` / `768` / `1024` / `1440` / `1920` 五档视口与四套主题预设（东方素宣 / 端砚黑漆 / 中性浅色 / 中性深色）。
+    4. 按序运行全部工程防线命令并将完整中文验收摘要回填至 `ROADMAP.md`。
+  - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run mcp:smoke`、`npm run build` 全部退出码为 0。
+
+---
+
+
 ## 五、过程性进展与执行回填日志（强制全中文）
 
 > **强约束**：每次开工、阶段推进、遇到阻塞或任务验收完成，**必须在本表底部追加全中文记录**，严禁使用英文叙述，严禁覆盖或删除历史记录。
@@ -527,3 +652,19 @@
 | `2026-11-30` | `P7-3 同步` | `[x]` | 推送前核查：变更共 10 个文件，均为本次规范增补及其生成文件，无密钥、凭据、本机绝对路径与临时产物；远端与本地同为 `886314b`，可快进推送。提交 `2b7e43b` 并执行 `git push origin main`（`886314b..2b7e43b`），随后回填本条记录并以同步提交再次推送 | `git push origin main` 成功（`886314b..2b7e43b`）；38 项任务全部为 `[x]` | 本手册全部完成 |
 | `2026-11-30` | `P9-1` | `[x]` | 首页展示墙去掉分类筛选、`New` 角标和切换时的整墙重挂，保留 10 个可操作组件并按真实尺寸铺开。前后对比滑块改为容器宽度位移，拖动中不逐帧提交状态。首页适配行不再滚动页面。分段控件、朱砂印的按下缩放收到 `0.975`。常见问题用短过渡展开，并避免答案被裁切。页脚改为品牌、链接与版权，去掉主题切换；新增隐私政策与退款页；授权档位重排，全量买断为一次 ¥1,199。 | 本地页面已拖动滑块、切换图表、翻书、落印、展开常见问题；定价页与隐私、退款页已打开核对；375 宽无横向溢出；`npx tsc --noEmit` 通过；演示冒烟与无障碍 257 条通过。完整 `npm run build` 由线上构建执行 | 随本次提交推送并触发 ESA Pages 部署 |
 | `2026-11-30` | `文案与版式收口` | `[x]` | 按写作与设计规范检查全站：不再用「光学动效」概括整库，按钮改为直接动作并去掉多余箭头；Pro 页不再重复定价页的安装预览和激活码；图表、交互音效、模板各处用同一个名字，数量从数据源读取；免费档、数据表格名称和书架书脊改为中文；推广卡片去掉英文大写标签和重阴影。同步重新生成源码清单。 | 本地首页、Pro、定价已打开核对；1440 与 375 宽无页面级横向溢出；`npm run writing:check` 零命中；`npx tsc --noEmit` 通过。完整构建由线上执行 | 随本次提交推送并触发 ESA Pages 部署 |
+| `2026-11-30` | `P10-1` | `[x]` | 按方案 2.1 把 28 个组件改为免费，`B.01` 与 `B.19` 改为 Pro。20 个区块补上场景分类和宽预览。免费 113、Pro 15，Pro 都在区块里。 | `npm run registry:verify` 通过；完整构建 154 个静态页 | 衔接 `P10-2` |
+| `2026-11-30` | `P10-2` | `[x]` | 公开清单去掉 Pro 实现，完整文件只放在 `.pro-registry/`。详情页锁定时只显示签名和私有源配置。客户端不再内置激活码白名单。MCP 默认不返回 Pro 源码。 | `npm test` 333 条；`npm run mcp:smoke` 通过；抽查 `out/r` 的 Pro JSON 没有实现 | 衔接 `P10-3` |
+| `2026-11-30` | `P10-3` | `[x]` | 定价收成三档，对比表和 `/llms.txt` 同步。密度说明改为组件级，并去掉根元素上清理密度的残留代码。动效分类名统一为动效组件。 | `npm run writing:check`、`npm run lint`、`npm test`、`npm run mcp:smoke`、副本中的 `npm run build` 均为退出码 0 | 衔接 `P11-1`：区块全宽舞台 |
+| `2026-11-30` | `P11-1` | `[-]` | 开始把区块页从小卡片改成单列全宽舞台，并补独立预览页。预览宽度改为 240 / 460 / 960 三档。 | 开工，待页面与构建验收 | 写完舞台后做 `P11-2`：收紧顶栏、首页和定价页 |
+| `2026-11-30` | `P11-1` | `[x]` | 区块页改成场景筛选、左侧目录和单列全宽舞台。预览放在独立页面里，外层切换桌面、平板 768 和手机 390。明暗、预设和重播通过消息同步，高度报回外层，避免两层滚动条。目录卡片仍按 240 / 460 / 960 缩小。 | 1440 宽下双栏定价左右并排；768 与 390 的预览宽度与视口一致；375 至 1920 无横向溢出；副本 `npm run build` 退出码 0 | 衔接 `P11-2` |
+| `2026-11-30` | `P11-2` | `[x]` | 顶栏收成组件下拉、区块与整页、模板、定价。首页加入 4 个区块切换和 4 套模板横览，常见问题只留安装和使用。定价页去掉工时估算和重复说明，收成 5 块。区块详情加了全屏预览。模板详情补了包含内容、目录和接入步骤。 | 首页标题不透明度为 1，累计布局偏移为 0；`npm run writing:check`、`npm run lint`、`npm test` 334 条、`npm run test:a11y` 128 条、副本 `npm run build` 均为退出码 0 | 衔接 `P12-1`：免费打底组件第一批 |
+| `2026-12-01` | `P12-1` | `[-]` | 开始新增 `U.35`–`U.39` 五个基础原语：手势底部抽屉、多列导航菜单、层级目录树、可调分栏容器、密码强度输入。 | 开工，待测试与构建验收 | 写完三件套、预览与用例后做 `P12-2` |
+| `2026-12-01` | `P12-1` | `[x]` | 新增 `src/registry/ui/{drawer,navigation-menu,tree-view,resizable-panels,password-input}` 三件套。抽屉基于 Base UI Dialog：进出场用 CSS `translate`，档位与拖拽用 `MotionValue` 写 `transform`，两者互不覆盖；`snapPoints` 与 `snapPoint` 可受控，把手可点击或用上下方向键切档，从最低档再下拉超过其高度的 35% 或下拉速度够快时关闭，低档位时正文与操作栏按可见高度排版，不会被挤出屏幕。导航菜单基于 Base UI NavigationMenu，相邻项共用一个浮层，面板宽高只在切换时过渡一次。目录树按树形语义输出层级、序号与展开状态，支持方向键、Home/End 与首字母跳转，展开与选中都可受控。分栏容器拖动时直接改面板 `flex-grow`，松手才写回状态并回调 `onLayout`，分隔条为 `role=separator`，支持方向键步进、Home/End、双击与回车复位。密码框按规则数组算四档强度，强度条只改 `scaleX`，强度文字放在 `aria-live` 区域。同步修改 `ui-previews.tsx`、`preload-preview.ts`、`packages/mcp/src/server.mjs` 场景同义词（导航、目录、分栏、密码等）、`README.md` 与 `tests/README.md` 的数量；在 `tests/ui/{overlays,navigation-display,form-controls}.test.tsx` 新增 10 条用例。处理问题：开发服务器首次加载时控制台留有一条 `site-header.tsx` 语法错误，核对当前编译产物可以正常解析，是构建产物残留，与本次改动无关。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（133 个组件）；`npm run lint` 零错误零警告；`npm test` 354 条通过；`npm run test:a11y` 133 条通过；`npm run mcp:smoke` 通过；`npm run build` 退出码 0（179 个静态页）；浏览器中实测抽屉拖到高档与下拉关闭、目录树键盘、分栏拖拽卡在约束值、导航菜单方向键切换、密码强度变化，375 宽下 5 个详情页无横向溢出 | 衔接 `P12-2`：格式化输入、星级评分、复制密钥条、调色面板、提及输入框 |
+| `2026-12-01` | `P12-2` | `[-]` | 开始新增 `U.40`–`U.44` 五个基础原语：格式化输入、星级评分、复制密钥条、调色面板、提及输入框。 | 开工，待测试与构建验收 | 写完三件套、预览与用例后做 `P12-3` |
+| `2026-12-01` | `P12-2` | `[x]` | 新增 `src/registry/ui/{formatted-input,rating,copy-field,color-picker,mention-input}` 三件套。格式化输入支持手机号 3-4-4、金额千分位与两位小数、卡号四位一组，区号与币种用原生下拉，回调原始值与展示值，光标按有效字符数恢复，退格遇到分隔符时删掉前一位数字。星级评分整体为 `role=slider`，半星用两层图标加 `clipPath` 裁切，方向键、数字键、Home/End 可改分，改分播放轻触音效。复制密钥条支持脱敏切换、命令前缀与三种表面，复制结果写入 `status` 区域并在卸载时清理定时器；剪贴板被拒时退回 textarea 复制。调色面板分为 `ColorPickerPanel` 与浮层版 `ColorPicker`，画板、色相、透明度均为 `role=slider`，拖拽时只更新 `MotionValue` 与 CSS 变量，松手才写回状态；HEX、RGB、OKLCH 互转，首帧通过内联变量带上颜色。提及输入框基于 Base UI Popover，以文本框为锚点且不抢焦点，`aria-activedescendant` 指向当前候选，支持多个触发符，组字中的回车（`isComposing` 或 keyCode 229）既不选中也不提交。同步 `ui-previews.tsx`、`preload-preview.ts`、MCP 场景词（评分、取色、密钥、提及、手机号、金额等），`tests/ui/form-controls.test.tsx` 新增 11 条用例。处理问题：另一会话已写过一条 `P12-2` 开工记录，删除了本会话重复写入的那条；复制密钥条的 `prefix` 与原生属性类型冲突，改为从原生属性中排除；开发服务器占用 `.next`，构建改在副本中执行。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（138 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 374 条通过；`npm run test:a11y` 138 条通过；`npm run mcp:smoke` 通过；副本中 `npm run build` 退出码 0；浏览器中实测调色画板拖拽与回调、提及候选弹出位置 | 衔接 `P12-3`：文本与滚动动效原语 |
+| `2026-12-01` | `P12-3` | `[-]` | 开始新增 `M.34`–`M.41`：扫光文字、字符解码、词组轮换、滚动逐词显色、无缝跑马灯、阅读进度条、吸顶滚动联动、共享变形弹层。 | 开工，待测试与构建验收 | 写完后做 `P12-4` |
+| `2026-12-01` | `P12-3` | `[x]` | 新增 `src/registry/motion/{text-shimmer,text-scramble,word-rotate,scroll-text-reveal,marquee,scroll-progress,sticky-scroll-reveal,morphing-dialog}` 三件套。在 `src/styles/primitives.css` 增加 `linyi-text-shimmer`、`linyi-marquee-x/y`、`linyi-border-beam` 关键帧与同名类，并写好减弱动效降级；`scripts/build-registry.ts` 识别这三个类名，自动补 `linyi-theme` 依赖。扫光文字只平移背景位置；字符解码在 requestAnimationFrame 里直接写 `textContent`，用例确认解码过程中 React 不重渲染；词组轮换把全部词叠在同一格里撑出宽度，离开视口暂停；滚动逐词显色按字（中文）或按词（其他文字）拆分，进度映射到 opacity；跑马灯按内容尺寸与速度换算时长，复制组对读屏隐藏；阅读进度条用 `SPRING_PROGRESS` 平滑后写 `scaleX`；吸顶滚动联动用容器查询切换单列与双栏，只在跨过分段时更新状态；共享变形弹层用 `layoutId` 把卡片变形为居中对话框，带焦点循环、Esc 关闭与焦点归还。同步 `motion-previews.tsx`、`preload-preview.ts` 与 MCP 场景词（跑马灯、滚动、文字、阅读进度等）。处理问题：用例里用假计时器替换 `requestAnimationFrame` 会让 motion 的帧循环停住，改为只模拟定时器；jsdom 无法完成共享 `layoutId` 的退出过渡，弹层用例改为检查关闭状态与焦点归还，卸载在浏览器中确认；显色演示初始就越过起点，加高上方留白；新组件详情页一开始显示未找到，补跑 `npm run registry:build` 后正常。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（146 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 399 条通过；`npm run test:a11y` 146 条通过；`npm run mcp:smoke` 通过；副本中 `npm run build` 退出码 0；浏览器中确认弹层打开、Esc 关闭后卸载且焦点回到卡片，逐词显色随滚动从 0.44 提到 1，吸顶面板随滚动切到第三段 | 衔接 `P12-4`：光效容器、交互控件与转化漏斗图 |
+| `2026-12-01` | `P12-4` | `[-]` | 开始新增 `M.42`–`M.49`：边界追光卡片、边框流光轨、磁吸交互容器、设备展示样机、动态事件队列、花瓣展开菜单、拖拽任务看板、交互转化漏斗图，并把漏斗图加入图表集合。 | 开工，待测试与构建验收 | 写完后做 `P12-5` |
+| `2026-12-01` | `P12-4` | `[x]` | 新增 `src/registry/motion/{spotlight-card,border-beam,magnetic-button,device-mockup,animated-list,bloom-menu,kanban-board,funnel-chart}` 三件套。追光卡片在指针移动时只写 `--mx`、`--my`，边框层用 mask 的 exclude 合成只露出 1px，用例确认移动指针时不重渲染、触屏不响应。边框流光沿 `offset-path` 的圆角矩形绕行，只改 `offset-distance`，减弱动效时隐藏。磁吸容器用两个 `useSpring`（`SPRING_SNAPPY`）驱动位移，最大 8px。设备样机有浏览器、手机、终端三种外框，全部用语义色。动态事件队列数据受控，新条目从顶部压入，另提供 `useAnimatedListStepper` 做演示步进。花瓣菜单按角度区间排布，错峰展开，收起时整组 `inert`，方向键、Home/End、Esc 都可用。看板支持鼠标拖放、卡片上的左右按钮与 Alt+方向键三种移动方式，`applyKanbanMove` 单独导出，每次移动写入 status 区域。漏斗图为零依赖 SVG，宽度按数值比例，右侧每步是按钮，聚焦时显示较上一步与累计转化率。`src/data/catalog.ts` 的 `CHART_COLLECTION` 加入 `funnel-chart`；同步 `motion-previews.tsx`、`preload-preview.ts` 与 MCP 场景词（漏斗、转化、样机、光效、磁吸、拖拽、动态等）。处理问题：边框流光原用 padding-box 与 border-box 求交的遮罩写法不够确定，改为与追光卡片一致的 exclude 合成；手机样机屏幕原为可滚动，会触发无障碍的可滚动区域检查，改为不滚动；看板卡片与根节点补齐 listitem 与 group 角色，避免在无角色元素上使用 aria-label。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（154 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 426 条通过；`npm run test:a11y` 154 条通过；`npm run mcp:smoke` 通过；副本中 `npm run build` 退出码 0；浏览器中确认流光沿边框移动、漏斗图各层比例与转化率、看板三列与卡片渲染、`/charts` 出现漏斗图 | 衔接 `P12-5`：AI 代理打底原语与东方雅集免费原子件 |
+| `2026-12-01` | `P12-5` | `[-]` | 开始新增 `A.20`–`A.25`：上下文用量表、流式思考折叠条、工具调用瀑布流、消息分支切换、快捷指令卡片、MCP 服务状态卡；以及 `E.23`–`E.26`：卷轴展开容器、宣纸印款分割线、竖排题跋卡、绢本装裱画框。 | 开工，待测试与构建验收 | 写完后做阶段 12 收口 |
+| `2026-12-01` | `P12-5` | `[x]` | 新增 `src/registry/agents/{token-usage-meter,chain-of-thought,tool-call-timeline,branch-switcher,prompt-suggestions,mcp-server-card}` 与 `src/registry/oriental/{scroll-roller,xuan-divider,vertical-colophon,gongbi-frame}` 三件套。用量表为 `role=meter`，条形按累计占比叠层 `scaleX`，环形只改 `strokeDashoffset`，超过 70% 与 90% 换警示色与危险色。思考折叠条按 idle、streaming、done、error 四态自动展开或收起，流式计时每 100ms 直接改写文字。瀑布流按相对耗时排布，条形用 `clipPath` 裁出区间并保留圆角，展开后并排显示输入输出。分支切换默认停在最新版本，组内方向键切换，切换结果通过 aria-live 播报。快捷指令卡片用容器查询切换列数，点击回传完整提示词。MCP 状态卡有四种连接状态、可折叠工具清单、重连与配置复制，演示配置使用真实包名 `@linyi-ui/mcp`。卷轴画心用 `clipPath` 从中缝展开，木轴只做 x 位移；分割线支持朱文与白文印款和三种墨线；题跋卡按自身宽度在竖排与横排之间切换，也可手动切换；装裱画框按立轴、册页、横披比例留出绫边。新增 `tests/oriental/atoms.test.tsx`，并在 `tests/agents-blocks/core.test.tsx` 追加 6 组用例；同步 `agent-previews.tsx`、`oriental-previews.tsx`、`preload-preview.ts`、MCP 场景词（用量、思考、工具调用、分支、卷轴、题跋、装裱等）、`README.md` 与 `tests/README.md`。另把阶段 12 演示中的安装命令统一为真实命名空间 `@linyi-ui/`。处理问题：题跋卡在详情页里宽度刚好不足 `@md`，自动模式显示为横排，把门槛降到 `@sm`；深色预设下分割线墨线几乎看不见，默认墨色改为回退到主题的次要文字色；竖排正文和工具调用的输入输出块可滚动，补上键盘焦点。阶段收口：在 375 与 768 两档宽度下逐页检查阶段 12 全部 36 个详情页及 `/charts`、`/components`，共 56 次加载均无横向溢出且无未找到页面；在端砚黑漆与中性深色预设下抽查状态卡、扫光文字、分割线、装裱画框、漏斗图与用量表显示正常，检查后已把浏览器恢复为浅色与东方素宣。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（164 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 457 条通过；`npm run test:a11y` 164 条通过；`npm run mcp:smoke` 通过；最终副本 `npm run build` 退出码 0（204 个页面）；`out/r` 中 15 个 Pro 条目均无源码，新增免费组件带完整源码 | 阶段 12 完成，衔接 `P13-1`：营销动效区块 |

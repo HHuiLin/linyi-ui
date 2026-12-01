@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "用户反馈墙",
   summary: "按研发角色筛选的双栏真实反馈网格，保持克制单色卡片与清晰信息分隔。",
   tier: "pro",
+  blockCategory: "marketing",
+  stageWidth: "wide",
   dependencies: [],
   registryDependencies: [],
   specs: [

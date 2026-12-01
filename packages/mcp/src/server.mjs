@@ -7,7 +7,7 @@ export const SERVER_VERSION = "0.1.0";
 
 const SECTION_LABEL = {
   ui: "基础原语",
-  motion: "光学与动效",
+  motion: "动效组件",
   oriental: "东方雅集",
   agents: "AI 代理",
   blocks: "业务区块",
@@ -15,17 +15,17 @@ const SECTION_LABEL = {
 
 /** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
 const SYNONYMS = {
-  弹窗: ["dialog", "sheet", "alert-dialog", "popover"],
+  弹窗: ["dialog", "sheet", "alert-dialog", "popover", "morphing-dialog", "drawer"],
   弹框: ["dialog", "alert-dialog"],
   对话框: ["dialog", "alert-dialog"],
-  抽屉: ["sheet"],
+  抽屉: ["sheet", "drawer"],
   下拉: ["dropdown", "select", "menu", "combobox"],
-  菜单: ["menu", "dropdown", "context-menu", "command"],
+  菜单: ["menu", "dropdown", "context-menu", "command", "navigation-menu", "bloom-menu"],
   表单: ["field", "form", "input", "textarea", "checkbox", "radio"],
-  输入: ["input", "textarea", "otp", "prompt", "tag-input", "number-field"],
+  输入: ["input", "textarea", "otp", "prompt", "tag-input", "number-field", "password-input", "formatted-input", "mention-input"],
   通知: ["toast", "notification", "alert"],
-  提示: ["tooltip", "toast", "alert", "hover-card"],
-  图表: ["chart", "bar-chart", "area-chart", "donut-chart"],
+  提示: ["tooltip", "toast", "alert", "hover-card", "prompt-suggestions"],
+  图表: ["chart", "bar-chart", "area-chart", "donut-chart", "funnel-chart"],
   表格: ["table", "data-table"],
   上传: ["upload", "file-upload"],
   日期: ["date", "calendar", "date-picker"],
@@ -49,15 +49,57 @@ const SYNONYMS = {
   头像: ["avatar"],
   分页: ["pagination"],
   面包屑: ["breadcrumb"],
-  折叠: ["accordion", "collapsible"],
+  折叠: ["accordion", "collapsible", "tree-view"],
+  导航: ["navigation-menu", "breadcrumb", "tabs"],
+  目录: ["tree-view"],
+  文件树: ["tree-view"],
+  分栏: ["resizable-panels"],
+  密码: ["password-input"],
+  评分: ["rating"],
+  星级: ["rating"],
+  取色: ["color-picker", "color-selector"],
+  颜色: ["color-picker", "color-selector"],
+  复制: ["copy-field", "code-block"],
+  密钥: ["copy-field"],
+  提及: ["mention-input"],
+  手机号: ["formatted-input"],
+  金额: ["formatted-input"],
+  卡号: ["formatted-input"],
+  跑马灯: ["marquee"],
+  滚动: ["marquee", "scroll-progress", "scroll-text-reveal", "sticky-scroll-reveal", "scroll-area"],
+  文字: ["text-shimmer", "text-scramble", "word-rotate", "scroll-text-reveal", "morphing-text"],
+  标题: ["text-shimmer", "text-scramble", "word-rotate"],
+  阅读进度: ["scroll-progress"],
+  漏斗: ["funnel-chart"],
+  转化: ["funnel-chart"],
+  样机: ["device-mockup"],
+  光效: ["spotlight-card", "border-beam"],
+  流光: ["border-beam", "beam-flow"],
+  磁吸: ["magnetic-button"],
+  拖拽: ["kanban-board", "resizable-panels", "drawer"],
+  动态: ["animated-list", "agent-activity"],
+  用量: ["token-usage-meter"],
+  上下文: ["token-usage-meter"],
+  思考: ["chain-of-thought", "reasoning-tree"],
+  推理: ["chain-of-thought", "reasoning-tree"],
+  工具调用: ["tool-call-timeline", "tool-result"],
+  分支: ["branch-switcher"],
+  重新生成: ["branch-switcher"],
+  快捷指令: ["prompt-suggestions", "prompt-library"],
+  卷轴: ["scroll-roller", "butterfly-folio"],
+  分隔: ["xuan-divider", "separator"],
+  竖排: ["vertical-colophon"],
+  题跋: ["vertical-colophon"],
+  装裱: ["gongbi-frame"],
+  画框: ["gongbi-frame", "lattice-aperture"],
   滑块: ["slider"],
   玻璃: ["glass", "liquid"],
   水墨: ["ink", "brush"],
   东方: ["oriental"],
   空状态: ["empty-state"],
   审批: ["approval"],
-  看板: ["kanban"],
-  印章: ["seal"],
+  看板: ["kanban", "kanban-board"],
+  印章: ["seal", "xuan-divider"],
   印鉴: ["seal"],
 };
 
@@ -174,7 +216,7 @@ export function createServer(options = {}) {
         section: z
           .enum(["ui", "motion", "oriental", "agents", "blocks"])
           .optional()
-          .describe("分类：ui 基础原语 / motion 光学与动效 / oriental 东方雅集 / agents AI 代理 / blocks 业务区块"),
+          .describe("分类：ui 基础原语 / motion 动效组件 / oriental 东方雅集 / agents AI 代理 / blocks 业务区块"),
         tier: z.enum(["free", "pro"]).optional().describe("授权：free 免费开源 / pro 付费"),
         limit: z.number().int().min(1).max(50).optional().describe("返回数量上限，默认 10"),
       },
@@ -245,20 +287,38 @@ export function createServer(options = {}) {
           props: keepBaseUi ? c.props : c.props.filter((p) => p.source !== "base-ui"),
         }));
         const file = item.files?.[0];
+        const isPro = item.meta?.tier === "pro";
+        let componentSource;
+        if (!isPro) {
+          componentSource = includeSource === false ? undefined : file?.content;
+        } else if (includeSource !== false && typeof source.readProFile === "function") {
+          const privateItem = await source.readProFile(match.name);
+          componentSource = privateItem?.files?.[0]?.content;
+        }
         const data = {
           ...match,
           specs: item.meta?.specs ?? [],
           dependencies: item.dependencies ?? [],
           registryDependencies: item.registryDependencies ?? [],
           target: file?.target,
-          install: {
-            npm: `npx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
-            pnpm: `pnpm dlx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
-            bun: `bunx --bun shadcn@latest add ${baseUrl}/r/${match.name}.json`,
-            yarn: `yarn dlx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
-            theme: `npx shadcn@latest add ${baseUrl}/r/linyi-theme.json`,
-            importPath: `@/components/linyi/${match.name}`,
-          },
+          install: isPro
+            ? {
+                note: "Pro 组件不提供公开源码直链。注册 @linyi-ui-pro 并设置 LINYI_PRO_TOKEN 后，从私有清单安装。",
+                registries: {
+                  "@linyi-ui-pro": "${LINYI_PRO_REGISTRY_URL}/{name}.json",
+                },
+                env: ["LINYI_PRO_TOKEN"],
+                theme: `npx shadcn@latest add ${baseUrl}/r/linyi-theme.json`,
+                importPath: `@/components/linyi/${match.name}`,
+              }
+            : {
+                npm: `npx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+                pnpm: `pnpm dlx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+                bun: `bunx --bun shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+                yarn: `yarn dlx shadcn@latest add ${baseUrl}/r/${match.name}.json`,
+                theme: `npx shadcn@latest add ${baseUrl}/r/linyi-theme.json`,
+                importPath: `@/components/linyi/${match.name}`,
+              },
           api: api
             ? {
                 primary: api.primary,
@@ -268,7 +328,13 @@ export function createServer(options = {}) {
                 components,
               }
             : null,
-          source: includeSource === false ? undefined : file?.content,
+          ...(isPro
+            ? {
+                licenseRequired: true,
+                docs: item.meta?.docs ?? match.docs,
+              }
+            : {}),
+          source: componentSource,
         };
         return jsonResult(data);
       } catch (err) {
@@ -330,7 +396,7 @@ export function createServer(options = {}) {
     {
       title: "列出主题预设",
       description:
-        "列出可用的主题预设（东方素宣、端砚黑漆、中性浅色、中性深色）与信息密度档位，含启用方式、关键色与可选的完整样式变量。",
+        "列出四套主题预设与组件级信息密度变量。密度由表格或工作区容器上的 data-density 控制，不作为全站开关。",
       inputSchema: {
         mode: z.enum(["light", "dark"]).optional().describe("按明暗筛选"),
         family: z.enum(["xuan", "neutral"]).optional().describe("按风格筛选：xuan 东方 / neutral 中性"),

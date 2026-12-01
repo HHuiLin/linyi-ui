@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "特性网格区块",
   summary: "5 格非对称 Bento 特性展示网格，内置 CLI 命令槽与实时双主题变量切换卡片。",
   tier: "pro",
+  blockCategory: "marketing",
+  stageWidth: "wide",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

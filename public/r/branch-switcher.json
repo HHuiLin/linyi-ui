@@ -1,0 +1,128 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "branch-switcher",
+  "type": "registry:ui",
+  "title": "消息分支切换",
+  "description": "一条回复重新生成多次后，用「2 / 3」左右切换各个版本，并提示这一版和上一版改了什么。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/branch-switcher/component.tsx",
+      "target": "components/linyi/branch-switcher.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronLeft, ChevronRight, RefreshCw } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface BranchSwitcherProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"onChange\"> {\n  /** 分支总数 */\n  count: number;\n  /** 受控：当前分支，从 0 开始 */\n  activeIndex?: number;\n  defaultIndex?: number;\n  onChange?: (index: number) => void;\n  /** 传入后显示「重新生成」按钮 */\n  onRegenerate?: () => void;\n  /** 正在生成新分支 */\n  regenerating?: boolean;\n  /** 与上一分支的差异说明 */\n  diffHint?: React.ReactNode;\n  label?: string;\n}\n\n/**\n * 消息分支切换：在同一条回复的多个版本间切换，显示「2 / 3」。\n * 组内左右方向键切换，Home/End 到首尾；切换结果通过 aria-live 播报。\n */\nexport function BranchSwitcher({\n  count,\n  activeIndex: activeProp,\n  defaultIndex,\n  onChange,\n  onRegenerate,\n  regenerating = false,\n  diffHint,\n  label = \"回复版本\",\n  className,\n  onKeyDown,\n  ...props\n}: BranchSwitcherProps) {\n  const last = Math.max(0, count - 1);\n  const [inner, setInner] = React.useState(defaultIndex ?? last);\n  const index = Math.min(last, Math.max(0, activeProp ?? inner));\n\n  const go = (next: number) => {\n    const clamped = Math.min(last, Math.max(0, next));\n    if (clamped === index) return;\n    if (activeProp === undefined) setInner(clamped);\n    onChange?.(clamped);\n  };\n\n  const btn =\n    \"inline-flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-fg-muted outline-none transition-colors hover:bg-well hover:text-fg focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-35\";\n\n  return (\n    <div\n      role=\"group\"\n      aria-label={label}\n      className={cn(\"inline-flex flex-wrap items-center gap-1 text-xs text-fg-secondary\", className)}\n      onKeyDown={(event) => {\n        onKeyDown?.(event);\n        if (event.defaultPrevented) return;\n        if (event.key === \"ArrowLeft\") go(index - 1);\n        else if (event.key === \"ArrowRight\") go(index + 1);\n        else if (event.key === \"Home\") go(0);\n        else if (event.key === \"End\") go(last);\n        else return;\n        event.preventDefault();\n      }}\n      {...props}\n    >\n      <button type=\"button\" aria-label=\"上一个版本\" className={btn} disabled={index <= 0} onClick={() => go(index - 1)}>\n        <ChevronLeft className=\"size-3.5\" aria-hidden=\"true\" />\n      </button>\n      <span className=\"min-w-[2.75rem] text-center font-mono-num tabular-nums\" aria-hidden=\"true\">\n        {count ? index + 1 : 0} / {count}\n      </span>\n      <button type=\"button\" aria-label=\"下一个版本\" className={btn} disabled={index >= last} onClick={() => go(index + 1)}>\n        <ChevronRight className=\"size-3.5\" aria-hidden=\"true\" />\n      </button>\n      {onRegenerate && (\n        <button\n          type=\"button\"\n          aria-label=\"重新生成\"\n          title=\"重新生成\"\n          className={cn(btn, \"ml-1\")}\n          disabled={regenerating}\n          onClick={onRegenerate}\n        >\n          <RefreshCw className={cn(\"size-3.5\", regenerating && \"animate-spin motion-reduce:animate-none\")} aria-hidden=\"true\" />\n        </button>\n      )}\n      {diffHint && <span className=\"ml-1.5 text-[11px] text-fg-muted\">{diffHint}</span>}\n      <span className=\"sr-only\" aria-live=\"polite\">\n        第 {index + 1} 个版本，共 {count} 个\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "branch-switcher",
+    "section": "agents",
+    "code": "A.23",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/branch-switcher",
+    "specs": [
+      {
+        "label": "受控切换",
+        "content": "count、activeIndex 与 onChange 受控，默认停在最新版本；到两端时对应按钮禁用。"
+      },
+      {
+        "label": "重新生成",
+        "content": "传入 onRegenerate 才显示重新生成按钮，regenerating 期间按钮禁用并转动图标。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "组内左右方向键切换，Home/End 到首尾；切换后通过 aria-live 播报「第几个版本，共几个」。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BranchSwitcher",
+          "kind": "component"
+        },
+        {
+          "name": "BranchSwitcherProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BranchSwitcher",
+          "props": [
+            {
+              "name": "count",
+              "type": "number",
+              "required": true,
+              "source": "own",
+              "description": "分支总数"
+            },
+            {
+              "name": "activeIndex",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前分支，从 0 开始"
+            },
+            {
+              "name": "defaultIndex",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "((index: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRegenerate",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "传入后显示「重新生成」按钮"
+            },
+            {
+              "name": "regenerating",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "正在生成新分支"
+            },
+            {
+              "name": "diffHint",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "与上一分支的差异说明"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"回复版本\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "消息分支切换：在同一条回复的多个版本间切换，显示「2 / 3」。"
+        }
+      ],
+      "primary": "BranchSwitcher",
+      "example": "import { BranchSwitcher } from \"@/components/linyi/branch-switcher\";\n\nexport function Example() {\n  return (\n    <BranchSwitcher count={0} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

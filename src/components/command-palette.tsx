@@ -38,11 +38,14 @@ const QUICK_PAGES: {
   },
   ...SECTION_ORDER.map((sec) => ({
     id: `page-sec-${sec}`,
-    href: SECTION_META[sec].href,
+    href: sec === "blocks" ? "/blocks" : SECTION_META[sec].href,
     code: sec.toUpperCase().slice(0, 3),
-    name: SECTION_META[sec].label,
+    name: sec === "blocks" ? "区块与整页" : SECTION_META[sec].label,
     section: "分区",
-    keywords: `${sec} ${SECTION_META[sec].label} ${SECTION_META[sec].title}`,
+    keywords:
+      sec === "blocks"
+        ? "blocks 区块 整页 全宽 业务区块"
+        : `${sec} ${SECTION_META[sec].label} ${SECTION_META[sec].title}`,
   })),
   {
     id: "page-charts",

@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "M.06",
   name: "光学悬浮 Dock",
   summary: "液态玻璃托盘配距离余弦感应放大。",
-  tier: "pro",
+  tier: "free",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: [],

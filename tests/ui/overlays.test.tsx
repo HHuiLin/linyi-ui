@@ -42,6 +42,13 @@ import {
   ComboboxList,
 } from "@/registry/ui/combobox/component";
 import { Toaster, createToastController } from "@/registry/ui/toast/component";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/registry/ui/drawer/component";
 
 describe("Dialog 对话框", () => {
   it("触发器打开、Esc 关闭并归还焦点", async () => {
@@ -260,3 +267,61 @@ describe("Toast 全局通知", () => {
 
 // 防止未使用导入在不同版本下报错
 void React;
+
+describe("Drawer 手势底部抽屉", () => {
+  it("触发器打开、把手方向键切换档位、Esc 关闭", async () => {
+    const user = userEvent.setup();
+    const onSnapPointChange = vi.fn();
+    render(
+      <Drawer snapPoints={[0.4, 0.9]} onSnapPointChange={onSnapPointChange}>
+        <DrawerTrigger>打开筛选</DrawerTrigger>
+        <DrawerContent>
+          <DrawerTitle>任务筛选</DrawerTitle>
+          <DrawerBody>正文</DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    );
+    const trigger = screen.getByRole("button", { name: "打开筛选" });
+    await user.click(trigger);
+    await screen.findByRole("dialog", { name: "任务筛选" });
+    const handle = screen.getByRole("button", { name: /调整抽屉高度，当前 40%/ });
+    handle.focus();
+    await user.keyboard("{ArrowUp}");
+    expect(onSnapPointChange).toHaveBeenLastCalledWith(0.9);
+    expect(screen.getByRole("button", { name: /当前 90%/ })).toBeInTheDocument();
+    await user.keyboard("{ArrowDown}");
+    expect(onSnapPointChange).toHaveBeenLastCalledWith(0.4);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("受控：只回调、不自行打开；受控档位不自行改变", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Drawer open={false} onOpenChange={onOpenChange}>
+        <DrawerTrigger>打开</DrawerTrigger>
+        <DrawerContent>
+          <DrawerTitle>标题</DrawerTitle>
+        </DrawerContent>
+      </Drawer>
+    );
+    await user.click(screen.getByRole("button", { name: "打开" }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    const onSnapPointChange = vi.fn();
+    rerender(
+      <Drawer open snapPoints={[0.5, 0.9]} snapPoint={0.5} onSnapPointChange={onSnapPointChange}>
+        <DrawerContent>
+          <DrawerTitle>标题</DrawerTitle>
+        </DrawerContent>
+      </Drawer>
+    );
+    const handle = await screen.findByRole("button", { name: /当前 50%/ });
+    await user.click(handle);
+    expect(onSnapPointChange).toHaveBeenCalledWith(0.9);
+    expect(screen.getByRole("button", { name: /当前 50%/ })).toBeInTheDocument();
+  });
+});

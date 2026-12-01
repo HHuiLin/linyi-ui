@@ -1,0 +1,146 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chain-of-thought",
+  "type": "registry:ui",
+  "title": "流式思考折叠条",
+  "description": "模型思考时展开并实时计时，思考结束后自动收起成一行「思考了几秒」，点开可回看每一步。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/chain-of-thought/component.tsx",
+      "target": "components/linyi/chain-of-thought.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { AlertCircle, Brain, Check, ChevronDown, Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nexport type ThoughtStatus = \"idle\" | \"streaming\" | \"done\" | \"error\";\n\nexport interface ThoughtStep {\n  id: string;\n  title: string;\n  detail?: React.ReactNode;\n  status?: \"pending\" | \"active\" | \"done\" | \"error\";\n}\n\nexport interface ChainOfThoughtProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  status?: ThoughtStatus;\n  steps: ThoughtStep[];\n  /** 流式中显示在标题旁的一句摘要，例如当前步骤 */\n  summary?: string;\n  /** 思考开始的时间戳（毫秒），用于实时计时；不传则从进入流式状态时开始计 */\n  startedAt?: number;\n  /** 总耗时（毫秒），完成后显示 */\n  durationMs?: number;\n  /** 受控展开状态 */\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  /** 完成后自动收起，默认开启 */\n  autoCollapse?: boolean;\n  errorText?: string;\n}\n\nconst fmtSeconds = (ms: number) => `${(ms / 1000).toFixed(ms < 10000 ? 1 : 0)} 秒`;\n\n/**\n * 流式思考折叠条：idle / streaming / done / error 四态。\n * 流式中自动展开并实时计时（直接写 DOM，不重渲染），完成后自动收起，点击可再展开查看步骤。\n */\nexport function ChainOfThought({\n  status = \"idle\",\n  steps,\n  summary,\n  startedAt,\n  durationMs,\n  open: openProp,\n  onOpenChange,\n  autoCollapse = true,\n  errorText = \"思考中断\",\n  className,\n  ...props\n}: ChainOfThoughtProps) {\n  const reduceMotion = useReducedMotion();\n  const [inner, setInner] = React.useState(status === \"streaming\");\n  const open = openProp ?? inner;\n  const timerRef = React.useRef<HTMLSpanElement | null>(null);\n  const startRef = React.useRef<number | null>(null);\n  const panelId = React.useId();\n  const prevStatus = React.useRef(status);\n\n  const setOpen = (next: boolean) => {\n    if (openProp === undefined) setInner(next);\n    onOpenChange?.(next);\n  };\n\n  // 状态切换时自动展开或收起\n  React.useEffect(() => {\n    const prev = prevStatus.current;\n    prevStatus.current = status;\n    if (prev === status || openProp !== undefined) return;\n    if (status === \"streaming\") setInner(true);\n    if (status === \"done\" && autoCollapse) setInner(false);\n    if (status === \"error\") setInner(true);\n  }, [autoCollapse, openProp, status]);\n\n  React.useEffect(() => {\n    if (status !== \"streaming\") {\n      startRef.current = null;\n      return;\n    }\n    startRef.current = startedAt ?? Date.now();\n    const id = window.setInterval(() => {\n      if (timerRef.current && startRef.current !== null) {\n        timerRef.current.textContent = fmtSeconds(Date.now() - startRef.current);\n      }\n    }, 100);\n    return () => window.clearInterval(id);\n  }, [startedAt, status]);\n\n  const icon =\n    status === \"streaming\" ? (\n      <Loader2 className=\"size-3.5 animate-spin motion-reduce:animate-none\" aria-hidden=\"true\" />\n    ) : status === \"error\" ? (\n      <AlertCircle className=\"size-3.5 text-danger\" aria-hidden=\"true\" />\n    ) : (\n      <Brain className=\"size-3.5\" aria-hidden=\"true\" />\n    );\n\n  const heading =\n    status === \"streaming\" ? (\n      <>\n        正在思考 <span ref={timerRef} className=\"font-mono-num\">0.0 秒</span>\n      </>\n    ) : status === \"done\" ? (\n      durationMs !== undefined ? `思考了 ${fmtSeconds(durationMs)}` : \"思考完成\"\n    ) : status === \"error\" ? (\n      errorText\n    ) : (\n      \"等待开始\"\n    );\n\n  return (\n    <div data-status={status} className={cn(\"w-full rounded-well border border-line bg-surface text-fg\", className)} {...props}>\n      <button\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={panelId}\n        disabled={status === \"idle\" && steps.length === 0}\n        onClick={() => setOpen(!open)}\n        className=\"flex w-full cursor-pointer items-center gap-2 rounded-well px-3 py-2 text-left text-xs text-fg-secondary outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default\"\n      >\n        <span className=\"shrink-0 text-fg-muted\">{icon}</span>\n        <span className=\"shrink-0 font-medium\">{heading}</span>\n        {status === \"streaming\" && summary && <span className=\"min-w-0 flex-1 truncate text-fg-muted\">· {summary}</span>}\n        <ChevronDown\n          className={cn(\"ml-auto size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none\", open && \"rotate-180\")}\n          aria-hidden=\"true\"\n        />\n      </button>\n      <span className=\"sr-only\" aria-live=\"polite\">\n        {status === \"done\" ? \"思考完成\" : status === \"error\" ? errorText : \"\"}\n      </span>\n      <AnimatePresence initial={false}>\n        {open && (\n          <motion.div\n            id={panelId}\n            key=\"panel\"\n            initial={reduceMotion ? false : { height: 0, opacity: 0 }}\n            animate={{ height: \"auto\", opacity: 1, transition: EASE_OUT }}\n            exit={reduceMotion ? undefined : { height: 0, opacity: 0, transition: EASE_EXIT }}\n            className=\"overflow-hidden\"\n          >\n            <ol className=\"list-none space-y-2 border-t border-line px-3 py-2.5\">\n              {steps.map((step) => {\n                const s = step.status ?? (status === \"done\" ? \"done\" : \"pending\");\n                return (\n                  <li key={step.id} className=\"flex gap-2 text-xs\">\n                    <span\n                      aria-hidden=\"true\"\n                      className={cn(\n                        \"mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-pill border\",\n                        s === \"done\" && \"border-success-border bg-success-soft text-success\",\n                        s === \"active\" && \"border-accent-border text-accent\",\n                        s === \"error\" && \"border-danger-border bg-danger-soft text-danger\",\n                        s === \"pending\" && \"border-line text-fg-muted\"\n                      )}\n                    >\n                      {s === \"done\" ? (\n                        <Check className=\"size-2.5\" />\n                      ) : s === \"active\" ? (\n                        <Loader2 className=\"size-2.5 animate-spin motion-reduce:animate-none\" />\n                      ) : s === \"error\" ? (\n                        <AlertCircle className=\"size-2.5\" />\n                      ) : null}\n                    </span>\n                    <div className=\"min-w-0 space-y-0.5\">\n                      <p className={cn(s === \"pending\" ? \"text-fg-muted\" : \"text-fg\")}>\n                        {step.title}\n                        <span className=\"sr-only\">\n                          {s === \"done\" ? \"，已完成\" : s === \"active\" ? \"，进行中\" : s === \"error\" ? \"，出错\" : \"，未开始\"}\n                        </span>\n                      </p>\n                      {step.detail && <div className=\"leading-relaxed text-fg-muted\">{step.detail}</div>}\n                    </div>\n                  </li>\n                );\n              })}\n            </ol>\n          </motion.div>\n        )}\n      </AnimatePresence>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "chain-of-thought",
+    "section": "agents",
+    "code": "A.21",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/chain-of-thought",
+    "specs": [
+      {
+        "label": "四态契约",
+        "content": "status 取 idle、streaming、done、error；流式时自动展开，完成后自动收起，出错时保持展开，open 可受控。"
+      },
+      {
+        "label": "计时不重渲染",
+        "content": "流式中每 100ms 直接改写计时文字，React 不参与；完成后显示 durationMs 换算的总耗时。"
+      },
+      {
+        "label": "步骤与读屏",
+        "content": "每步带完成、进行中、出错、未开始四种标记，读屏读出状态文字；完成与出错时通过 aria-live 播报。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ChainOfThought",
+          "kind": "component"
+        },
+        {
+          "name": "ThoughtStatus",
+          "kind": "type"
+        },
+        {
+          "name": "ThoughtStep",
+          "kind": "type"
+        },
+        {
+          "name": "ChainOfThoughtProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ChainOfThought",
+          "props": [
+            {
+              "name": "status",
+              "type": "ThoughtStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"idle\"",
+              "description": "状态"
+            },
+            {
+              "name": "steps",
+              "type": "ThoughtStep[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "流式中显示在标题旁的一句摘要，例如当前步骤"
+            },
+            {
+              "name": "startedAt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "思考开始的时间戳（毫秒），用于实时计时；不传则从进入流式状态时开始计"
+            },
+            {
+              "name": "durationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "总耗时（毫秒），完成后显示"
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控展开状态"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoCollapse",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "完成后自动收起，默认开启"
+            },
+            {
+              "name": "errorText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"思考中断\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "流式思考折叠条：idle / streaming / done / error 四态。"
+        }
+      ],
+      "primary": "ChainOfThought",
+      "example": "import { ChainOfThought } from \"@/components/linyi/chain-of-thought\";\n\nexport function Example() {\n  return (\n    <ChainOfThought steps={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -73,6 +73,73 @@ button,
   }
 }
 
+/* 扫光文字：背景渐变从右向左扫过文字 */
+@keyframes linyi-text-shimmer {
+  from {
+    background-position: 100% center;
+  }
+  to {
+    background-position: 0% center;
+  }
+}
+
+/* 无缝跑马灯：每组内容平移自身宽度（或高度）加一个间距后回到起点 */
+@keyframes linyi-marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-100% - var(--marquee-gap, 1rem)), 0, 0);
+  }
+}
+
+@keyframes linyi-marquee-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-100% - var(--marquee-gap, 1rem)), 0);
+  }
+}
+
+/* 边框流光：沿圆角矩形的 offset-path 走一圈 */
+@keyframes linyi-border-beam {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.linyi-text-shimmer {
+  animation: linyi-text-shimmer var(--shimmer-duration, 2s) linear infinite;
+}
+
+.linyi-marquee-track {
+  animation: var(--marquee-animation, linyi-marquee-x) var(--marquee-duration, 30s) linear infinite;
+  animation-direction: var(--marquee-direction, normal);
+}
+
+.linyi-border-beam {
+  animation: linyi-border-beam var(--beam-duration, 6s) linear infinite;
+  animation-delay: var(--beam-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linyi-text-shimmer {
+    animation: none;
+    background-image: none !important;
+    color: var(--shimmer-base, currentColor) !important;
+  }
+
+  .linyi-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .linyi-border-beam {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* ============================================================================
    COMPONENT PRIMITIVES (@layer components so Tailwind utilities win cleanly)
    ============================================================================ */

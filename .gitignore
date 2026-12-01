@@ -1,6 +1,7 @@
 node_modules
 .next
 out
+.pro-registry
 linyiui-static-out.zip
 .DS_Store
 *.tsbuildinfo

@@ -9,7 +9,10 @@ import { ProPromoPopup } from "./pro-promo-popup";
 export type ThemeMode = "paper" | "obsidian";
 export type ThemePreference = "paper" | "obsidian" | "system";
 export type ThemePreset = "xuan" | "neutral";
-export type ProLicenseTier = "none" | "ui" | "ai" | "oriental" | "bundle" | "team";
+export type ProLicenseTier = "none" | "blocks" | "bundle" | "team";
+
+export const STATIC_LICENSE_MESSAGE =
+  "当前为静态文档预览站，授权核验与私有源码拉取接入服务端后启用";
 
 interface AppContextValue {
   theme: ThemeMode;
@@ -22,7 +25,7 @@ interface AppContextValue {
   proUnlocked: boolean;
   proTier: ProLicenseTier;
   licenseKey: string | null;
-  unlockPro: (key: string) => { ok: boolean; tier?: ProLicenseTier; message: string };
+  unlockPro: (key: string) => Promise<{ ok: boolean; tier?: ProLicenseTier; message: string }>;
   resetPro: () => void;
   cmdOpen: boolean;
   setCmdOpen: (open: boolean) => void;
@@ -36,19 +39,10 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const TEAM_KEYS = new Set(["LINYI-TEAM-2026", "LINYI-STUDIO"]);
-const UI_KEYS = new Set(["LINYI-UI-2026"]);
-const AI_KEYS = new Set(["LINYI-AI-2026"]);
-const ORIENTAL_KEYS = new Set(["LINYI-ORIENTAL-2026", "LINYI-XUAN-2026"]);
-const BUNDLE_KEYS = new Set(["LINYI-PRO-2026", "PRO-2026"]);
+const LICENSE_TIERS = new Set<Exclude<ProLicenseTier, "none">>(["blocks", "bundle", "team"]);
 
-function resolveTierFromKey(normalized: string): Exclude<ProLicenseTier, "none"> | null {
-  if (TEAM_KEYS.has(normalized) || normalized.startsWith("LINYI-TEAM-")) return "team";
-  if (UI_KEYS.has(normalized) || normalized.startsWith("LINYI-UI-")) return "ui";
-  if (AI_KEYS.has(normalized) || normalized.startsWith("LINYI-AI-")) return "ai";
-  if (ORIENTAL_KEYS.has(normalized) || normalized.startsWith("LINYI-ORIENTAL-")) return "oriental";
-  if (BUNDLE_KEYS.has(normalized) || normalized.startsWith("LINYI-")) return "bundle";
-  return null;
+function isLicenseTier(value: unknown): value is Exclude<ProLicenseTier, "none"> {
+  return typeof value === "string" && LICENSE_TIERS.has(value as Exclude<ProLicenseTier, "none">);
 }
 
 function resolveSystemTheme(): ThemeMode {
@@ -124,6 +118,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const path = window.location.pathname || "";
+    if (path.includes("/preview/") || document.documentElement.dataset.preview === "true") {
+      document.documentElement.dataset.preview = "true";
+      const params = new URLSearchParams(window.location.search);
+      const nextTheme: ThemeMode = params.get("theme") === "obsidian" ? "obsidian" : "paper";
+      const nextPreset: ThemePreset = params.get("preset") === "neutral" ? "neutral" : "xuan";
+      setThemePrefState(nextTheme);
+      setTheme(nextTheme);
+      setPresetState(nextPreset);
+      document.documentElement.dataset.theme = nextTheme;
+      document.documentElement.dataset.preset = nextPreset;
+      try {
+        if (localStorage.getItem("linyi-sound") === "0") {
+          setSoundEnabled(false);
+          setSoundMuted(true);
+        }
+      } catch {
+        // ignore
+      }
+      return;
+    }
     try {
       const saved = localStorage.getItem("linyi-theme-pref");
       if (saved === "paper" || saved === "light") {
@@ -139,12 +154,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextPreset: ThemePreset = savedPreset === "neutral" ? "neutral" : "xuan";
       setPresetState(nextPreset);
       document.documentElement.dataset.preset = nextPreset;
-      try {
-        localStorage.removeItem("linyi-density");
-        delete document.documentElement.dataset.density;
-      } catch {
-        // ignore
-      }
       const savedSound = localStorage.getItem("linyi-sound");
       if (savedSound === "0") {
         setSoundEnabled(false);
@@ -153,21 +162,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setSoundEnabled(true);
         setSoundMuted(false);
       }
-      if (localStorage.getItem("linyi-pro") === "1") {
-        setProUnlocked(true);
-        const savedTier = localStorage.getItem("linyi-pro-tier") as ProLicenseTier | null;
-        if (
-          savedTier === "ui" ||
-          savedTier === "ai" ||
-          savedTier === "oriental" ||
-          savedTier === "bundle" ||
-          savedTier === "team"
-        ) {
-          setProTier(savedTier);
-        } else {
-          setProTier("bundle");
-        }
-        setLicenseKey(localStorage.getItem("linyi-pro-key"));
+      if (!process.env.NEXT_PUBLIC_LICENSE_VERIFY_URL) {
+        localStorage.removeItem("linyi-pro");
+        localStorage.removeItem("linyi-pro-tier");
+        localStorage.removeItem("linyi-pro-key");
+        localStorage.removeItem("linyi-pro-token");
       }
     } catch {
       document.documentElement.dataset.theme = "paper";
@@ -216,39 +215,62 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [preset, setPreset]);
 
   const unlockPro = useCallback(
-    (rawKey: string) => {
-      const normalized = rawKey.trim().toUpperCase();
-      if (!normalized) return { ok: false, message: "请输入激活码" };
-      const tier = resolveTierFromKey(normalized);
-      if (tier) {
+    async (rawKey: string) => {
+      const key = rawKey.trim();
+      if (!key) return { ok: false, message: "请输入激活码" };
+      const verifyUrl = process.env.NEXT_PUBLIC_LICENSE_VERIFY_URL;
+      if (!verifyUrl) {
+        return { ok: false, message: STATIC_LICENSE_MESSAGE };
+      }
+      try {
+        const response = await fetch(verifyUrl, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ key }),
+        });
+        const payload = (await response.json().catch(() => null)) as {
+          tier?: unknown;
+          token?: unknown;
+          message?: unknown;
+        } | null;
+        const tier = payload?.tier;
+        if (!response.ok || !isLicenseTier(tier)) {
+          const message = typeof payload?.message === "string" ? payload.message : "授权核验未通过";
+          return { ok: false, message };
+        }
+        const token = typeof payload?.token === "string" ? payload.token : "";
         setProUnlocked(true);
         setProTier(tier);
-        setLicenseKey(normalized);
+        setLicenseKey(key);
         try {
           localStorage.setItem("linyi-pro", "1");
           localStorage.setItem("linyi-pro-tier", tier);
-          localStorage.setItem("linyi-pro-key", normalized);
+          localStorage.setItem("linyi-pro-key", key);
+          if (token) localStorage.setItem("linyi-pro-token", token);
         } catch {
           // ignore
         }
         const tierLabel: Record<Exclude<ProLicenseTier, "none">, string> = {
-          ui: "UI 与区块版",
-          ai: "AI 代理套件",
-          oriental: "东方雅集套件",
-          bundle: "Pro 全量合集",
-          team: "Team 团队授权",
+          blocks: "Pro 区块与整页",
+          bundle: "Pro 全量含模板",
+          team: "团队授权",
         };
-        const msg = `已解锁 ${tierLabel[tier]} 源码`;
-        showToast(msg);
-        return { ok: true, tier, message: msg };
+        const message = `已核验 ${tierLabel[tier]}`;
+        showToast(message);
+        return { ok: true, tier, message };
+      } catch {
+        return { ok: false, message: "授权服务暂时无法连接" };
       }
-      return {
-        ok: false,
-        message: "激活码无效，请核对后重试",
-      };
     },
     [showToast]
   );
+
+  useEffect(() => {
+    const verifyUrl = process.env.NEXT_PUBLIC_LICENSE_VERIFY_URL;
+    const savedKey = localStorage.getItem("linyi-pro-key");
+    if (!verifyUrl || !savedKey) return;
+    void unlockPro(savedKey);
+  }, [unlockPro]);
 
   const resetPro = useCallback(() => {
     setProUnlocked(false);
@@ -285,7 +307,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     let scrollTimer: ReturnType<typeof setTimeout> | null = null;
     const onScroll = () => {
-      document.documentElement.dataset.scrolling = "true";
+      if (document.documentElement.dataset.scrolling !== "true") {
+        document.documentElement.dataset.scrolling = "true";
+      }
       if (scrollTimer) clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         delete document.documentElement.dataset.scrolling;

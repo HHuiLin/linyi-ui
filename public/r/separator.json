@@ -72,20 +72,20 @@
               "source": "own"
             },
             {
-              "name": "orientation",
-              "type": "\"horizontal\" | \"vertical\" | null",
-              "required": false,
-              "source": "own",
-              "defaultValue": "\"horizontal\"",
-              "description": "方向"
-            },
-            {
               "name": "tone",
               "type": "\"strong\" | \"subtle\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"subtle\"",
               "description": "对比度"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "方向"
             },
             {
               "name": "render",

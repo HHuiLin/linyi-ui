@@ -111,6 +111,26 @@ const InkPaperDemo = dynamic(
   { loading: PreviewFallback }
 );
 
+const ScrollRollerDemo = dynamic(
+  () => import("@/registry/oriental/scroll-roller/demo").then((m) => ({ default: m.ScrollRollerDemo })),
+  { loading: PreviewFallback }
+);
+
+const XuanDividerDemo = dynamic(
+  () => import("@/registry/oriental/xuan-divider/demo").then((m) => ({ default: m.XuanDividerDemo })),
+  { loading: PreviewFallback }
+);
+
+const VerticalColophonDemo = dynamic(
+  () => import("@/registry/oriental/vertical-colophon/demo").then((m) => ({ default: m.VerticalColophonDemo })),
+  { loading: PreviewFallback }
+);
+
+const GongbiFrameDemo = dynamic(
+  () => import("@/registry/oriental/gongbi-frame/demo").then((m) => ({ default: m.GongbiFrameDemo })),
+  { loading: PreviewFallback }
+);
+
 export function OrientalPreview({
   slug,
   values = {},
@@ -265,6 +285,14 @@ export function OrientalPreview({
           compact={compact}
         />
       );
+    case "scroll-roller":
+      return <ScrollRollerDemo duration={Number(values.duration ?? 1.2)} openOnView={values.openOnView !== false} compact={compact} />;
+    case "xuan-divider":
+      return <XuanDividerDemo line={(values.line as "brush" | "solid" | "dashed") ?? "brush"} sealType={(values.sealType as "zhu" | "bai") ?? "zhu"} compact={compact} />;
+    case "vertical-colophon":
+      return <VerticalColophonDemo direction={(values.direction as "auto" | "vertical" | "horizontal") ?? "auto"} compact={compact} />;
+    case "gongbi-frame":
+      return <GongbiFrameDemo format={(values.format as "album" | "hanging" | "horizontal") ?? "album"} compact={compact} />;
     default:
       return null;
   }

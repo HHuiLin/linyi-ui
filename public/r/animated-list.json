@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "animated-list",
+  "type": "registry:ui",
+  "title": "动态事件队列",
+  "description": "新事件从顶部弹入、旧事件依次下移的列表，用于通知流、部署记录和代理执行日志。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/animated-list/component.tsx",
+      "target": "components/linyi/animated-list.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport interface AnimatedListProps<T> extends Omit<React.ComponentPropsWithRef<\"ul\">, \"children\"> {\n  /** 列表数据，数组第一项显示在最上面 */\n  items: T[];\n  getKey: (item: T) => string;\n  renderItem: (item: T, index: number) => React.ReactNode;\n  /** 最多显示几条，超出的从底部移除 */\n  maxVisible?: number;\n  /** 新条目播报给读屏，默认开启 */\n  announce?: boolean;\n}\n\n/**\n * 动态事件队列：新条目从顶部压入，其余条目用 layout 位移让位，只动 transform 与 opacity。\n * 数据完全受控；需要演示步进时用 useAnimatedListStepper。\n */\nexport function AnimatedList<T>({\n  items,\n  getKey,\n  renderItem,\n  maxVisible,\n  announce = true,\n  className,\n  ...props\n}: AnimatedListProps<T>) {\n  const reduceMotion = useReducedMotion();\n  const shown = maxVisible ? items.slice(0, maxVisible) : items;\n\n  return (\n    <ul\n      aria-live={announce ? \"polite\" : undefined}\n      aria-relevant=\"additions\"\n      className={cn(\"flex list-none flex-col gap-2 p-0\", className)}\n      {...props}\n    >\n      <AnimatePresence initial={false}>\n        {shown.map((item, index) => (\n          <motion.li\n            key={getKey(item)}\n            layout={reduceMotion ? false : \"position\"}\n            initial={reduceMotion ? false : { opacity: 0, y: -16, scale: 0.96 }}\n            animate={{ opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }}\n            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96, transition: EASE_EXIT }}\n            transition={SPRING_SNAPPY}\n          >\n            {renderItem(item, index)}\n          </motion.li>\n        ))}\n      </AnimatePresence>\n    </ul>\n  );\n}\n\n/**\n * 演示步进：从 source 中按间隔逐条取出压入队列，可暂停、清空。\n * 离开视口或 paused 时停止计时。\n */\nexport function useAnimatedListStepper<T>(\n  source: T[],\n  { interval = 1600, paused = false, maxItems = 6 }: { interval?: number; paused?: boolean; maxItems?: number } = {}\n) {\n  const [items, setItems] = React.useState<{ item: T; key: string }[]>([]);\n  const cursor = React.useRef(0);\n  const serial = React.useRef(0);\n\n  const push = React.useCallback(() => {\n    if (source.length === 0) return;\n    const item = source[cursor.current % source.length];\n    cursor.current += 1;\n    serial.current += 1;\n    const key = `step-${serial.current}`;\n    setItems((prev) => [{ item, key }, ...prev].slice(0, maxItems));\n  }, [maxItems, source]);\n\n  const clear = React.useCallback(() => setItems([]), []);\n\n  React.useEffect(() => {\n    if (paused) return;\n    const id = window.setInterval(push, interval);\n    return () => window.clearInterval(id);\n  }, [interval, paused, push]);\n\n  return { items, push, clear };\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "animated-list",
+    "section": "motion",
+    "code": "M.46",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/animated-list",
+    "specs": [
+      {
+        "label": "受控数据",
+        "content": "items 完全由外部传入，第一项显示在最上面；maxVisible 限制条数，超出的从底部淡出。"
+      },
+      {
+        "label": "只动 transform",
+        "content": "新条目以 SPRING_SNAPPY 压入，其余条目用 layout 位移让位，不改高度；开启减弱动效时直接出现。"
+      },
+      {
+        "label": "演示步进与读屏",
+        "content": "useAnimatedListStepper 按间隔逐条压入，可暂停与清空；列表是 aria-live 区域，只播报新增条目。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AnimatedList",
+          "kind": "component"
+        },
+        {
+          "name": "useAnimatedListStepper",
+          "kind": "function"
+        },
+        {
+          "name": "AnimatedListProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AnimatedList",
+          "props": [
+            {
+              "name": "items",
+              "type": "T[]",
+              "required": true,
+              "source": "own",
+              "description": "列表数据，数组第一项显示在最上面"
+            },
+            {
+              "name": "getKey",
+              "type": "(item: T) => string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "renderItem",
+              "type": "(item: T, index: number) => ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "maxVisible",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最多显示几条，超出的从底部移除"
+            },
+            {
+              "name": "announce",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "新条目播报给读屏，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "动态事件队列：新条目从顶部压入，其余条目用 layout 位移让位，只动 transform 与 opacity。"
+        }
+      ],
+      "primary": "AnimatedList",
+      "example": "import { AnimatedList } from \"@/components/linyi/animated-list\";\n\nexport function Example() {\n  return (\n    <AnimatedList items={[]} getKey={() => \"示例\"} renderItem={() => null} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

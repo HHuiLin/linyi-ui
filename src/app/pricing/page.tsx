@@ -12,20 +12,19 @@ import {
   type PricingSelection,
   type PricingSkuId,
 } from "@/registry/blocks/pricing-matrix/component";
-import { RoiCalculator } from "@/registry/blocks/roi-calculator/component";
 import { DeliveryPreview } from "@/components/pricing/delivery-preview";
-import { TechnicalPillars, ValuePropsSplit } from "@/components/pricing/value-props-split";
-import { CostReplacementCard, LicenseComparisonTable } from "@/components/pricing/comparison-and-cost";
+import { LicenseComparisonTable } from "@/components/pricing/comparison-and-cost";
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
 import { SiteFooter } from "@/components/site-footer";
-import { Reveal } from "@/components/ui/reveal";
 
 const SKU_NAMES: Record<Exclude<PricingSkuId, "free">, string> = {
-  "ui-yearly": "UI 与区块版（年度）",
-  "ui-lifetime": "UI 与区块版（买断）",
+  "ui-yearly": "Pro 区块与整页（年度）",
+  "ui-lifetime": "Pro 区块与整页（买断）",
+  "blocks-yearly": "Pro 区块与整页（年度）",
+  "blocks-lifetime": "Pro 区块与整页（买断）",
   "oriental-kit": "东方雅集套件",
-  bundle: "Pro 全量合集（UI + 东方 + AI）",
+  bundle: "Pro 全量含模板",
   "ai-kit": "AI 代理套件",
 };
 
@@ -36,15 +35,10 @@ export default function PricingPage() {
 
   const counts = useMemo(() => {
     const proItems = CATALOG_ITEMS.filter((i) => i.tier === "pro");
-    const orientalPro = getItemsBySection("oriental").filter((i) => i.tier === "pro").length;
-    const aiPro = getItemsBySection("agents").filter((i) => i.tier === "pro").length;
-    const uiPro = proItems.length - aiPro - orientalPro;
     return {
       freeCount: CATALOG_ITEMS.length - proItems.length,
       proCount: proItems.length,
-      uiProCount: uiPro,
-      orientalProCount: orientalPro,
-      aiProCount: aiPro,
+      blocksProCount: getItemsBySection("blocks").filter((i) => i.tier === "pro").length,
     };
   }, []);
 
@@ -59,16 +53,22 @@ export default function PricingPage() {
       return;
     }
     const seatText = sel.audience === "team" ? `${sel.seats} 席位 · ` : "";
-    const cycleText = sel.sku === "ui-yearly" ? "/年" : " 买断";
+    const cycleText = sel.sku === "blocks-yearly" || sel.sku === "ui-yearly" ? "/年" : " 买断";
     scrollToUnlock(`已选择 ${SKU_NAMES[sel.sku]}（${seatText}¥${sel.totalPrice.toLocaleString()}${cycleText}）`);
   };
 
-  const handleSelectTablePlan = (sku: Exclude<PricingSkuId, "free">) => {
+  const handleSelectTablePlan = (sku: PricingSkuId) => {
+    if (sku === "free") {
+      router.push("/components");
+      return;
+    }
     const prices: Record<Exclude<PricingSkuId, "free">, string> = {
-      "ui-yearly": `${yuan(PRICES.uiYearly)}/年`,
-      "ui-lifetime": `${yuan(PRICES.uiLifetime)} 买断`,
-      "oriental-kit": `${yuan(PRICES.oriental)} 买断`,
-      "ai-kit": `${yuan(PRICES.ai)} 买断`,
+      "ui-yearly": `${yuan(PRICES.blocksYearly)}/年`,
+      "ui-lifetime": `${yuan(PRICES.blocksLifetime)} 买断`,
+      "blocks-yearly": `${yuan(PRICES.blocksYearly)}/年`,
+      "blocks-lifetime": `${yuan(PRICES.blocksLifetime)} 买断`,
+      "oriental-kit": `${yuan(PRICES.blocksLifetime)} 买断`,
+      "ai-kit": `${yuan(PRICES.blocksLifetime)} 买断`,
       bundle: `${yuan(PRICES.bundle)} 买断`,
     };
     scrollToUnlock(`已选择 ${SKU_NAMES[sku]}（${prices[sku]}）`);
@@ -85,13 +85,7 @@ export default function PricingPage() {
                 {counts.freeCount} 个免费
               </span>
               <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {counts.uiProCount} UI Pro
-              </span>
-              <span className="px-3 min-h-[30px] tactile tactile-accent rounded-full text-xs font-mono-num inline-flex items-center">
-                {counts.orientalProCount} 东方雅集 Pro
-              </span>
-              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {counts.aiProCount} AI Pro
+                {counts.blocksProCount} 个 Pro 区块
               </span>
               <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {TEMPLATES.length} 套模板
@@ -124,16 +118,12 @@ export default function PricingPage() {
         {/* 2. PRICING MATRIX */}
         <section id="plans" className="scroll-mt-24">
           <PricingMatrix
-            prices={{
-              uiYearly: PRICES.uiYearly,
-              uiLifetime: PRICES.uiLifetime,
-              orientalLifetime: PRICES.oriental,
-              aiLifetime: PRICES.ai,
-              bundleLifetime: PRICES.bundle,
-            }}
-            uiProCount={counts.uiProCount}
-            orientalProCount={counts.orientalProCount}
-            aiProCount={counts.aiProCount}
+            mode="three-tier"
+            blocksYearly={PRICES.blocksYearly}
+            blocksLifetime={PRICES.blocksLifetime}
+            bundleLifetime={PRICES.bundle}
+            blocksProCount={counts.blocksProCount}
+            templatesCount={TEMPLATES.length}
             freeComponents={counts.freeCount}
             proUnlocked={proUnlocked}
             onSelectPlan={handleSelectMatrixPlan}
@@ -143,37 +133,14 @@ export default function PricingPage() {
         {/* 3. SKU COMPARISON TABLE */}
         <LicenseComparisonTable
           freeCount={counts.freeCount}
-          uiProCount={counts.uiProCount}
-          orientalProCount={counts.orientalProCount}
-          aiProCount={counts.aiProCount}
+          blocksProCount={counts.blocksProCount}
+          templatesCount={TEMPLATES.length}
           onSelectPlan={handleSelectTablePlan}
         />
 
-        {/* 4. SAVINGS CALCULATOR & COST REFERENCE */}
-        <section className="space-y-12">
-          <RoiCalculator
-            proPrice={PRICES.bundle}
-            onAction={() => scrollToUnlock(`已选择 Pro 全量合集（${yuan(PRICES.bundle)} 买断）`)}
-          />
-          <CostReplacementCard />
-        </section>
-
-        {/* 5. TECHNICAL PILLARS & DELIVERY DETAILS */}
-        <Reveal>
-          <TechnicalPillars />
-        </Reveal>
-
-        <Reveal>
-          <ValuePropsSplit />
-        </Reveal>
-
-        {/* 6. LICENSE WORKBENCH */}
         <LicenseWorkbench highlightedNote={selectedNote} />
 
-        {/* 7. FAQ */}
-        <Reveal>
-          <PricingFaq />
-        </Reveal>
+        <PricingFaq />
       </main>
 
       <SiteFooter />

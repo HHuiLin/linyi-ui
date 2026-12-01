@@ -14,7 +14,9 @@ export type PricingSkuId =
   | "bundle"
   | "oriental-kit"
   | "ai-kit"
-  | "free";
+  | "free"
+  | "blocks-yearly"
+  | "blocks-lifetime";
 
 export interface PricingSelection {
   sku: PricingSkuId;
@@ -56,6 +58,13 @@ export interface PricingMatrixProps {
   onSelectPlan?: (selection: PricingSelection) => void;
   compact?: boolean;
   className?: string;
+  mode?: "three-tier" | "legacy";
+  blocksProCount?: number;
+  pagesCount?: number;
+  templatesCount?: number;
+  blocksYearly?: number;
+  blocksLifetime?: number;
+  bundleLifetime?: number;
 }
 
 const DEFAULT_BASE_PRICES: PricingMatrixPrices = {
@@ -102,6 +111,13 @@ export function PricingMatrix({
   onSelectPlan,
   compact = false,
   className,
+  mode = "legacy",
+  blocksProCount = 15,
+  pagesCount = 0,
+  templatesCount = 4,
+  blocksYearly = 599,
+  blocksLifetime = 899,
+  bundleLifetime = 1199,
 }: PricingMatrixProps) {
   const uid = React.useId();
   const [internalAudience, setInternalAudience] = React.useState<PricingAudience>(defaultAudience);
@@ -163,6 +179,180 @@ export function PricingMatrix({
       totalPrice,
     });
   };
+
+  if (mode === "three-tier") {
+    const blocksBase = uiCycle === "yearly" ? blocksYearly : blocksLifetime;
+    const blocksQuote = calc(blocksBase);
+    const bundleQuote = calc(bundleLifetime);
+    const blockSku: PricingSkuId = uiCycle === "yearly" ? "blocks-yearly" : "blocks-lifetime";
+    const pageLine = pagesCount > 0 ? `${pagesCount} 套完整单页` : "完整单页";
+    const cards: {
+      id: PricingSkuId;
+      name: string;
+      price: number;
+      unit: string;
+      featured?: boolean;
+      features: string[];
+      extra?: React.ReactNode;
+    }[] = [
+      {
+        id: "free",
+        name: "开源免费",
+        price: 0,
+        unit: "MIT",
+        features: [`全部 ${freeComponents} 个免费组件`, "四套主题预设", "MCP 与公开清单"],
+      },
+      {
+        id: blockSku,
+        name: "Pro 区块与整页",
+        price: blocksQuote.total,
+        unit: uiCycle === "yearly" ? "/年" : "买断",
+        features: [`全部 ${blocksProCount} 个 Pro 区块`, pageLine, uiCycle === "yearly" ? "一年内更新" : "买断后长期更新"],
+        extra: (
+          <div role="tablist" aria-label="区块档周期" className="inline-flex rounded-pill border border-line bg-well p-0.5 text-[11px]">
+            {(
+              [
+                ["yearly", "年度"],
+                ["lifetime", "买断"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={uiCycle === id}
+                onClick={() => setUiCycle(id)}
+                className={cn(
+                  "min-h-7 rounded-pill px-2.5",
+                  uiCycle === id ? "bg-surface text-fg" : "text-fg-secondary"
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "bundle",
+        name: "Pro 全量含模板",
+        price: bundleQuote.total,
+        unit: "买断",
+        featured: true,
+        features: ["全部 Pro 区块与完整单页", `全部 ${templatesCount} 套整站模板`, "买断后长期更新"],
+      },
+    ];
+
+    if (compact) {
+      return (
+        <div className={cn("w-full max-w-[280px] space-y-2", className)}>
+          <div className="flex items-center justify-between rounded-pill border border-line bg-surface px-2.5 py-1 text-[10px]">
+            <span className="font-medium text-fg">三档方案</span>
+            <span className="font-mono-num text-accent">免费 / 区块 / 全量</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {cards.map((card) => (
+              <div
+                key={card.name}
+                className={cn(
+                  "rounded-[10px] border px-2 py-1.5",
+                  card.featured ? "border-accent-border bg-inverse text-fg-inverse" : "border-line bg-surface"
+                )}
+              >
+                <div className={cn("text-[9px]", card.featured ? "text-accent" : "text-fg-muted")}>{card.name}</div>
+                <div className="font-mono-num text-[11px] font-semibold">
+                  {currencySymbol}
+                  {card.id === "free" ? 0 : card.id === "bundle" ? bundleQuote.unit : blocksQuote.unit}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className={cn("w-full space-y-5", className)}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight text-fg">{title}</h2>
+          <div role="tablist" aria-label="授权对象" className="inline-flex rounded-pill border border-line bg-surface p-0.5 text-xs">
+            {(
+              [
+                ["individual", "个人"],
+                ["team", "团队"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={audience === id}
+                onClick={() => setAudience(id)}
+                className={cn(
+                  "min-h-8 rounded-pill px-3",
+                  audience === id ? "bg-inverse text-fg-inverse" : "text-fg-secondary"
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {audience === "team" && (
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-fg-secondary">席位 {clampedSeats}</span>
+            <input
+              type="range"
+              min={2}
+              max={50}
+              step={1}
+              value={clampedSeats}
+              onChange={(e) => setSeats(Number(e.target.value))}
+              aria-label="团队席位数"
+              className="spec-slider w-full max-w-xs"
+            />
+            <span className="font-mono-num text-[11px] text-fg-muted">2–4 席 8 折 · 5–9 席 7 折 · 10 席以上 6 折</span>
+          </div>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          {cards.map((card) => (
+            <div key={card.name} className={cn("lacquer-panel rounded-panel p-2 flex flex-col", card.featured && "ring-1 ring-accent-border")}>
+              <div className="flex flex-1 flex-col justify-between rounded-well border border-line-well bg-surface-2 p-5">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-fg">{card.name}</span>
+                    {card.extra}
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-mono-num text-3xl font-semibold text-fg">
+                      {currencySymbol}
+                      {card.price.toLocaleString("zh-CN")}
+                    </span>
+                    <span className="text-xs text-fg-muted">{card.unit}</span>
+                  </div>
+                  <ul className="space-y-2">
+                    {card.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2 text-xs text-fg-secondary">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg" aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSelect(card.id, card.id === "bundle" ? bundleQuote.unit : card.id === "free" ? 0 : blocksQuote.unit, card.price)}
+                  className={cn("mt-6 h-control-md text-xs", card.featured ? "lg-btn lg-accent btn-beam" : "ui-btn ui-btn-default")}
+                >
+                  <span>{card.id === "free" ? "查看组件" : proUnlocked ? "已授权" : "选择此档"}</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (compact) {
     return (

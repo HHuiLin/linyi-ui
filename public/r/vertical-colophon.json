@@ -1,0 +1,139 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "vertical-colophon",
+  "type": "registry:ui",
+  "title": "竖排题跋卡",
+  "description": "按古籍习惯自右向左竖排的题跋卡片，带落款与印章位置；卡片变窄时自动改为横排，也能手动切换。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/oriental/vertical-colophon/component.tsx",
+      "target": "components/linyi/vertical-colophon.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Columns3, Rows3 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type ColophonDirection = \"auto\" | \"vertical\" | \"horizontal\";\n\nexport interface VerticalColophonProps extends Omit<React.ComponentPropsWithRef<\"article\">, \"title\"> {\n  title?: React.ReactNode;\n  children: React.ReactNode;\n  /** 落款，如「丙午冬月 书于听雨轩」 */\n  signature?: React.ReactNode;\n  /** 印章插槽，放在落款旁 */\n  seal?: React.ReactNode;\n  /** 受控阅读方向；auto 按组件自身宽度判断，足够宽时竖排 */\n  direction?: ColophonDirection;\n  defaultDirection?: ColophonDirection;\n  onDirectionChange?: (direction: Exclude<ColophonDirection, \"auto\">) => void;\n  /** 显示切换阅读方向的按钮，默认显示 */\n  showToggle?: boolean;\n  /** 竖排时的版心高度，默认 17rem */\n  height?: string;\n}\n\n/**\n * 竖排题跋卡：宽时用 writing-mode: vertical-rl 自右向左竖排，窄时自动改为横排。\n * 判断依据是组件自身宽度（容器查询），也可以手动切换并受控。\n */\nexport function VerticalColophon({\n  title,\n  children,\n  signature,\n  seal,\n  direction: directionProp,\n  defaultDirection = \"auto\",\n  onDirectionChange,\n  showToggle = true,\n  height = \"17rem\",\n  className,\n  ...props\n}: VerticalColophonProps) {\n  const [inner, setInner] = React.useState<ColophonDirection>(defaultDirection);\n  const direction = directionProp ?? inner;\n  const bodyRef = React.useRef<HTMLDivElement | null>(null);\n  const [isVertical, setIsVertical] = React.useState(direction === \"vertical\");\n\n  // auto 时读取实际生效的 writing-mode，用于按钮状态与文字\n  React.useEffect(() => {\n    if (direction !== \"auto\") {\n      setIsVertical(direction === \"vertical\");\n      return;\n    }\n    const el = bodyRef.current;\n    if (!el) return;\n    const read = () => setIsVertical(getComputedStyle(el).writingMode.startsWith(\"vertical\"));\n    read();\n    const ro = new ResizeObserver(read);\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, [direction]);\n\n  const toggle = () => {\n    const next = isVertical ? \"horizontal\" : \"vertical\";\n    if (directionProp === undefined) setInner(next);\n    onDirectionChange?.(next);\n  };\n\n  const modeClass =\n    direction === \"vertical\"\n      ? \"[writing-mode:vertical-rl]\"\n      : direction === \"horizontal\"\n        ? \"[writing-mode:horizontal-tb]\"\n        : \"@sm:[writing-mode:vertical-rl]\";\n\n  return (\n    <article\n      className={cn(\n        \"@container relative w-full rounded-panel border p-5 text-fg\",\n        className\n      )}\n      style={{\n        background: \"var(--oriental-colophon-paper, var(--bg-surface))\",\n        borderColor: \"var(--oriental-colophon-edge, var(--line-strong))\",\n      }}\n      {...props}\n    >\n      {showToggle && (\n        <button\n          type=\"button\"\n          aria-pressed={isVertical}\n          aria-label={isVertical ? \"改为横排阅读\" : \"改为竖排阅读\"}\n          onClick={toggle}\n          className=\"absolute top-2.5 left-2.5 z-[1] inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-fg-muted outline-none transition-colors hover:bg-well hover:text-fg focus-visible:ring-2 focus-visible:ring-accent\"\n        >\n          {isVertical ? <Rows3 className=\"size-3.5\" aria-hidden=\"true\" /> : <Columns3 className=\"size-3.5\" aria-hidden=\"true\" />}\n        </button>\n      )}\n      <div\n        ref={bodyRef}\n        tabIndex={isVertical ? 0 : undefined}\n        aria-label={isVertical ? \"竖排正文，可横向滚动\" : undefined}\n        role={isVertical ? \"group\" : undefined}\n        className={cn(\n          \"font-kai leading-loose tracking-[0.08em]\",\n          modeClass,\n          isVertical ? \"mx-auto overflow-x-auto rounded-[6px] outline-none [text-orientation:mixed] focus-visible:ring-2 focus-visible:ring-accent\" : \"pt-6\"\n        )}\n        style={isVertical ? { height, maxWidth: \"100%\" } : undefined}\n      >\n        {title && <h3 className={cn(\"text-base font-semibold text-fg\", isVertical ? \"ml-4\" : \"mb-3\")}>{title}</h3>}\n        <div className=\"text-sm text-fg-secondary\">{children}</div>\n        {(signature || seal) && (\n          <footer className={cn(\"flex items-end gap-2 text-xs text-fg-muted\", isVertical ? \"mr-6 justify-end\" : \"mt-4 justify-end\")}>\n            {signature && <span>{signature}</span>}\n            {seal && <span className={isVertical ? \"[writing-mode:horizontal-tb]\" : undefined}>{seal}</span>}\n          </footer>\n        )}\n      </div>\n    </article>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "vertical-colophon",
+    "section": "oriental",
+    "code": "E.25",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/vertical-colophon",
+    "specs": [
+      {
+        "label": "竖排版心",
+        "content": "竖排时用 writing-mode: vertical-rl，标题、正文、落款自右向左排列，版心高度由 height 控制。"
+      },
+      {
+        "label": "按宽度切换",
+        "content": "auto 模式用容器查询判断，卡片足够宽才竖排，放进窄侧栏或手机上自动横排，不会挤成一列一字。"
+      },
+      {
+        "label": "插槽与切换",
+        "content": "signature 与 seal 是落款和印章插槽；切换按钮带 aria-pressed，direction 可受控。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "VerticalColophon",
+          "kind": "component"
+        },
+        {
+          "name": "ColophonDirection",
+          "kind": "type"
+        },
+        {
+          "name": "VerticalColophonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "VerticalColophon",
+          "props": [
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "signature",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "落款，如「丙午冬月 书于听雨轩」"
+            },
+            {
+              "name": "seal",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "印章插槽，放在落款旁"
+            },
+            {
+              "name": "direction",
+              "type": "ColophonDirection",
+              "required": false,
+              "source": "own",
+              "description": "受控阅读方向；auto 按组件自身宽度判断，足够宽时竖排"
+            },
+            {
+              "name": "defaultDirection",
+              "type": "ColophonDirection",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"auto\""
+            },
+            {
+              "name": "onDirectionChange",
+              "type": "((direction: \"horizontal\" | \"vertical\") => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "showToggle",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示切换阅读方向的按钮，默认显示"
+            },
+            {
+              "name": "height",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"17rem\"",
+              "description": "竖排时的版心高度，默认 17rem"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "竖排题跋卡：宽时用 writing-mode: vertical-rl 自右向左竖排，窄时自动改为横排。"
+        }
+      ],
+      "primary": "VerticalColophon",
+      "example": "import { VerticalColophon } from \"@/components/linyi/vertical-colophon\";\n\nexport function Example() {\n  return (\n    <VerticalColophon>\"示例\"</VerticalColophon>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

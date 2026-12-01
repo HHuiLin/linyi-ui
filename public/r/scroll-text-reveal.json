@@ -1,0 +1,102 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-text-reveal",
+  "type": "registry:ui",
+  "title": "滚动逐词显色",
+  "description": "长句随滚动从左到右逐字提亮，中文按字、英文按词拆分，常用于品牌主张或产品理念段落。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/scroll-text-reveal/component.tsx",
+      "target": "components/linyi/scroll-text-reveal.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  motion,\n  useReducedMotion,\n  useScroll,\n  useTransform,\n  type MotionValue,\n} from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\ntype ScrollOffset = NonNullable<Parameters<typeof useScroll>[0]>[\"offset\"];\n\nexport interface ScrollTextRevealProps extends Omit<React.HTMLAttributes<HTMLParagraphElement>, \"children\"> {\n  children: string;\n  /** 滚动容器；不传时跟随页面滚动 */\n  container?: React.RefObject<HTMLElement | null>;\n  /** 起止位置，默认段落顶部到视口 85% 时开始，底部到 35% 时全部显色 */\n  offset?: ScrollOffset;\n  /** 未显色时的不透明度，默认 0.18 */\n  dimOpacity?: number;\n}\n\n/** 中文按字拆分，其他文字按空格拆分 */\nfunction splitTokens(text: string) {\n  const tokens: string[] = [];\n  for (const part of text.split(/(\\s+)/)) {\n    if (!part) continue;\n    if (/\\s/.test(part)) {\n      tokens.push(part);\n    } else if (/[㐀-鿿豈-﫿　-〿＀-￯]/.test(part)) {\n      tokens.push(...part.match(/[㐀-鿿豈-﫿　-〿＀-￯]|[^㐀-鿿豈-﫿　-〿＀-￯]+/g)!);\n    } else {\n      tokens.push(part);\n    }\n  }\n  return tokens;\n}\n\nfunction Token({\n  children,\n  progress,\n  range,\n  dim,\n}: {\n  children: string;\n  progress: MotionValue<number>;\n  range: [number, number];\n  dim: number;\n}) {\n  const opacity = useTransform(progress, range, [dim, 1]);\n  return (\n    <motion.span aria-hidden=\"true\" style={{ opacity }}>\n      {children}\n    </motion.span>\n  );\n}\n\n/**\n * 滚动逐词显色：滚动进度映射到每个字词的 opacity，由次要灰度提亮到主文字色。\n * 只写 opacity，不触发重渲染；减弱动效时直接全亮。\n */\nexport function ScrollTextReveal({\n  children,\n  container,\n  offset = [\"start 0.85\", \"end 0.35\"],\n  dimOpacity = 0.18,\n  className,\n  ...props\n}: ScrollTextRevealProps) {\n  const ref = React.useRef<HTMLParagraphElement | null>(null);\n  const reduceMotion = useReducedMotion();\n  const { scrollYProgress } = useScroll({ target: ref, container, offset });\n  const tokens = React.useMemo(() => splitTokens(children), [children]);\n  const visible = tokens.filter((t) => !/^\\s+$/.test(t)).length;\n\n  let seen = 0;\n  return (\n    <p ref={ref} className={cn(\"relative text-fg\", className)} {...props}>\n      <span className=\"sr-only\">{children}</span>\n      {reduceMotion\n        ? <span aria-hidden=\"true\">{children}</span>\n        : tokens.map((token, i) => {\n            if (/^\\s+$/.test(token)) return <span key={i} aria-hidden=\"true\">{token}</span>;\n            const start = seen / visible;\n            seen += 1;\n            return (\n              <Token key={i} progress={scrollYProgress} range={[start, seen / visible]} dim={dimOpacity}>\n                {token}\n              </Token>\n            );\n          })}\n    </p>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "scroll-text-reveal",
+    "section": "motion",
+    "code": "M.37",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/scroll-text-reveal",
+    "specs": [
+      {
+        "label": "滚动直驱",
+        "content": "useScroll 的进度经 useTransform 映射到每个字词的 opacity，滚动中不触发 React 重渲染。"
+      },
+      {
+        "label": "任意滚动容器",
+        "content": "container 传入滚动元素即可在卡片、抽屉里使用；offset 调整开始与结束显色的位置。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "拆开的字词对读屏隐藏，另放一份完整原文；开启减弱动效时整段直接全亮。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ScrollTextReveal",
+          "kind": "component"
+        },
+        {
+          "name": "ScrollTextRevealProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ScrollTextReveal",
+          "props": [
+            {
+              "name": "children",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "container",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "滚动容器；不传时跟随页面滚动"
+            },
+            {
+              "name": "offset",
+              "type": "ScrollOffset",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[\"start 0.85\", \"end 0.35\"]",
+              "description": "起止位置，默认段落顶部到视口 85% 时开始，底部到 35% 时全部显色"
+            },
+            {
+              "name": "dimOpacity",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.18",
+              "description": "未显色时的不透明度，默认 0.18"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "滚动逐词显色：滚动进度映射到每个字词的 opacity，由次要灰度提亮到主文字色。"
+        }
+      ],
+      "primary": "ScrollTextReveal",
+      "example": "import { ScrollTextReveal } from \"@/components/linyi/scroll-text-reveal\";\n\nexport function Example() {\n  return (\n    <ScrollTextReveal>\"示例\"</ScrollTextReveal>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

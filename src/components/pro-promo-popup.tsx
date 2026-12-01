@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
-import { PRICES, kitFrom, yuan } from "@/data/pricing";
+import { PRICES, yuan } from "@/data/pricing";
 import { EASE_EXIT, EASE_OUT } from "@/lib/motion";
 import { normalizePathname } from "@/lib/pathname";
 import { playSound } from "@/lib/sound";
@@ -45,7 +45,13 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
 
   // Trigger A: Route exploration (after visiting 3+ pages, delay 8s — matches beUI)
   useEffect(() => {
-    if (proUnlocked || triggeredRef.current || pathname === "/pro" || pathname === "/pricing") {
+    if (
+      proUnlocked ||
+      triggeredRef.current ||
+      pathname === "/pro" ||
+      pathname === "/pricing" ||
+      pathname.startsWith("/preview")
+    ) {
       return;
     }
     if (isSnoozed()) return;
@@ -71,7 +77,13 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
 
   // Trigger B: Deep scroll to footer / bottom area (>= 78% depth, delay 1.1s)
   useEffect(() => {
-    if (proUnlocked || triggeredRef.current || pathname === "/pro" || pathname === "/pricing") {
+    if (
+      proUnlocked ||
+      triggeredRef.current ||
+      pathname === "/pro" ||
+      pathname === "/pricing" ||
+      pathname.startsWith("/preview")
+    ) {
       return;
     }
     if (isSnoozed()) return;
@@ -102,7 +114,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
 
   // Auto-hide if user navigates directly to /pro or /pricing or unlocks Pro
   useEffect(() => {
-    if (proUnlocked || pathname === "/pro" || pathname === "/pricing") {
+    if (proUnlocked || pathname === "/pro" || pathname === "/pricing" || pathname.startsWith("/preview")) {
       setOpen(false);
     }
   }, [proUnlocked, pathname]);
@@ -303,7 +315,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   </span>
                 </div>
                 <div className="text-[11px]" style={{ color: "var(--fg-muted)" }}>
-                  单套件 {yuan(kitFrom)} 起 · 永久更新
+                  区块档 {yuan(PRICES.blocksYearly)} 起 · 全量一次买断
                 </div>
               </div>
 

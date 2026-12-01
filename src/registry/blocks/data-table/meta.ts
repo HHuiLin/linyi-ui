@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "数据表格",
   summary: "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
   tier: "pro",
+  blockCategory: "saas",
+  stageWidth: "wide",
   isNew: true,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],

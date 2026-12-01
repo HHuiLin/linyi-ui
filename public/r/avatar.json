@@ -102,19 +102,19 @@
               "description": "尺寸"
             },
             {
+              "name": "tone",
+              "type": "\"surface\" | \"well\" | \"accent\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\""
+            },
+            {
               "name": "shape",
               "type": "\"circle\" | \"rounded\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"circle\"",
               "description": "形状"
-            },
-            {
-              "name": "tone",
-              "type": "\"surface\" | \"well\" | \"accent\" | null",
-              "required": false,
-              "source": "own",
-              "defaultValue": "\"surface\""
             },
             {
               "name": "render",
@@ -218,7 +218,7 @@
             },
             {
               "name": "status",
-              "type": "\"online\" | \"busy\" | \"away\" | \"offline\" | null",
+              "type": "\"online\" | \"offline\" | \"busy\" | \"away\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"online\""

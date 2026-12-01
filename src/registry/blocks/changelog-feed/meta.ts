@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "版本更新日志",
   summary: "按新增、优化与修复分类筛选的版本发布时间流区块，适配产品文档与发版页。",
   tier: "pro",
+  blockCategory: "marketing",
+  stageWidth: "wide",
   dependencies: [],
   registryDependencies: [],
   specs: [

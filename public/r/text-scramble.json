@@ -1,0 +1,122 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-scramble",
+  "type": "registry:ui",
+  "title": "字符解码",
+  "description": "文字先变成随机字符，再从左到右逐个落定，适合版本号、口令和终端风格的标题。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/text-scramble/component.tsx",
+      "target": "components/linyi/text-scramble.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nconst DEFAULT_CHARSET = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=<>/\";\n\nexport interface TextScrambleHandle {\n  /** 手动触发一次解码 */\n  scramble: () => void;\n}\n\nexport interface TextScrambleProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, \"children\"> {\n  children: string;\n  /** 触发方式：悬停、挂载时或手动（通过 ref 调用 scramble） */\n  trigger?: \"hover\" | \"mount\" | \"manual\";\n  /** 解码总时长（毫秒），默认 800 */\n  duration?: number;\n  /** 随机字符集 */\n  characterSet?: string;\n  /** 换字间隔（毫秒），默认 40 */\n  speed?: number;\n  onScrambleComplete?: () => void;\n  ref?: React.Ref<TextScrambleHandle>;\n}\n\n/**\n * 字符解码：从左到右逐个落定，未落定的位置显示随机字符。\n * 每帧直接写 textContent，不经过 React 状态。\n */\nexport function TextScramble({\n  children,\n  trigger = \"hover\",\n  duration = 800,\n  characterSet = DEFAULT_CHARSET,\n  speed = 40,\n  onScrambleComplete,\n  className,\n  onPointerEnter,\n  onFocus,\n  ref,\n  ...props\n}: TextScrambleProps) {\n  const textRef = React.useRef<HTMLSpanElement | null>(null);\n  const frame = React.useRef<number | null>(null);\n  const reduceMotion = useReducedMotion();\n  const doneRef = React.useRef(onScrambleComplete);\n  doneRef.current = onScrambleComplete;\n\n  const stop = React.useCallback(() => {\n    if (frame.current !== null) cancelAnimationFrame(frame.current);\n    frame.current = null;\n  }, []);\n\n  const scramble = React.useCallback(() => {\n    const el = textRef.current;\n    if (!el) return;\n    stop();\n    if (reduceMotion) {\n      el.textContent = children;\n      doneRef.current?.();\n      return;\n    }\n    const chars = [...children];\n    const start = performance.now();\n    let lastSwap = 0;\n    const tick = (now: number) => {\n      const progress = Math.min(1, (now - start) / duration);\n      if (now - lastSwap >= speed || progress === 1) {\n        lastSwap = now;\n        const settled = Math.floor(progress * chars.length);\n        el.textContent = chars\n          .map((ch, i) => {\n            if (i < settled || /\\s/.test(ch)) return ch;\n            return characterSet[Math.floor(Math.random() * characterSet.length)];\n          })\n          .join(\"\");\n      }\n      if (progress < 1) {\n        frame.current = requestAnimationFrame(tick);\n      } else {\n        el.textContent = children;\n        frame.current = null;\n        doneRef.current?.();\n      }\n    };\n    frame.current = requestAnimationFrame(tick);\n  }, [characterSet, children, duration, reduceMotion, speed, stop]);\n\n  React.useImperativeHandle(ref, () => ({ scramble }), [scramble]);\n\n  React.useEffect(() => {\n    if (trigger === \"mount\") scramble();\n    return stop;\n  }, [scramble, stop, trigger]);\n\n  return (\n    <span\n      className={cn(\"relative inline-block whitespace-pre font-mono-num\", className)}\n      onPointerEnter={(event) => {\n        onPointerEnter?.(event);\n        if (trigger === \"hover\" && frame.current === null) scramble();\n      }}\n      onFocus={(event) => {\n        onFocus?.(event);\n        if (trigger === \"hover\" && frame.current === null) scramble();\n      }}\n      {...props}\n    >\n      <span className=\"sr-only\">{children}</span>\n      {/* 占位保持宽度，避免随机字符宽度不同导致抖动 */}\n      <span aria-hidden=\"true\" className=\"invisible\">\n        {children}\n      </span>\n      <span ref={textRef} aria-hidden=\"true\" className=\"absolute inset-0\">\n        {children}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "text-scramble",
+    "section": "motion",
+    "code": "M.35",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/text-scramble",
+    "specs": [
+      {
+        "label": "不逐帧渲染",
+        "content": "requestAnimationFrame 中直接写 textContent，React 只渲染一次；卸载或重新触发时取消上一帧。"
+      },
+      {
+        "label": "宽度稳定",
+        "content": "底层放一份不可见的原文占位，随机字符叠在上面，等宽数字字体下不会左右抖动。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "读屏只读一份隐藏的原文，随机字符对读屏不可见；开启减弱动效时直接显示原文并回调 onScrambleComplete。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TextScramble",
+          "kind": "component"
+        },
+        {
+          "name": "TextScrambleHandle",
+          "kind": "type"
+        },
+        {
+          "name": "TextScrambleProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TextScramble",
+          "props": [
+            {
+              "name": "children",
+              "type": "string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "trigger",
+              "type": "\"manual\" | \"hover\" | \"mount\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"hover\"",
+              "description": "触发方式：悬停、挂载时或手动（通过 ref 调用 scramble）"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "800",
+              "description": "解码总时长（毫秒），默认 800"
+            },
+            {
+              "name": "characterSet",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CHARSET",
+              "description": "随机字符集"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "40",
+              "description": "换字间隔（毫秒），默认 40"
+            },
+            {
+              "name": "onScrambleComplete",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "字符解码：从左到右逐个落定，未落定的位置显示随机字符。"
+        }
+      ],
+      "primary": "TextScramble",
+      "example": "import { TextScramble } from \"@/components/linyi/text-scramble\";\n\nexport function Example() {\n  return (\n    <TextScramble>\"示例\"</TextScramble>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

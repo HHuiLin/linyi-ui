@@ -25,6 +25,21 @@ import { EmptyState, EmptyStateTitle } from "@/registry/ui/empty-state/component
 import { ScrollArea } from "@/registry/ui/scroll-area/component";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/ui/tooltip/component";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/ui/hover-card/component";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  NavigationMenuViewport,
+} from "@/registry/ui/navigation-menu/component";
+import { TreeView, type TreeNode } from "@/registry/ui/tree-view/component";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/registry/ui/resizable-panels/component";
 
 describe("Tabs 标签页", () => {
   function renderTabs(onValueChange?: (v: unknown) => void) {
@@ -247,5 +262,162 @@ describe("展示类原语", () => {
     );
     await user.tab();
     expect(await screen.findByText("东方雅集设计系统")).toBeInTheDocument();
+  });
+});
+
+describe("NavigationMenu 多列导航菜单", () => {
+  it("点击展开内容、Esc 收起", async () => {
+    const user = userEvent.setup();
+    render(
+      <NavigationMenu aria-label="主导航">
+        <NavigationMenuList>
+          <NavigationMenuItem value="product">
+            <NavigationMenuTrigger>组件</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <NavigationMenuLink href="#a" title="基础原语" description="按钮与输入" />
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink variant="plain" href="#pricing">
+              定价
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+        <NavigationMenuViewport />
+      </NavigationMenu>
+    );
+    expect(screen.getByRole("navigation", { name: "主导航" })).toBeInTheDocument();
+    const trigger = screen.getByRole("button", { name: "组件" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
+    expect(await screen.findByRole("link", { name: /基础原语/ })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+  });
+
+  it("受控 value 通过 onValueChange 回调", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <NavigationMenu value={null} onValueChange={onValueChange}>
+        <NavigationMenuList>
+          <NavigationMenuItem value="docs">
+            <NavigationMenuTrigger>文档</NavigationMenuTrigger>
+            <NavigationMenuContent>内容</NavigationMenuContent>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+        <NavigationMenuViewport />
+      </NavigationMenu>
+    );
+    await user.click(screen.getByRole("button", { name: "文档" }));
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledWith("docs", expect.anything()));
+  });
+});
+
+describe("TreeView 层级目录树", () => {
+  const nodes: TreeNode[] = [
+    {
+      id: "src",
+      label: "src",
+      children: [
+        { id: "app", label: "app.tsx" },
+        { id: "lib", label: "lib.ts", disabled: true },
+      ],
+    },
+    { id: "readme", label: "README.md" },
+  ];
+
+  it("键盘展开、进入子级、回到父级与回车激活", async () => {
+    const user = userEvent.setup();
+    const onActivate = vi.fn();
+    render(<TreeView aria-label="文件" nodes={nodes} onActivate={onActivate} />);
+    const tree = screen.getByRole("tree", { name: "文件" });
+    const src = screen.getByRole("treeitem", { name: "src" });
+    expect(src).toHaveAttribute("aria-expanded", "false");
+    expect(src).toHaveAttribute("tabindex", "0");
+    expect(tree.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+
+    src.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(src).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{ArrowRight}");
+    const app = screen.getByRole("treeitem", { name: "app.tsx" });
+    expect(app).toHaveFocus();
+    expect(app).toHaveAttribute("aria-level", "2");
+    await user.keyboard("{Enter}");
+    expect(onActivate).toHaveBeenCalledWith(expect.objectContaining({ id: "app" }));
+    expect(app).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{ArrowLeft}");
+    expect(src).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(src).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard("{End}");
+    expect(screen.getByRole("treeitem", { name: "README.md" })).toHaveFocus();
+    await user.keyboard("s");
+    expect(src).toHaveFocus();
+  });
+
+  it("受控选中：只回调；禁用节点不可选", async () => {
+    const user = userEvent.setup();
+    const onSelectedChange = vi.fn();
+    render(
+      <TreeView
+        aria-label="文件"
+        nodes={nodes}
+        defaultExpandedIds={["src"]}
+        selectedIds={[]}
+        onSelectedChange={onSelectedChange}
+        selectionMode="multiple"
+      />
+    );
+    expect(screen.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
+    await user.click(screen.getByText("README.md"));
+    expect(onSelectedChange).toHaveBeenCalledWith(["readme"]);
+    expect(screen.getByRole("treeitem", { name: "README.md" })).toHaveAttribute("aria-selected", "false");
+    await user.click(screen.getByText("lib.ts"));
+    expect(onSelectedChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("treeitem", { name: "lib.ts" })).toHaveAttribute("aria-disabled", "true");
+  });
+});
+
+describe("ResizablePanels 可调分栏容器", () => {
+  function renderGroup(onLayout = vi.fn(), layout?: number[]) {
+    render(
+      <ResizablePanelGroup defaultLayout={[50, 50]} layout={layout} onLayout={onLayout}>
+        <ResizablePanel minSize={20} maxSize={70}>左</ResizablePanel>
+        <ResizableHandle aria-label="调整左栏" />
+        <ResizablePanel minSize={20}>右</ResizablePanel>
+      </ResizablePanelGroup>
+    );
+    return { onLayout, handle: screen.getByRole("separator", { name: "调整左栏" }) };
+  }
+
+  it("方向键步进、Home/End 到边界、回车复位", async () => {
+    const user = userEvent.setup();
+    const { onLayout, handle } = renderGroup();
+    expect(handle).toHaveAttribute("aria-valuenow", "50");
+    expect(handle).toHaveAttribute("aria-orientation", "vertical");
+    handle.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onLayout).toHaveBeenLastCalledWith([55, 45]);
+    expect(handle).toHaveAttribute("aria-valuenow", "55");
+    await user.keyboard("{End}");
+    expect(onLayout).toHaveBeenLastCalledWith([70, 30]);
+    await user.keyboard("{Home}");
+    expect(onLayout).toHaveBeenLastCalledWith([20, 80]);
+    expect(handle).toHaveAttribute("aria-valuemin", "20");
+    expect(handle).toHaveAttribute("aria-valuemax", "70");
+    await user.keyboard("{Enter}");
+    expect(onLayout).toHaveBeenLastCalledWith([50, 50]);
+  });
+
+  it("受控：只回调、不自行改变占比", async () => {
+    const user = userEvent.setup();
+    const { onLayout, handle } = renderGroup(vi.fn(), [40, 60]);
+    handle.focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(onLayout).toHaveBeenCalledWith([35, 65]);
+    expect(handle).toHaveAttribute("aria-valuenow", "40");
   });
 });

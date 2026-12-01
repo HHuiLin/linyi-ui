@@ -1,0 +1,115 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "word-rotate",
+  "type": "registry:ui",
+  "title": "词组轮换",
+  "description": "标题里的一个词按间隔上下替换，宽度按最长的词预留，切换时整行不跳动。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/word-rotate/component.tsx",
+      "target": "components/linyi/word-rotate.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useInView, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nexport interface WordRotateProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, \"children\"> {\n  words: string[];\n  /** 每个词停留的毫秒数，默认 2400 */\n  interval?: number;\n  /** 受控：当前显示第几个词 */\n  index?: number;\n  onIndexChange?: (index: number) => void;\n  /** 暂停轮换 */\n  paused?: boolean;\n  /** 读屏文字，默认把全部词用顿号连起来 */\n  srText?: string;\n}\n\n/**\n * 词组轮换：所有词叠在同一格里撑出最大宽度，切换时只动 y 与 opacity，不改变布局。\n * 离开视口或减弱动效时停止计时。\n */\nexport function WordRotate({\n  words,\n  interval = 2400,\n  index: indexProp,\n  onIndexChange,\n  paused = false,\n  srText,\n  className,\n  ...props\n}: WordRotateProps) {\n  const ref = React.useRef<HTMLSpanElement | null>(null);\n  const inView = useInView(ref, { margin: \"0px 0px -10% 0px\" });\n  const reduceMotion = useReducedMotion();\n  const [inner, setInner] = React.useState(0);\n  const index = (indexProp ?? inner) % Math.max(1, words.length);\n  const running = inView && !paused && !reduceMotion && words.length > 1;\n\n  const indexRef = React.useRef(index);\n  indexRef.current = index;\n  const changeRef = React.useRef(onIndexChange);\n  changeRef.current = onIndexChange;\n\n  React.useEffect(() => {\n    if (!running) return;\n    const id = window.setInterval(() => {\n      const next = (indexRef.current + 1) % words.length;\n      if (indexProp === undefined) setInner(next);\n      changeRef.current?.(next);\n    }, interval);\n    return () => window.clearInterval(id);\n  }, [indexProp, interval, running, words.length]);\n\n  return (\n    <span ref={ref} className={cn(\"relative inline-grid align-bottom\", className)} {...props}>\n      <span className=\"sr-only\">{srText ?? words.join(\"、\")}</span>\n      {words.map((word) => (\n        <span key={word} aria-hidden=\"true\" className=\"invisible col-start-1 row-start-1 whitespace-nowrap\">\n          {word}\n        </span>\n      ))}\n      <span aria-hidden=\"true\" className=\"col-start-1 row-start-1 overflow-hidden\">\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          <motion.span\n            key={`${index}-${words[index]}`}\n            className=\"inline-block whitespace-nowrap\"\n            initial={{ y: \"70%\", opacity: 0 }}\n            animate={{ y: 0, opacity: 1, transition: EASE_OUT }}\n            exit={{ y: \"-70%\", opacity: 0, transition: EASE_EXIT }}\n          >\n            {words[index]}\n          </motion.span>\n        </AnimatePresence>\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "word-rotate",
+    "section": "motion",
+    "code": "M.36",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/word-rotate",
+    "specs": [
+      {
+        "label": "零布局偏移",
+        "content": "全部词叠在同一格里撑出最大宽度，可见的那个只动 y 与 opacity，进入用 EASE_OUT，离开用 EASE_EXIT。"
+      },
+      {
+        "label": "按需计时",
+        "content": "离开视口、paused 为真或开启减弱动效时停止计时；index 可受控，配合 onIndexChange 与外部联动。"
+      },
+      {
+        "label": "读屏",
+        "content": "动画部分对读屏隐藏，另放一份用顿号连起来的全部词，可用 srText 改写。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "WordRotate",
+          "kind": "component"
+        },
+        {
+          "name": "WordRotateProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "WordRotate",
+          "props": [
+            {
+              "name": "words",
+              "type": "string[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "interval",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2400",
+              "description": "每个词停留的毫秒数，默认 2400"
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前显示第几个词"
+            },
+            {
+              "name": "onIndexChange",
+              "type": "((index: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "paused",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "暂停轮换"
+            },
+            {
+              "name": "srText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "读屏文字，默认把全部词用顿号连起来"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "词组轮换：所有词叠在同一格里撑出最大宽度，切换时只动 y 与 opacity，不改变布局。"
+        }
+      ],
+      "primary": "WordRotate",
+      "example": "import { WordRotate } from \"@/components/linyi/word-rotate\";\n\nexport function Example() {\n  return (\n    <WordRotate words={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

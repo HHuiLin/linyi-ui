@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marquee",
+  "type": "registry:ui",
+  "title": "无缝跑马灯",
+  "description": "横向或纵向循环滚动的内容带，用于客户标识墙、用户评价和公告，悬停时暂停。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/marquee/component.tsx",
+      "target": "components/linyi/marquee.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface MarqueeProps extends React.ComponentPropsWithRef<\"div\"> {\n  /** 滚动方向，默认横向 */\n  direction?: \"horizontal\" | \"vertical\";\n  /** 反向滚动 */\n  reverse?: boolean;\n  /** 悬停时暂停，默认开启 */\n  pauseOnHover?: boolean;\n  /** 速度，像素每秒，默认 40 */\n  speed?: number;\n  /** 内容之间的间距，默认 1rem */\n  gap?: string;\n  /** 内容重复的组数，默认 3，内容较短时调大以铺满容器 */\n  repeat?: number;\n  /** 两端渐隐遮罩，默认开启 */\n  fade?: boolean;\n}\n\n/**\n * 无缝跑马灯：内容复制多组，每组用 CSS translate3d 平移自身尺寸加间距后循环。\n * 时长按内容尺寸与 speed 换算，只在尺寸变化时更新一次 CSS 变量。\n */\nexport function Marquee({\n  children,\n  direction = \"horizontal\",\n  reverse = false,\n  pauseOnHover = true,\n  speed = 40,\n  gap = \"1rem\",\n  repeat = 3,\n  fade = true,\n  className,\n  style,\n  ref,\n  ...props\n}: MarqueeProps) {\n  const groupRef = React.useRef<HTMLDivElement | null>(null);\n  const rootRef = React.useRef<HTMLDivElement | null>(null);\n  const vertical = direction === \"vertical\";\n\n  React.useEffect(() => {\n    const group = groupRef.current;\n    const root = rootRef.current;\n    if (!group || !root) return;\n    const update = () => {\n      const size = vertical ? group.offsetHeight : group.offsetWidth;\n      root.style.setProperty(\"--marquee-duration\", `${Math.max(4, size / Math.max(1, speed))}s`);\n    };\n    update();\n    const ro = new ResizeObserver(update);\n    ro.observe(group);\n    return () => ro.disconnect();\n  }, [speed, vertical]);\n\n  const mask = vertical\n    ? \"linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)\"\n    : \"linear-gradient(to right, transparent, black 8%, black 92%, transparent)\";\n\n  return (\n    <div\n      ref={(el) => {\n        rootRef.current = el;\n        if (typeof ref === \"function\") ref(el);\n        else if (ref) ref.current = el;\n      }}\n      className={cn(\"group/marquee flex overflow-hidden\", vertical ? \"flex-col\" : \"flex-row\", className)}\n      style={\n        {\n          \"--marquee-gap\": gap,\n          \"--marquee-animation\": vertical ? \"linyi-marquee-y\" : \"linyi-marquee-x\",\n          \"--marquee-direction\": reverse ? \"reverse\" : \"normal\",\n          gap,\n          maskImage: fade ? mask : undefined,\n          WebkitMaskImage: fade ? mask : undefined,\n          ...style,\n        } as React.CSSProperties\n      }\n      {...props}\n    >\n      {Array.from({ length: Math.max(2, repeat) }, (_, i) => (\n        <div\n          key={i}\n          ref={i === 0 ? groupRef : undefined}\n          aria-hidden={i > 0 || undefined}\n          className={cn(\n            \"linyi-marquee-track flex shrink-0 justify-around [will-change:transform]\",\n            vertical ? \"flex-col\" : \"flex-row\",\n            pauseOnHover && \"group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]\"\n          )}\n          style={{ gap }}\n        >\n          {children}\n        </div>\n      ))}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "marquee",
+    "section": "motion",
+    "code": "M.38",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/marquee",
+    "specs": [
+      {
+        "label": "纯 CSS 循环",
+        "content": "内容复制多组，每组用 translate3d 平移自身尺寸加间距；时长按内容尺寸和 speed 换算，只在尺寸变化时更新。"
+      },
+      {
+        "label": "边缘渐隐",
+        "content": "两端用 mask-image 渐隐，背景无论是纸色还是墨色都能自然过渡，fade 可以关闭。"
+      },
+      {
+        "label": "暂停与读屏",
+        "content": "悬停或内部元素获得焦点时暂停，开启减弱动效时停住；复制出的几组对读屏隐藏，只读一遍。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "Marquee",
+          "kind": "component"
+        },
+        {
+          "name": "MarqueeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "Marquee",
+          "props": [
+            {
+              "name": "direction",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "滚动方向，默认横向"
+            },
+            {
+              "name": "reverse",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "反向滚动"
+            },
+            {
+              "name": "pauseOnHover",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "悬停时暂停，默认开启"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "40",
+              "description": "速度，像素每秒，默认 40"
+            },
+            {
+              "name": "gap",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"1rem\"",
+              "description": "内容之间的间距，默认 1rem"
+            },
+            {
+              "name": "repeat",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "3",
+              "description": "内容重复的组数，默认 3，内容较短时调大以铺满容器"
+            },
+            {
+              "name": "fade",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "两端渐隐遮罩，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "无缝跑马灯：内容复制多组，每组用 CSS translate3d 平移自身尺寸加间距后循环。"
+        }
+      ],
+      "primary": "Marquee",
+      "example": "import { Marquee } from \"@/components/linyi/marquee\";\n\nexport function Example() {\n  return (\n    <Marquee />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

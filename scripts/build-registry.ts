@@ -29,6 +29,8 @@ interface RegistryMeta {
   name: string;
   summary: string;
   tier: "free" | "pro";
+  blockCategory?: "marketing" | "saas" | "ai" | "oriental";
+  stageWidth?: "narrow" | "card" | "wide";
   isNew?: boolean;
   featuredHome?: boolean;
   dependencies: string[];
@@ -50,9 +52,77 @@ function parseCodeNumber(code: string): number {
   return match ? Number(match[1]) : 999;
 }
 
+/**
+ * Pro 组件写入前端包时只保留文件头的导入与类型签名，最多 12 行，不含函数体。
+ * 过长的导入或接口整段跳过，避免截断在半行上。
+ */
+function previewSnippet(source: string): string {
+  const lines = source.replace(/\r\n/g, "\n").split("\n");
+  type Stmt = { kind: "import" | "type"; lines: string[] };
+  const statements: Stmt[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("/*")) {
+      while (i < lines.length && !lines[i].includes("*/")) i += 1;
+      i += 1;
+      continue;
+    }
+    if (!trimmed || trimmed.startsWith("//")) {
+      i += 1;
+      continue;
+    }
+    const directive =
+      trimmed === '"use client";' ||
+      trimmed === "'use client';" ||
+      trimmed === '"use server";' ||
+      trimmed === "'use server';";
+    const isImport = trimmed.startsWith("import ");
+    const isType = /^(export\s+)?(type|interface)\b/.test(trimmed);
+    if (!directive && !isImport && !isType) break;
+
+    const buf = [lines[i]];
+    let braces = (lines[i].match(/\{/g) ?? []).length - (lines[i].match(/\}/g) ?? []).length;
+    let parens = (lines[i].match(/\(/g) ?? []).length - (lines[i].match(/\)/g) ?? []).length;
+    i += 1;
+    const complete = () =>
+      braces <= 0 &&
+      parens <= 0 &&
+      (directive || buf[buf.length - 1].includes(";") || buf[buf.length - 1].trim().endsWith("}"));
+    while (i < lines.length && !complete()) {
+      buf.push(lines[i]);
+      braces += (lines[i].match(/\{/g) ?? []).length - (lines[i].match(/\}/g) ?? []).length;
+      parens += (lines[i].match(/\(/g) ?? []).length - (lines[i].match(/\)/g) ?? []).length;
+      i += 1;
+    }
+    statements.push({ kind: isType ? "type" : "import", lines: buf });
+  }
+
+  const take = (items: Stmt[], limit: number) => {
+    const out: string[] = [];
+    for (const item of items) {
+      if (out.length + item.lines.length > limit) continue;
+      out.push(...item.lines);
+    }
+    return out;
+  };
+
+  const typeLines = take(
+    statements.filter((s) => s.kind === "type"),
+    12
+  );
+  const importLines = take(
+    statements.filter((s) => s.kind === "import"),
+    12 - typeLines.length
+  );
+  return [...importLines, ...typeLines].join("\n");
+}
+
 const ROOT = process.cwd();
 const REGISTRY_DIR = path.join(ROOT, "src", "registry");
 const PUBLIC_R_DIR = path.join(ROOT, "public", "r");
+const PRO_REGISTRY_DIR = path.join(ROOT, ".pro-registry");
 const GENERATED_DIR = path.join(ROOT, "src", "generated");
 const SITE_URL = "https://linyiui.cn";
 
@@ -62,7 +132,7 @@ const PORTABLE_PAPER_GRAIN_DATA_URI =
 
 const LINYI_THEME_PATTERNS: RegExp[] = [
   // Component primitive classes defined in linyi-theme
-  /\b(?:ui-btn|lg-btn|lg-clear|lg-dark|lg-accent|lg-ivory|lg-ink|lg-gold|lg-bar|lg-switch|btn-beam|tactile|tactile-accent|tactile-ghost|tactile-track|lacquer-panel|lacquer-thumb|inset-well|spec-slider|metal-scene|metal-card-inner|linyi-diag-stripes|no-scrollbar)\b/,
+  /\b(?:ui-btn|lg-btn|lg-clear|lg-dark|lg-accent|lg-ivory|lg-ink|lg-gold|lg-bar|lg-switch|btn-beam|tactile|tactile-accent|tactile-ghost|tactile-track|lacquer-panel|lacquer-thumb|inset-well|spec-slider|metal-scene|metal-card-inner|linyi-diag-stripes|linyi-text-shimmer|linyi-marquee-track|linyi-border-beam|no-scrollbar)\b/,
   // Semantic Tailwind color utilities mapped in @theme inline
   /\b(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|shadow)-(?:canvas|surface|surface-2|surface-hover|surface-active|well|inverse|fg|fg-secondary|fg-muted|fg-inverse|line|line-strong|line-well|ink-[1-5]|ink-paper|seal|accent|accent-hover|accent-active|accent-soft|accent-border|accent-fg|success|success-soft|success-border|warning|warning-soft|warning-border|danger|danger-soft|danger-border|info|info-soft|info-border|chart-[1-8])\b/,
   // Semantic radius, control height, shadow, font & z-index utilities
@@ -355,31 +425,32 @@ async function main() {
   for (const entry of collected) {
     const { meta, registryName, targetPath, componentFile, componentCode, resolvedRegistryDeps } = entry;
     const api = apiMap[`${meta.section}/${meta.slug}`];
+    const fileType = meta.section === "blocks" ? "registry:block" : "registry:ui";
+    const fileBase = {
+      path: path.relative(ROOT, componentFile),
+      target: targetPath,
+      type: fileType,
+    };
+    const itemMeta = {
+      slug: meta.slug,
+      section: meta.section,
+      code: meta.code,
+      tier: meta.tier,
+      docs: `${SITE_URL}/components/${meta.section}/${meta.slug}`,
+      specs: meta.specs ?? [],
+      api,
+      ...(meta.tier === "pro" ? { requiresLicense: true as const } : {}),
+    };
     const registryItem = {
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       name: registryName,
-      type: meta.section === "blocks" ? "registry:block" : "registry:ui",
+      type: fileType,
       title: meta.name,
       description: meta.summary,
       dependencies: meta.dependencies,
       registryDependencies: resolvedRegistryDeps,
-      files: [
-        {
-          path: path.relative(ROOT, componentFile),
-          target: targetPath,
-          type: meta.section === "blocks" ? "registry:block" : "registry:ui",
-          content: componentCode + "\n",
-        },
-      ],
-      meta: {
-        slug: meta.slug,
-        section: meta.section,
-        code: meta.code,
-        tier: meta.tier,
-        docs: `${SITE_URL}/components/${meta.section}/${meta.slug}`,
-        specs: meta.specs ?? [],
-        api,
-      },
+      files: [meta.tier === "pro" ? fileBase : { ...fileBase, content: componentCode + "\n" }],
+      meta: itemMeta,
     };
 
     await fs.writeFile(
@@ -387,6 +458,23 @@ async function main() {
       JSON.stringify(registryItem, null, 2) + "\n",
       "utf8"
     );
+
+    if (meta.tier === "pro") {
+      const snippet = previewSnippet(componentCode);
+      if (/export\s+(?:async\s+)?function\s+|export\s+const\s+\w+\s*=/.test(snippet)) {
+        throw new Error(`[registry] ${registryName} 的签名预览含有实现，已中止`);
+      }
+      await fs.mkdir(PRO_REGISTRY_DIR, { recursive: true });
+      const privateItem = {
+        ...registryItem,
+        files: [{ ...fileBase, content: componentCode + "\n" }],
+      };
+      await fs.writeFile(
+        path.join(PRO_REGISTRY_DIR, `${registryName}.json`),
+        JSON.stringify(privateItem, null, 2) + "\n",
+        "utf8"
+      );
+    }
   }
 
   // Sort deterministically by section order (ui -> motion -> agents -> blocks), then code number
@@ -486,6 +574,8 @@ async function main() {
       registryUrl: string;
       dependencies: string[];
       registryDependencies: string[];
+      tier: RegistryMeta["tier"];
+      previewSnippet: string;
       componentCode: string;
       demoCode: string;
     }
@@ -493,6 +583,7 @@ async function main() {
 
   for (const entry of collected) {
     const key = `${entry.meta.section}/${entry.meta.slug}`;
+    const isPro = entry.meta.tier === "pro";
     sourcesMap[key] = {
       slug: entry.meta.slug,
       registryName: entry.registryName,
@@ -501,8 +592,10 @@ async function main() {
       registryUrl: entry.registryUrl,
       dependencies: entry.meta.dependencies,
       registryDependencies: entry.resolvedRegistryDeps,
-      componentCode: entry.componentCode,
-      demoCode: entry.demoCode,
+      tier: entry.meta.tier,
+      previewSnippet: isPro ? previewSnippet(entry.componentCode) : "",
+      componentCode: isPro ? "" : entry.componentCode,
+      demoCode: isPro ? "" : entry.demoCode,
     };
   }
 
@@ -534,6 +627,8 @@ export interface GeneratedRegistrySource {
   registryUrl: string;
   dependencies: string[];
   registryDependencies: string[];
+  tier: RegistryMeta["tier"];
+  previewSnippet: string;
   componentCode: string;
   demoCode: string;
 }
@@ -591,8 +686,26 @@ export function getRegistryApi(section: string, slug: string): ComponentApi | un
   // 主题预设与设计规范清单：供 MCP 服务 list_presets / get_design_rules 读取
   await writeAgentManifests(ROOT, PUBLIC_R_DIR, SITE_URL);
 
+  const proNames = collected.filter((entry) => entry.meta.tier === "pro").map((entry) => entry.registryName);
+  for (const name of proNames) {
+    const publicFile = JSON.parse(await fs.readFile(path.join(PUBLIC_R_DIR, `${name}.json`), "utf8")) as {
+      files?: Array<{ content?: string }>;
+      meta?: { requiresLicense?: boolean };
+    };
+    const leaked = (publicFile.files ?? []).some((file) => typeof file.content === "string" && file.content.length > 0);
+    if (leaked || publicFile.meta?.requiresLicense !== true) {
+      throw new Error(`[registry] 公开清单 ${name}.json 仍包含实现或缺少 requiresLicense`);
+    }
+    const privateFile = JSON.parse(await fs.readFile(path.join(PRO_REGISTRY_DIR, `${name}.json`), "utf8")) as {
+      files?: Array<{ content?: string }>;
+    };
+    if (!privateFile.files?.[0]?.content) {
+      throw new Error(`[registry] 私有清单 ${name}.json 缺少完整源码`);
+    }
+  }
+
   console.log(
-    `[registry] Built ${collected.length} items -> public/r/registry.json & src/generated/registry-sources.ts`
+    `[registry] Built ${collected.length} items -> public/r/registry.json & src/generated/registry-sources.ts（Pro ${proNames.length} 项仅写入 .pro-registry/）`
   );
 }
 

@@ -25,7 +25,7 @@
     "slug": "agent-activity",
     "section": "agents",
     "code": "A.12",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/agent-activity",
     "specs": [
       {

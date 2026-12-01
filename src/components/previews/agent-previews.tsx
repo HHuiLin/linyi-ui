@@ -83,6 +83,36 @@ const MarkdownRendererDemo = dynamic(
   { loading: PreviewFallback }
 );
 
+const TokenUsageMeterDemo = dynamic(
+  () => import("@/registry/agents/token-usage-meter/demo").then((m) => ({ default: m.TokenUsageMeterDemo })),
+  { loading: PreviewFallback }
+);
+
+const ChainOfThoughtDemo = dynamic(
+  () => import("@/registry/agents/chain-of-thought/demo").then((m) => ({ default: m.ChainOfThoughtDemo })),
+  { loading: PreviewFallback }
+);
+
+const ToolCallTimelineDemo = dynamic(
+  () => import("@/registry/agents/tool-call-timeline/demo").then((m) => ({ default: m.ToolCallTimelineDemo })),
+  { loading: PreviewFallback }
+);
+
+const BranchSwitcherDemo = dynamic(
+  () => import("@/registry/agents/branch-switcher/demo").then((m) => ({ default: m.BranchSwitcherDemo })),
+  { loading: PreviewFallback }
+);
+
+const PromptSuggestionsDemo = dynamic(
+  () => import("@/registry/agents/prompt-suggestions/demo").then((m) => ({ default: m.PromptSuggestionsDemo })),
+  { loading: PreviewFallback }
+);
+
+const McpServerCardDemo = dynamic(
+  () => import("@/registry/agents/mcp-server-card/demo").then((m) => ({ default: m.McpServerCardDemo })),
+  { loading: PreviewFallback }
+);
+
 export function AgentPreview({
   slug,
   values = {},
@@ -155,6 +185,18 @@ export function AgentPreview({
           compact={compact || Boolean(values.compact)}
         />
       );
+    case "token-usage-meter":
+      return <TokenUsageMeterDemo variant={(values.variant as "bar" | "ring") ?? "bar"} usage={Number(values.usage ?? 62)} compact={compact} />;
+    case "chain-of-thought":
+      return <ChainOfThoughtDemo status={(values.status as "auto" | "idle" | "streaming" | "done" | "error") ?? "auto"} compact={compact} />;
+    case "tool-call-timeline":
+      return <ToolCallTimelineDemo live={values.live !== false} compact={compact} />;
+    case "branch-switcher":
+      return <BranchSwitcherDemo showDiff={values.showDiff !== false} compact={compact} />;
+    case "prompt-suggestions":
+      return <PromptSuggestionsDemo variant={(values.variant as "card" | "chip") ?? "card"} grouped={values.grouped !== false} compact={compact} />;
+    case "mcp-server-card":
+      return <McpServerCardDemo status={(values.status as "online" | "connecting" | "error" | "offline") ?? "online"} compact={compact} />;
     default:
       return null;
   }

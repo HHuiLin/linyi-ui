@@ -12,11 +12,10 @@ import {
   Stamp,
   Bot,
   LayoutGrid,
-  Check,
 } from "lucide-react";
-import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, getItemsBySection } from "@/data/catalog";
+import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION } from "@/data/catalog";
 import { TEMPLATES } from "@/data/templates";
-import { PRICES, kitFrom, yuan } from "@/data/pricing";
+import { PRICES, yuan } from "@/data/pricing";
 import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
@@ -24,6 +23,8 @@ import { Reveal } from "@/components/ui/reveal";
 import { HeroGithubPill } from "@/components/home/hero-github-pill";
 import { SUPPORTED_AGENTS } from "@/components/home/agent-brand-icons";
 import { LiveBentoWall } from "@/components/home/live-bento-wall";
+import { HomeBlocksShowcase } from "@/components/home/home-blocks-showcase";
+import { HomeTemplatesStrip } from "@/components/home/home-templates-strip";
 import { AgentBento } from "@/components/home/agent-bento";
 import { StyleCompare } from "@/components/style-compare";
 import { SiteFooter } from "@/components/site-footer";
@@ -31,7 +32,7 @@ import { SiteFooter } from "@/components/site-footer";
 const HERO_CATEGORIES = [
   { href: "/components/ui", label: SECTION_META.ui.label, icon: Layers },
   { href: "/components/agents", label: SECTION_META.agents.label, icon: Bot },
-  { href: "/components/blocks", label: SECTION_META.blocks.label, icon: LayoutGrid },
+  { href: "/blocks", label: "区块与整页", icon: LayoutGrid },
   { href: "/components/oriental", label: SECTION_META.oriental.label, icon: Stamp },
   { href: "/components/motion", label: SECTION_META.motion.label, icon: Sparkles },
   { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, icon: LineChart },
@@ -40,39 +41,40 @@ const HERO_CATEGORIES = [
 
 const FAQS = [
   {
-    q: "Linyi UI 可以用于商业项目吗？",
-    a: "Free 组件遵循 MIT 许可，可用于个人和商业项目；Pro 一次买断后包含个人商业项目与团队内部使用授权，无需按年续费。",
-  },
-  {
     q: "如何安装单个组件？",
-    a: "可直接执行免配置直链命令（如 npx shadcn@latest add https://linyiui.cn/r/bookshelf.json）将源码写入项目目录；也可在 components.json 注册 @linyi-ui 命名空间后使用 @linyi-ui/bookshelf，或在组件详情页复制源码。",
+    a: "可直接执行 npx shadcn@latest add https://linyiui.cn/r/bookshelf.json，源码写入项目目录。也可以在 components.json 注册 @linyi-ui 后使用 @linyi-ui/bookshelf，或在组件详情页复制源码。",
   },
   {
-    q: "默认按钮与液态玻璃材质如何配合使用？",
-    a: "默认按钮保持平面 1px 细描边与克制微按压反馈，无重投影；薄液态玻璃与 1px 边框流光仅用于页面 1–2 处核心主操作，曲面折射透镜基于 WebGL 1 着色器实现。",
+    q: "写进项目之后可以改吗？",
+    a: "可以。安装命令会把组件源码复制到本地仓库，之后按项目需要修改。",
   },
   {
-    q: "不买 Pro 可以试用 Pro 组件吗？",
-    a: "可以。所有 Pro 组件的交互预览、参数调节、演播态和接口文档均开放体验，源码标签页在输入有效激活码后解锁。",
+    q: "默认按钮和液态玻璃怎么配合？",
+    a: "默认按钮是 1px 细描边。薄液态玻璃和边框流光只放在每页一两处主操作上。曲面透镜用 WebGL 1 着色器。",
   },
   {
-    q: "支持哪些 AI 编码代理？",
-    a: "提供标准 /llms.txt、/llms-full.txt 完整接口契约、/AGENTS.md、/r/registry.json 与原生 MCP 服务（search_components、get_component、get_design_rules、list_presets），适配 Claude Code、OpenAI Codex、Google Gemini CLI、Cursor、VS Code 与 shadcn CLI；其他模型也可直接读取 /llms.txt 索引。",
+    q: "支持哪些编码代理？",
+    a: "提供 /llms.txt、/llms-full.txt、/AGENTS.md 和 MCP 服务，可接到 Claude Code、Codex、Gemini CLI、Cursor、VS Code 与 shadcn CLI。",
   },
 ];
 
 export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const orientalCount = getItemsBySection("oriental").length;
-  const agentCount = getItemsBySection("agents").length;
   const proCount = CATALOG_ITEMS.filter((i) => i.tier === "pro").length;
-
-  const proHighlights = [
-    `全部 ${proCount} 个 Pro 组件与区块源码`,
-    `${orientalCount} 个东方雅集历代材质与器物组件`,
-    `${agentCount} 个 AI 代理交互组件与工作流`,
-    `${TEMPLATES.length} 套完整 Next.js 交互整站模板`,
+  const freeCount = CATALOG_ITEMS.length - proCount;
+  const proTiers = [
+    { name: "开源免费", price: "¥0", detail: `${freeCount} 个组件，四套预设，MCP` },
+    {
+      name: "区块与整页",
+      price: `${yuan(PRICES.blocksYearly)} / 年`,
+      detail: `买断 ${yuan(PRICES.blocksLifetime)}`,
+    },
+    {
+      name: "全量含模板",
+      price: yuan(PRICES.bundle),
+      detail: `${TEMPLATES.length} 套整站模板，一次买断`,
+    },
   ];
 
   return (
@@ -116,7 +118,7 @@ export default function HomePage() {
           {/* Right column: Pitch + CTAs + Single-row AI Agent Ecosystem */}
           <div className="lg:pb-0.5">
             <p className="text-sm leading-6" style={{ color: "var(--fg-secondary)" }}>
-              基于 Base UI、Tailwind CSS v4 与 Motion 构建，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持源码安装与原生 MCP 代理接入。
+              免费组件可以直接安装。Pro 提供动效区块、完整单页和整站模板。
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -129,10 +131,12 @@ export default function HomePage() {
                 <span>浏览组件</span>
               </Link>
               <Link
-                href="/pro"
+                href="/blocks"
+                onMouseEnter={() => preloadRoutePreviews("/blocks")}
+                onFocus={() => preloadRoutePreviews("/blocks")}
                 className="ui-btn ui-btn-default h-control-md px-4 text-xs"
               >
-                <span>查看 Pro</span>
+                <span>查看区块</span>
               </Link>
             </div>
 
@@ -154,77 +158,53 @@ export default function HomePage() {
         {/* 2. DENSE LIVE INTERACTIVE BENTO WALL — 紧邻首屏直接呈现，不做 opacity: 0 遮挡 */}
         <LiveBentoWall />
 
-        {/* 3. BUILT FOR AGENTS ASYMMETRIC BENTO */}
-        <Reveal>
-          <AgentBento />
-        </Reveal>
+        <HomeBlocksShowcase />
 
-        <Reveal>
-          <StyleCompare />
-        </Reveal>
+        <HomeTemplatesStrip />
 
-        {/* 5. COMPACT LINYI PRO PROMOTIONAL BAND */}
-        <Reveal>
-          <section id="landing-pro" className="lacquer-panel rounded-[20px] p-6 sm:p-8">
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-              <div className="max-w-xl space-y-2">
-                <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
-                  Linyi Pro
-                </h2>
-              </div>
+        <AgentBento />
 
-              <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2.5 flex-shrink-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href="/pro"
-                    className="lg-btn lg-accent btn-beam h-control-lg px-5 text-xs"
-                  >
-                    <span>查看 Pro</span>
-                  </Link>
-                  <Link
-                    href="/pricing"
-                    className="ui-btn ui-btn-default h-control-lg px-4 text-xs"
-                  >
-                    <span>定价</span>
-                  </Link>
-                </div>
-                <div className="font-mono-num text-xs" style={{ color: "var(--fg-secondary)" }}>
-                  <span className="font-medium text-[var(--fg-primary)]">{yuan(kitFrom)} 起</span>
-                  <span className="mx-1.5 opacity-40">·</span>
-                  <span>全量合集 {yuan(PRICES.bundle)} 一次买断，永久更新</span>
-                </div>
-              </div>
+        <StyleCompare />
+
+        <section id="landing-pro" className="lacquer-panel rounded-[20px] p-6 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-2xl font-medium tracking-tight sm:text-[1.75rem]">Linyi Pro</h2>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/pricing" className="lg-btn lg-accent btn-beam h-control-md px-4 text-xs">
+                <span>定价</span>
+              </Link>
+              <Link href="/pro" className="ui-btn ui-btn-default h-control-md px-4 text-xs">
+                <span>查看 Pro</span>
+              </Link>
             </div>
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {proTiers.map((tier) => (
+              <div
+                key={tier.name}
+                className="rounded-[14px] p-4"
+                style={{ background: "var(--bg-canvas)", border: "1px solid var(--line-subtle)" }}
+              >
+                <div className="text-sm font-medium">{tier.name}</div>
+                <div className="mt-2 font-mono-num text-lg">{tier.price}</div>
+                <p className="mt-1 text-xs" style={{ color: "var(--fg-secondary)" }}>
+                  {tier.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {proHighlights.map((text) => (
-                <div
-                  key={text}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs"
-                  style={{
-                    background: "var(--bg-canvas)",
-                    border: "1px solid var(--line-subtle)",
-                    color: "var(--fg-primary)",
-                  }}
-                >
-                  <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--status-success)" }} />
-                  <span>{text}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        {/* 6. STICKY TWO-COLUMN GROUPED FAQ */}
-        <Reveal>
-          <section
+        <section
             id="landing-faq"
             className="grid grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)] gap-8 md:gap-10 items-start"
           >
             <div className="md:sticky md:top-24">
-              <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
-                常见问题
-              </h2>
+              <Reveal y={5} duration={0.24} immediate>
+                <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
+                  常见问题
+                </h2>
+              </Reveal>
             </div>
 
             <div className="space-y-1.5">
@@ -283,8 +263,7 @@ export default function HomePage() {
                 );
               })}
             </div>
-          </section>
-        </Reveal>
+        </section>
       </main>
 
       <SiteFooter showKeycaps />

@@ -1288,6 +1288,356 @@
       }
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "手势底部抽屉",
+      "description": "从底部滑出的多档位抽屉，拖动把手在 45% 与 90% 等高度间停靠，下拉超过阈值即关闭，适合移动端筛选与详情。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/drawer/component.tsx",
+          "target": "components/linyi/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "drawer",
+        "section": "ui",
+        "code": "U.35",
+        "tier": "free",
+        "exports": [
+          "Drawer",
+          "DrawerContent",
+          "DrawerHandle",
+          "DrawerHeader",
+          "DrawerTitle",
+          "DrawerDescription",
+          "DrawerBody",
+          "DrawerFooter",
+          "DrawerTrigger",
+          "DrawerClose",
+          "drawerContentVariants"
+        ]
+      }
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "多列导航菜单",
+      "description": "顶栏用的多列展开菜单，相邻项共用一个浮层，切换时面板宽高过渡、内容按方向平移淡入。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/navigation-menu/component.tsx",
+          "target": "components/linyi/navigation-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "navigation-menu",
+        "section": "ui",
+        "code": "U.36",
+        "tier": "free",
+        "exports": [
+          "NavigationMenu",
+          "NavigationMenuList",
+          "NavigationMenuTrigger",
+          "NavigationMenuContent",
+          "NavigationMenuLink",
+          "NavigationMenuViewport",
+          "NavigationMenuItem",
+          "navigationMenuTriggerVariants",
+          "navigationMenuLinkVariants"
+        ]
+      }
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:ui",
+      "title": "层级目录树",
+      "description": "泛型节点的层级树，用于文件目录、文档大纲与权限分组，展开和选中都可以受控。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/tree-view/component.tsx",
+          "target": "components/linyi/tree-view.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "tree-view",
+        "section": "ui",
+        "code": "U.37",
+        "tier": "free",
+        "exports": [
+          "TreeView",
+          "treeRowVariants"
+        ]
+      }
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "可调分栏容器",
+      "description": "横向或纵向可拖拽的分栏布局，可以嵌套，适合编辑器、文件管理与左右对照的工作区。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/resizable-panels/component.tsx",
+          "target": "components/linyi/resizable-panels.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "resizable-panels",
+        "section": "ui",
+        "code": "U.38",
+        "tier": "free",
+        "exports": [
+          "ResizablePanelGroup",
+          "ResizablePanel",
+          "ResizableHandle",
+          "resizableHandleVariants"
+        ]
+      }
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "密码强度输入",
+      "description": "带显隐切换的密码框，按自定义规则计算四档强度，并逐条列出还没满足的要求。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/password-input/component.tsx",
+          "target": "components/linyi/password-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "password-input",
+        "section": "ui",
+        "code": "U.39",
+        "tier": "free",
+        "exports": [
+          "getPasswordStrength",
+          "PasswordInput",
+          "DEFAULT_PASSWORD_RULES",
+          "passwordInputVariants"
+        ]
+      }
+    },
+    {
+      "name": "formatted-input",
+      "type": "registry:ui",
+      "title": "格式化输入",
+      "description": "手机号、金额与卡号的边输边排版输入框，可选区号或币种前缀，回调同时给出原始值和展示值。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/formatted-input/component.tsx",
+          "target": "components/linyi/formatted-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "formatted-input",
+        "section": "ui",
+        "code": "U.40",
+        "tier": "free",
+        "exports": [
+          "sanitizeFormatted",
+          "formatValue",
+          "FormattedInput",
+          "formattedInputVariants"
+        ]
+      }
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "星级评分",
+      "description": "可选半星的评分控件，悬停预览分值，方向键与数字键都能改分，每次改分带一声轻触音效。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/rating/component.tsx",
+          "target": "components/linyi/rating.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "rating",
+        "section": "ui",
+        "code": "U.41",
+        "tier": "free",
+        "exports": [
+          "Rating",
+          "ratingVariants"
+        ]
+      }
+    },
+    {
+      "name": "copy-field",
+      "type": "registry:ui",
+      "title": "复制密钥条",
+      "description": "展示密钥、令牌或命令行的只读条，可以脱敏显示，复制后短暂显示成功态再自动复位。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/copy-field/component.tsx",
+          "target": "components/linyi/copy-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "copy-field",
+        "section": "ui",
+        "code": "U.42",
+        "tier": "free",
+        "exports": [
+          "maskSecret",
+          "CopyField",
+          "copyFieldVariants"
+        ]
+      }
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "调色面板",
+      "description": "饱和度明度画板加色相、透明度轨道的取色器，HEX、RGB 与 OKLCH 互转，可内嵌或放进浮层。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/color-picker/component.tsx",
+          "target": "components/linyi/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "color-picker",
+        "section": "ui",
+        "code": "U.43",
+        "tier": "free",
+        "exports": [
+          "hsvaToRgba",
+          "rgbaToHsva",
+          "parseHex",
+          "hsvaToHex",
+          "hsvaToRgbString",
+          "hsvaToOklchString",
+          "formatColor",
+          "ColorPickerPanel",
+          "ColorPicker",
+          "colorPickerTriggerVariants"
+        ]
+      }
+    },
+    {
+      "name": "mention-input",
+      "type": "registry:ui",
+      "title": "提及输入框",
+      "description": "输入 @ 或 / 弹出候选的多行输入框，键盘上下挑选，提交时一并给出纯文本和提及实体。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/mention-input/component.tsx",
+          "target": "components/linyi/mention-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "mention-input",
+        "section": "ui",
+        "code": "U.44",
+        "tier": "free",
+        "exports": [
+          "extractMentions",
+          "MentionInput",
+          "mentionInputVariants"
+        ]
+      }
+    },
+    {
       "name": "liquid-glass-lens",
       "type": "registry:ui",
       "title": "WebGL 折射透镜",
@@ -1308,7 +1658,7 @@
         "slug": "liquid-glass-lens",
         "section": "motion",
         "code": "M.01",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "LiquidGlassLens"
         ]
@@ -1426,7 +1776,7 @@
         "slug": "anodized-metal-card",
         "section": "motion",
         "code": "M.05",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "AnodizedMetalCard"
         ]
@@ -1456,7 +1806,7 @@
         "slug": "refraction-dock",
         "section": "motion",
         "code": "M.06",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "RefractionDock"
         ]
@@ -1639,7 +1989,7 @@
         "slug": "arc-picker",
         "section": "motion",
         "code": "M.12",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "ArcPicker"
         ]
@@ -1881,7 +2231,7 @@
         "slug": "toast-stack",
         "section": "motion",
         "code": "M.20",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "ToastStack"
         ]
@@ -2294,6 +2644,494 @@
       }
     },
     {
+      "name": "text-shimmer",
+      "type": "registry:ui",
+      "title": "扫光文字",
+      "description": "一道高光从文字上反复扫过，常放在生成中、检索中这类等待状态的提示里。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/text-shimmer/component.tsx",
+          "target": "components/linyi/text-shimmer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "text-shimmer",
+        "section": "motion",
+        "code": "M.34",
+        "tier": "free",
+        "exports": [
+          "TextShimmer"
+        ]
+      }
+    },
+    {
+      "name": "text-scramble",
+      "type": "registry:ui",
+      "title": "字符解码",
+      "description": "文字先变成随机字符，再从左到右逐个落定，适合版本号、口令和终端风格的标题。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/text-scramble/component.tsx",
+          "target": "components/linyi/text-scramble.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "text-scramble",
+        "section": "motion",
+        "code": "M.35",
+        "tier": "free",
+        "exports": [
+          "TextScramble"
+        ]
+      }
+    },
+    {
+      "name": "word-rotate",
+      "type": "registry:ui",
+      "title": "词组轮换",
+      "description": "标题里的一个词按间隔上下替换，宽度按最长的词预留，切换时整行不跳动。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/word-rotate/component.tsx",
+          "target": "components/linyi/word-rotate.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "word-rotate",
+        "section": "motion",
+        "code": "M.36",
+        "tier": "free",
+        "exports": [
+          "WordRotate"
+        ]
+      }
+    },
+    {
+      "name": "scroll-text-reveal",
+      "type": "registry:ui",
+      "title": "滚动逐词显色",
+      "description": "长句随滚动从左到右逐字提亮，中文按字、英文按词拆分，常用于品牌主张或产品理念段落。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/scroll-text-reveal/component.tsx",
+          "target": "components/linyi/scroll-text-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "scroll-text-reveal",
+        "section": "motion",
+        "code": "M.37",
+        "tier": "free",
+        "exports": [
+          "ScrollTextReveal"
+        ]
+      }
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "无缝跑马灯",
+      "description": "横向或纵向循环滚动的内容带，用于客户标识墙、用户评价和公告，悬停时暂停。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/marquee/component.tsx",
+          "target": "components/linyi/marquee.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "marquee",
+        "section": "motion",
+        "code": "M.38",
+        "tier": "free",
+        "exports": [
+          "Marquee"
+        ]
+      }
+    },
+    {
+      "name": "scroll-progress",
+      "type": "registry:ui",
+      "title": "阅读进度条",
+      "description": "贴在页面或容器顶部的细进度条，跟随滚动伸长，可只统计某篇正文的阅读进度。",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/scroll-progress/component.tsx",
+          "target": "components/linyi/scroll-progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "scroll-progress",
+        "section": "motion",
+        "code": "M.39",
+        "tier": "free",
+        "exports": [
+          "ScrollProgress",
+          "scrollProgressVariants"
+        ]
+      }
+    },
+    {
+      "name": "sticky-scroll-reveal",
+      "type": "registry:ui",
+      "title": "吸顶滚动联动",
+      "description": "左侧分段介绍随滚动推进，右侧吸顶面板同步切换画面；组件变窄时改为图文逐段堆叠。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/sticky-scroll-reveal/component.tsx",
+          "target": "components/linyi/sticky-scroll-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "sticky-scroll-reveal",
+        "section": "motion",
+        "code": "M.40",
+        "tier": "free",
+        "exports": [
+          "StickyScrollReveal"
+        ]
+      }
+    },
+    {
+      "name": "morphing-dialog",
+      "type": "registry:ui",
+      "title": "共享变形弹层",
+      "description": "点击卡片后，卡片本身放大成居中的详情浮层，封面和标题沿原位置过渡，适合作品集与展品详情。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/morphing-dialog/component.tsx",
+          "target": "components/linyi/morphing-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "morphing-dialog",
+        "section": "motion",
+        "code": "M.41",
+        "tier": "free",
+        "exports": [
+          "MorphingDialog",
+          "MorphingDialogTrigger",
+          "MorphingDialogShared",
+          "MorphingDialogContent",
+          "MorphingDialogTitle",
+          "MorphingDialogDescription",
+          "MorphingDialogClose"
+        ]
+      }
+    },
+    {
+      "name": "spotlight-card",
+      "type": "registry:ui",
+      "title": "边界追光卡片",
+      "description": "鼠标移过卡片时，1px 边框和卡面跟着指针亮起一圈柔光，适合特性网格和价格卡。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/spotlight-card/component.tsx",
+          "target": "components/linyi/spotlight-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "spotlight-card",
+        "section": "motion",
+        "code": "M.42",
+        "tier": "free",
+        "exports": [
+          "SpotlightCard",
+          "spotlightCardVariants"
+        ]
+      }
+    },
+    {
+      "name": "border-beam",
+      "type": "registry:ui",
+      "title": "边框流光轨",
+      "description": "一小段光沿容器边框循环绕行，可叠两条错开相位，用来标出页面上唯一的主推卡片。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/border-beam/component.tsx",
+          "target": "components/linyi/border-beam.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "border-beam",
+        "section": "motion",
+        "code": "M.43",
+        "tier": "free",
+        "exports": [
+          "BorderBeam"
+        ]
+      }
+    },
+    {
+      "name": "magnetic-button",
+      "type": "registry:ui",
+      "title": "磁吸交互容器",
+      "description": "包住任意按钮，鼠标靠近时按钮朝指针偏几个像素，离开后弹回，常用在首屏主按钮和社交图标上。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/magnetic-button/component.tsx",
+          "target": "components/linyi/magnetic-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "magnetic-button",
+        "section": "motion",
+        "code": "M.44",
+        "tier": "free",
+        "exports": [
+          "MagneticButton"
+        ]
+      }
+    },
+    {
+      "name": "device-mockup",
+      "type": "registry:ui",
+      "title": "设备展示样机",
+      "description": "浏览器、手机和终端三种外框，把截图或实时组件放进去展示，常用在首屏和功能介绍里。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/device-mockup/component.tsx",
+          "target": "components/linyi/device-mockup.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "device-mockup",
+        "section": "motion",
+        "code": "M.45",
+        "tier": "free",
+        "exports": [
+          "DeviceMockup",
+          "deviceMockupVariants"
+        ]
+      }
+    },
+    {
+      "name": "animated-list",
+      "type": "registry:ui",
+      "title": "动态事件队列",
+      "description": "新事件从顶部弹入、旧事件依次下移的列表，用于通知流、部署记录和代理执行日志。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/animated-list/component.tsx",
+          "target": "components/linyi/animated-list.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "animated-list",
+        "section": "motion",
+        "code": "M.46",
+        "tier": "free",
+        "exports": [
+          "AnimatedList",
+          "useAnimatedListStepper"
+        ]
+      }
+    },
+    {
+      "name": "bloom-menu",
+      "type": "registry:ui",
+      "title": "花瓣展开菜单",
+      "description": "圆形按钮点开后，几个操作沿圆弧或整圈错峰弹出，适合移动端的添加附件、快捷发布入口。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bloom-menu/component.tsx",
+          "target": "components/linyi/bloom-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "bloom-menu",
+        "section": "motion",
+        "code": "M.47",
+        "tier": "free",
+        "exports": [
+          "BloomMenu"
+        ]
+      }
+    },
+    {
+      "name": "kanban-board",
+      "type": "registry:ui",
+      "title": "拖拽任务看板",
+      "description": "通用的多列看板，卡片可以拖动换列，也能用按钮或 Alt 加方向键移动，卡片内容由你渲染。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/kanban-board/component.tsx",
+          "target": "components/linyi/kanban-board.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "kanban-board",
+        "section": "motion",
+        "code": "M.48",
+        "tier": "free",
+        "exports": [
+          "applyKanbanMove",
+          "KanbanBoard"
+        ]
+      }
+    },
+    {
+      "name": "funnel-chart",
+      "type": "registry:ui",
+      "title": "交互转化漏斗图",
+      "description": "按数值比例绘制的转化漏斗，悬停或聚焦某一步时显示较上一步与累计的转化率，不依赖图表库。",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/funnel-chart/component.tsx",
+          "target": "components/linyi/funnel-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "funnel-chart",
+        "section": "motion",
+        "code": "M.49",
+        "tier": "free",
+        "exports": [
+          "FunnelChart",
+          "funnelChartVariants"
+        ]
+      }
+    },
+    {
       "name": "ru-kiln-surface",
       "type": "registry:ui",
       "title": "宋窑釉面容器",
@@ -2435,7 +3273,7 @@
         "slug": "rubbing-reveal",
         "section": "oriental",
         "code": "E.05",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "RubbingReveal"
         ]
@@ -2465,7 +3303,7 @@
         "slug": "bamboo-slips-ledger",
         "section": "oriental",
         "code": "E.06",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "BambooSlipsLedger"
         ]
@@ -2495,7 +3333,7 @@
         "slug": "nacre-mirror-stage",
         "section": "oriental",
         "code": "E.07",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "NacreMirrorStage"
         ]
@@ -2525,7 +3363,7 @@
         "slug": "caisson-compass",
         "section": "oriental",
         "code": "E.08",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "CaissonCompass"
         ]
@@ -2552,7 +3390,7 @@
         "slug": "tea-whisk-ripple",
         "section": "oriental",
         "code": "E.09",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "TeaWhiskRipple"
         ]
@@ -2582,7 +3420,7 @@
         "slug": "butterfly-folio",
         "section": "oriental",
         "code": "E.10",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "ButterflyFolio"
         ]
@@ -2612,7 +3450,7 @@
         "slug": "song-mist-hero",
         "section": "oriental",
         "code": "E.11",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "SongMistHero"
         ]
@@ -2642,7 +3480,7 @@
         "slug": "jade-translucency-pad",
         "section": "oriental",
         "code": "E.12",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "JadeTranslucencyPad"
         ]
@@ -2672,7 +3510,7 @@
         "slug": "silk-brocade-card",
         "section": "oriental",
         "code": "E.13",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "SilkBrocadeCard"
         ]
@@ -2702,7 +3540,7 @@
         "slug": "carved-lacquer-card",
         "section": "oriental",
         "code": "E.14",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "CarvedLacquerCard"
         ]
@@ -2732,7 +3570,7 @@
         "slug": "duobaoge-bento",
         "section": "oriental",
         "code": "E.15",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "DuobaogeBento"
         ]
@@ -2763,7 +3601,7 @@
         "slug": "dynasty-palette-studio",
         "section": "oriental",
         "code": "E.16",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "DynastyPaletteStudio"
         ]
@@ -2930,9 +3768,127 @@
         "slug": "ink-paper",
         "section": "oriental",
         "code": "E.22",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "InkPaper"
+        ]
+      }
+    },
+    {
+      "name": "scroll-roller",
+      "type": "registry:ui",
+      "title": "卷轴展开容器",
+      "description": "像打开手卷一样从中间向两侧展开内容，两根木轴随之滚到两端，可在进入视口时自动展开。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/scroll-roller/component.tsx",
+          "target": "components/linyi/scroll-roller.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "scroll-roller",
+        "section": "oriental",
+        "code": "E.23",
+        "tier": "free",
+        "exports": [
+          "ScrollRoller"
+        ]
+      }
+    },
+    {
+      "name": "xuan-divider",
+      "type": "registry:ui",
+      "title": "宣纸印款分割线",
+      "description": "两段细墨线中间落一方小印或一行题字，用于长文分节、器物说明和页脚。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/xuan-divider/component.tsx",
+          "target": "components/linyi/xuan-divider.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "xuan-divider",
+        "section": "oriental",
+        "code": "E.24",
+        "tier": "free",
+        "exports": [
+          "XuanDivider",
+          "xuanDividerVariants"
+        ]
+      }
+    },
+    {
+      "name": "vertical-colophon",
+      "type": "registry:ui",
+      "title": "竖排题跋卡",
+      "description": "按古籍习惯自右向左竖排的题跋卡片，带落款与印章位置；卡片变窄时自动改为横排，也能手动切换。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/vertical-colophon/component.tsx",
+          "target": "components/linyi/vertical-colophon.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "vertical-colophon",
+        "section": "oriental",
+        "code": "E.25",
+        "tier": "free",
+        "exports": [
+          "VerticalColophon"
+        ]
+      }
+    },
+    {
+      "name": "gongbi-frame",
+      "type": "registry:ui",
+      "title": "绢本装裱画框",
+      "description": "按立轴、册页、横披的比例留出绫边和天头地头，画心外压一道细墨框，可装任意图片或器物组件。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/oriental/gongbi-frame/component.tsx",
+          "target": "components/linyi/gongbi-frame.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "gongbi-frame",
+        "section": "oriental",
+        "code": "E.26",
+        "tier": "free",
+        "exports": [
+          "GongbiFrame",
+          "gongbiFrameVariants"
         ]
       }
     },
@@ -2960,7 +3916,7 @@
         "slug": "voice-orb",
         "section": "agents",
         "code": "A.01",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "VoiceOrb",
           "VOICE_ORB_LABELS"
@@ -3082,7 +4038,7 @@
         "slug": "file-diff",
         "section": "agents",
         "code": "A.05",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "FileDiff"
         ]
@@ -3262,7 +4218,7 @@
         "slug": "citations",
         "section": "agents",
         "code": "A.11",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "Citations"
         ]
@@ -3293,7 +4249,7 @@
         "slug": "agent-activity",
         "section": "agents",
         "code": "A.12",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "AgentActivity"
         ]
@@ -3324,7 +4280,7 @@
         "slug": "reasoning-tree",
         "section": "agents",
         "code": "A.13",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "ReasoningTree"
         ]
@@ -3353,7 +4309,7 @@
         "slug": "model-selector",
         "section": "agents",
         "code": "A.14",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "ModelSelector"
         ]
@@ -3384,7 +4340,7 @@
         "slug": "artifact-split",
         "section": "agents",
         "code": "A.15",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "ArtifactSplit"
         ]
@@ -3413,7 +4369,7 @@
         "slug": "rag-panel",
         "section": "agents",
         "code": "A.16",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "RagPanel"
         ]
@@ -3442,7 +4398,7 @@
         "slug": "agent-kanban",
         "section": "agents",
         "code": "A.17",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "AgentKanban"
         ]
@@ -3471,7 +4427,7 @@
         "slug": "prompt-library",
         "section": "agents",
         "code": "A.18",
-        "tier": "pro",
+        "tier": "free",
         "exports": [
           "PromptLibrary"
         ]
@@ -3510,6 +4466,190 @@
       }
     },
     {
+      "name": "token-usage-meter",
+      "type": "registry:ui",
+      "title": "上下文用量表",
+      "description": "显示当前对话已用多少 token、离上限还剩多少，可按输入、输出、缓存命中拆分并附上估算费用。",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/token-usage-meter/component.tsx",
+          "target": "components/linyi/token-usage-meter.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "token-usage-meter",
+        "section": "agents",
+        "code": "A.20",
+        "tier": "free",
+        "exports": [
+          "formatTokens",
+          "TokenUsageMeter",
+          "tokenUsageMeterVariants"
+        ]
+      }
+    },
+    {
+      "name": "chain-of-thought",
+      "type": "registry:ui",
+      "title": "流式思考折叠条",
+      "description": "模型思考时展开并实时计时，思考结束后自动收起成一行「思考了几秒」，点开可回看每一步。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/chain-of-thought/component.tsx",
+          "target": "components/linyi/chain-of-thought.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "chain-of-thought",
+        "section": "agents",
+        "code": "A.21",
+        "tier": "free",
+        "exports": [
+          "ChainOfThought"
+        ]
+      }
+    },
+    {
+      "name": "tool-call-timeline",
+      "type": "registry:ui",
+      "title": "工具调用瀑布流",
+      "description": "按开始时间和耗时把一轮里的工具调用画成瀑布条，哪些并发、哪一步最慢一眼可见，点开看输入输出。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/tool-call-timeline/component.tsx",
+          "target": "components/linyi/tool-call-timeline.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "tool-call-timeline",
+        "section": "agents",
+        "code": "A.22",
+        "tier": "free",
+        "exports": [
+          "ToolCallTimeline"
+        ]
+      }
+    },
+    {
+      "name": "branch-switcher",
+      "type": "registry:ui",
+      "title": "消息分支切换",
+      "description": "一条回复重新生成多次后，用「2 / 3」左右切换各个版本，并提示这一版和上一版改了什么。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/branch-switcher/component.tsx",
+          "target": "components/linyi/branch-switcher.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "branch-switcher",
+        "section": "agents",
+        "code": "A.23",
+        "tier": "free",
+        "exports": [
+          "BranchSwitcher"
+        ]
+      }
+    },
+    {
+      "name": "prompt-suggestions",
+      "type": "registry:ui",
+      "title": "快捷指令卡片",
+      "description": "空对话时摆出几张可点击的起始指令，可以分组或平铺，点击后把完整提示词回填到输入框。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/prompt-suggestions/component.tsx",
+          "target": "components/linyi/prompt-suggestions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "prompt-suggestions",
+        "section": "agents",
+        "code": "A.24",
+        "tier": "free",
+        "exports": [
+          "PromptSuggestions",
+          "promptSuggestionVariants"
+        ]
+      }
+    },
+    {
+      "name": "mcp-server-card",
+      "type": "registry:ui",
+      "title": "MCP 服务状态卡",
+      "description": "显示一个 MCP 服务是否连上、延迟多少、提供哪些工具，断开时可以一键重连，也能复制配置片段。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/mcp-server-card/component.tsx",
+          "target": "components/linyi/mcp-server-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "mcp-server-card",
+        "section": "agents",
+        "code": "A.25",
+        "tier": "free",
+        "exports": [
+          "McpServerCard"
+        ]
+      }
+    },
+    {
       "name": "ai-workspace",
       "type": "registry:block",
       "title": "AI 对话工作台",
@@ -3534,7 +4674,7 @@
         "slug": "ai-workspace",
         "section": "blocks",
         "code": "B.01",
-        "tier": "free",
+        "tier": "pro",
         "exports": [
           "AIWorkspace"
         ]
@@ -4079,7 +5219,7 @@
         "slug": "beam-flow",
         "section": "blocks",
         "code": "B.19",
-        "tier": "free",
+        "tier": "pro",
         "exports": [
           "BeamFlow"
         ]

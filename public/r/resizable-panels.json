@@ -1,0 +1,214 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "resizable-panels",
+  "type": "registry:ui",
+  "title": "可调分栏容器",
+  "description": "横向或纵向可拖拽的分栏布局，可以嵌套，适合编辑器、文件管理与左右对照的工作区。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/resizable-panels/component.tsx",
+      "target": "components/linyi/resizable-panels.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport type ResizableDirection = \"horizontal\" | \"vertical\";\n\ninterface PanelConstraint {\n  id: string;\n  minSize: number;\n  maxSize: number;\n}\n\ninterface GroupContextValue {\n  direction: ResizableDirection;\n  layout: number[];\n  constraints: PanelConstraint[];\n  registerPanel: (index: number, el: HTMLDivElement | null) => void;\n  startDrag: (handleIndex: number, event: React.PointerEvent<HTMLElement>) => void;\n  stepHandle: (handleIndex: number, deltaPct: number | \"min\" | \"max\") => void;\n  resetLayout: () => void;\n  draggingIndex: number | null;\n}\n\nconst GroupContext = React.createContext<GroupContextValue | null>(null);\n\nfunction useGroup(part: string) {\n  const ctx = React.useContext(GroupContext);\n  if (!ctx) throw new Error(`${part} 需要放在 <ResizablePanelGroup> 内`);\n  return ctx;\n}\n\nconst round = (n: number) => Math.round(n * 100) / 100;\n\nexport interface ResizablePanelGroupProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  children?: React.ReactNode;\n  /** 排列方向，默认横向 */\n  direction?: ResizableDirection;\n  /** 受控：各面板占比（百分比，合计 100） */\n  layout?: number[];\n  /** 非受控初始占比；不填时读取各面板的 defaultSize，剩余均分 */\n  defaultLayout?: number[];\n  /** 松手或键盘调整后回调最终占比，拖拽过程中不触发 */\n  onLayout?: (layout: number[]) => void;\n  /** 键盘方向键每次调整的百分比，默认 5 */\n  keyboardStep?: number;\n}\n\n/** 面板与分隔条需作为直接子元素按顺序排列 */\nexport function ResizablePanelGroup({\n  children,\n  direction = \"horizontal\",\n  layout: layoutProp,\n  defaultLayout,\n  onLayout,\n  keyboardStep = 5,\n  className,\n  ref,\n  ...props\n}: ResizablePanelGroupProps) {\n  const items = React.Children.toArray(children).filter(React.isValidElement);\n  const panelEls = items.filter(\n    (el) => el.type === ResizablePanel\n  ) as React.ReactElement<ResizablePanelProps>[];\n\n  const baseId = React.useId();\n  const constraints: PanelConstraint[] = panelEls.map((el, i) => ({\n    id: el.props.id ?? `${baseId}-panel-${i}`,\n    minSize: el.props.minSize ?? 0,\n    maxSize: el.props.maxSize ?? 100,\n  }));\n\n  const initialLayout = React.useMemo(() => {\n    if (defaultLayout && defaultLayout.length === panelEls.length) return defaultLayout;\n    const given = panelEls.map((el) => el.props.defaultSize);\n    const used = given.reduce<number>((sum, n) => sum + (n ?? 0), 0);\n    const free = given.filter((n) => n === undefined).length;\n    return given.map((n) => n ?? (free ? (100 - used) / free : 0));\n    // 初始布局只在挂载时计算\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, []);\n\n  const [innerLayout, setInnerLayout] = React.useState(initialLayout);\n  const layout = layoutProp ?? innerLayout;\n  const layoutRef = React.useRef(layout);\n  layoutRef.current = layout;\n\n  const groupRef = React.useRef<HTMLDivElement | null>(null);\n  const panelRefs = React.useRef<(HTMLDivElement | null)[]>([]);\n  const [draggingIndex, setDraggingIndex] = React.useState<number | null>(null);\n  const cleanupRef = React.useRef<(() => void) | null>(null);\n\n  React.useEffect(() => () => cleanupRef.current?.(), []);\n\n  const commit = React.useCallback(\n    (next: number[]) => {\n      const rounded = next.map(round);\n      if (layoutProp === undefined) setInnerLayout(rounded);\n      onLayout?.(rounded);\n    },\n    [layoutProp, onLayout]\n  );\n\n  /** 只在相邻两块之间转移占比，并同时满足两块的最小与最大约束 */\n  const shift = React.useCallback(\n    (base: number[], i: number, delta: number) => {\n      const a = constraints[i];\n      const b = constraints[i + 1];\n      if (!a || !b) return base;\n      const lo = Math.max(a.minSize - base[i], base[i + 1] - b.maxSize);\n      const hi = Math.min(a.maxSize - base[i], base[i + 1] - b.minSize);\n      const d = Math.min(hi, Math.max(lo, delta));\n      const next = [...base];\n      next[i] = base[i] + d;\n      next[i + 1] = base[i + 1] - d;\n      return next;\n    },\n    [constraints]\n  );\n\n  const writeDom = (next: number[]) => {\n    next.forEach((size, i) => {\n      const el = panelRefs.current[i];\n      if (el) el.style.flexGrow = String(size);\n    });\n  };\n\n  const startDrag = (handleIndex: number, event: React.PointerEvent<HTMLElement>) => {\n    if (event.button !== 0 || !groupRef.current) return;\n    event.preventDefault();\n    const rect = groupRef.current.getBoundingClientRect();\n    const total = direction === \"horizontal\" ? rect.width : rect.height;\n    if (total <= 0) return;\n    const startPos = direction === \"horizontal\" ? event.clientX : event.clientY;\n    const start = [...layoutRef.current];\n    let latest = start;\n    const handle = event.currentTarget;\n    handle.setPointerCapture?.(event.pointerId);\n    setDraggingIndex(handleIndex);\n\n    const prevCursor = document.body.style.cursor;\n    const prevSelect = document.body.style.userSelect;\n    document.body.style.cursor = direction === \"horizontal\" ? \"col-resize\" : \"row-resize\";\n    document.body.style.userSelect = \"none\";\n\n    const onMove = (e: PointerEvent) => {\n      const pos = direction === \"horizontal\" ? e.clientX : e.clientY;\n      latest = shift(start, handleIndex, ((pos - startPos) / total) * 100);\n      writeDom(latest);\n    };\n    const finish = () => {\n      handle.removeEventListener(\"pointermove\", onMove);\n      handle.removeEventListener(\"pointerup\", onUp);\n      handle.removeEventListener(\"pointercancel\", onUp);\n      document.body.style.cursor = prevCursor;\n      document.body.style.userSelect = prevSelect;\n      cleanupRef.current = null;\n    };\n    const onUp = () => {\n      finish();\n      setDraggingIndex(null);\n      if (latest !== start) commit(latest);\n    };\n    handle.addEventListener(\"pointermove\", onMove);\n    handle.addEventListener(\"pointerup\", onUp);\n    handle.addEventListener(\"pointercancel\", onUp);\n    cleanupRef.current = finish;\n  };\n\n  const stepHandle = (handleIndex: number, delta: number | \"min\" | \"max\") => {\n    const base = layoutRef.current;\n    const d = delta === \"min\" ? -100 : delta === \"max\" ? 100 : delta;\n    const next = shift(base, handleIndex, d);\n    if (next.some((n, i) => n !== base[i])) commit(next);\n  };\n\n  const ctx: GroupContextValue = {\n    direction,\n    layout,\n    constraints,\n    draggingIndex,\n    registerPanel: (index, el) => {\n      panelRefs.current[index] = el;\n    },\n    startDrag,\n    // 数字表示步数，乘以 keyboardStep 得到百分比\n    stepHandle: (i, d) => stepHandle(i, typeof d === \"number\" ? d * keyboardStep : d),\n    resetLayout: () => commit(initialLayout),\n  };\n\n  let panelIndex = -1;\n  const content = items.map((child) => {\n    if (child.type === ResizablePanel) {\n      panelIndex += 1;\n      return React.cloneElement(child as React.ReactElement<InternalPanelProps>, { __index: panelIndex });\n    }\n    if (child.type === ResizableHandle) {\n      return React.cloneElement(child as React.ReactElement<InternalHandleProps>, {\n        __index: Math.max(0, panelIndex),\n      });\n    }\n    return child;\n  });\n\n  return (\n    <GroupContext.Provider value={ctx}>\n      <div\n        ref={(el) => {\n          groupRef.current = el;\n          if (typeof ref === \"function\") ref(el);\n          else if (ref) ref.current = el;\n        }}\n        data-direction={direction}\n        className={cn(\n          \"flex h-full w-full overflow-hidden\",\n          direction === \"vertical\" ? \"flex-col\" : \"flex-row\",\n          className\n        )}\n        {...props}\n      >\n        {content}\n      </div>\n    </GroupContext.Provider>\n  );\n}\n\nexport interface ResizablePanelProps extends React.ComponentPropsWithRef<\"div\"> {\n  /** 未传 defaultLayout 时的初始占比 */\n  defaultSize?: number;\n  /** 最小占比，默认 0 */\n  minSize?: number;\n  /** 最大占比，默认 100 */\n  maxSize?: number;\n}\n\ninterface InternalPanelProps extends ResizablePanelProps {\n  __index?: number;\n}\n\nexport function ResizablePanel({\n  className,\n  style,\n  __index = 0,\n  ref,\n  ...rest\n}: InternalPanelProps) {\n  // 尺寸约束由外层分组读取，这里不透传到 DOM\n  const { defaultSize, minSize, maxSize, ...props } = rest;\n  void defaultSize;\n  void minSize;\n  void maxSize;\n  const { layout, constraints, registerPanel } = useGroup(\"ResizablePanel\");\n  const size = layout[__index] ?? 0;\n  return (\n    <div\n      ref={(el) => {\n        registerPanel(__index, el);\n        if (typeof ref === \"function\") ref(el);\n        else if (ref) ref.current = el;\n      }}\n      id={constraints[__index]?.id}\n      data-panel=\"\"\n      data-size={round(size)}\n      className={cn(\"relative min-h-0 min-w-0 overflow-hidden\", className)}\n      style={{ flexGrow: size, flexShrink: 1, flexBasis: 0, ...style }}\n      {...props}\n    />\n  );\n}\n\nexport const resizableHandleVariants = cva(\n  [\n    \"group/handle relative flex shrink-0 items-center justify-center bg-line outline-none\",\n    \"transition-colors hover:bg-accent focus-visible:bg-accent data-[dragging=true]:bg-accent\",\n    // 扩大可拖拽热区，视觉上仍是 1px 细线\n    \"before:absolute before:content-['']\",\n  ].join(\" \"),\n  {\n    variants: {\n      direction: {\n        horizontal: \"w-px cursor-col-resize touch-none before:inset-y-0 before:-inset-x-1.5\",\n        vertical: \"h-px cursor-row-resize touch-none before:inset-x-0 before:-inset-y-1.5\",\n      },\n    },\n    defaultVariants: { direction: \"horizontal\" },\n  }\n);\n\nexport interface ResizableHandleProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\">,\n    Omit<VariantProps<typeof resizableHandleVariants>, \"direction\"> {\n  /** 显示中部握把 */\n  withGrip?: boolean;\n  /** 读屏名称 */\n  \"aria-label\"?: string;\n}\n\ninterface InternalHandleProps extends ResizableHandleProps {\n  __index?: number;\n}\n\nexport function ResizableHandle({\n  className,\n  withGrip = false,\n  __index = 0,\n  onKeyDown,\n  onPointerDown,\n  onDoubleClick,\n  ...props\n}: InternalHandleProps) {\n  const { direction, layout, constraints, startDrag, stepHandle, resetLayout, draggingIndex } =\n    useGroup(\"ResizableHandle\");\n  const before = constraints[__index];\n  const after = constraints[__index + 1];\n  const value = Math.round(layout[__index] ?? 0);\n  const min = Math.max(before?.minSize ?? 0, (layout[__index] ?? 0) + (layout[__index + 1] ?? 0) - (after?.maxSize ?? 100));\n  const max = Math.min(before?.maxSize ?? 100, (layout[__index] ?? 0) + (layout[__index + 1] ?? 0) - (after?.minSize ?? 0));\n  const back = direction === \"horizontal\" ? \"ArrowLeft\" : \"ArrowUp\";\n  const forward = direction === \"horizontal\" ? \"ArrowRight\" : \"ArrowDown\";\n\n  return (\n    <div\n      role=\"separator\"\n      tabIndex={0}\n      aria-orientation={direction === \"horizontal\" ? \"vertical\" : \"horizontal\"}\n      aria-controls={before?.id}\n      aria-valuenow={value}\n      aria-valuemin={Math.round(min)}\n      aria-valuemax={Math.round(max)}\n      aria-label={props[\"aria-label\"] ?? \"调整面板大小\"}\n      data-dragging={draggingIndex === __index}\n      className={cn(resizableHandleVariants({ direction }), className)}\n      onPointerDown={(event) => {\n        onPointerDown?.(event);\n        if (!event.defaultPrevented) startDrag(__index, event);\n      }}\n      onDoubleClick={(event) => {\n        onDoubleClick?.(event);\n        if (!event.defaultPrevented) resetLayout();\n      }}\n      onKeyDown={(event) => {\n        onKeyDown?.(event);\n        if (event.defaultPrevented) return;\n        const mult = event.shiftKey ? 2 : 1;\n        if (event.key === back) stepHandle(__index, -mult);\n        else if (event.key === forward) stepHandle(__index, mult);\n        else if (event.key === \"Home\") stepHandle(__index, \"min\");\n        else if (event.key === \"End\") stepHandle(__index, \"max\");\n        else if (event.key === \"Enter\") resetLayout();\n        else return;\n        event.preventDefault();\n      }}\n      {...props}\n    >\n      {withGrip && (\n        <span\n          aria-hidden=\"true\"\n          className={cn(\n            \"z-[1] rounded-pill border border-line-strong bg-surface transition-colors group-hover/handle:border-accent group-data-[dragging=true]/handle:border-accent\",\n            direction === \"horizontal\" ? \"h-6 w-1.5\" : \"h-1.5 w-6\"\n          )}\n        />\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "resizable-panels",
+    "section": "ui",
+    "code": "U.38",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/resizable-panels",
+    "specs": [
+      {
+        "label": "拖拽不重渲染",
+        "content": "拖动中直接写面板的 flex-grow，松手后才写回状态并回调 onLayout，大面板内容不会逐帧重绘。"
+      },
+      {
+        "label": "约束与复位",
+        "content": "每块面板可设 minSize 与 maxSize，只在相邻两块之间转移占比；双击或回车恢复初始比例。"
+      },
+      {
+        "label": "分隔条语义",
+        "content": "分隔条为 role=separator，带当前值与可调范围，方向键按 keyboardStep 步进，Home/End 到边界。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ResizablePanelGroup",
+          "kind": "component"
+        },
+        {
+          "name": "ResizablePanel",
+          "kind": "component"
+        },
+        {
+          "name": "ResizableHandle",
+          "kind": "component"
+        },
+        {
+          "name": "ResizableDirection",
+          "kind": "type"
+        },
+        {
+          "name": "ResizablePanelGroupProps",
+          "kind": "type"
+        },
+        {
+          "name": "ResizablePanelProps",
+          "kind": "type"
+        },
+        {
+          "name": "resizableHandleVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ResizableHandleProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ResizablePanelGroup",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "direction",
+              "type": "ResizableDirection",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"horizontal\"",
+              "description": "排列方向，默认横向"
+            },
+            {
+              "name": "layout",
+              "type": "number[]",
+              "required": false,
+              "source": "own",
+              "description": "受控：各面板占比（百分比，合计 100）"
+            },
+            {
+              "name": "defaultLayout",
+              "type": "number[]",
+              "required": false,
+              "source": "own",
+              "description": "非受控初始占比；不填时读取各面板的 defaultSize，剩余均分"
+            },
+            {
+              "name": "onLayout",
+              "type": "((layout: number[]) => void)",
+              "required": false,
+              "source": "own",
+              "description": "松手或键盘调整后回调最终占比，拖拽过程中不触发"
+            },
+            {
+              "name": "keyboardStep",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "5",
+              "description": "键盘方向键每次调整的百分比，默认 5"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "面板与分隔条需作为直接子元素按顺序排列"
+        },
+        {
+          "name": "ResizablePanel",
+          "props": [
+            {
+              "name": "__index",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0"
+            },
+            {
+              "name": "defaultSize",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "未传 defaultLayout 时的初始占比"
+            },
+            {
+              "name": "minSize",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最小占比，默认 0"
+            },
+            {
+              "name": "maxSize",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最大占比，默认 100"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "ResizableHandle",
+          "props": [
+            {
+              "name": "__index",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0"
+            },
+            {
+              "name": "withGrip",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "显示中部握把"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "读屏名称"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "ResizablePanelGroup",
+      "example": "import { ResizablePanelGroup } from \"@/components/linyi/resizable-panels\";\n\nexport function Example() {\n  return (\n    <ResizablePanelGroup />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

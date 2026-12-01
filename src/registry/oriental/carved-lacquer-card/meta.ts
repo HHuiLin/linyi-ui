@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "E.14",
   name: "漆器堆朱质感层卡",
   summary: "多层推光大漆阶梯包浆容器，支持朱漆、推光黑漆与犀皮斑漆三态温润镜面漆光切换。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],
   params: [

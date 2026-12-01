@@ -20,7 +20,10 @@ import {
   SECTION_META,
   generateItemCode,
   generateItemPrompt,
+  generateParameterizedExample,
   getCatalogItem,
+  PRO_REGISTRY_COMPONENTS_JSON,
+  PRO_REGISTRY_HINT,
   getCliCommand,
   getDefaultParams,
   getItemSpecs,
@@ -42,7 +45,7 @@ import { StudioOverlay } from "@/components/studio-overlay";
 import { useApp } from "@/components/app-provider";
 
 type DeliveryTab = "code" | "api" | "cli" | "prompt" | "specs";
-type CodeView = "component" | "demo";
+type CodeView = "component" | "demo" | "params";
 type StageViewport = "desktop" | "tablet" | "mobile";
 type PM = "bun" | "npm" | "pnpm" | "yarn";
 type CliMode = "url" | "namespace";
@@ -136,10 +139,11 @@ export function ComponentDetailClient({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [cmdOpen]);
 
-  const generatedCode = useMemo(
-    () => (item ? generateItemCode(item, values, codeView, registrySource) : ""),
-    [item, values, codeView, registrySource]
-  );
+  const generatedCode = useMemo(() => {
+    if (!item) return "";
+    if (codeView === "params") return generateParameterizedExample(item, values, api);
+    return generateItemCode(item, values, codeView, registrySource);
+  }, [item, values, codeView, registrySource, api]);
   const generatedPrompt = useMemo(
     () => (item ? generateItemPrompt(item, values) : ""),
     [item, values]
@@ -165,12 +169,13 @@ export function ComponentDetailClient({
   const hasParams = (item.params?.length ?? 0) > 0;
   const hasTierAccess =
     proUnlocked &&
-    (proTier === "bundle" ||
-      proTier === "team" ||
-      (proTier === "oriental" && item.section === "oriental") ||
-      (proTier === "ai" && item.section === "agents") ||
-      (proTier === "ui" && (item.section === "motion" || item.section === "blocks")));
-  const isCodeLocked = item.tier === "pro" && !hasTierAccess;
+    (proTier === "bundle" || proTier === "team" || (proTier === "blocks" && item.section === "blocks"));
+  const isPro = item.tier === "pro";
+  const isCodeLocked = isPro && !hasTierAccess;
+  const codeViewOptions = [
+    ...CODE_VIEW_OPTIONS,
+    ...(hasParams && !isPro ? [{ id: "params" as CodeView, label: "当前参数" }] : []),
+  ];
   const specs = getItemSpecs(item);
   const cliCmd = getCliCommand(item, pm, cliMode);
   const themeTarget = cliMode === "url" ? "https://linyiui.cn/r/linyi-theme.json" : "@linyi-ui/linyi-theme";
@@ -184,8 +189,8 @@ export function ComponentDetailClient({
       : `npx shadcn@latest add ${themeTarget}`;
   const activeViewport = VIEWPORT_META[viewport];
 
-  const handleUnlock = () => {
-    const res = unlockPro(licenseInput);
+  const handleUnlock = async () => {
+    const res = await unlockPro(licenseInput);
     if (!res.ok) setLicenseError(res.message);
     else {
       setLicenseError(null);
@@ -259,11 +264,13 @@ export function ComponentDetailClient({
           <div
             className={`${
               hasParams && inspectorOpen ? "lg:col-span-8" : "lg:col-span-12"
-            } inset-well min-h-[360px] flex flex-col justify-between transition`}
+            } inset-well flex flex-col justify-between transition ${
+              item.section === "blocks" ? "min-h-[520px]" : "min-h-[360px]"
+            }`}
             style={{ color: "var(--fg-primary)" }}
           >
-            <div className="flex flex-wrap items-center justify-end gap-2 p-3 relative z-10">
-              <div className="flex items-center gap-2">
+            <div className={`flex flex-wrap items-center justify-end gap-2 relative z-10 ${item.section === "blocks" ? "p-2" : "p-3"}`}>
+              <div className="flex flex-wrap items-center gap-2">
                 <SpringTabs
                   layoutId={`stage-viewport-${item.slug}`}
                   ariaLabel="舞台视口宽度"
@@ -272,6 +279,17 @@ export function ComponentDetailClient({
                   value={viewport}
                   onChange={setViewport}
                 />
+                {item.section === "blocks" ? (
+                  <a
+                    href={`/preview/blocks/${item.slug}/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ui-btn ui-btn-default px-3 min-h-control-sm text-[11px]"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>全屏预览</span>
+                  </a>
+                ) : null}
 
                 {hasParams && (
                   <button
@@ -287,7 +305,11 @@ export function ComponentDetailClient({
               </div>
             </div>
 
-            <div className="flex-1 flex items-center justify-center px-4 pb-6">
+            <div
+              className={`flex-1 flex w-full items-center justify-center ${
+                item.section === "blocks" ? "px-0 pb-2" : "px-4 pb-6"
+              }`}
+            >
               <div
                 style={{ maxWidth: activeViewport.maxWidth }}
                 className={`w-full transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -303,8 +325,8 @@ export function ComponentDetailClient({
                   </div>
                 )}
                 <div
-                  className={`flex items-center justify-center w-full ${
-                    viewport !== "desktop" ? "p-4 min-h-[220px]" : ""
+                  className={`flex w-full items-center justify-center ${
+                    viewport !== "desktop" ? "min-h-[220px] p-3" : item.section === "blocks" ? "min-h-[280px]" : ""
                   }`}
                 >
                   <CatalogPreview
@@ -423,14 +445,14 @@ export function ComponentDetailClient({
             onChange={setTab}
           />
 
-          {tab === "code" && !isCodeLocked && (
+          {tab === "code" && !isPro && (
             <div className="flex items-center gap-2">
               {registrySource && (
                 <SpringTabs
                   layoutId={`code-view-${item.slug}`}
                   ariaLabel="源码视图"
                   size="sm"
-                  options={CODE_VIEW_OPTIONS}
+                  options={codeViewOptions}
                   value={codeView}
                   onChange={setCodeView}
                 />
@@ -470,7 +492,9 @@ export function ComponentDetailClient({
                     <span>
                       {codeView === "component"
                         ? registrySource.targetPath
-                        : `examples/${item.slug}-demo.tsx`}
+                        : codeView === "params"
+                          ? `examples/${item.slug}-current.tsx`
+                          : `examples/${item.slug}-demo.tsx`}
                     </span>
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -492,12 +516,11 @@ export function ComponentDetailClient({
 
               {isCodeLocked ? (
                 <div className="p-5">
-                  <pre className="font-mono-num text-xs leading-relaxed opacity-55 select-none overflow-hidden max-h-[140px]">
-                    {generatedCode.split("\n").slice(0, 2).join("\n")}
-                    {"\n"}
-                    <span className="blur-[4px] inline-block">
-                      {generatedCode.split("\n").slice(2, 7).join("\n")}
-                    </span>
+                  <p className="text-xs mb-3" style={{ color: "var(--code-surface-fg, #E6E4DC)" }}>
+                    下面是导出签名，不含实现。
+                  </p>
+                  <pre className="font-mono-num text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
+                    {registrySource?.previewSnippet || "签名随私有源一并提供。"}
                   </pre>
 
                   <div
@@ -507,7 +530,7 @@ export function ComponentDetailClient({
                     <div className="flex items-center gap-2 text-xs">
                       <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
                       <span>
-                        该组件为 Pro 授权源码，输入有效激活码即可解锁；
+                        完整实现需要授权。
                         <Link href="/pricing" className="underline underline-offset-2 ml-1 hover:opacity-80">
                           查看授权方案
                         </Link>
@@ -540,6 +563,15 @@ export function ComponentDetailClient({
                     </div>
                   )}
                 </div>
+              ) : isPro ? (
+                <div className="p-5">
+                  <p className="text-xs mb-3" style={{ color: "var(--code-surface-fg, #E6E4DC)" }}>
+                    已核验授权。这一页只保留签名，完整实现从私有源安装。
+                  </p>
+                  <pre className="font-mono-num text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
+                    {registrySource?.previewSnippet || "签名随私有源一并提供。"}
+                  </pre>
+                </div>
               ) : (
                 <CodeViewer code={generatedCode} />
               )}
@@ -553,7 +585,44 @@ export function ComponentDetailClient({
               <div className="inset-well p-4 text-xs text-fg-secondary">暂无自动生成的属性契约。</div>
             ))}
 
-          {tab === "cli" && (
+          {tab === "cli" && isPro && (
+            <div className="space-y-2.5">
+              <p className="text-xs text-fg-secondary">{PRO_REGISTRY_HINT}</p>
+              <div className="inset-well p-3.5 space-y-3">
+                <pre className="font-mono-num text-xs leading-relaxed whitespace-pre-wrap">{PRO_REGISTRY_COMPONENTS_JSON}</pre>
+                <div className="flex justify-end">
+                  <CopyButton
+                    text={PRO_REGISTRY_COMPONENTS_JSON}
+                    label="复制配置"
+                    toastMessage="已复制私有源配置"
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-fg-secondary">
+                安装时读取环境变量 <code className="font-mono-num text-fg">LINYI_PRO_TOKEN</code>
+                。公开地址不提供这份源码。
+              </p>
+              {isCodeLocked && (
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <input
+                    type="text"
+                    value={licenseInput}
+                    onChange={(e) => setLicenseInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && void handleUnlock()}
+                    placeholder="输入激活码"
+                    aria-label="Pro 激活码"
+                    className="text-base sm:text-xs font-mono-num px-3.5 min-h-[34px] rounded-full outline-none w-full sm:w-56 border border-line bg-surface"
+                  />
+                  <button type="button" onClick={() => void handleUnlock()} className="ui-btn ui-btn-accent px-4 min-h-[34px] text-xs">
+                    <span>核验</span>
+                  </button>
+                </div>
+              )}
+              {licenseError && <div className="text-[11px] text-accent">{licenseError}</div>}
+            </div>
+          )}
+
+          {tab === "cli" && !isPro && (
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <SpringTabs

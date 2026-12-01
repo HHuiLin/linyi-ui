@@ -143,7 +143,7 @@ export function SiteFooter({
             <FooterLink href="/components/motion">{SECTION_META.motion.label}</FooterLink>
             <FooterLink href="/components/oriental">{SECTION_META.oriental.label}</FooterLink>
             <FooterLink href="/components/agents">{SECTION_META.agents.label}</FooterLink>
-            <FooterLink href="/components/blocks">{SECTION_META.blocks.label}</FooterLink>
+            <FooterLink href="/blocks">区块与整页</FooterLink>
             <FooterLink href={CHART_COLLECTION.href}>{CHART_COLLECTION.label}</FooterLink>
             <FooterLink href={SOUND_COLLECTION.href}>{SOUND_COLLECTION.label}</FooterLink>
           </FooterColumn>

@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "E.09",
   name: "茶百戏点茶涟漪台",
   summary: "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
-  tier: "pro",
+  tier: "free",
   dependencies: [],
   registryDependencies: ["cn"],
   params: [

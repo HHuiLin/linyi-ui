@@ -164,7 +164,7 @@ export function OrientalAtelierTemplate({ embedded }: { embedded?: boolean }) {
 
           {/* Minimal Colophon Footer */}
           <footer className="pt-5 border-t border-line flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-muted">
-            <span className="font-serif">素器造物 · 东方器物品牌官网模板（东方雅集套件 / Pro 全量含）</span>
+            <span className="font-serif">素器造物 · 东方器物品牌官网模板（可单购，或包含在 Pro 全量里）</span>
             <span className="font-mono-num">SUQI ATELIER · 2026</span>
           </footer>
         </>

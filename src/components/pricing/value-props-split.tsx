@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Layers, Sparkles, Terminal, ShieldCheck, Cpu, Palette, Code2, Bot } from "lucide-react";
 import { EASE_OUT } from "@/lib/motion";
+import { CATALOG_ITEMS } from "@/data/catalog";
 
 const PILLARS = [
   {
@@ -149,7 +150,7 @@ export const EASE_OUT = {
 
 # 静态索引
 GET /llms.txt · /llms-full.txt · /r/registry-api.json`,
-    bullets: ["自动提取全部 128 份属性契约", "构建期校验最小可编译示例", "本地/线上双模式 MCP 服务"],
+    bullets: [`自动提取全部 ${CATALOG_ITEMS.length} 份属性契约`, "构建期校验最小可编译示例", "本地/线上双模式 MCP 服务"],
   },
 ];
 

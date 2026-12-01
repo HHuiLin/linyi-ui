@@ -1,0 +1,116 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tool-call-timeline",
+  "type": "registry:ui",
+  "title": "工具调用瀑布流",
+  "description": "按开始时间和耗时把一轮里的工具调用画成瀑布条，哪些并发、哪一步最慢一眼可见，点开看输入输出。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/tool-call-timeline/component.tsx",
+      "target": "components/linyi/tool-call-timeline.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { ChevronRight, Wrench } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nexport type ToolCallStatus = \"running\" | \"success\" | \"error\";\n\nexport interface ToolCall {\n  id: string;\n  name: string;\n  /** 相对本轮开始的毫秒数 */\n  startMs: number;\n  /** 耗时；运行中可不填，按 nowMs 计算 */\n  durationMs?: number;\n  status: ToolCallStatus;\n  input?: unknown;\n  output?: unknown;\n}\n\nexport interface ToolCallTimelineProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  calls: ToolCall[];\n  /** 当前相对时间，运行中的调用按它画到「此刻」 */\n  nowMs?: number;\n  /** 受控：展开详情的调用 id */\n  expandedId?: string | null;\n  onExpandedChange?: (id: string | null) => void;\n  title?: string;\n}\n\nconst STATUS = {\n  running: { bar: \"bg-info\", label: \"运行中\", text: \"text-info\" },\n  success: { bar: \"bg-success\", label: \"成功\", text: \"text-success\" },\n  error: { bar: \"bg-danger\", label: \"失败\", text: \"text-danger\" },\n} as const;\n\nconst fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s` : `${Math.round(ms)}ms`);\n\nfunction pretty(value: unknown) {\n  if (value === undefined) return \"\";\n  return typeof value === \"string\" ? value : JSON.stringify(value, null, 2);\n}\n\n/**\n * 工具调用瀑布流：横轴按相对耗时排布，并发调用一目了然。\n * 条形用 clipPath 裁出起止区间，保留圆角；点击一行展开输入与输出。\n */\nexport function ToolCallTimeline({\n  calls,\n  nowMs,\n  expandedId: expandedProp,\n  onExpandedChange,\n  title = \"工具调用\",\n  className,\n  ...props\n}: ToolCallTimelineProps) {\n  const reduceMotion = useReducedMotion();\n  const [inner, setInner] = React.useState<string | null>(null);\n  const expanded = expandedProp === undefined ? inner : expandedProp;\n  const baseId = React.useId();\n\n  const endOf = (c: ToolCall) => c.startMs + (c.durationMs ?? Math.max(0, (nowMs ?? c.startMs) - c.startMs));\n  const total = Math.max(1, ...calls.map(endOf));\n\n  const toggle = (id: string) => {\n    const next = expanded === id ? null : id;\n    if (expandedProp === undefined) setInner(next);\n    onExpandedChange?.(next);\n  };\n\n  return (\n    <div className={cn(\"w-full rounded-well border border-line bg-surface text-fg\", className)} {...props}>\n      <div className=\"flex items-center justify-between gap-3 border-b border-line px-3 py-2 text-xs\">\n        <span className=\"flex items-center gap-1.5 font-medium\">\n          <Wrench className=\"size-3.5 text-fg-muted\" aria-hidden=\"true\" />\n          {title}\n          <span className=\"font-mono-num text-fg-muted\">{calls.length}</span>\n        </span>\n        <span className=\"font-mono-num text-[11px] text-fg-muted\">总计 {fmtMs(total)}</span>\n      </div>\n      <ul className=\"list-none p-1\">\n        {calls.map((c) => {\n          const s = STATUS[c.status];\n          const end = endOf(c);\n          const left = (c.startMs / total) * 100;\n          const right = 100 - (Math.max(end, c.startMs + total * 0.01) / total) * 100;\n          const open = expanded === c.id;\n          const panelId = `${baseId}-${c.id}`;\n          return (\n            <li key={c.id}>\n              <button\n                type=\"button\"\n                aria-expanded={open}\n                aria-controls={panelId}\n                onClick={() => toggle(c.id)}\n                className=\"grid w-full cursor-pointer grid-cols-[minmax(0,9rem)_minmax(0,1fr)_3.5rem] items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-xs outline-none hover:bg-well focus-visible:ring-2 focus-visible:ring-accent\"\n              >\n                <span className=\"flex min-w-0 items-center gap-1\">\n                  <ChevronRight\n                    className={cn(\"size-3 shrink-0 text-fg-muted transition-transform motion-reduce:transition-none\", open && \"rotate-90\")}\n                    aria-hidden=\"true\"\n                  />\n                  <span className=\"truncate font-mono-num\">{c.name}</span>\n                </span>\n                <span className=\"relative h-2.5 rounded-pill bg-well\" aria-hidden=\"true\">\n                  <span\n                    className={cn(\n                      \"absolute inset-0 rounded-pill transition-[clip-path] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n                      s.bar,\n                      c.status === \"running\" && \"animate-pulse motion-reduce:animate-none\"\n                    )}\n                    style={{ clipPath: `inset(0 ${right}% 0 ${left}% round 999px)` }}\n                  />\n                </span>\n                <span className={cn(\"text-right font-mono-num text-[11px]\", s.text)}>\n                  {c.status === \"running\" && c.durationMs === undefined ? s.label : fmtMs(end - c.startMs)}\n                </span>\n                <span className=\"sr-only\">\n                  ，{s.label}，开始于 {fmtMs(c.startMs)}\n                </span>\n              </button>\n              <AnimatePresence initial={false}>\n                {open && (\n                  <motion.div\n                    id={panelId}\n                    key=\"detail\"\n                    initial={reduceMotion ? false : { height: 0, opacity: 0 }}\n                    animate={{ height: \"auto\", opacity: 1, transition: EASE_OUT }}\n                    exit={reduceMotion ? undefined : { height: 0, opacity: 0, transition: EASE_EXIT }}\n                    className=\"overflow-hidden\"\n                  >\n                    <div className=\"grid gap-2 px-2 pt-1 pb-2.5 sm:grid-cols-2\">\n                      {[\n                        [\"输入\", c.input],\n                        [\"输出\", c.output],\n                      ].map(([label, value]) => (\n                        <div key={label as string} className=\"min-w-0 space-y-1\">\n                          <span className=\"text-[10px] text-fg-muted\">{label as string}</span>\n                          <pre tabIndex={0} aria-label={`${c.name} ${label as string}`} className=\"max-h-40 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[8px] border border-line bg-well p-2 font-mono-num text-[10px] leading-relaxed text-fg-secondary\">\n                            {pretty(value) || \"—\"}\n                          </pre>\n                        </div>\n                      ))}\n                    </div>\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </li>\n          );\n        })}\n      </ul>\n      <div className=\"flex justify-between border-t border-line px-3 py-1.5 font-mono-num text-[10px] text-fg-muted\" aria-hidden=\"true\">\n        <span>0</span>\n        <span>{fmtMs(total / 2)}</span>\n        <span>{fmtMs(total)}</span>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "tool-call-timeline",
+    "section": "agents",
+    "code": "A.22",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/tool-call-timeline",
+    "specs": [
+      {
+        "label": "相对时间轴",
+        "content": "每条调用给出 startMs 与 durationMs，横轴按本轮总耗时等比排布；运行中的调用按 nowMs 画到此刻。"
+      },
+      {
+        "label": "裁切而非拉伸",
+        "content": "条形用 clipPath inset 裁出起止区间并保留圆角，变化时只过渡 clip-path，不改宽度与位置。"
+      },
+      {
+        "label": "可展开详情",
+        "content": "每行是带 aria-expanded 的按钮，展开后并排显示输入与输出；expandedId 可受控，读屏读出状态与开始时间。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ToolCallTimeline",
+          "kind": "component"
+        },
+        {
+          "name": "ToolCallStatus",
+          "kind": "type"
+        },
+        {
+          "name": "ToolCall",
+          "kind": "type"
+        },
+        {
+          "name": "ToolCallTimelineProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ToolCallTimeline",
+          "props": [
+            {
+              "name": "calls",
+              "type": "ToolCall[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "当前相对时间，运行中的调用按它画到「此刻」"
+            },
+            {
+              "name": "expandedId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：展开详情的调用 id"
+            },
+            {
+              "name": "onExpandedChange",
+              "type": "((id: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"工具调用\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "工具调用瀑布流：横轴按相对耗时排布，并发调用一目了然。"
+        }
+      ],
+      "primary": "ToolCallTimeline",
+      "example": "import { ToolCallTimeline } from \"@/components/linyi/tool-call-timeline\";\n\nexport function Example() {\n  return (\n    <ToolCallTimeline calls={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

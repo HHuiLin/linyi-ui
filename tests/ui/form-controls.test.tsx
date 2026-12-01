@@ -18,6 +18,22 @@ import {
 } from "@/registry/ui/number-field/component";
 import { Field, FieldControl, FieldError, FieldLabel, Form } from "@/registry/ui/field/component";
 import { TagInput } from "@/registry/ui/tag-input/component";
+import { PasswordInput, getPasswordStrength } from "@/registry/ui/password-input/component";
+import {
+  FormattedInput,
+  formatValue,
+  sanitizeFormatted,
+} from "@/registry/ui/formatted-input/component";
+import { Rating } from "@/registry/ui/rating/component";
+import { CopyField } from "@/registry/ui/copy-field/component";
+import {
+  ColorPickerPanel,
+  hsvaToHex,
+  hsvaToOklchString,
+  parseHex,
+} from "@/registry/ui/color-picker/component";
+import { MentionInput } from "@/registry/ui/mention-input/component";
+import { fireEvent } from "@testing-library/react";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/ui/toggle-group/component";
 
 describe("Button 按钮", () => {
@@ -296,5 +312,208 @@ describe("ToggleGroup 切换组", () => {
     await user.click(screen.getByRole("button", { name: "斜体" }));
     expect(screen.getByRole("button", { name: "加粗" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "斜体" })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("PasswordInput 密码强度输入", () => {
+  it("输入时更新强度与规则清单，显隐按钮切换明文", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<PasswordInput aria-label="新密码" onValueChange={onValueChange} />);
+    const input = screen.getByLabelText("新密码");
+    expect(input).toHaveAttribute("type", "password");
+    expect(screen.getByText("未输入")).toBeInTheDocument();
+
+    await user.type(input, "abcdefgh");
+    expect(screen.getByText("强度：弱")).toBeInTheDocument();
+    expect(screen.getByText("至少 8 个字符").closest("li")).toHaveAttribute("data-passed", "true");
+
+    await user.type(input, "A1!");
+    expect(screen.getByText("强度：强")).toBeInTheDocument();
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      "abcdefghA1!",
+      expect.objectContaining({ level: 4, label: "强" })
+    );
+
+    const toggle = screen.getByRole("button", { name: "显示密码" });
+    await user.click(toggle);
+    expect(input).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: "隐藏密码" })).toBeInTheDocument();
+  });
+
+  it("受控值与自定义规则", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const rules = [{ id: "len", label: "至少 4 位", test: (v: string) => v.length >= 4 }];
+    render(
+      <PasswordInput aria-label="口令" value="ab" rules={rules} onValueChange={onValueChange} />
+    );
+    const input = screen.getByLabelText("口令");
+    await user.type(input, "c");
+    expect(onValueChange).toHaveBeenCalledWith("abc", expect.objectContaining({ level: 1 }));
+    expect(input).toHaveValue("ab");
+    expect(getPasswordStrength("abcd", rules).level).toBe(4);
+    expect(getPasswordStrength("").level).toBe(0);
+  });
+});
+
+describe("FormattedInput 格式化输入", () => {
+  it("手机号按 3-4-4 分组，回调原始值与展示值", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<FormattedInput aria-label="手机号" mode="phone" onValueChange={onValueChange} />);
+    const input = screen.getByLabelText("手机号");
+    await user.type(input, "13800138000");
+    expect(input).toHaveValue("138 0013 8000");
+    expect(onValueChange).toHaveBeenLastCalledWith("13800138000", "138 0013 8000");
+    expect(input).toHaveAttribute("inputmode", "numeric");
+    expect(screen.getByLabelText("区号")).toHaveValue("+86");
+  });
+
+  it("退格遇到分隔符时删掉前一位数字；字母被忽略", async () => {
+    const user = userEvent.setup();
+    render(<FormattedInput aria-label="卡号" mode="card" defaultValue="12345678" />);
+    const input = screen.getByLabelText("卡号") as HTMLInputElement;
+    expect(input).toHaveValue("1234 5678");
+    input.focus();
+    input.setSelectionRange(5, 5);
+    await user.keyboard("{Backspace}");
+    expect(input).toHaveValue("1235 678");
+    expect(input.selectionStart).toBe(3);
+    await user.type(input, "x");
+    expect(input).toHaveValue("1235 678");
+  });
+
+  it("金额千分位与小数位、受控值", async () => {
+    expect(sanitizeFormatted("currency", "00012a3.456")).toBe("123.45");
+    expect(sanitizeFormatted("currency", ".5")).toBe("0.5");
+    expect(formatValue("currency", "1234567.8")).toBe("1,234,567.8");
+    const onValueChange = vi.fn();
+    render(<FormattedInput aria-label="金额" mode="currency" value="1000" onValueChange={onValueChange} />);
+    const input = screen.getByLabelText("金额");
+    expect(input).toHaveValue("1,000");
+    await userEvent.setup().type(input, "5");
+    expect(onValueChange).toHaveBeenCalledWith("10005", "10,005");
+    expect(input).toHaveValue("1,000");
+  });
+});
+
+describe("Rating 星级评分", () => {
+  it("方向键按半星步进、数字键直接给分、Home 清零", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Rating aria-label="评分" allowHalf defaultValue={3} sound={false} onValueChange={onValueChange} />);
+    const slider = screen.getByRole("slider", { name: "评分" });
+    expect(slider).toHaveAttribute("aria-valuetext", "3 星，满分 5 星");
+    slider.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onValueChange).toHaveBeenLastCalledWith(3.5);
+    expect(slider).toHaveAttribute("aria-valuenow", "3.5");
+    await user.keyboard("5");
+    expect(onValueChange).toHaveBeenLastCalledWith(5);
+    await user.keyboard("{Home}");
+    expect(onValueChange).toHaveBeenLastCalledWith(0);
+  });
+
+  it("只读与受控：不改变分值", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { rerender } = render(<Rating aria-label="评分" value={2} readOnly sound={false} onValueChange={onValueChange} />);
+    const slider = screen.getByRole("slider", { name: "评分" });
+    slider.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(slider).toHaveAttribute("aria-readonly", "true");
+    rerender(<Rating aria-label="评分" value={2} sound={false} onValueChange={onValueChange} />);
+    await user.keyboard("{ArrowRight}");
+    expect(onValueChange).toHaveBeenCalledWith(3);
+    expect(slider).toHaveAttribute("aria-valuenow", "2");
+  });
+});
+
+describe("CopyField 复制密钥条", () => {
+  it("脱敏切换与复制回调", async () => {
+    const user = userEvent.setup();
+    const onCopy = vi.fn();
+    render(<CopyField label="令牌" value="abcd1234efgh5678" maskable onCopy={onCopy} sound={false} />);
+    expect(screen.queryByText("abcd1234efgh5678")).not.toBeInTheDocument();
+    expect(screen.getByText(/^abcd•+5678$/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "显示令牌" }));
+    expect(screen.getByText("abcd1234efgh5678")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "复制令牌" }));
+    expect(onCopy).toHaveBeenCalledWith("abcd1234efgh5678", expect.any(Boolean));
+    expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
+  });
+});
+
+describe("ColorPickerPanel 调色面板", () => {
+  it("色值换算", () => {
+    const red = parseHex("#ff0000")!;
+    expect(hsvaToHex(red)).toBe("#FF0000");
+    expect(hsvaToOklchString(red)).toBe("oklch(62.8% 0.258 29.2)");
+    expect(hsvaToHex({ ...red, a: 0.5 })).toBe("#FF000080");
+    expect(parseHex("#abc")).not.toBeNull();
+    expect(parseHex("nope")).toBeNull();
+  });
+
+  it("键盘调整色相并回调；输入 HEX 后提交", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<ColorPickerPanel defaultValue="#FF0000" onValueChange={onValueChange} />);
+    const hue = screen.getByRole("slider", { name: "色相" });
+    hue.focus();
+    await user.keyboard("{End}");
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^#FF00/),
+      expect.objectContaining({ oklch: expect.stringContaining("oklch(") })
+    );
+    const text = screen.getByLabelText("色值");
+    await user.clear(text);
+    await user.type(text, "#00FF00{Enter}");
+    expect(onValueChange).toHaveBeenLastCalledWith("#00FF00", expect.anything());
+    expect(screen.getByRole("slider", { name: "透明度" })).toHaveAttribute("aria-valuenow", "100");
+  });
+});
+
+describe("MentionInput 提及输入框", () => {
+  const triggers = [
+    {
+      char: "@",
+      label: "成员",
+      items: [
+        { id: "chen", label: "陈一舟" },
+        { id: "lin", label: "林知夏" },
+      ],
+    },
+  ];
+
+  it("@ 弹出候选，方向键与回车选中，输出提及实体", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<MentionInput aria-label="评论" triggers={triggers} onValueChange={onValueChange} />);
+    const box = screen.getByRole("combobox", { name: "评论" });
+    await user.type(box, "请 @");
+    expect(await screen.findByRole("listbox", { name: "成员" })).toBeInTheDocument();
+    expect(box).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{ArrowDown}");
+    expect(box.getAttribute("aria-activedescendant")).toMatch(/lin$/);
+    await user.keyboard("{Enter}");
+    expect(box).toHaveValue("请 @林知夏 ");
+    expect(onValueChange).toHaveBeenLastCalledWith("请 @林知夏 ", [
+      { id: "lin", label: "林知夏", trigger: "@", start: 2, end: 6 },
+    ]);
+    expect(box).toHaveFocus();
+  });
+
+  it("输入法组字中的回车不选中也不提交", async () => {
+    const onSubmit = vi.fn();
+    render(<MentionInput aria-label="评论" triggers={triggers} onSubmit={onSubmit} />);
+    const box = screen.getByRole("combobox", { name: "评论" });
+    fireEvent.change(box, { target: { value: "你好", selectionStart: 2 } });
+    fireEvent.keyDown(box, { key: "Enter", keyCode: 229 });
+    fireEvent.keyDown(box, { key: "Enter", isComposing: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onSubmit).toHaveBeenCalledWith("你好", []);
   });
 });

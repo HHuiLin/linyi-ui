@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Monitor, Tablet, Smartphone } from "lucide-react";
 import { TEMPLATES, getTemplateBySlug } from "@/data/templates";
+import { getItemBySlug } from "@/data/catalog";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
@@ -97,6 +98,56 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
           </div>
         </div>
       </div>
+
+      <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <article className="lacquer-panel min-w-0 rounded-[20px] p-4">
+          <h2 className="text-sm font-medium">包含区块与组件</h2>
+          <ul className="mt-3 space-y-1">
+            {tpl.blockSlugs.map((slug) => {
+              const item = getItemBySlug(slug);
+              if (!item) {
+                return (
+                  <li key={slug} className="text-xs" style={{ color: "var(--fg-secondary)" }}>
+                    {slug}
+                  </li>
+                );
+              }
+              return (
+                <li key={slug}>
+                  <Link
+                    href={`/components/${item.section}/${item.slug}`}
+                    className="flex min-h-8 items-baseline gap-2 text-xs hover:underline"
+                  >
+                    <span className="font-mono-num shrink-0" style={{ color: "var(--fg-muted)" }}>
+                      {item.code}
+                    </span>
+                    <span>{item.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </article>
+
+        <article className="lacquer-panel min-w-0 rounded-[20px] p-4">
+          <h2 className="text-sm font-medium">项目目录</h2>
+          <pre className="mt-3 max-w-full overflow-x-auto font-mono-num text-xs leading-6" style={{ color: "var(--fg-secondary)" }}>
+            {tpl.fileTree.join("\n")}
+          </pre>
+        </article>
+
+        <article className="lacquer-panel min-w-0 rounded-[20px] p-4">
+          <h2 className="text-sm font-medium">技术栈与接入</h2>
+          <p className="mt-3 text-xs" style={{ color: "var(--fg-secondary)" }}>
+            {tpl.stack.join(" · ")}
+          </p>
+          <ol className="mt-3 list-decimal space-y-2 pl-4 text-xs" style={{ color: "var(--fg-secondary)" }}>
+            {tpl.setupSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </article>
+      </section>
     </main>
   );
 }

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sticky-scroll-reveal",
+  "type": "registry:ui",
+  "title": "吸顶滚动联动",
+  "description": "左侧分段介绍随滚动推进，右侧吸顶面板同步切换画面；组件变窄时改为图文逐段堆叠。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/sticky-scroll-reveal/component.tsx",
+      "target": "components/linyi/sticky-scroll-reveal.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_EXIT, EASE_OUT } from \"@/lib/motion\";\n\nexport interface StickyScrollItem {\n  id: string;\n  title: string;\n  description: React.ReactNode;\n  visual: React.ReactNode;\n}\n\nexport interface StickyScrollRevealProps extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\"> {\n  items: StickyScrollItem[];\n  /** 滚动容器；不传时跟随页面滚动 */\n  container?: React.RefObject<HTMLElement | null>;\n  /** 受控：当前高亮的条目 */\n  activeId?: string;\n  onActiveChange?: (id: string) => void;\n  /** 每段文字的最小高度，决定滚动多远切换一次，默认 18rem */\n  stepHeight?: string;\n  /** 吸顶面板距离顶部的距离，默认 1.5rem */\n  stickyTop?: string;\n}\n\n/**\n * 吸顶滚动联动：左侧文字随滚动前进，右侧面板吸顶并淡入切换。\n * 以组件自身宽度判断布局（容器查询），窄时改为图文堆叠，不吸顶。\n */\nexport function StickyScrollReveal({\n  items,\n  container,\n  activeId,\n  onActiveChange,\n  stepHeight = \"18rem\",\n  stickyTop = \"1.5rem\",\n  className,\n  ...props\n}: StickyScrollRevealProps) {\n  const listRef = React.useRef<HTMLDivElement | null>(null);\n  const reduceMotion = useReducedMotion();\n  const { scrollYProgress } = useScroll({ target: listRef, container, offset: [\"start center\", \"end center\"] });\n  const [innerIndex, setInnerIndex] = React.useState(0);\n  const controlledIndex = activeId === undefined ? -1 : items.findIndex((i) => i.id === activeId);\n  const index = controlledIndex >= 0 ? controlledIndex : innerIndex;\n\n  // 只在跨过分段时更新一次状态\n  useMotionValueEvent(scrollYProgress, \"change\", (p) => {\n    const next = Math.min(items.length - 1, Math.max(0, Math.floor(p * items.length)));\n    if (next === index) return;\n    if (activeId === undefined) setInnerIndex(next);\n    onActiveChange?.(items[next].id);\n  });\n\n  const current = items[index];\n\n  return (\n    <div className={cn(\"@container w-full\", className)} {...props}>\n      <div className=\"grid gap-8 @2xl:grid-cols-[1fr_1.1fr]\">\n        <div ref={listRef}>\n          {items.map((item, i) => (\n            <section\n              key={item.id}\n              aria-current={i === index ? \"step\" : undefined}\n              className=\"flex flex-col justify-center gap-3 py-6 @2xl:py-0\"\n              style={{ minHeight: `min(${stepHeight}, 70vh)` }}\n            >\n              <span className=\"font-mono-num text-[11px] text-fg-muted\">\n                {String(i + 1).padStart(2, \"0\")} / {String(items.length).padStart(2, \"0\")}\n              </span>\n              <h3\n                className={cn(\n                  \"text-lg font-semibold tracking-tight transition-colors duration-200\",\n                  i === index ? \"text-fg\" : \"text-fg-muted @2xl:text-fg-muted\"\n                )}\n              >\n                {item.title}\n              </h3>\n              <div className=\"text-sm leading-relaxed text-fg-secondary\">{item.description}</div>\n              {/* 窄布局时每段直接带上自己的画面 */}\n              <div className=\"mt-2 @2xl:hidden\">{item.visual}</div>\n            </section>\n          ))}\n        </div>\n        <div className=\"hidden @2xl:block\">\n          <div className=\"sticky\" style={{ top: stickyTop }}>\n            <div className=\"relative overflow-hidden rounded-panel border border-line bg-surface\">\n              <AnimatePresence mode=\"popLayout\" initial={false}>\n                <motion.div\n                  key={current?.id}\n                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}\n                  animate={{ opacity: 1, y: 0, transition: EASE_OUT }}\n                  exit={reduceMotion ? undefined : { opacity: 0, y: -8, transition: EASE_EXIT }}\n                >\n                  {current?.visual}\n                </motion.div>\n              </AnimatePresence>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "sticky-scroll-reveal",
+    "section": "motion",
+    "code": "M.40",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/sticky-scroll-reveal",
+    "specs": [
+      {
+        "label": "分段切换",
+        "content": "useScroll 的进度按条目数分段，只在跨过分段时更新一次状态；activeId 可受控，onActiveChange 通知外部。"
+      },
+      {
+        "label": "按自身宽度排版",
+        "content": "用容器查询判断布局，放在侧栏或卡片里也能正确切换到单列堆叠，不依赖视口断点。"
+      },
+      {
+        "label": "过渡",
+        "content": "面板进入用 EASE_OUT、离开用 EASE_EXIT，只动 opacity 与 y；开启减弱动效时直接替换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "StickyScrollReveal",
+          "kind": "component"
+        },
+        {
+          "name": "StickyScrollItem",
+          "kind": "type"
+        },
+        {
+          "name": "StickyScrollRevealProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "StickyScrollReveal",
+          "props": [
+            {
+              "name": "items",
+              "type": "StickyScrollItem[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "container",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "滚动容器；不传时跟随页面滚动"
+            },
+            {
+              "name": "activeId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前高亮的条目"
+            },
+            {
+              "name": "onActiveChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "stepHeight",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"18rem\"",
+              "description": "每段文字的最小高度，决定滚动多远切换一次，默认 18rem"
+            },
+            {
+              "name": "stickyTop",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"1.5rem\"",
+              "description": "吸顶面板距离顶部的距离，默认 1.5rem"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "吸顶滚动联动：左侧文字随滚动前进，右侧面板吸顶并淡入切换。"
+        }
+      ],
+      "primary": "StickyScrollReveal",
+      "example": "import { StickyScrollReveal } from \"@/components/linyi/sticky-scroll-reveal\";\n\nexport function Example() {\n  return (\n    <StickyScrollReveal items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

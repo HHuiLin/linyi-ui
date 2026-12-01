@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "多维定价矩阵",
   summary: "个人/团队席位滑块联动、三组产品 SKU 卡片（含卡内年度/买断切换）与开源基线条。",
   tier: "pro",
+  blockCategory: "marketing",
+  stageWidth: "wide",
   isNew: true,
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
@@ -18,7 +20,7 @@ export const meta: RegistryMeta = {
     },
     {
       label: "按产品维度拆 SKU",
-      content: "区分 UI 与区块版（内置年度/买断切换）、Pro 全量合集与 AI 代理专项套件，Free MIT 开源版以底部精简条呈现。",
+      content: "三档为开源免费、Pro 区块与整页（年度或买断）、Pro 全量含模板。保留 legacy 模式以兼容既有调用。",
     },
     {
       label: "双层同心结构",

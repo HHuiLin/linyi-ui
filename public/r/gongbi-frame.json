@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gongbi-frame",
+  "type": "registry:ui",
+  "title": "绢本装裱画框",
+  "description": "按立轴、册页、横披的比例留出绫边和天头地头，画心外压一道细墨框，可装任意图片或器物组件。",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/oriental/gongbi-frame/component.tsx",
+      "target": "components/linyi/gongbi-frame.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\n/**\n * 装裱比例（宽 / 高）与各边绫宽（占画框宽度的百分比）。\n * 立轴天头最长、地头次之，册页四边接近等宽，横披左右更宽。\n */\nconst FORMATS = {\n  hanging: { ratio: 0.42, top: 26, bottom: 14, side: 7 },\n  album: { ratio: 0.82, top: 9, bottom: 9, side: 8 },\n  horizontal: { ratio: 2.4, top: 5, bottom: 5, side: 9 },\n} as const;\n\nexport type GongbiFormat = keyof typeof FORMATS;\n\nexport const gongbiFrameVariants = cva(\"relative mx-auto w-full shadow-[0_8px_24px_-12px_rgb(0_0_0/0.35)]\", {\n  variants: {\n    format: {\n      hanging: \"max-w-[260px]\",\n      album: \"max-w-[360px]\",\n      horizontal: \"max-w-[640px]\",\n    },\n  },\n  defaultVariants: { format: \"album\" },\n});\n\nexport interface GongbiFrameProps\n  extends Omit<React.ComponentPropsWithRef<\"figure\">, \"title\">,\n    VariantProps<typeof gongbiFrameVariants> {\n  /** 画心内容：图片、器物组件或任意节点 */\n  children: React.ReactNode;\n  /** 画题，显示在牌记（题签）上 */\n  title?: string;\n  /** 牌记下的小字，如作者与年代 */\n  caption?: React.ReactNode;\n  /** 显示立轴的两条惊燕带，仅 hanging 有效，默认显示 */\n  showStrips?: boolean;\n}\n\n/**\n * 绢本装裱画框：按立轴、册页、横披的传统比例留出绫边，画心外压一道细墨框，\n * 绫、画心底与墨框颜色都走 --oriental-mount-* 变量。\n */\nexport function GongbiFrame({\n  children,\n  title,\n  caption,\n  format = \"album\",\n  showStrips = true,\n  className,\n  style,\n  ...props\n}: GongbiFrameProps) {\n  const f = FORMATS[format ?? \"album\"];\n  const silk = \"var(--oriental-mount-silk, #D9CDB4)\";\n  const silkShade = \"var(--oriental-mount-silk-shade, #C8B996)\";\n\n  return (\n    <figure\n      aria-label={title}\n      className={cn(gongbiFrameVariants({ format }), className)}\n      style={{\n        aspectRatio: String(f.ratio),\n        padding: `${f.top}% ${f.side}% ${f.bottom}%`,\n        background: `linear-gradient(180deg, ${silk}, ${silkShade})`,\n        ...style,\n      }}\n      {...props}\n    >\n      {format === \"hanging\" && showStrips && (\n        <span aria-hidden=\"true\" className=\"pointer-events-none absolute top-0 left-1/2 flex -translate-x-1/2 gap-[18%]\" style={{ width: \"38%\", height: `${f.top * 0.82}%` }}>\n          <span className=\"h-full flex-1\" style={{ background: \"var(--oriental-mount-strip, #B9A57E)\" }} />\n          <span className=\"h-full flex-1\" style={{ background: \"var(--oriental-mount-strip, #B9A57E)\" }} />\n        </span>\n      )}\n      {title && (\n        <span\n          aria-hidden=\"true\"\n          className=\"absolute top-[3%] right-[9%] flex max-h-[20%] flex-col items-center gap-1 px-1 py-1.5 font-kai text-[11px] leading-none [writing-mode:vertical-rl]\"\n          style={{\n            background: \"var(--oriental-mount-label, #F2ECDD)\",\n            color: \"var(--oriental-mount-label-ink, #2B2A27)\",\n            border: \"1px solid var(--oriental-mount-label-edge, #BBA987)\",\n          }}\n        >\n          {title}\n        </span>\n      )}\n      <div\n        className=\"relative h-full w-full overflow-hidden\"\n        style={{\n          background: \"var(--oriental-mount-paper, #EDE4CF)\",\n          boxShadow: \"0 0 0 1px var(--oriental-mount-ink-line, #3A342C), 0 0 0 4px var(--oriental-mount-inner-silk, #E6DCC5)\",\n        }}\n      >\n        {children}\n      </div>\n      {caption && (\n        <figcaption className=\"absolute inset-x-0 bottom-[3%] text-center text-[10px] text-ink-3\">{caption}</figcaption>\n      )}\n    </figure>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "gongbi-frame",
+    "section": "oriental",
+    "code": "E.26",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/gongbi-frame",
+    "specs": [
+      {
+        "label": "传统比例",
+        "content": "立轴天头最长、地头次之并带两条惊燕带，册页四边接近等宽，横披左右更宽；比例用百分比内边距，随宽度缩放。"
+      },
+      {
+        "label": "牌记与画心",
+        "content": "title 显示在右上角的竖排题签上，caption 放在地头；children 是画心，可放图片、插画或器物组件。"
+      },
+      {
+        "label": "材质变量",
+        "content": "绫、绫影、惊燕、题签、画心底与墨框分别由 --oriental-mount-* 变量控制，深色预设下可整体换色。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "GongbiFrame",
+          "kind": "component"
+        },
+        {
+          "name": "GongbiFormat",
+          "kind": "type"
+        },
+        {
+          "name": "gongbiFrameVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "GongbiFrameProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "GongbiFrame",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "画心内容：图片、器物组件或任意节点"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "画题，显示在牌记（题签）上"
+            },
+            {
+              "name": "caption",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "牌记下的小字，如作者与年代"
+            },
+            {
+              "name": "showStrips",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示立轴的两条惊燕带，仅 hanging 有效，默认显示"
+            },
+            {
+              "name": "format",
+              "type": "\"horizontal\" | \"hanging\" | \"album\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"album\"",
+              "description": "装裱形制"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "绢本装裱画框：按立轴、册页、横披的传统比例留出绫边，画心外压一道细墨框， 绫、画心底与墨框颜色都走 --oriental-mount-* 变量。"
+        }
+      ],
+      "primary": "GongbiFrame",
+      "example": "import { GongbiFrame } from \"@/components/linyi/gongbi-frame\";\n\nexport function Example() {\n  return (\n    <GongbiFrame>\"示例\"</GongbiFrame>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

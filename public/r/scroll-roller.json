@@ -1,0 +1,139 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-roller",
+  "type": "registry:ui",
+  "title": "卷轴展开容器",
+  "description": "像打开手卷一样从中间向两侧展开内容，两根木轴随之滚到两端，可在进入视口时自动展开。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/oriental/scroll-roller/component.tsx",
+      "target": "components/linyi/scroll-roller.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useInView, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface ScrollRollerProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"onAnimationStart\" | \"onDrag\" | \"onDragStart\" | \"onDragEnd\"> {\n  children: React.ReactNode;\n  /** 受控：是否展开 */\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  /** 进入视口时自动展开一次，默认开启（受控时无效） */\n  openOnView?: boolean;\n  /** 展开时长（秒），默认 1.2 */\n  duration?: number;\n  /** 画心高度，默认 14rem */\n  height?: string;\n  /** 显示展开 / 收起按钮，默认显示 */\n  showToggle?: boolean;\n  /** 卷轴名称，用于读屏与按钮文字 */\n  label?: string;\n}\n\n/**\n * 卷轴展开容器：画心用 clipPath 从中间向两侧舒展，两根木轴随之向外滚动。\n * 木轴、轴头与绫边颜色都通过 --oriental-scroll-* 变量覆盖。\n */\nexport function ScrollRoller({\n  children,\n  open: openProp,\n  defaultOpen = false,\n  onOpenChange,\n  openOnView = true,\n  duration = 1.2,\n  height = \"14rem\",\n  showToggle = true,\n  label = \"卷轴\",\n  className,\n  style,\n  ...props\n}: ScrollRollerProps) {\n  const ref = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(ref, { once: true, amount: 0.4 });\n  const reduceMotion = useReducedMotion();\n  const [inner, setInner] = React.useState(defaultOpen);\n  const open = openProp ?? inner;\n  const contentId = React.useId();\n\n  const setOpen = React.useCallback(\n    (next: boolean) => {\n      if (openProp === undefined) setInner(next);\n      onOpenChange?.(next);\n    },\n    [onOpenChange, openProp]\n  );\n\n  React.useEffect(() => {\n    if (openOnView && inView && openProp === undefined && !inner) setInner(true);\n    // 只在首次进入视口时触发\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [inView]);\n\n  const transition = reduceMotion ? { duration: 0 } : { duration, ease: [0.16, 1, 0.3, 1] as const };\n\n  const axis = (side: \"left\" | \"right\") => (\n    <motion.div\n      aria-hidden=\"true\"\n      className=\"pointer-events-none absolute inset-y-0 right-3 left-3 z-[1]\"\n      initial={false}\n      animate={{ x: open ? \"0%\" : side === \"left\" ? \"50%\" : \"-50%\" }}\n      transition={transition}\n    >\n      <span\n        className={cn(\"absolute -inset-y-2.5 w-3.5 rounded-[3px] shadow-[0_2px_6px_rgb(0_0_0/0.25)]\", side === \"left\" ? \"left-0 -translate-x-1/2\" : \"right-0 translate-x-1/2\")}\n        style={{\n          background:\n            \"linear-gradient(90deg, var(--oriental-scroll-axis-shade, #3E2A1B), var(--oriental-scroll-axis, #7A5434) 45%, var(--oriental-scroll-axis-shade, #3E2A1B))\",\n        }}\n      >\n        <span\n          className=\"absolute -top-1.5 left-1/2 h-2 w-5 -translate-x-1/2 rounded-[2px]\"\n          style={{ background: \"var(--oriental-scroll-knob, #B08D4F)\" }}\n        />\n        <span\n          className=\"absolute -bottom-1.5 left-1/2 h-2 w-5 -translate-x-1/2 rounded-[2px]\"\n          style={{ background: \"var(--oriental-scroll-knob, #B08D4F)\" }}\n        />\n      </span>\n    </motion.div>\n  );\n\n  return (\n    <div ref={ref} className={cn(\"w-full space-y-3\", className)} style={style} {...props}>\n      <div className=\"relative px-3 py-2.5\">\n        <motion.div\n          id={contentId}\n          role=\"region\"\n          aria-label={label}\n          className=\"relative overflow-hidden border\"\n          style={{\n            height,\n            borderColor: \"var(--oriental-scroll-mount-edge, #CDBF9F)\",\n            background: \"var(--oriental-scroll-mount, #E9E1CF)\",\n          }}\n          initial={false}\n          animate={{ clipPath: open ? \"inset(0% 0% 0% 0%)\" : \"inset(0% 49.5% 0% 49.5%)\" }}\n          transition={transition}\n          inert={!open}\n        >\n          <div className=\"absolute inset-y-2 inset-x-5 overflow-hidden\" style={{ background: \"var(--oriental-scroll-paper, #F4EFE3)\" }}>\n            {children}\n          </div>\n        </motion.div>\n        {axis(\"left\")}\n        {axis(\"right\")}\n      </div>\n      {showToggle && (\n        <div className=\"flex justify-center\">\n          <button\n            type=\"button\"\n            aria-expanded={open}\n            aria-controls={contentId}\n            onClick={() => setOpen(!open)}\n            className=\"ui-btn ui-btn-default h-control-sm rounded-pill px-3 text-[11px]\"\n          >\n            {open ? `收起${label}` : `展开${label}`}\n          </button>\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "scroll-roller",
+    "section": "oriental",
+    "code": "E.23",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/oriental/scroll-roller",
+    "specs": [
+      {
+        "label": "clipPath 舒展",
+        "content": "画心用 clipPath inset 从中缝向两侧打开，木轴只做 x 位移，整个过程不改宽度与布局。"
+      },
+      {
+        "label": "材质变量",
+        "content": "木轴、轴头、绫边与画心底色分别由 --oriental-scroll-axis、-knob、-mount、-paper 等变量控制，可整体换色。"
+      },
+      {
+        "label": "受控与无障碍",
+        "content": "open 可受控；展开按钮带 aria-expanded，收起时画心设为 inert，减弱动效时直接切换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ScrollRoller",
+          "kind": "component"
+        },
+        {
+          "name": "ScrollRollerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ScrollRoller",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：是否展开"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "openOnView",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "进入视口时自动展开一次，默认开启（受控时无效）"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1.2",
+              "description": "展开时长（秒），默认 1.2"
+            },
+            {
+              "name": "height",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"14rem\"",
+              "description": "画心高度，默认 14rem"
+            },
+            {
+              "name": "showToggle",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示展开 / 收起按钮，默认显示"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"卷轴\"",
+              "description": "卷轴名称，用于读屏与按钮文字"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 273
+            }
+          ],
+          "acceptsRef": true,
+          "description": "卷轴展开容器：画心用 clipPath 从中间向两侧舒展，两根木轴随之向外滚动。"
+        }
+      ],
+      "primary": "ScrollRoller",
+      "example": "import { ScrollRoller } from \"@/components/linyi/scroll-roller\";\n\nexport function Example() {\n  return (\n    <ScrollRoller>\"示例\"</ScrollRoller>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

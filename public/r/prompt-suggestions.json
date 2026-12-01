@@ -1,0 +1,115 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-suggestions",
+  "type": "registry:ui",
+  "title": "快捷指令卡片",
+  "description": "空对话时摆出几张可点击的起始指令，可以分组或平铺，点击后把完整提示词回填到输入框。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/prompt-suggestions/component.tsx",
+      "target": "components/linyi/prompt-suggestions.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ArrowUpRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface PromptSuggestion {\n  id: string;\n  title: string;\n  /** 回填到输入框的完整提示词，默认等于 title */\n  prompt?: string;\n  description?: string;\n  icon?: React.ReactNode;\n}\n\nexport interface PromptSuggestionGroup {\n  label: string;\n  items: PromptSuggestion[];\n}\n\nexport const promptSuggestionVariants = cva(\n  \"group/suggestion flex w-full cursor-pointer text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent\",\n  {\n    variants: {\n      variant: {\n        card: \"items-start gap-2.5 rounded-well border border-line bg-surface p-3 hover:border-line-strong hover:bg-surface-hover\",\n        chip: \"items-center gap-1.5 rounded-pill border border-line bg-surface px-3 py-1.5 hover:border-line-strong hover:bg-surface-hover\",\n      },\n    },\n    defaultVariants: { variant: \"card\" },\n  }\n);\n\nexport interface PromptSuggestionsProps\n  extends Omit<React.ComponentPropsWithRef<\"div\">, \"onSelect\">,\n    VariantProps<typeof promptSuggestionVariants> {\n  /** 平铺数组或分组数组 */\n  suggestions: PromptSuggestion[] | PromptSuggestionGroup[];\n  onSelect: (prompt: string, item: PromptSuggestion) => void;\n  /** 卡片模式下的最多列数，默认 2 */\n  columns?: 1 | 2 | 3;\n}\n\nconst isGrouped = (s: PromptSuggestion[] | PromptSuggestionGroup[]): s is PromptSuggestionGroup[] =>\n  s.length > 0 && \"items\" in s[0];\n\n/**\n * 快捷指令卡片：空对话时给出可点击的起始提示词，点击后把完整提示词交给 onSelect 回填输入框。\n * 列数按组件自身宽度变化（容器查询），窄时自动单列。\n */\nexport function PromptSuggestions({\n  suggestions,\n  onSelect,\n  variant = \"card\",\n  columns = 2,\n  className,\n  ...props\n}: PromptSuggestionsProps) {\n  const groups: PromptSuggestionGroup[] = isGrouped(suggestions) ? suggestions : [{ label: \"\", items: suggestions }];\n  const grid =\n    variant === \"chip\"\n      ? \"flex flex-wrap gap-2\"\n      : cn(\"grid gap-2\", columns >= 2 && \"@md:grid-cols-2\", columns === 3 && \"@2xl:grid-cols-3\");\n\n  return (\n    <div className={cn(\"@container w-full space-y-3\", className)} {...props}>\n      {groups.map((group, gi) => (\n        <section key={group.label || gi} aria-label={group.label || undefined} className=\"space-y-1.5\">\n          {group.label && <h3 className=\"px-0.5 text-[11px] font-medium text-fg-muted\">{group.label}</h3>}\n          <ul className={cn(\"list-none p-0\", grid)}>\n            {group.items.map((item) => (\n              <li key={item.id} className={variant === \"chip\" ? undefined : \"flex\"}>\n                <button\n                  type=\"button\"\n                  className={promptSuggestionVariants({ variant })}\n                  onClick={() => onSelect(item.prompt ?? item.title, item)}\n                >\n                  {item.icon && (\n                    <span\n                      aria-hidden=\"true\"\n                      className={cn(\"shrink-0 text-fg-muted\", variant === \"card\" && \"mt-0.5 inline-flex size-6 items-center justify-center rounded-[7px] bg-well\")}\n                    >\n                      {item.icon}\n                    </span>\n                  )}\n                  <span className=\"min-w-0 flex-1\">\n                    <span className=\"block text-xs text-fg\">{item.title}</span>\n                    {variant === \"card\" && item.description && (\n                      <span className=\"mt-0.5 block text-[11px] leading-relaxed text-fg-muted\">{item.description}</span>\n                    )}\n                  </span>\n                  {variant === \"card\" && (\n                    <ArrowUpRight\n                      aria-hidden=\"true\"\n                      className=\"size-3.5 shrink-0 text-fg-muted opacity-0 transition-opacity group-hover/suggestion:opacity-100 group-focus-visible/suggestion:opacity-100\"\n                    />\n                  )}\n                </button>\n              </li>\n            ))}\n          </ul>\n        </section>\n      ))}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "prompt-suggestions",
+    "section": "agents",
+    "code": "A.24",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/prompt-suggestions",
+    "specs": [
+      {
+        "label": "标题与提示词分开",
+        "content": "卡片显示简短标题，点击时回传 prompt 中的完整提示词；没有 prompt 时使用标题。"
+      },
+      {
+        "label": "按宽度排列",
+        "content": "卡片模式用容器查询，窄时单列、变宽后两列或三列；胶囊模式自动换行，适合放在输入框上方。"
+      },
+      {
+        "label": "图标插槽",
+        "content": "每条指令可带图标，分组标题作为区域名称供读屏识别，按钮都有清晰的可访问名称。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "PromptSuggestions",
+          "kind": "component"
+        },
+        {
+          "name": "PromptSuggestion",
+          "kind": "type"
+        },
+        {
+          "name": "PromptSuggestionGroup",
+          "kind": "type"
+        },
+        {
+          "name": "promptSuggestionVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "PromptSuggestionsProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PromptSuggestions",
+          "props": [
+            {
+              "name": "suggestions",
+              "type": "PromptSuggestion[] | PromptSuggestionGroup[]",
+              "required": true,
+              "source": "own",
+              "description": "平铺数组或分组数组"
+            },
+            {
+              "name": "onSelect",
+              "type": "(prompt: string, item: PromptSuggestion) => void",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "columns",
+              "type": "1 | 2 | 3",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "卡片模式下的最多列数，默认 2"
+            },
+            {
+              "name": "variant",
+              "type": "\"card\" | \"chip\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"card\"",
+              "description": "样式"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "快捷指令卡片：空对话时给出可点击的起始提示词，点击后把完整提示词交给 onSelect 回填输入框。"
+        }
+      ],
+      "primary": "PromptSuggestions",
+      "example": "import { PromptSuggestions } from \"@/components/linyi/prompt-suggestions\";\n\nexport function Example() {\n  return (\n    <PromptSuggestions suggestions={{} as never} onSelect={() => null} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

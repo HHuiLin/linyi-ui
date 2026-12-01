@@ -3,17 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { KeyRound, CheckCircle2, RotateCcw, Terminal } from "lucide-react";
-import { useApp, type ProLicenseTier } from "@/components/app-provider";
+import { STATIC_LICENSE_MESSAGE, useApp, type ProLicenseTier } from "@/components/app-provider";
+import { PRO_REGISTRY_COMPONENTS_JSON } from "@/data/catalog";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ProBadge } from "@/components/ui/pro-badge";
 
 const TIER_NAMES: Record<ProLicenseTier, string> = {
   none: "",
-  ui: "已激活 UI 与区块版",
-  oriental: "已激活东方雅集套件",
-  ai: "已激活 AI 代理套件",
-  bundle: "已激活 Pro 全量合集",
-  team: "已激活团队授权",
+  blocks: "已核验 Pro 区块与整页",
+  bundle: "已核验 Pro 全量含模板",
+  team: "已核验团队授权",
 };
 
 export interface LicenseWorkbenchProps {
@@ -25,15 +24,14 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
   const [keyInput, setKeyInput] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = unlockPro(keyInput);
+    const res = await unlockPro(keyInput);
     setFeedback({ ok: res.ok, text: res.message });
     if (res.ok) setKeyInput("");
   };
 
-  const cliInstallSnippet =
-    "npx shadcn@latest add https://linyiui.cn/r/liquid-glass-lens.json";
+  const verifyConfigured = Boolean(process.env.NEXT_PUBLIC_LICENSE_VERIFY_URL);
 
   return (
     <section id="license-unlock" className="scroll-mt-24">
@@ -55,17 +53,19 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
             <div className="text-xs text-fg-secondary">
               {highlightedNote && !proUnlocked
                 ? highlightedNote
-                : "输入已获取的激活码，在这台浏览器里查看对应套件的源码。"}
+                : verifyConfigured
+                  ? "输入已获取的激活码，向授权服务核验档位。"
+                  : STATIC_LICENSE_MESSAGE}
             </div>
           </div>
 
           {proUnlocked ? (
             <div className="flex flex-wrap items-center gap-2">
               <Link
-                href="/components/motion/liquid-glass-lens"
+                href="/components/blocks/data-table"
                 className="ui-btn ui-btn-solid px-4 h-control-md text-xs"
               >
-                <span>查看 Pro 源码</span>
+                <span>查看 Pro 区块</span>
               </Link>
               <button
                 type="button"
@@ -97,9 +97,9 @@ export function LicenseWorkbench({ highlightedNote }: LicenseWorkbenchProps) {
           <div className="inset-well p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <Terminal className="w-3.5 h-3.5 text-fg-muted flex-shrink-0" aria-hidden="true" />
-              <code className="font-mono-num text-xs truncate text-fg">{cliInstallSnippet}</code>
+              <code className="font-mono-num text-xs whitespace-pre-wrap text-fg">{PRO_REGISTRY_COMPONENTS_JSON}</code>
             </div>
-            <CopyButton text={cliInstallSnippet} label="复制" toastMessage="已复制 CLI 命令" />
+            <CopyButton text={PRO_REGISTRY_COMPONENTS_JSON} label="复制" toastMessage="已复制私有源配置" />
           </div>
         ) : (
           feedback && (

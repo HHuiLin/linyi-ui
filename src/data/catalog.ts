@@ -3,6 +3,8 @@ import type { GeneratedRegistrySource } from "@/generated/registry-sources";
 
 export type CatalogSection = "ui" | "motion" | "oriental" | "agents" | "blocks";
 export type ItemTier = "free" | "pro";
+export type BlockCategory = "marketing" | "saas" | "ai" | "oriental";
+export type PreviewStageWidth = "narrow" | "card" | "wide";
 
 export interface ParamDef {
   key: string;
@@ -29,6 +31,8 @@ export interface CatalogItem {
   name: string;
   summary: string;
   tier: ItemTier;
+  blockCategory?: BlockCategory;
+  stageWidth?: PreviewStageWidth;
   isNew?: boolean;
   featuredHome?: boolean;
   dependencies?: string[];
@@ -87,6 +91,7 @@ export const CHART_COLLECTION = {
     { section: "motion" as const, slug: "bar-chart" },
     { section: "motion" as const, slug: "area-chart" },
     { section: "motion" as const, slug: "donut-chart" },
+    { section: "motion" as const, slug: "funnel-chart" },
     { section: "blocks" as const, slug: "bento-metrics" },
   ],
 };
@@ -133,6 +138,41 @@ export function getCliCommand(
   if (pm === "pnpm") return `pnpm dlx shadcn@latest add ${target}`;
   if (pm === "yarn") return `yarn dlx shadcn@latest add ${target}`;
   return `npx shadcn@latest add ${target}`;
+}
+
+/** Pro 组件的私有源配置。公开站点不提供可直接安装的源码直链。 */
+export const PRO_REGISTRY_COMPONENTS_JSON = `{
+  "registries": {
+    "@linyi-ui-pro": "\${LINYI_PRO_REGISTRY_URL}/{name}.json"
+  }
+}`;
+
+export const PRO_REGISTRY_HINT =
+  "Pro 组件的完整实现不在公开清单里。在 components.json 注册 @linyi-ui-pro，并把授权令牌写入环境变量 LINYI_PRO_TOKEN。";
+
+export function generateParameterizedExample(
+  item: CatalogItem,
+  values: Record<string, number | string | boolean>,
+  api?: { primary: string | null }
+): string {
+  const componentName =
+    api?.primary ||
+    item.slug
+      .split("-")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join("");
+  const props = Object.entries(values).map(([key, value]) => {
+    if (typeof value === "string") return `      ${key}="${value.replace(/"/g, "&quot;")}"`;
+    return `      ${key}={${String(value)}}`;
+  });
+  const propBlock = props.length ? `\n${props.join("\n")}\n    ` : " ";
+  return `import { ${componentName} } from "@/components/linyi/${item.registryName ?? item.slug}";
+
+export function Example() {
+  return (
+    <${componentName}${propBlock}/>
+  );
+}`;
 }
 
 export function generateItemCode(

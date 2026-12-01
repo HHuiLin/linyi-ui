@@ -1,0 +1,432 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "navigation-menu",
+  "type": "registry:ui",
+  "title": "多列导航菜单",
+  "description": "顶栏用的多列展开菜单，相邻项共用一个浮层，切换时面板宽高过渡、内容按方向平移淡入。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/navigation-menu/component.tsx",
+      "target": "components/linyi/navigation-menu.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { NavigationMenu as BaseNavigationMenu } from \"@base-ui/react/navigation-menu\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\ntype ClassNameProp = { className?: string };\n\nexport interface NavigationMenuProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.Root>, \"className\">,\n    ClassNameProp {}\n\n/** 根节点，渲染为 `<nav>`。`value` / `defaultValue` / `onValueChange` 控制当前展开的项 */\nexport function NavigationMenu({ className, ...props }: NavigationMenuProps) {\n  return (\n    <BaseNavigationMenu.Root\n      className={cn(\"relative z-[var(--z-popover)] min-w-0 text-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nexport function NavigationMenuList({\n  className,\n  ...props\n}: Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.List>, \"className\"> & ClassNameProp) {\n  return (\n    <BaseNavigationMenu.List\n      className={cn(\"relative flex list-none items-center gap-0.5 p-0\", className)}\n      {...props}\n    />\n  );\n}\n\nexport const NavigationMenuItem = BaseNavigationMenu.Item;\n\nexport const navigationMenuTriggerVariants = cva(\n  [\n    \"inline-flex h-control-sm select-none items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium text-fg-secondary no-underline outline-none\",\n    \"transition-colors hover:bg-well hover:text-fg data-[popup-open]:bg-well data-[popup-open]:text-fg\",\n    \"focus-visible:ring-2 focus-visible:ring-accent cursor-pointer\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"h-control-sm px-2.5 text-xs\",\n        md: \"h-control-md px-3 text-[13px]\",\n      },\n    },\n    defaultVariants: { size: \"sm\" },\n  }\n);\n\nexport interface NavigationMenuTriggerProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.Trigger>, \"className\">,\n    VariantProps<typeof navigationMenuTriggerVariants>,\n    ClassNameProp {}\n\nexport function NavigationMenuTrigger({\n  className,\n  size,\n  children,\n  ...props\n}: NavigationMenuTriggerProps) {\n  return (\n    <BaseNavigationMenu.Trigger\n      className={cn(navigationMenuTriggerVariants({ size }), className)}\n      {...props}\n    >\n      {children}\n      <BaseNavigationMenu.Icon className=\"text-fg-muted transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none data-[popup-open]:rotate-180\">\n        <ChevronDown className=\"size-3.5\" aria-hidden=\"true\" />\n      </BaseNavigationMenu.Icon>\n    </BaseNavigationMenu.Trigger>\n  );\n}\n\n/** 展开内容。切换相邻项时按进入方向平移淡入 */\nexport function NavigationMenuContent({\n  className,\n  ...props\n}: Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.Content>, \"className\"> & ClassNameProp) {\n  return (\n    <BaseNavigationMenu.Content\n      className={cn(\n        \"h-full w-[calc(100vw-2rem)] p-2 sm:w-max\",\n        \"transition-[opacity,translate] duration-[var(--nav-duration)] ease-[var(--nav-easing)] motion-reduce:transition-none\",\n        \"data-[starting-style]:opacity-0 data-[ending-style]:opacity-0\",\n        \"data-[starting-style]:data-[activation-direction=left]:-translate-x-1/4\",\n        \"data-[starting-style]:data-[activation-direction=right]:translate-x-1/4\",\n        \"data-[ending-style]:data-[activation-direction=left]:translate-x-1/4\",\n        \"data-[ending-style]:data-[activation-direction=right]:-translate-x-1/4\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport const navigationMenuLinkVariants = cva(\n  \"block rounded-[10px] text-left no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent\",\n  {\n    variants: {\n      variant: {\n        card: \"p-2.5 hover:bg-well data-[active]:bg-well\",\n        plain:\n          \"inline-flex h-control-sm items-center px-2.5 text-xs font-medium text-fg-secondary hover:bg-well hover:text-fg data-[active]:text-fg\",\n      },\n    },\n    defaultVariants: { variant: \"card\" },\n  }\n);\n\nexport interface NavigationMenuLinkProps\n  extends Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.Link>, \"className\">,\n    VariantProps<typeof navigationMenuLinkVariants>,\n    ClassNameProp {\n  /** 卡片标题，与 `description` 一起使用时按卡片排版 */\n  title?: string;\n  description?: React.ReactNode;\n  icon?: React.ReactNode;\n}\n\n/** 链接。用 `render` 换成框架路由组件，例如 `render={<NextLink href=\"/docs\" />}` */\nexport function NavigationMenuLink({\n  className,\n  variant,\n  title,\n  description,\n  icon,\n  children,\n  ...props\n}: NavigationMenuLinkProps) {\n  const hasCard = title !== undefined;\n  return (\n    <BaseNavigationMenu.Link\n      className={cn(navigationMenuLinkVariants({ variant }), className)}\n      {...props}\n    >\n      {hasCard ? (\n        <span className=\"flex items-start gap-2.5\">\n          {icon && (\n            <span\n              aria-hidden=\"true\"\n              className=\"mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] border border-line bg-surface text-fg-secondary\"\n            >\n              {icon}\n            </span>\n          )}\n          <span className=\"min-w-0 space-y-0.5\">\n            <span className=\"block text-xs font-medium text-fg\">{title}</span>\n            {description && (\n              <span className=\"block text-[11px] leading-relaxed text-fg-muted\">{description}</span>\n            )}\n          </span>\n        </span>\n      ) : (\n        children\n      )}\n    </BaseNavigationMenu.Link>\n  );\n}\n\nexport interface NavigationMenuViewportProps extends ClassNameProp {\n  sideOffset?: number;\n  align?: React.ComponentProps<typeof BaseNavigationMenu.Positioner>[\"align\"];\n  /** 尺寸与内容切换时长，单位秒 */\n  duration?: number;\n}\n\n/**\n * 共享浮层：所有项的内容都渲染进同一个面板，\n * 切换时面板宽高做一次过渡，位置跟随当前触发器。\n */\nexport function NavigationMenuViewport({\n  className,\n  sideOffset = 8,\n  align = \"start\",\n  duration = 0.3,\n}: NavigationMenuViewportProps) {\n  return (\n    <BaseNavigationMenu.Portal>\n      <BaseNavigationMenu.Positioner\n        sideOffset={sideOffset}\n        align={align}\n        collisionPadding={{ top: 8, bottom: 8, left: 16, right: 16 }}\n        collisionAvoidance={{ side: \"none\" }}\n        className={cn(\n          \"z-[var(--z-popover)] h-[var(--positioner-height)] w-[var(--positioner-width)] max-w-[var(--available-width)]\",\n          \"transition-[translate] duration-[var(--nav-duration)] ease-[var(--nav-easing)] data-[instant]:transition-none motion-reduce:transition-none\",\n          // 触发器与面板之间的透明桥，指针移动途中不会误关\n          \"before:absolute before:inset-x-0 before:-top-2.5 before:h-2.5 before:content-['']\"\n        )}\n        style={\n          {\n            \"--nav-duration\": `${duration}s`,\n            \"--nav-easing\": \"cubic-bezier(0.16, 1, 0.3, 1)\",\n          } as React.CSSProperties\n        }\n      >\n        <BaseNavigationMenu.Popup\n          className={cn(\n            \"relative h-[var(--popup-height)] w-[var(--popup-width)] origin-[var(--transform-origin)] overflow-hidden\",\n            \"rounded-[14px] border border-line-strong bg-surface/96 text-fg shadow-popover outline-none backdrop-blur-md\",\n            \"transition-[opacity,scale,width,height] duration-[var(--nav-duration)] ease-[var(--nav-easing)] motion-reduce:transition-none\",\n            \"data-[starting-style]:scale-95 data-[starting-style]:opacity-0\",\n            \"data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:duration-150\",\n            className\n          )}\n        >\n          <BaseNavigationMenu.Viewport className=\"relative h-full w-full overflow-hidden\" />\n        </BaseNavigationMenu.Popup>\n      </BaseNavigationMenu.Positioner>\n    </BaseNavigationMenu.Portal>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "navigation-menu",
+    "section": "ui",
+    "code": "U.36",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/navigation-menu",
+    "specs": [
+      {
+        "label": "共享浮层",
+        "content": "全部项的内容渲染进同一个面板，切换相邻项时面板跟随触发器移动并过渡宽高，不重复开合。"
+      },
+      {
+        "label": "键盘导航",
+        "content": "左右方向键在触发器间移动，回车或下方向键展开，Esc 关闭并把焦点还给触发器。"
+      },
+      {
+        "label": "路由接入",
+        "content": "NavigationMenuLink 通过 render 换成框架路由组件，active 属性标记当前页面。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NavigationMenu",
+          "kind": "component"
+        },
+        {
+          "name": "NavigationMenuList",
+          "kind": "component"
+        },
+        {
+          "name": "NavigationMenuTrigger",
+          "kind": "component"
+        },
+        {
+          "name": "NavigationMenuContent",
+          "kind": "component"
+        },
+        {
+          "name": "NavigationMenuLink",
+          "kind": "component"
+        },
+        {
+          "name": "NavigationMenuViewport",
+          "kind": "component"
+        },
+        {
+          "name": "NavigationMenuProps",
+          "kind": "type"
+        },
+        {
+          "name": "NavigationMenuItem",
+          "kind": "component"
+        },
+        {
+          "name": "navigationMenuTriggerVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "NavigationMenuTriggerProps",
+          "kind": "type"
+        },
+        {
+          "name": "navigationMenuLinkVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "NavigationMenuLinkProps",
+          "kind": "type"
+        },
+        {
+          "name": "NavigationMenuViewportProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NavigationMenu",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "actionsRef",
+              "type": "RefObject<NavigationMenuRootActions | null>",
+              "required": false,
+              "source": "base-ui",
+              "description": "A ref to imperative actions."
+            },
+            {
+              "name": "closeDelay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "50",
+              "description": "How long to wait before closing the navigation popup."
+            },
+            {
+              "name": "defaultValue",
+              "type": "unknown",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "null",
+              "description": "The uncontrolled value of the item that should be initially selected."
+            },
+            {
+              "name": "delay",
+              "type": "number",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "50",
+              "description": "How long to wait before opening the navigation popup."
+            },
+            {
+              "name": "onOpenChangeComplete",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Event handler called after any animations complete when the navigation menu is closed."
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: unknown, eventDetails: NavigationMenuRootChangeEventDetails) => void)",
+              "required": false,
+              "source": "base-ui",
+              "description": "Callback fired when the value changes."
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "'horizontal'",
+              "description": "The orientation of the navigation menu."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NavigationMenuRootState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "unknown",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "null",
+              "description": "The controlled value of the navigation menu item that should be currently open."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true,
+          "description": "根节点，渲染为 `<nav>`。`value` / `defaultValue` / `onValueChange` 控制当前展开的项"
+        },
+        {
+          "name": "NavigationMenuList",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NavigationMenuListState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NavigationMenuTrigger",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"sm\"",
+              "description": "触发器尺寸"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the component should ignore user interaction."
+            },
+            {
+              "name": "nativeButton",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "true",
+              "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NavigationMenuTriggerState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 283
+            }
+          ],
+          "acceptsRef": true
+        },
+        {
+          "name": "NavigationMenuContent",
+          "props": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to keep the content mounted in the DOM while the popup is closed."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NavigationMenuContentState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 274
+            }
+          ],
+          "acceptsRef": true,
+          "description": "展开内容。切换相邻项时按进入方向平移淡入"
+        },
+        {
+          "name": "NavigationMenuLink",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "卡片标题，与 `description` 一起使用时按卡片排版"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "icon",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "variant",
+              "type": "\"card\" | \"plain\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"card\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "active",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether the link is the currently active page."
+            },
+            {
+              "name": "closeOnClick",
+              "type": "boolean",
+              "required": false,
+              "source": "base-ui",
+              "defaultValue": "false",
+              "description": "Whether to close the navigation menu when the link is clicked."
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<DetailedHTMLProps<AnchorHTMLAttributes<HTMLAnchorElement>, H…",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 281
+            }
+          ],
+          "acceptsRef": true,
+          "description": "链接。用 `render` 换成框架路由组件，例如 `render={<NextLink href=\"/docs\" />}`"
+        },
+        {
+          "name": "NavigationMenuViewport",
+          "props": [
+            {
+              "name": "sideOffset",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8"
+            },
+            {
+              "name": "align",
+              "type": "Align",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"start\"",
+              "description": "面板对齐"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.3",
+              "description": "尺寸与内容切换时长，单位秒"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "共享浮层：所有项的内容都渲染进同一个面板， 切换时面板宽高做一次过渡，位置跟随当前触发器。"
+        },
+        {
+          "name": "NavigationMenuItem",
+          "props": [
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, NavigationMenuItemState>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            },
+            {
+              "name": "value",
+              "type": "any",
+              "required": false,
+              "source": "base-ui",
+              "description": "A unique value that identifies this navigation menu item."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "NavigationMenu",
+      "example": "import { NavigationMenu, NavigationMenuList, NavigationMenuTrigger, NavigationMenuContent } from \"@/components/linyi/navigation-menu\";\n\nexport function Example() {\n  return (\n    <NavigationMenu>\n      <NavigationMenuList>\n        <NavigationMenuTrigger>概览</NavigationMenuTrigger>\n      </NavigationMenuList>\n      <NavigationMenuContent>概览内容</NavigationMenuContent>\n    </NavigationMenu>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

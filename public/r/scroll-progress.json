@@ -1,0 +1,130 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-progress",
+  "type": "registry:ui",
+  "title": "阅读进度条",
+  "description": "贴在页面或容器顶部的细进度条，跟随滚动伸长，可只统计某篇正文的阅读进度。",
+  "dependencies": [
+    "class-variance-authority",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/scroll-progress/component.tsx",
+      "target": "components/linyi/scroll-progress.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useScroll, useSpring } from \"motion/react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_PROGRESS } from \"@/lib/motion\";\n\nexport const scrollProgressVariants = cva(\"pointer-events-none left-0 right-0 origin-left\", {\n  variants: {\n    position: {\n      fixed: \"fixed top-0 z-[var(--z-header)]\",\n      sticky: \"sticky top-0 z-[1]\",\n      absolute: \"absolute top-0\",\n    },\n    tone: {\n      accent: \"bg-accent\",\n      ink: \"bg-fg\",\n      gradient: \"bg-[linear-gradient(90deg,var(--chart-1),var(--chart-3),var(--accent))]\",\n    },\n    thickness: {\n      thin: \"h-0.5\",\n      regular: \"h-[3px]\",\n      bold: \"h-1\",\n    },\n  },\n  defaultVariants: { position: \"fixed\", tone: \"accent\", thickness: \"regular\" },\n});\n\nexport interface ScrollProgressProps\n  extends Pick<React.HTMLAttributes<HTMLDivElement>, \"id\" | \"className\">,\n    VariantProps<typeof scrollProgressVariants> {\n  /** 滚动容器；不传时读取页面滚动 */\n  container?: React.RefObject<HTMLElement | null>;\n  /** 跟随某个元素的阅读进度（例如文章正文） */\n  target?: React.RefObject<HTMLElement | null>;\n  /** 关闭弹簧，进度条与滚动严格同步 */\n  instant?: boolean;\n  style?: React.CSSProperties;\n}\n\nconst { stiffness, damping, mass } = SPRING_PROGRESS as { stiffness: number; damping: number; mass: number };\n\n/**\n * 阅读进度条：useScroll 得到 0–1 的进度，经 SPRING_PROGRESS 平滑后直接驱动 scaleX。\n * 只写 transform，不重渲染。\n */\nexport function ScrollProgress({\n  container,\n  target,\n  instant = false,\n  position,\n  tone,\n  thickness,\n  className,\n  style,\n  ...props\n}: ScrollProgressProps) {\n  const reduceMotion = useReducedMotion();\n  const { scrollYProgress } = useScroll({\n    container,\n    target,\n    offset: target ? [\"start start\", \"end end\"] : undefined,\n  });\n  const smooth = useSpring(scrollYProgress, { stiffness, damping, mass });\n  const scaleX = instant || reduceMotion ? scrollYProgress : smooth;\n\n  return (\n    <motion.div\n      aria-hidden=\"true\"\n      className={cn(scrollProgressVariants({ position, tone, thickness }), className)}\n      style={{ scaleX, ...style }}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "scroll-progress",
+    "section": "motion",
+    "code": "M.39",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/scroll-progress",
+    "specs": [
+      {
+        "label": "scaleX 直驱",
+        "content": "滚动进度经 SPRING_PROGRESS 平滑后写入 scaleX，origin-left，不改宽度、不重渲染。"
+      },
+      {
+        "label": "页面或容器",
+        "content": "container 指定滚动元素，target 只统计某个元素的阅读进度；position 支持 fixed、sticky 与 absolute。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "开启减弱动效或设 instant 时去掉弹簧，进度与滚动严格同步。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ScrollProgress",
+          "kind": "component"
+        },
+        {
+          "name": "scrollProgressVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ScrollProgressProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ScrollProgress",
+          "props": [
+            {
+              "name": "container",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "滚动容器；不传时读取页面滚动"
+            },
+            {
+              "name": "target",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "跟随某个元素的阅读进度（例如文章正文）"
+            },
+            {
+              "name": "instant",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "关闭弹簧，进度条与滚动严格同步"
+            },
+            {
+              "name": "style",
+              "type": "CSSProperties",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "position",
+              "type": "\"fixed\" | \"sticky\" | \"absolute\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"fixed\""
+            },
+            {
+              "name": "tone",
+              "type": "\"accent\" | \"ink\" | \"gradient\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"accent\"",
+              "description": "颜色"
+            },
+            {
+              "name": "thickness",
+              "type": "\"thin\" | \"regular\" | \"bold\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"regular\"",
+              "description": "粗细"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 2
+            }
+          ],
+          "acceptsRef": false,
+          "description": "阅读进度条：useScroll 得到 0–1 的进度，经 SPRING_PROGRESS 平滑后直接驱动 scaleX。"
+        }
+      ],
+      "primary": "ScrollProgress",
+      "example": "import { ScrollProgress } from \"@/components/linyi/scroll-progress\";\n\nexport function Example() {\n  return (\n    <ScrollProgress />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

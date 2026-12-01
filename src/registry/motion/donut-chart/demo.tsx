@@ -5,7 +5,7 @@ import { DonutChart, type DonutChartSegment } from "./component";
 
 const DATA: DonutChartSegment[] = [
   { id: "ui", label: "基础原语", value: 34, colorIndex: 1 },
-  { id: "motion", label: "光学与动效", value: 33, colorIndex: 2 },
+  { id: "motion", label: "动效组件", value: 33, colorIndex: 2 },
   { id: "oriental", label: "东方雅集", value: 22, colorIndex: 3 },
   { id: "blocks", label: "业务区块", value: 20, colorIndex: 4 },
   { id: "agents", label: "智能体组件", value: 19, colorIndex: 5 },

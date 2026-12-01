@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { ExternalLink, Volume2, VolumeX } from "lucide-react";
 import {
@@ -14,10 +13,7 @@ import { SPRING_KEYCAP } from "@/lib/motion";
 import { playSound, type SoundEffectName } from "@/lib/sound";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { CopyButton } from "@/components/ui/copy-button";
-import { ProBadge } from "@/components/ui/pro-badge";
-import { CatalogPreview } from "@/components/previews/catalog-preview";
-import { preloadPreview } from "@/components/previews/preload-preview";
-import { LazyStage } from "@/components/ui/lazy-stage";
+import { SpecimenCard } from "@/components/previews/specimen-card";
 import { useApp } from "@/components/app-provider";
 
 type PM = "bun" | "npm" | "pnpm" | "yarn";
@@ -292,54 +288,20 @@ export function SoundsClient() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 auto-rows-[288px]">
-          {soundItems.map((item, idx) => {
-            const secMeta = SECTION_META[item.section];
-            return (
-              <article
-                key={`${item.section}-${item.slug}`}
-                onMouseEnter={() => preloadPreview(item.section, item.slug)}
-                className="specimen-panel lift flex flex-col"
-              >
-                <LazyStage
-                  eager={idx < 4}
-                  className="inset-well flex-1 flex items-center justify-center p-3 overflow-hidden"
-                  style={{ color: "var(--fg-primary)" }}
-                >
-                  <CatalogPreview
-                    section={item.section}
-                    slug={item.slug}
-                    compact
-                    forcedTheme={theme}
-                  />
-                </LazyStage>
-
-                <Link
-                  href={`/components/${item.section}/${item.slug}`}
-                  onFocus={() => preloadPreview(item.section, item.slug)}
-                  className="tactile-ghost mt-1.5 px-2.5 py-2 min-h-[length:var(--site-list-row)] rounded-[10px] flex items-center justify-between gap-3 group"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-xs font-semibold truncate">{item.name}</h3>
-                      {item.tier === "pro" ? (
-                        <ProBadge />
-                      ) : (
-                        <span className="font-mono-num text-[10px] flex-shrink-0" style={{ color: "var(--fg-muted)" }}>
-                          {item.code}
-                        </span>
-                      )}
-                      <span className="text-[10px] flex-shrink-0" style={{ color: "var(--fg-muted)" }}>
-                        {secMeta.label}
-                      </span>
-                    </div>
-                    <p className="text-[11px] truncate mt-0.5" style={{ color: "var(--fg-secondary)" }}>
-                      {item.summary}
-                    </p>
-                  </div>
-                </Link>
-              </article>
-            );
-          })}
+          {soundItems.map((item, idx) => (
+            <SpecimenCard
+              key={`${item.section}-${item.slug}`}
+              section={item.section}
+              slug={item.slug}
+              name={item.name}
+              code={item.code}
+              tier={item.tier}
+              summary={item.summary}
+              sectionLabel={SECTION_META[item.section].label}
+              eager={idx < 4}
+              forcedTheme={theme}
+            />
+          ))}
         </div>
       </section>
     </div>

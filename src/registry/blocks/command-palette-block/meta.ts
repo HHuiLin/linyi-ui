@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "命令面板",
   summary: "支持任意自定义分组、自定义图标、内联/受控弹窗双模式与 ⌘K 快捷键的命令面板。",
   tier: "free",
+  blockCategory: "saas",
+  stageWidth: "wide",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

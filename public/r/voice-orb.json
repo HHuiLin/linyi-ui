@@ -24,7 +24,7 @@
     "slug": "voice-orb",
     "section": "agents",
     "code": "A.01",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/voice-orb",
     "specs": [
       {

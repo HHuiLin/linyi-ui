@@ -26,6 +26,8 @@ const PREVIEW_FILE: Record<RegistrySection, string> = {
   blocks: "block-previews.tsx",
 };
 const REQUIRED_FILES = ["meta.ts", "component.tsx", "demo.tsx"];
+const BLOCK_CATEGORIES = new Set(["marketing", "saas", "ai", "oriental"]);
+const STAGE_WIDTHS = new Set(["narrow", "card", "wide"]);
 // 运行时由宿主项目提供、无需写入 dependencies 的模块
 const IMPLICIT_PACKAGES = new Set(["react", "react-dom"]);
 // 存量器物材质算法常量基线：只允许减少、不允许新增；新组件一律为 0
@@ -136,6 +138,18 @@ async function main() {
       }
       if (!/^[A-Z]\.\d{2,}$/.test(meta.code) || !meta.code.startsWith(`${CODE_PREFIX[section]}.`)) {
         problems.push({ item: key, rule: "编号格式", detail: `编号 ${meta.code} 应为 ${CODE_PREFIX[section]}.NN` });
+      }
+      if (section === "blocks") {
+        if (!meta.blockCategory || !BLOCK_CATEGORIES.has(meta.blockCategory)) {
+          problems.push({
+            item: key,
+            rule: "区块分类",
+            detail: `blockCategory 必须为 marketing、saas、ai、oriental 之一，当前为 ${meta.blockCategory ?? "空"}`,
+          });
+        }
+      }
+      if (meta.stageWidth && !STAGE_WIDTHS.has(meta.stageWidth)) {
+        problems.push({ item: key, rule: "预览宽度", detail: `stageWidth「${meta.stageWidth}」不在 narrow、card、wide 中` });
       }
 
       const registryName = meta.registryName ?? meta.slug;

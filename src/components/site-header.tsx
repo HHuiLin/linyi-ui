@@ -38,9 +38,7 @@ import {
 } from "./app-provider";
 
 const DIRECT_NAV = [
-  { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
-  { href: "/components/agents", label: SECTION_META.agents.label, match: "/components/agents" },
-  { href: "/components/blocks", label: SECTION_META.blocks.label, match: "/components/blocks" },
+  { href: "/blocks", label: "区块与整页", match: "/blocks" },
   { href: "/templates", label: "模板", match: "/templates" },
   { href: "/pricing", label: "定价", match: "/pricing" },
 ];
@@ -49,13 +47,13 @@ const MOBILE_NAV = [
   { href: "/components", label: "全部组件", match: "/components", exact: true },
   { href: "/components/ui", label: SECTION_META.ui.label, match: "/components/ui" },
   { href: "/components/motion", label: SECTION_META.motion.label, match: "/components/motion" },
-  { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
   { href: "/components/agents", label: SECTION_META.agents.label, match: "/components/agents" },
-  { href: "/components/blocks", label: SECTION_META.blocks.label, match: "/components/blocks" },
+  { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
   { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, match: "/charts" },
   { href: "/sounds", label: "交互音效", match: "/sounds" },
+  { href: "/blocks", label: "区块与整页", match: "/blocks" },
   { href: "/templates", label: "模板", match: "/templates" },
-  { href: "/pricing", label: "定价与授权", match: "/pricing" },
+  { href: "/pricing", label: "定价", match: "/pricing" },
 ];
 
 const THEME_OPTIONS = [
@@ -106,13 +104,16 @@ export function SiteHeader() {
       ? "max-w-[1360px]"
       : "max-w-[1160px]";
 
-  // 与一级导航互斥：东方雅集、AI 代理、业务区块由一级导航高亮，其余目录与聚合页由“组件”下拉高亮
+  const isBlocksActive = pathname === "/blocks" || isPathActive(pathname, "/components/blocks");
   const isComponentsActive =
-    pathname === "/components" ||
-    isPathActive(pathname, "/components/ui") ||
-    isPathActive(pathname, "/components/motion") ||
-    isPathActive(pathname, "/charts") ||
-    isPathActive(pathname, "/sounds");
+    !isBlocksActive &&
+    (pathname === "/components" ||
+      isPathActive(pathname, "/components/ui") ||
+      isPathActive(pathname, "/components/motion") ||
+      isPathActive(pathname, "/components/agents") ||
+      isPathActive(pathname, "/components/oriental") ||
+      isPathActive(pathname, "/charts") ||
+      isPathActive(pathname, "/sounds"));
 
   const componentSections = [
     {
@@ -138,13 +139,6 @@ export function SiteHeader() {
       icon: Sparkles,
     },
     {
-      href: "/components/oriental",
-      label: SECTION_META.oriental.label,
-      desc: "宋窑釉面、花窗、大漆与水墨器物",
-      count: getItemsBySection("oriental").length,
-      icon: Stamp,
-    },
-    {
       href: "/components/agents",
       label: SECTION_META.agents.label,
       desc: "对话输入、推理树、审批与产物分屏",
@@ -152,11 +146,11 @@ export function SiteHeader() {
       icon: Bot,
     },
     {
-      href: "/components/blocks",
-      label: SECTION_META.blocks.label,
-      desc: "数据表格、定价矩阵、指标大屏与认证",
-      count: getItemsBySection("blocks").length,
-      icon: LayoutGrid,
+      href: "/components/oriental",
+      label: SECTION_META.oriental.label,
+      desc: "宋窑釉面、花窗、大漆与水墨器物",
+      count: getItemsBySection("oriental").length,
+      icon: Stamp,
     },
   ];
 
@@ -426,8 +420,7 @@ export function SiteHeader() {
 
             {DIRECT_NAV.map((item) => {
               const active =
-                isPathActive(pathname, item.match) ||
-                (item.match === "/components/blocks" && pathname === "/blocks");
+                item.match === "/blocks" ? isBlocksActive : isPathActive(pathname, item.match);
               return (
                 <Link
                   key={item.href}
@@ -624,7 +617,8 @@ export function SiteHeader() {
 
               <div className="grid grid-cols-2 gap-1">
                 {MOBILE_NAV.map((item) => {
-                  const active = isPathActive(pathname, item.match, item.exact);
+                  const active =
+                    item.match === "/blocks" ? isBlocksActive : isPathActive(pathname, item.match, item.exact);
                   return (
                     <Link
                       key={item.href}

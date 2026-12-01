@@ -5,6 +5,7 @@ import { PreviewFallback } from "./preview-fallback";
 import type { ThemeMode } from "@/components/app-provider";
 import type { LiquidGlassButtonVariant } from "@/registry/motion/liquid-glass-button/component";
 import type { ChartPeriod } from "@/registry/motion/sparkline-chart/component";
+import type { ScrollProgressProps } from "@/registry/motion/scroll-progress/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
 const LiquidGlassButtonDemo = dynamic(
@@ -145,6 +146,86 @@ const LiquidGlassLensDemo = dynamic(
     ssr: false,
     loading: PreviewFallback,
   }
+);
+
+const TextShimmerDemo = dynamic(
+  () => import("@/registry/motion/text-shimmer/demo").then((m) => ({ default: m.TextShimmerDemo })),
+  { loading: PreviewFallback }
+);
+
+const TextScrambleDemo = dynamic(
+  () => import("@/registry/motion/text-scramble/demo").then((m) => ({ default: m.TextScrambleDemo })),
+  { loading: PreviewFallback }
+);
+
+const WordRotateDemo = dynamic(
+  () => import("@/registry/motion/word-rotate/demo").then((m) => ({ default: m.WordRotateDemo })),
+  { loading: PreviewFallback }
+);
+
+const ScrollTextRevealDemo = dynamic(
+  () => import("@/registry/motion/scroll-text-reveal/demo").then((m) => ({ default: m.ScrollTextRevealDemo })),
+  { loading: PreviewFallback }
+);
+
+const MarqueeDemo = dynamic(
+  () => import("@/registry/motion/marquee/demo").then((m) => ({ default: m.MarqueeDemo })),
+  { loading: PreviewFallback }
+);
+
+const ScrollProgressDemo = dynamic(
+  () => import("@/registry/motion/scroll-progress/demo").then((m) => ({ default: m.ScrollProgressDemo })),
+  { loading: PreviewFallback }
+);
+
+const StickyScrollRevealDemo = dynamic(
+  () => import("@/registry/motion/sticky-scroll-reveal/demo").then((m) => ({ default: m.StickyScrollRevealDemo })),
+  { loading: PreviewFallback }
+);
+
+const MorphingDialogDemo = dynamic(
+  () => import("@/registry/motion/morphing-dialog/demo").then((m) => ({ default: m.MorphingDialogDemo })),
+  { loading: PreviewFallback }
+);
+
+const SpotlightCardDemo = dynamic(
+  () => import("@/registry/motion/spotlight-card/demo").then((m) => ({ default: m.SpotlightCardDemo })),
+  { loading: PreviewFallback }
+);
+
+const BorderBeamDemo = dynamic(
+  () => import("@/registry/motion/border-beam/demo").then((m) => ({ default: m.BorderBeamDemo })),
+  { loading: PreviewFallback }
+);
+
+const MagneticButtonDemo = dynamic(
+  () => import("@/registry/motion/magnetic-button/demo").then((m) => ({ default: m.MagneticButtonDemo })),
+  { loading: PreviewFallback }
+);
+
+const DeviceMockupDemo = dynamic(
+  () => import("@/registry/motion/device-mockup/demo").then((m) => ({ default: m.DeviceMockupDemo })),
+  { loading: PreviewFallback }
+);
+
+const AnimatedListDemo = dynamic(
+  () => import("@/registry/motion/animated-list/demo").then((m) => ({ default: m.AnimatedListDemo })),
+  { loading: PreviewFallback }
+);
+
+const BloomMenuDemo = dynamic(
+  () => import("@/registry/motion/bloom-menu/demo").then((m) => ({ default: m.BloomMenuDemo })),
+  { loading: PreviewFallback }
+);
+
+const KanbanBoardDemo = dynamic(
+  () => import("@/registry/motion/kanban-board/demo").then((m) => ({ default: m.KanbanBoardDemo })),
+  { loading: PreviewFallback }
+);
+
+const FunnelChartDemo = dynamic(
+  () => import("@/registry/motion/funnel-chart/demo").then((m) => ({ default: m.FunnelChartDemo })),
+  { loading: PreviewFallback }
 );
 
 export function MotionPreview({
@@ -323,6 +404,38 @@ export function MotionPreview({
           compact={compact}
         />
       );
+    case "text-shimmer":
+      return <TextShimmerDemo duration={Number(values.duration ?? 2)} spread={Number(values.spread ?? 2)} compact={compact} />;
+    case "text-scramble":
+      return <TextScrambleDemo trigger={(values.trigger as "hover" | "mount" | "manual") ?? "hover"} duration={Number(values.duration ?? 800)} compact={compact} />;
+    case "word-rotate":
+      return <WordRotateDemo interval={Number(values.interval ?? 2400)} compact={compact} />;
+    case "scroll-text-reveal":
+      return <ScrollTextRevealDemo dimOpacity={Number(values.dimOpacity ?? 0.18)} compact={compact} />;
+    case "marquee":
+      return <MarqueeDemo direction={(values.direction as "horizontal" | "vertical") ?? "horizontal"} reverse={Boolean(values.reverse)} pauseOnHover={values.pauseOnHover !== false} speed={Number(values.speed ?? 40)} compact={compact} />;
+    case "scroll-progress":
+      return <ScrollProgressDemo tone={(values.tone as ScrollProgressProps["tone"]) ?? "accent"} thickness={(values.thickness as ScrollProgressProps["thickness"]) ?? "regular"} instant={Boolean(values.instant)} compact={compact} />;
+    case "sticky-scroll-reveal":
+      return <StickyScrollRevealDemo compact={compact} />;
+    case "morphing-dialog":
+      return <MorphingDialogDemo compact={compact} />;
+    case "spotlight-card":
+      return <SpotlightCardDemo variant={(values.variant as "surface" | "well" | "ink") ?? "surface"} size={Number(values.size ?? 320)} borderGlow={values.borderGlow !== false} compact={compact} />;
+    case "border-beam":
+      return <BorderBeamDemo size={Number(values.size ?? 72)} duration={Number(values.duration ?? 6)} dual={values.dual !== false} compact={compact} />;
+    case "magnetic-button":
+      return <MagneticButtonDemo strength={Number(values.strength ?? 0.35)} max={Number(values.max ?? 8)} compact={compact} />;
+    case "device-mockup":
+      return <DeviceMockupDemo variant={(values.variant as "browser" | "mobile" | "terminal") ?? "browser"} compact={compact} />;
+    case "animated-list":
+      return <AnimatedListDemo interval={Number(values.interval ?? 1600)} compact={compact} />;
+    case "bloom-menu":
+      return <BloomMenuDemo layout={(values.layout as "arc" | "circle") ?? "arc"} radius={Number(values.radius ?? 76)} compact={compact} />;
+    case "kanban-board":
+      return <KanbanBoardDemo columnWidth={Number(values.columnWidth ?? 220)} compact={compact} />;
+    case "funnel-chart":
+      return <FunnelChartDemo variant={(values.variant as "surface" | "well") ?? "surface"} rowHeight={Number(values.rowHeight ?? 44)} compact={compact} />;
     default:
       return null;
   }

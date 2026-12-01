@@ -29,6 +29,12 @@ body {
   transition: background-color 220ms ease, color 220ms ease;
 }
 
+html[data-preview] body {
+  min-height: 0;
+  overflow: hidden;
+  background-image: none;
+}
+
 body {
   overflow-x: clip;
   line-height: var(--leading-density);
@@ -149,9 +155,6 @@ body::before {
         0 16px 30px -20px rgba(70, 55, 30, 0.4),
         inset 0 0 0 1px rgba(255, 255, 255, 0.6),
         inset 0 -2px 3px rgba(150, 120, 70, 0.08);
-    }
-    .specimen-panel.lift:hover {
-      transform: translateY(-3px);
     }
   }
 
@@ -438,6 +441,45 @@ body::before {
   }
 }
 
+/* 预览画框：组件按桌面宽度排版后整块缩放，悬停只推近框内展品。 */
+.preview-fit-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  transform-origin: center center;
+  transition: transform 300ms ease-out;
+}
+.preview-fit-canvas[data-fade="true"] {
+  top: 12px;
+  transform: translate(-50%, 0) scale(var(--fit-scale, 1));
+  transform-origin: top center;
+}
+.preview-fit-canvas[data-ready="false"] {
+  visibility: hidden;
+}
+.preview-fit-canvas[data-ready="true"] {
+  animation: preview-in 180ms ease-out both;
+}
+.group:hover .preview-fit-canvas[data-zoom="true"] {
+  transform: translate(-50%, -50%) scale(calc(var(--fit-scale, 1) * 1.05));
+}
+.group:hover .preview-fit-canvas[data-zoom="true"][data-fade="true"] {
+  transform: translate(-50%, -6px) scale(calc(var(--fit-scale, 1) * 1.05));
+}
+.preview-fade {
+  -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent);
+  mask-image: linear-gradient(to bottom, black 82%, transparent);
+}
+@keyframes preview-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* ============================================================================
    REDUCED MOTION — DOCUMENTATION SITE OVERRIDES
    ============================================================================ */
@@ -455,8 +497,10 @@ body::before {
   }
   .specimen-panel,
   .specimen-panel .crosshair,
-  .linyi-keycap {
+  .linyi-keycap,
+  .preview-fit-canvas {
     transition-duration: 1ms !important;
+    animation: none !important;
   }
   .github-beam-wrap,
   .github-beam-wrap::before,
@@ -468,8 +512,5 @@ body::before {
   .pro-shine-btn::after {
     display: none !important;
     transition: none !important;
-  }
-  .specimen-panel.lift:hover {
-    transform: none !important;
   }
 }

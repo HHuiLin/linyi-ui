@@ -1,0 +1,197 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "formatted-input",
+  "type": "registry:ui",
+  "title": "格式化输入",
+  "description": "手机号、金额与卡号的边输边排版输入框，可选区号或币种前缀，回调同时给出原始值和展示值。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/formatted-input/component.tsx",
+      "target": "components/linyi/formatted-input.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type FormattedInputMode = \"phone\" | \"currency\" | \"card\";\n\nexport interface FormattedPrefixOption {\n  value: string;\n  label: string;\n}\n\nconst useIsoLayoutEffect = typeof window === \"undefined\" ? React.useEffect : React.useLayoutEffect;\n\nconst DEFAULT_PREFIXES: Record<FormattedInputMode, FormattedPrefixOption[]> = {\n  phone: [\n    { value: \"+86\", label: \"+86\" },\n    { value: \"+852\", label: \"+852\" },\n    { value: \"+886\", label: \"+886\" },\n    { value: \"+1\", label: \"+1\" },\n  ],\n  currency: [\n    { value: \"CNY\", label: \"¥\" },\n    { value: \"USD\", label: \"$\" },\n    { value: \"EUR\", label: \"€\" },\n  ],\n  card: [],\n};\n\nconst DEFAULT_MAX: Record<FormattedInputMode, number> = { phone: 11, currency: 12, card: 19 };\n\n/** 有效字符：数字，货币模式额外包含小数点 */\nfunction isSignificant(mode: FormattedInputMode, ch: string) {\n  return /\\d/.test(ch) || (mode === \"currency\" && ch === \".\");\n}\n\n/** 从任意输入中取出原始值 */\nexport function sanitizeFormatted(mode: FormattedInputMode, text: string, maxDigits = DEFAULT_MAX[mode], decimals = 2) {\n  if (mode !== \"currency\") return text.replace(/\\D/g, \"\").slice(0, maxDigits);\n  let out = \"\";\n  let seenDot = false;\n  for (const ch of text) {\n    if (ch === \".\" && !seenDot && decimals > 0) {\n      seenDot = true;\n      out += out === \"\" ? \"0.\" : \".\";\n    } else if (/\\d/.test(ch)) {\n      out += ch;\n    }\n  }\n  let [int = \"\", frac] = out.split(\".\");\n  int = int.replace(/^0+(?=\\d)/, \"\").slice(0, maxDigits);\n  if (frac !== undefined) frac = frac.slice(0, decimals);\n  return frac === undefined ? int : `${int}.${frac}`;\n}\n\n/** 原始值转展示值 */\nexport function formatValue(mode: FormattedInputMode, raw: string) {\n  if (!raw) return \"\";\n  if (mode === \"phone\") {\n    const groups = [raw.slice(0, 3), raw.slice(3, 7), raw.slice(7)].filter(Boolean);\n    return groups.join(\" \");\n  }\n  if (mode === \"card\") return raw.replace(/(\\d{4})(?=\\d)/g, \"$1 \");\n  const [int, frac] = raw.split(\".\");\n  const grouped = int.replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");\n  return frac === undefined ? grouped : `${grouped}.${frac}`;\n}\n\nfunction caretAfterSignificant(mode: FormattedInputMode, formatted: string, count: number) {\n  if (count <= 0) return 0;\n  let seen = 0;\n  for (let i = 0; i < formatted.length; i += 1) {\n    if (isSignificant(mode, formatted[i])) seen += 1;\n    if (seen === count) return i + 1;\n  }\n  return formatted.length;\n}\n\nexport const formattedInputVariants = cva(\n  \"flex w-full items-center rounded-control border text-fg transition-colors has-[:focus-visible]:border-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50\",\n  {\n    variants: {\n      variant: {\n        surface: \"border-line bg-surface hover:border-line-strong\",\n        well: \"border-line-well bg-well hover:border-line-strong\",\n      },\n      size: {\n        sm: \"h-control-sm text-xs\",\n        md: \"h-control-md text-xs\",\n        lg: \"h-control-lg text-sm\",\n      },\n      invalid: {\n        true: \"border-danger hover:border-danger has-[:focus-visible]:border-danger has-[:focus-visible]:ring-danger/30\",\n        false: \"\",\n      },\n    },\n    defaultVariants: { variant: \"surface\", size: \"md\", invalid: false },\n  }\n);\n\nexport interface FormattedInputProps\n  extends Omit<\n      React.ComponentPropsWithRef<\"input\">,\n      \"size\" | \"value\" | \"defaultValue\" | \"prefix\" | \"type\" | \"inputMode\"\n    >,\n    VariantProps<typeof formattedInputVariants> {\n  /** 格式化方式：手机号 3-4-4 分组、金额千分位、卡号四位一组 */\n  mode?: FormattedInputMode;\n  /** 受控原始值（不含分隔符） */\n  value?: string;\n  defaultValue?: string;\n  /** 同时给出原始值与展示值 */\n  onValueChange?: (raw: string, formatted: string) => void;\n  /** 前缀选项（区号或币种）；传空数组则不显示 */\n  prefixOptions?: FormattedPrefixOption[];\n  prefix?: string;\n  defaultPrefix?: string;\n  onPrefixChange?: (prefix: string) => void;\n  /** 前缀下拉的读屏名称 */\n  prefixLabel?: string;\n  /** 最多数字位数（货币模式为整数位） */\n  maxDigits?: number;\n  /** 货币小数位，默认 2 */\n  decimals?: number;\n  containerClassName?: string;\n}\n\nexport function FormattedInput({\n  mode = \"phone\",\n  value: valueProp,\n  defaultValue = \"\",\n  onValueChange,\n  onChange,\n  onKeyDown,\n  prefixOptions,\n  prefix: prefixProp,\n  defaultPrefix,\n  onPrefixChange,\n  prefixLabel,\n  maxDigits,\n  decimals = 2,\n  variant,\n  size,\n  invalid,\n  disabled,\n  className,\n  containerClassName,\n  ref,\n  ...props\n}: FormattedInputProps) {\n  const options = prefixOptions ?? DEFAULT_PREFIXES[mode];\n  const max = maxDigits ?? DEFAULT_MAX[mode];\n\n  const [innerRaw, setInnerRaw] = React.useState(() => sanitizeFormatted(mode, defaultValue, max, decimals));\n  const raw = valueProp === undefined ? innerRaw : sanitizeFormatted(mode, valueProp, max, decimals);\n  const formatted = formatValue(mode, raw);\n\n  const [innerPrefix, setInnerPrefix] = React.useState(defaultPrefix ?? options[0]?.value ?? \"\");\n  const prefix = prefixProp ?? innerPrefix;\n\n  const inputRef = React.useRef<HTMLInputElement | null>(null);\n  const pendingCaret = React.useRef<number | null>(null);\n\n  useIsoLayoutEffect(() => {\n    const el = inputRef.current;\n    if (el && pendingCaret.current !== null && document.activeElement === el) {\n      el.setSelectionRange(pendingCaret.current, pendingCaret.current);\n    }\n    pendingCaret.current = null;\n  });\n\n  const commit = (text: string, significantBeforeCaret: number) => {\n    const nextRaw = sanitizeFormatted(mode, text, max, decimals);\n    const nextFormatted = formatValue(mode, nextRaw);\n    pendingCaret.current = caretAfterSignificant(mode, nextFormatted, significantBeforeCaret);\n    if (valueProp === undefined) setInnerRaw(nextRaw);\n    if (nextRaw !== raw) onValueChange?.(nextRaw, nextFormatted);\n    else if (inputRef.current) {\n      // 原始值没变（例如输入了字母），React 不会重渲染，这里直接复位文本与光标\n      inputRef.current.value = nextFormatted;\n      inputRef.current.setSelectionRange(pendingCaret.current, pendingCaret.current);\n      pendingCaret.current = null;\n    }\n  };\n\n  const countSignificant = (text: string) => [...text].filter((ch) => isSignificant(mode, ch)).length;\n\n  return (\n    <div\n      data-invalid={invalid ? \"true\" : undefined}\n      className={cn(formattedInputVariants({ variant, size, invalid }), containerClassName)}\n    >\n      {options.length > 0 && (\n        <span className=\"relative flex h-full shrink-0 items-center border-r border-line\">\n          <select\n            aria-label={prefixLabel ?? (mode === \"currency\" ? \"币种\" : \"区号\")}\n            value={prefix}\n            disabled={disabled}\n            onChange={(event) => {\n              if (prefixProp === undefined) setInnerPrefix(event.target.value);\n              onPrefixChange?.(event.target.value);\n            }}\n            className=\"h-full cursor-pointer appearance-none bg-transparent pr-6 pl-2.5 font-mono-num text-fg-secondary outline-none focus-visible:text-fg disabled:cursor-not-allowed\"\n          >\n            {options.map((o) => (\n              <option key={o.value} value={o.value}>\n                {o.label}\n              </option>\n            ))}\n          </select>\n          <ChevronDown aria-hidden=\"true\" className=\"pointer-events-none absolute right-1.5 size-3 text-fg-muted\" />\n        </span>\n      )}\n      <input\n        ref={(el) => {\n          inputRef.current = el;\n          if (typeof ref === \"function\") ref(el);\n          else if (ref) ref.current = el;\n        }}\n        type=\"text\"\n        inputMode={mode === \"currency\" ? \"decimal\" : \"numeric\"}\n        autoComplete={mode === \"phone\" ? \"tel-national\" : mode === \"card\" ? \"cc-number\" : \"off\"}\n        disabled={disabled}\n        aria-invalid={invalid || undefined}\n        value={formatted}\n        onChange={(event) => {\n          onChange?.(event);\n          const el = event.target;\n          const caret = el.selectionStart ?? el.value.length;\n          commit(el.value, countSignificant(el.value.slice(0, caret)));\n        }}\n        onKeyDown={(event) => {\n          onKeyDown?.(event);\n          if (event.defaultPrevented || event.key !== \"Backspace\") return;\n          const el = event.currentTarget;\n          const start = el.selectionStart ?? 0;\n          if (start !== el.selectionEnd || start === 0) return;\n          // 光标前是分隔符时，跳过分隔符删掉前一位有效字符\n          if (isSignificant(mode, el.value[start - 1])) return;\n          let j = start - 2;\n          while (j >= 0 && !isSignificant(mode, el.value[j])) j -= 1;\n          event.preventDefault();\n          if (j < 0) return;\n          const text = el.value.slice(0, j) + el.value.slice(j + 1);\n          commit(text, countSignificant(el.value.slice(0, j)));\n        }}\n        className={cn(\n          \"h-full min-w-0 flex-1 bg-transparent px-3 font-mono-num tabular-nums outline-none placeholder:font-sans placeholder:text-fg-muted disabled:cursor-not-allowed\",\n          mode === \"currency\" && \"text-right\",\n          className\n        )}\n        {...props}\n      />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "formatted-input",
+    "section": "ui",
+    "code": "U.40",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/formatted-input",
+    "specs": [
+      {
+        "label": "光标稳定",
+        "content": "按光标前的有效字符数恢复位置，中间插入或删除不会跳到末尾；退格遇到空格或逗号时删掉前一位数字。"
+      },
+      {
+        "label": "双值回调",
+        "content": "value 与 onValueChange 使用不含分隔符的原始值，第二个参数给出展示值，提交表单时不用再清洗。"
+      },
+      {
+        "label": "移动端键盘",
+        "content": "按格式设置 inputMode 与 autoComplete，手机上弹出数字键盘，并能自动填充手机号与卡号。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "sanitizeFormatted",
+          "kind": "function"
+        },
+        {
+          "name": "formatValue",
+          "kind": "function"
+        },
+        {
+          "name": "FormattedInput",
+          "kind": "component"
+        },
+        {
+          "name": "FormattedInputMode",
+          "kind": "type"
+        },
+        {
+          "name": "FormattedPrefixOption",
+          "kind": "type"
+        },
+        {
+          "name": "formattedInputVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "FormattedInputProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FormattedInput",
+          "props": [
+            {
+              "name": "mode",
+              "type": "FormattedInputMode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"phone\"",
+              "description": "格式化方式：手机号 3-4-4 分组、金额千分位、卡号四位一组"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控原始值（不含分隔符）"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "onValueChange",
+              "type": "((raw: string, formatted: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "同时给出原始值与展示值"
+            },
+            {
+              "name": "prefixOptions",
+              "type": "FormattedPrefixOption[]",
+              "required": false,
+              "source": "own",
+              "description": "前缀选项（区号或币种）；传空数组则不显示"
+            },
+            {
+              "name": "prefix",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultPrefix",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPrefixChange",
+              "type": "((prefix: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "prefixLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "前缀下拉的读屏名称"
+            },
+            {
+              "name": "maxDigits",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "最多数字位数（货币模式为整数位）"
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "货币小数位，默认 2"
+            },
+            {
+              "name": "containerClassName",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 303
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "FormattedInput",
+      "example": "import { FormattedInput } from \"@/components/linyi/formatted-input\";\n\nexport function Example() {\n  return (\n    <FormattedInput />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

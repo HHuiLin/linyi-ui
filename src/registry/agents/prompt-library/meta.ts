@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "A.18",
   name: "提示词模板库",
   summary: "带占位变量编辑与实时拼装预览的结构化提示词模板选择器。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

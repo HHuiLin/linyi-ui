@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "A.12",
   name: "代理活动流",
   summary: "按时间顺序记录读取、检索与构建步骤。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [

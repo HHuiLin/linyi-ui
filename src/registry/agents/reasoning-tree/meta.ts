@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "A.13",
   name: "推理过程树",
   summary: "可折叠的多阶段推理轨迹组件，支持耗时标记、执行状态与批量展开收起。",
-  tier: "pro",
+  tier: "free",
   isNew: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

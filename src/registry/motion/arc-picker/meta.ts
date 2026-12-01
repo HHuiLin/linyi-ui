@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "M.12",
   name: "弧形选择器",
   summary: "沿圆弧分布的刻度选择器，适合档位与时段调节。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

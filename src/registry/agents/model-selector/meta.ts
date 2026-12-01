@@ -6,7 +6,7 @@ export const meta: RegistryMeta = {
   code: "A.14",
   name: "模型参数切换器",
   summary: "展示上下文窗口与响应档位的模型选择器，内置温度与输出长度调节滑块。",
-  tier: "pro",
+  tier: "free",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

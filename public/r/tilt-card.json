@@ -97,6 +97,12 @@
               "source": "own"
             },
             {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLDivElement, Element>",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "defaultChecked",
               "type": "boolean",
               "required": false,
@@ -825,12 +831,6 @@
             {
               "name": "onBlurCapture",
               "type": "FocusEventHandler<HTMLDivElement>",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "onChange",
-              "type": "ChangeEventHandler<HTMLDivElement, Element>",
               "required": false,
               "source": "own"
             },

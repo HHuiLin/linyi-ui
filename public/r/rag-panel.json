@@ -23,7 +23,7 @@
     "slug": "rag-panel",
     "section": "agents",
     "code": "A.16",
-    "tier": "pro",
+    "tier": "free",
     "docs": "https://linyiui.cn/components/agents/rag-panel",
     "specs": [
       {

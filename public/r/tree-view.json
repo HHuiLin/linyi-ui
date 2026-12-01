@@ -1,0 +1,182 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tree-view",
+  "type": "registry:ui",
+  "title": "层级目录树",
+  "description": "泛型节点的层级树，用于文件目录、文档大纲与权限分组，展开和选中都可以受控。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/tree-view/component.tsx",
+      "target": "components/linyi/tree-view.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { ChevronRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface TreeNode<T = unknown> {\n  id: string;\n  label: string;\n  children?: TreeNode<T>[];\n  /** 节点图标，优先级高于 `renderIcon` */\n  icon?: React.ReactNode;\n  /** 行尾徽章，如修改状态、数量 */\n  badge?: React.ReactNode;\n  disabled?: boolean;\n  data?: T;\n}\n\nexport interface TreeNodeState {\n  expanded: boolean;\n  selected: boolean;\n  isLeaf: boolean;\n  depth: number;\n}\n\nexport const treeRowVariants = cva(\n  [\n    \"flex w-full cursor-pointer select-none items-center gap-1.5 rounded-[8px] pr-2 text-fg-secondary\",\n    \"transition-colors hover:bg-well hover:text-fg\",\n    \"aria-[disabled=true]:cursor-not-allowed aria-[disabled=true]:opacity-45\",\n  ].join(\" \"),\n  {\n    variants: {\n      size: {\n        sm: \"h-7 text-xs\",\n        md: \"h-8 text-[13px]\",\n      },\n    },\n    defaultVariants: { size: \"sm\" },\n  }\n);\n\nexport interface TreeViewProps<T = unknown>\n  extends Omit<React.ComponentPropsWithRef<\"ul\">, \"children\" | \"onSelect\">,\n    VariantProps<typeof treeRowVariants> {\n  nodes: TreeNode<T>[];\n  /** 受控：展开的节点 id */\n  expandedIds?: string[];\n  defaultExpandedIds?: string[];\n  onExpandedChange?: (ids: string[]) => void;\n  /** 受控：选中的节点 id */\n  selectedIds?: string[];\n  defaultSelectedIds?: string[];\n  onSelectedChange?: (ids: string[]) => void;\n  /** 选择模式，默认单选 */\n  selectionMode?: \"single\" | \"multiple\" | \"none\";\n  /** 点击父节点整行时同时展开或收起，默认开启 */\n  expandOnClick?: boolean;\n  /** 回车或双击节点时触发，常用于打开文件 */\n  onActivate?: (node: TreeNode<T>) => void;\n  renderIcon?: (node: TreeNode<T>, state: TreeNodeState) => React.ReactNode;\n  renderBadge?: (node: TreeNode<T>, state: TreeNodeState) => React.ReactNode;\n  /** 每层缩进像素，默认 14 */\n  indent?: number;\n}\n\ninterface FlatNode<T> {\n  node: TreeNode<T>;\n  depth: number;\n  parentId: string | null;\n}\n\nfunction flattenVisible<T>(nodes: TreeNode<T>[], expanded: Set<string>) {\n  const out: FlatNode<T>[] = [];\n  const walk = (list: TreeNode<T>[], depth: number, parentId: string | null) => {\n    for (const node of list) {\n      out.push({ node, depth, parentId });\n      if (node.children?.length && expanded.has(node.id)) walk(node.children, depth + 1, node.id);\n    }\n  };\n  walk(nodes, 0, null);\n  return out;\n}\n\nfunction useControllable<V>(value: V | undefined, defaultValue: V, onChange?: (v: V) => void) {\n  const [inner, setInner] = React.useState(defaultValue);\n  const current = value === undefined ? inner : value;\n  const set = React.useCallback(\n    (next: V) => {\n      if (value === undefined) setInner(next);\n      onChange?.(next);\n    },\n    [onChange, value]\n  );\n  return [current, set] as const;\n}\n\nconst EMPTY: string[] = [];\n\nexport function TreeView<T = unknown>({\n  nodes,\n  expandedIds,\n  defaultExpandedIds = EMPTY,\n  onExpandedChange,\n  selectedIds,\n  defaultSelectedIds = EMPTY,\n  onSelectedChange,\n  selectionMode = \"single\",\n  expandOnClick = true,\n  onActivate,\n  renderIcon,\n  renderBadge,\n  indent = 14,\n  size,\n  className,\n  ...props\n}: TreeViewProps<T>) {\n  const [expanded, setExpanded] = useControllable(expandedIds, defaultExpandedIds, onExpandedChange);\n  const [selected, setSelected] = useControllable(selectedIds, defaultSelectedIds, onSelectedChange);\n  const expandedSet = React.useMemo(() => new Set(expanded), [expanded]);\n  const selectedSet = React.useMemo(() => new Set(selected), [selected]);\n  const visible = React.useMemo(() => flattenVisible(nodes, expandedSet), [nodes, expandedSet]);\n\n  const [focusedId, setFocusedId] = React.useState<string | null>(null);\n  const itemRefs = React.useRef(new Map<string, HTMLLIElement>());\n  const typeahead = React.useRef({ text: \"\", timer: 0 });\n\n  // 焦点节点被收起或删除后，回落到第一个可见节点\n  const tabStopId =\n    focusedId && visible.some((v) => v.node.id === focusedId)\n      ? focusedId\n      : (visible.find((v) => selectedSet.has(v.node.id))?.node.id ?? visible[0]?.node.id ?? null);\n\n  React.useEffect(() => () => window.clearTimeout(typeahead.current.timer), []);\n\n  const focusNode = (id: string | undefined) => {\n    if (!id) return;\n    setFocusedId(id);\n    itemRefs.current.get(id)?.focus();\n  };\n\n  const toggleExpanded = (id: string, force?: boolean) => {\n    const isOpen = expandedSet.has(id);\n    const next = force ?? !isOpen;\n    if (next === isOpen) return;\n    setExpanded(next ? [...expanded, id] : expanded.filter((x) => x !== id));\n  };\n\n  /** 单选直接替换；多选模式下切换该节点的选中状态 */\n  const select = (node: TreeNode<T>) => {\n    if (selectionMode === \"none\" || node.disabled) return;\n    if (selectionMode === \"single\") {\n      setSelected([node.id]);\n      return;\n    }\n    setSelected(\n      selectedSet.has(node.id) ? selected.filter((x) => x !== node.id) : [...selected, node.id]\n    );\n  };\n\n  const onKeyDown = (event: React.KeyboardEvent<HTMLLIElement>, flat: FlatNode<T>) => {\n    // 子节点的键盘事件会冒泡到父节点，只处理当前获得焦点的那一层\n    if (event.target !== event.currentTarget) return;\n    const index = visible.findIndex((v) => v.node.id === flat.node.id);\n    const { node } = flat;\n    const hasChildren = Boolean(node.children?.length);\n    const isOpen = expandedSet.has(node.id);\n    let handled = true;\n\n    switch (event.key) {\n      case \"ArrowDown\":\n        focusNode(visible[index + 1]?.node.id);\n        break;\n      case \"ArrowUp\":\n        focusNode(visible[index - 1]?.node.id);\n        break;\n      case \"ArrowRight\":\n        if (hasChildren && !isOpen) toggleExpanded(node.id, true);\n        else if (hasChildren) focusNode(visible[index + 1]?.node.id);\n        break;\n      case \"ArrowLeft\":\n        if (hasChildren && isOpen) toggleExpanded(node.id, false);\n        else if (flat.parentId) focusNode(flat.parentId);\n        break;\n      case \"Home\":\n        focusNode(visible[0]?.node.id);\n        break;\n      case \"End\":\n        focusNode(visible[visible.length - 1]?.node.id);\n        break;\n      case \"Enter\":\n        select(node);\n        if (!node.disabled) onActivate?.(node);\n        break;\n      case \" \":\n        select(node);\n        break;\n      default: {\n        if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {\n          const ta = typeahead.current;\n          window.clearTimeout(ta.timer);\n          ta.text += event.key.toLowerCase();\n          ta.timer = window.setTimeout(() => (ta.text = \"\"), 500);\n          const ordered = [...visible.slice(index + 1), ...visible.slice(0, index + 1)];\n          const match = ordered.find((v) => v.node.label.toLowerCase().startsWith(ta.text));\n          if (match) focusNode(match.node.id);\n        } else {\n          handled = false;\n        }\n      }\n    }\n    if (handled) {\n      event.preventDefault();\n      event.stopPropagation();\n    }\n  };\n\n  const renderLevel = (list: TreeNode<T>[], depth: number, parentId: string | null): React.ReactNode =>\n    list.map((node, i) => {\n      const hasChildren = Boolean(node.children?.length);\n      const isOpen = hasChildren && expandedSet.has(node.id);\n      const isSelected = selectedSet.has(node.id);\n      const state: TreeNodeState = { expanded: isOpen, selected: isSelected, isLeaf: !hasChildren, depth };\n      const icon = node.icon ?? renderIcon?.(node, state);\n      const badge = node.badge ?? renderBadge?.(node, state);\n      const flat: FlatNode<T> = { node, depth, parentId };\n\n      return (\n        <li\n          key={node.id}\n          ref={(el) => {\n            if (el) itemRefs.current.set(node.id, el);\n            else itemRefs.current.delete(node.id);\n          }}\n          role=\"treeitem\"\n          aria-level={depth + 1}\n          aria-setsize={list.length}\n          aria-posinset={i + 1}\n          aria-expanded={hasChildren ? isOpen : undefined}\n          aria-selected={selectionMode === \"none\" ? undefined : isSelected}\n          aria-disabled={node.disabled || undefined}\n          tabIndex={tabStopId === node.id ? 0 : -1}\n          data-state={isSelected ? \"selected\" : undefined}\n          className=\"group/tree-item outline-none [&:focus-visible>div]:ring-2 [&:focus-visible>div]:ring-accent\"\n          onFocus={(event) => {\n            if (event.target === event.currentTarget) setFocusedId(node.id);\n          }}\n          onKeyDown={(event) => onKeyDown(event, flat)}\n        >\n          <div\n            aria-disabled={node.disabled || undefined}\n            className={cn(\n              treeRowVariants({ size }),\n              isSelected && \"bg-well text-fg font-medium\"\n            )}\n            style={{ paddingLeft: depth * indent + 4 }}\n            onClick={() => {\n              if (node.disabled) return;\n              focusNode(node.id);\n              select(node);\n              if (hasChildren && expandOnClick) toggleExpanded(node.id);\n            }}\n            onDoubleClick={() => !node.disabled && !hasChildren && onActivate?.(node)}\n          >\n            <span\n              aria-hidden=\"true\"\n              className=\"inline-flex size-4 shrink-0 items-center justify-center text-fg-muted\"\n              onClick={(event) => {\n                if (!hasChildren || expandOnClick || node.disabled) return;\n                event.stopPropagation();\n                toggleExpanded(node.id);\n              }}\n            >\n              {hasChildren && (\n                <ChevronRight\n                  className={cn(\n                    \"size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n                    isOpen && \"rotate-90\"\n                  )}\n                />\n              )}\n            </span>\n            {icon && (\n              <span aria-hidden=\"true\" className=\"inline-flex shrink-0 items-center text-fg-muted\">\n                {icon}\n              </span>\n            )}\n            <span className=\"min-w-0 flex-1 truncate\">{node.label}</span>\n            {badge && <span className=\"ml-auto shrink-0\">{badge}</span>}\n          </div>\n          {isOpen && (\n            <ul role=\"group\" className=\"list-none p-0\">\n              {renderLevel(node.children!, depth + 1, node.id)}\n            </ul>\n          )}\n        </li>\n      );\n    });\n\n  return (\n    <ul\n      role=\"tree\"\n      aria-multiselectable={selectionMode === \"multiple\" || undefined}\n      className={cn(\"list-none space-y-px p-0\", className)}\n      {...props}\n    >\n      {renderLevel(nodes, 0, null)}\n    </ul>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "tree-view",
+    "section": "ui",
+    "code": "U.37",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/tree-view",
+    "specs": [
+      {
+        "label": "树形语义",
+        "content": "输出 role=tree / treeitem / group，带层级、序号与展开状态，读屏可以读出节点位置。"
+      },
+      {
+        "label": "键盘操作",
+        "content": "上下移动，右键展开或进入子级，左键收起或回到父级，Home/End 跳首尾，输入首字母跳转。"
+      },
+      {
+        "label": "插槽",
+        "content": "renderIcon 与 renderBadge 按展开、选中与叶子状态返回图标和徽章，onActivate 用于打开文件。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TreeView",
+          "kind": "component"
+        },
+        {
+          "name": "TreeNode",
+          "kind": "type"
+        },
+        {
+          "name": "TreeNodeState",
+          "kind": "type"
+        },
+        {
+          "name": "treeRowVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "TreeViewProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TreeView",
+          "props": [
+            {
+              "name": "nodes",
+              "type": "TreeNode<T>[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "expandedIds",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "受控：展开的节点 id"
+            },
+            {
+              "name": "defaultExpandedIds",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "EMPTY"
+            },
+            {
+              "name": "onExpandedChange",
+              "type": "((ids: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "selectedIds",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的节点 id"
+            },
+            {
+              "name": "defaultSelectedIds",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "EMPTY"
+            },
+            {
+              "name": "onSelectedChange",
+              "type": "((ids: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "selectionMode",
+              "type": "\"none\" | \"multiple\" | \"single\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"single\"",
+              "description": "选择模式，默认单选"
+            },
+            {
+              "name": "expandOnClick",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "点击父节点整行时同时展开或收起，默认开启"
+            },
+            {
+              "name": "onActivate",
+              "type": "((node: TreeNode<T>) => void)",
+              "required": false,
+              "source": "own",
+              "description": "回车或双击节点时触发，常用于打开文件"
+            },
+            {
+              "name": "renderIcon",
+              "type": "((node: TreeNode<T>, state: TreeNodeState) => ReactNode)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "renderBadge",
+              "type": "((node: TreeNode<T>, state: TreeNodeState) => ReactNode)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "indent",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "14",
+              "description": "每层缩进像素，默认 14"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"sm\"",
+              "description": "行高"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true
+        }
+      ],
+      "primary": "TreeView",
+      "example": "import { TreeView } from \"@/components/linyi/tree-view\";\n\nexport function Example() {\n  return (\n    <TreeView nodes={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

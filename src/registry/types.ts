@@ -1,5 +1,7 @@
 export type RegistrySection = "ui" | "motion" | "oriental" | "agents" | "blocks";
 export type RegistryTier = "free" | "pro";
+export type BlockCategory = "marketing" | "saas" | "ai" | "oriental";
+export type PreviewStageWidth = "narrow" | "card" | "wide";
 
 export interface RegistryParamDef {
   key: string;
@@ -26,6 +28,10 @@ export interface RegistryMeta {
   name: string;
   summary: string;
   tier: RegistryTier;
+  /** 仅 section === "blocks" 必填，用于区块页按场景分组 */
+  blockCategory?: BlockCategory;
+  /** 预览舞台宽度。未填时按分区与控件尺寸回退 */
+  stageWidth?: PreviewStageWidth;
   isNew?: boolean;
   featuredHome?: boolean;
   dependencies: string[];

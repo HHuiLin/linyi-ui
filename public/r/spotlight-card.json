@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spotlight-card",
+  "type": "registry:ui",
+  "title": "边界追光卡片",
+  "description": "鼠标移过卡片时，1px 边框和卡面跟着指针亮起一圈柔光，适合特性网格和价格卡。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/spotlight-card/component.tsx",
+      "target": "components/linyi/spotlight-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const spotlightCardVariants = cva(\n  \"group/spotlight relative isolate overflow-hidden rounded-panel border border-line text-fg\",\n  {\n    variants: {\n      variant: {\n        surface: \"bg-surface\",\n        well: \"bg-well\",\n        ink: \"border-transparent bg-inverse text-fg-inverse\",\n      },\n    },\n    defaultVariants: { variant: \"surface\" },\n  }\n);\n\nexport interface SpotlightCardProps\n  extends React.ComponentPropsWithRef<\"div\">,\n    VariantProps<typeof spotlightCardVariants> {\n  /** 光斑颜色，默认取强调色的半透明混色 */\n  spotlightColor?: string;\n  /** 光斑直径（像素），默认 320 */\n  size?: number;\n  /** 1px 边界跟随指针发亮，默认开启 */\n  borderGlow?: boolean;\n  /** 卡面跟随指针的柔光，默认开启 */\n  surfaceGlow?: boolean;\n}\n\n/**\n * 边界追光卡片：指针移动时只写 --mx / --my 两个 CSS 变量，光斑由渐变绘制，React 不重渲染。\n * 触屏不响应，减弱动效时仍可显示静态光斑但不做淡入过渡。\n */\nexport function SpotlightCard({\n  spotlightColor = \"color-mix(in oklab, var(--accent) 55%, transparent)\",\n  size = 320,\n  borderGlow = true,\n  surfaceGlow = true,\n  variant,\n  className,\n  style,\n  children,\n  onPointerMove,\n  onPointerLeave,\n  ref,\n  ...props\n}: SpotlightCardProps) {\n  const rootRef = React.useRef<HTMLDivElement | null>(null);\n\n  const gradient = `radial-gradient(${size / 2}px circle at var(--mx, -999px) var(--my, -999px), ${spotlightColor}, transparent 70%)`;\n\n  return (\n    <div\n      ref={(el) => {\n        rootRef.current = el;\n        if (typeof ref === \"function\") ref(el);\n        else if (ref) ref.current = el;\n      }}\n      className={cn(spotlightCardVariants({ variant }), className)}\n      style={style}\n      onPointerMove={(event) => {\n        onPointerMove?.(event);\n        if (event.pointerType === \"touch\") return;\n        const el = rootRef.current;\n        if (!el) return;\n        const rect = el.getBoundingClientRect();\n        el.style.setProperty(\"--mx\", `${event.clientX - rect.left}px`);\n        el.style.setProperty(\"--my\", `${event.clientY - rect.top}px`);\n        el.dataset.spotlight = \"on\";\n      }}\n      onPointerLeave={(event) => {\n        onPointerLeave?.(event);\n        if (rootRef.current) rootRef.current.dataset.spotlight = \"off\";\n      }}\n      {...props}\n    >\n      {surfaceGlow && (\n        <span\n          aria-hidden=\"true\"\n          className=\"pointer-events-none absolute inset-0 -z-[1] opacity-0 transition-opacity duration-300 group-data-[spotlight=on]/spotlight:opacity-[0.18] motion-reduce:transition-none\"\n          style={{ background: gradient }}\n        />\n      )}\n      {borderGlow && (\n        <span\n          aria-hidden=\"true\"\n          className=\"pointer-events-none absolute inset-0 z-[1] rounded-[inherit] p-px opacity-0 transition-opacity duration-300 group-data-[spotlight=on]/spotlight:opacity-100 motion-reduce:transition-none\"\n          style={{\n            background: gradient,\n            mask: \"linear-gradient(black, black) content-box exclude, linear-gradient(black, black)\",\n            WebkitMask: \"linear-gradient(black, black) content-box, linear-gradient(black, black)\",\n            WebkitMaskComposite: \"xor\",\n          }}\n        />\n      )}\n      {children}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "spotlight-card",
+    "section": "motion",
+    "code": "M.42",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/spotlight-card",
+    "specs": [
+      {
+        "label": "零重渲染",
+        "content": "指针移动只在卡片上写 --mx 与 --my 两个变量，光斑由径向渐变跟随，React 不参与。"
+      },
+      {
+        "label": "只亮边框",
+        "content": "边框层用 mask 的 exclude 合成只露出 1px 边，卡面柔光单独一层，两者都能关闭。"
+      },
+      {
+        "label": "触屏",
+        "content": "触屏指针直接忽略，不会在点按后留下光斑；颜色与直径通过 spotlightColor、size 调整。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SpotlightCard",
+          "kind": "component"
+        },
+        {
+          "name": "spotlightCardVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "SpotlightCardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SpotlightCard",
+          "props": [
+            {
+              "name": "spotlightColor",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"color-mix(in oklab, var(--accent) 55%, transparent)\"",
+              "description": "光斑颜色，默认取强调色的半透明混色"
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "320",
+              "description": "光斑直径（像素），默认 320"
+            },
+            {
+              "name": "borderGlow",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "1px 边界跟随指针发亮，默认开启"
+            },
+            {
+              "name": "surfaceGlow",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "卡面跟随指针的柔光，默认开启"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | \"ink\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\"",
+              "description": "表面"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "边界追光卡片：指针移动时只写 --mx / --my 两个 CSS 变量，光斑由渐变绘制，React 不重渲染。"
+        }
+      ],
+      "primary": "SpotlightCard",
+      "example": "import { SpotlightCard } from \"@/components/linyi/spotlight-card\";\n\nexport function Example() {\n  return (\n    <SpotlightCard />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

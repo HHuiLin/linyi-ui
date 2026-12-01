@@ -7,6 +7,8 @@ export const meta: RegistryMeta = {
   name: "双栏定价区块",
   summary: "浅色 Free 与暖曜石反色 Pro 对称组合。",
   tier: "pro",
+  blockCategory: "marketing",
+  stageWidth: "wide",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
