@@ -222,7 +222,7 @@
             },
             {
               "name": "trackCursorAxis",
-              "type": "\"none\" | \"both\" | \"x\" | \"y\"",
+              "type": "\"both\" | \"none\" | \"x\" | \"y\"",
               "required": false,
               "source": "base-ui",
               "defaultValue": "'none'",

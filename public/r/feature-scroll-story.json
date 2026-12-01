@@ -1,0 +1,161 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-scroll-story",
+  "type": "registry:block",
+  "title": "吸顶特性叙事节",
+  "description": "左侧产品能力分节随滚动前进，右侧吸顶面板同步切换，顶部章节导航可点击定位。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "sticky-scroll-reveal"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/feature-scroll-story/component.tsx",
+      "target": "components/linyi/feature-scroll-story.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "feature-scroll-story",
+    "section": "blocks",
+    "code": "B.24",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/feature-scroll-story",
+    "specs": [
+      {
+        "label": "吸顶联动",
+        "content": "组合 sticky-scroll-reveal，只在跨过分段时更新一次高亮，面板切换只动透明度与位移。"
+      },
+      {
+        "label": "章节定位",
+        "content": "顶部导航点击后把对应分节滚到容器中部，减弱动效时直接跳转，不做平滑滚动。"
+      },
+      {
+        "label": "面板可操作",
+        "content": "每段面板由属性传入，可放开关、按钮等真实控件；窄屏改为图文堆叠，不吸顶。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "FeatureScrollStory",
+          "kind": "component"
+        },
+        {
+          "name": "StoryFeature",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureScrollStoryProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FeatureScrollStory",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"h2\"",
+              "description": "标题标签层级，默认 h2"
+            },
+            {
+              "name": "features",
+              "type": "StoryFeature[]",
+              "required": true,
+              "source": "own",
+              "description": "产品能力分节，建议 4 段"
+            },
+            {
+              "name": "activeId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前高亮的分节"
+            },
+            {
+              "name": "defaultActiveId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onActiveChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "container",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "滚动容器；不传时跟随页面滚动"
+            },
+            {
+              "name": "stepHeight",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"20rem\"",
+              "description": "每段最小高度，决定滚动多远切换一次，默认 20rem"
+            },
+            {
+              "name": "stickyTop",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"1.5rem\"",
+              "description": "吸顶面板距离顶部的距离，默认 1.5rem"
+            },
+            {
+              "name": "showIndex",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示章节导航，点击滚动到对应分节，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "吸顶特性叙事节：组合 sticky-scroll-reveal，左侧分节随滚动前进，右侧面板吸顶切换。"
+        }
+      ],
+      "primary": "FeatureScrollStory",
+      "example": "import { FeatureScrollStory } from \"@/components/linyi/feature-scroll-story\";\n\nexport function Example() {\n  return (\n    <FeatureScrollStory features={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

@@ -132,7 +132,7 @@
             },
             {
               "name": "orientation",
-              "type": "\"horizontal\" | \"vertical\" | \"both\"",
+              "type": "\"both\" | \"horizontal\" | \"vertical\"",
               "required": false,
               "source": "own",
               "defaultValue": "\"vertical\"",

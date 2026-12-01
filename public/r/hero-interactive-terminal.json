@@ -1,0 +1,182 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-interactive-terminal",
+  "type": "registry:block",
+  "title": "命令行交互首屏",
+  "description": "开发者产品的双栏首屏，右侧多标签终端按安装、配置、运行逐条点亮命令并可单独复制。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme",
+    "device-mockup"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/hero-interactive-terminal/component.tsx",
+      "target": "components/linyi/hero-interactive-terminal.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "hero-interactive-terminal",
+    "section": "blocks",
+    "code": "B.22",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/hero-interactive-terminal",
+    "specs": [
+      {
+        "label": "逐条点亮",
+        "content": "切换标签后命令按间隔依次点亮并显示输出，点击任一命令跳到该步并停止自动播放。"
+      },
+      {
+        "label": "受控标签",
+        "content": "标签与命令由属性传入，支持受控当前标签；方向键、Home 与 End 在标签间切换。"
+      },
+      {
+        "label": "单条复制",
+        "content": "每条命令带复制按钮，结果通过 aria-live 播报，复制失败时回调里 ok 为 false。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "HeroInteractiveTerminal",
+          "kind": "component"
+        },
+        {
+          "name": "TerminalStep",
+          "kind": "type"
+        },
+        {
+          "name": "TerminalTab",
+          "kind": "type"
+        },
+        {
+          "name": "HeroTerminalAction",
+          "kind": "type"
+        },
+        {
+          "name": "HeroInteractiveTerminalProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "HeroInteractiveTerminal",
+          "props": [
+            {
+              "name": "badge",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "highlights",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "描述下方的要点列表"
+            },
+            {
+              "name": "primaryAction",
+              "type": "HeroTerminalAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "secondaryAction",
+              "type": "HeroTerminalAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h1\" | \"h2\" | \"h3\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"h1\"",
+              "description": "标题标签层级，默认 h1"
+            },
+            {
+              "name": "tabs",
+              "type": "TerminalTab[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "activeTab",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前标签"
+            },
+            {
+              "name": "defaultTab",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onTabChange",
+              "type": "((tabId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "autoPlay",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "切换标签后逐条显示命令，默认开启；减弱动效时直接全部显示"
+            },
+            {
+              "name": "stepInterval",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "900",
+              "description": "每条命令的间隔（毫秒），默认 900"
+            },
+            {
+              "name": "onCopy",
+              "type": "((detail: { tabId: string; step: TerminalStep; ok: boolean; }) => void)",
+              "required": false,
+              "source": "own",
+              "description": "复制命令后回调，复制失败时 ok 为 false"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true,
+          "description": "命令行交互首屏：左侧定位与双按钮，右侧多标签终端。"
+        }
+      ],
+      "primary": "HeroInteractiveTerminal",
+      "example": "import { HeroInteractiveTerminal } from \"@/components/linyi/hero-interactive-terminal\";\n\nexport function Example() {\n  return (\n    <HeroInteractiveTerminal title=\"示例\" tabs={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

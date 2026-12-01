@@ -8117,5 +8117,261 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "直接消费 data-density 密度变量切换紧凑与标准行高；窄屏下容器支持安全横向滚动与工具栏自动折行。"
       }
     ]
+  },
+  {
+    "slug": "hero-showcase-scroll",
+    "section": "blocks",
+    "code": "B.21",
+    "name": "视差舞台首屏",
+    "summary": "居中标题与双按钮的营销首屏，下方浏览器样机随滚动由微倾归平。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "device-mockup"
+    ],
+    "specs": [
+      {
+        "label": "滚动驱动舞台",
+        "content": "useScroll 读取舞台进入视口的进度，useTransform 换算为俯仰角、缩放与下沉，只改 transform。"
+      },
+      {
+        "label": "可换舞台内容",
+        "content": "样机屏幕放任意界面；可传滚动容器，嵌在面板或预览框里也能联动。"
+      },
+      {
+        "label": "首屏直接可见",
+        "content": "标题与按钮没有入场淡入，减弱动效时舞台直接放平，不随滚动变化。"
+      }
+    ]
+  },
+  {
+    "slug": "hero-interactive-terminal",
+    "section": "blocks",
+    "code": "B.22",
+    "name": "命令行交互首屏",
+    "summary": "开发者产品的双栏首屏，右侧多标签终端按安装、配置、运行逐条点亮命令并可单独复制。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "device-mockup"
+    ],
+    "specs": [
+      {
+        "label": "逐条点亮",
+        "content": "切换标签后命令按间隔依次点亮并显示输出，点击任一命令跳到该步并停止自动播放。"
+      },
+      {
+        "label": "受控标签",
+        "content": "标签与命令由属性传入，支持受控当前标签；方向键、Home 与 End 在标签间切换。"
+      },
+      {
+        "label": "单条复制",
+        "content": "每条命令带复制按钮，结果通过 aria-live 播报，复制失败时回调里 ok 为 false。"
+      }
+    ]
+  },
+  {
+    "slug": "logo-marquee-wall",
+    "section": "blocks",
+    "code": "B.23",
+    "name": "双轨标识与指标带",
+    "summary": "两条反向滚动的标识跑马灯，下方 4 列等宽数字信任指标。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "marquee"
+    ],
+    "specs": [
+      {
+        "label": "双轨反向",
+        "content": "组合 marquee，两轨方向相反；悬停或键盘聚焦时暂停，减弱动效时停住。"
+      },
+      {
+        "label": "自动分轨",
+        "content": "只传一组标识时，数量不少于 6 个会对半分到两轨，较少时两轨共用一组。"
+      },
+      {
+        "label": "等宽指标",
+        "content": "指标用 dl 语义与等宽数字排列，窄屏 2 列、宽屏 4 列，以 1px 细线分隔。"
+      }
+    ]
+  },
+  {
+    "slug": "feature-scroll-story",
+    "section": "blocks",
+    "code": "B.24",
+    "name": "吸顶特性叙事节",
+    "summary": "左侧产品能力分节随滚动前进，右侧吸顶面板同步切换，顶部章节导航可点击定位。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "sticky-scroll-reveal"
+    ],
+    "specs": [
+      {
+        "label": "吸顶联动",
+        "content": "组合 sticky-scroll-reveal，只在跨过分段时更新一次高亮，面板切换只动透明度与位移。"
+      },
+      {
+        "label": "章节定位",
+        "content": "顶部导航点击后把对应分节滚到容器中部，减弱动效时直接跳转，不做平滑滚动。"
+      },
+      {
+        "label": "面板可操作",
+        "content": "每段面板由属性传入，可放开关、按钮等真实控件；窄屏改为图文堆叠，不吸顶。"
+      }
+    ]
+  },
+  {
+    "slug": "comparison-table-block",
+    "section": "blocks",
+    "code": "B.25",
+    "name": "方案能力对比区块",
+    "summary": "吸顶表头的分组能力对比表，差异格加底色，窄屏切换为单方案聚焦对比。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "吸顶分组表",
+        "content": "表头吸顶并可传入顶栏高度，能力按组分节，行列使用 scope 语义，读屏可逐格读出方案与能力。"
+      },
+      {
+        "label": "差异高亮",
+        "content": "与左侧相邻方案取值不同的格子加底色，“只看差异”开关隐藏各方案完全相同的行，均可受控。"
+      },
+      {
+        "label": "窄屏单方案",
+        "content": "按自身宽度切换为方案胶囊加逐行清单，每行标出相对上一档的变化，不出现横向滚动。"
+      }
+    ]
+  },
+  {
+    "slug": "cta-ambient-banner",
+    "section": "blocks",
+    "code": "B.26",
+    "name": "文末转化横幅",
+    "summary": "页面结尾的转化横幅，浅色宣纸与深色曜石两种表面，带 1px 边界追光与流光轨。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "spotlight-card",
+      "border-beam"
+    ],
+    "params": [
+      {
+        "key": "surface",
+        "label": "表面",
+        "type": "select",
+        "options": [
+          {
+            "value": "paper",
+            "label": "浅色宣纸"
+          },
+          {
+            "value": "obsidian",
+            "label": "深色曜石"
+          }
+        ],
+        "defaultValue": "paper"
+      },
+      {
+        "key": "effect",
+        "label": "边界光效",
+        "type": "select",
+        "options": [
+          {
+            "value": "both",
+            "label": "追光与流光"
+          },
+          {
+            "value": "spotlight",
+            "label": "只追光"
+          },
+          {
+            "value": "beam",
+            "label": "只流光"
+          },
+          {
+            "value": "none",
+            "label": "关闭"
+          }
+        ],
+        "defaultValue": "both"
+      }
+    ],
+    "specs": [
+      {
+        "label": "双表面",
+        "content": "paper 使用浅色表面，obsidian 使用反色表面，次按钮按表面换成对应描边样式。"
+      },
+      {
+        "label": "边界光效",
+        "content": "组合 spotlight-card 与 border-beam，追光只写 CSS 变量，流光走关键帧，可单独关闭。"
+      },
+      {
+        "label": "宽窄排版",
+        "content": "按自身宽度在居中堆叠与左文右按钮之间切换，窄屏主按钮高 40px。"
+      }
+    ]
+  },
+  {
+    "slug": "site-footer-matrix",
+    "section": "blocks",
+    "code": "B.27",
+    "name": "多列页脚区块",
+    "summary": "品牌区、四列链接、邮件订阅表单、服务状态点与合规链接组成的多列页脚。",
+    "tier": "pro",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "订阅表单",
+        "content": "内置邮箱格式校验、提交态与错误提示，onSubscribe 返回 Promise 时自动管理状态，也可整体受控。"
+      },
+      {
+        "label": "链接分栏",
+        "content": "分栏、合规链接与社交入口全部由属性传入，onLinkClick 可接管路由或埋点，外链标注新窗口打开。"
+      },
+      {
+        "label": "多端适配",
+        "content": "按自身宽度从 2 列切到 4 列，输入框在窄屏使用 16px 字号，底部与左侧留出刘海和手势条安全区。"
+      }
+    ]
   }
 ];

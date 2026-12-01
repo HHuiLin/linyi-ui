@@ -1,0 +1,206 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "site-footer-matrix",
+  "type": "registry:block",
+  "title": "多列页脚区块",
+  "description": "品牌区、四列链接、邮件订阅表单、服务状态点与合规链接组成的多列页脚。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/site-footer-matrix/component.tsx",
+      "target": "components/linyi/site-footer-matrix.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "site-footer-matrix",
+    "section": "blocks",
+    "code": "B.27",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/site-footer-matrix",
+    "specs": [
+      {
+        "label": "订阅表单",
+        "content": "内置邮箱格式校验、提交态与错误提示，onSubscribe 返回 Promise 时自动管理状态，也可整体受控。"
+      },
+      {
+        "label": "链接分栏",
+        "content": "分栏、合规链接与社交入口全部由属性传入，onLinkClick 可接管路由或埋点，外链标注新窗口打开。"
+      },
+      {
+        "label": "多端适配",
+        "content": "按自身宽度从 2 列切到 4 列，输入框在窄屏使用 16px 字号，底部与左侧留出刘海和手势条安全区。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "SiteFooterMatrix",
+          "kind": "component"
+        },
+        {
+          "name": "FooterLink",
+          "kind": "type"
+        },
+        {
+          "name": "FooterColumn",
+          "kind": "type"
+        },
+        {
+          "name": "FooterSocial",
+          "kind": "type"
+        },
+        {
+          "name": "FooterBrand",
+          "kind": "type"
+        },
+        {
+          "name": "FooterSystemState",
+          "kind": "type"
+        },
+        {
+          "name": "SubscribeStatus",
+          "kind": "type"
+        },
+        {
+          "name": "FooterNewsletter",
+          "kind": "type"
+        },
+        {
+          "name": "SiteFooterMatrixProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SiteFooterMatrix",
+          "props": [
+            {
+              "name": "brand",
+              "type": "FooterBrand",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "columns",
+              "type": "FooterColumn[]",
+              "required": true,
+              "source": "own",
+              "description": "链接分栏，建议 4 列"
+            },
+            {
+              "name": "newsletter",
+              "type": "false | FooterNewsletter",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_NEWSLETTER",
+              "description": "订阅表单，传 false 时隐藏"
+            },
+            {
+              "name": "onSubscribe",
+              "type": "((email: string) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "提交订阅；返回 Promise 时自动管理提交态，抛错时显示错误"
+            },
+            {
+              "name": "subscribeStatus",
+              "type": "SubscribeStatus",
+              "required": false,
+              "source": "own",
+              "description": "受控：订阅状态"
+            },
+            {
+              "name": "subscribeError",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：错误提示，配合 subscribeStatus=\"error\""
+            },
+            {
+              "name": "email",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：邮箱输入值"
+            },
+            {
+              "name": "defaultEmail",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\""
+            },
+            {
+              "name": "onEmailChange",
+              "type": "((email: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "status",
+              "type": "{ state: FooterSystemState; label: string; href?: string | undefined; }",
+              "required": false,
+              "source": "own",
+              "description": "服务状态指示"
+            },
+            {
+              "name": "legal",
+              "type": "FooterLink[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "底部合规链接"
+            },
+            {
+              "name": "copyright",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "socials",
+              "type": "FooterSocial[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onLinkClick",
+              "type": "((link: FooterLink, event: MouseEvent<HTMLAnchorElement, MouseEvent>) => void)",
+              "required": false,
+              "source": "own",
+              "description": "链接点击回调，可用于路由接管或埋点"
+            },
+            {
+              "name": "navLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"页脚导航\"",
+              "description": "链接导航的读屏名称，默认 “页脚导航”"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "多列页脚区块：品牌区、链接分栏、邮件订阅受控表单、服务状态点与合规链接。"
+        }
+      ],
+      "primary": "SiteFooterMatrix",
+      "example": "import { SiteFooterMatrix } from \"@/components/linyi/site-footer-matrix\";\n\nexport function Example() {\n  return (\n    <SiteFooterMatrix brand={{} as never} columns={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

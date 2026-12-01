@@ -9,11 +9,11 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 阶段 12 免费打底组件扩充（已完成） |
-| **下一待执行任务** | `P13-1` 营销动效区块 |
-| **总进度** | `49 / 56` 项已完成（阶段 0 至阶段 12） |
+| **当前阶段** | 阶段 13 Pro 动效区块与完整单页（进行中） |
+| **下一待执行任务** | `P13-2` SaaS 应用与控制台区块 |
+| **总进度** | `50 / 56` 项已完成（阶段 0 至阶段 12，阶段 13 完成 1 项） |
 | **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
-| **当前组件总数** | `164`（基础原语 `ui: 44 [U.01–U.44]` / 动效组件 `motion: 49 [M.01–M.49]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 25 [A.01–A.25]` / 业务区块 `blocks: 20 [B.01–B.20]`；其中免费 `149`、Pro `15`，Pro 全部在区块） |
+| **当前组件总数** | `171`（基础原语 `ui: 44 [U.01–U.44]` / 动效组件 `motion: 49 [M.01–M.49]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 25 [A.01–A.25]` / 业务区块 `blocks: 27 [B.01–B.27]`；其中免费 `149`、Pro `22`，Pro 全部在区块） |
 | **最后同步日期** | `2026-12-01` |
 
 ### 状态标记说明
@@ -68,7 +68,7 @@
 | **阶段 10** | 源码门禁、分层重划与全站口径收口 | 免费与 Pro 边界重划，公开清单去掉 Pro 实现，定价收成三档，密度改为组件级 | `3 / 3` | `[x]` |
 | **阶段 11** | 区块全宽舞台与官网 UI 升级 | 区块页改为单列全宽舞台，首页补区块实景与模板横览，定价页收成 5 块 | `2 / 2` | `[x]` |
 | **阶段 12** | 免费打底组件扩充 | 新增 36 个免费组件：基础原语 10、动效 16、AI 代理 6、东方雅集 4 | `5 / 5` | `[x]` |
-| **阶段 13** | Pro 动效区块与完整单页 | 新增 22 个 Pro 区块和 6 套完整单页 | `0 / 4` | `[ ]` |
+| **阶段 13** | Pro 动效区块与完整单页 | 新增 22 个 Pro 区块和 6 套完整单页 | `1 / 4` | `[-]` |
 | **阶段 14** | 整站模板与终检验收 | 新增 4 套整站模板，并做全阶段终检 | `0 / 3` | `[ ]` |
 
 ---
@@ -548,9 +548,10 @@
 
 ### 阶段 13：Pro 动效与业务区块（+22 项）及完整单页（+6 套）
 
-- [ ] **`P13-1` 新增营销动效区块（`B.21`–`B.27`：`hero-showcase-scroll` 至 `site-footer-matrix`）**
+- [x] **`P13-1` 新增营销动效区块（`B.21`–`B.27`：`hero-showcase-scroll` 至 `site-footer-matrix`）**
   - **涉及文件**：`src/registry/blocks/{hero-showcase-scroll,hero-interactive-terminal,logo-marquee-wall,feature-scroll-story,comparison-table-block,cta-ambient-banner,site-footer-matrix}/**`、`src/components/previews/block-previews.tsx`
   - **验收标准**：全部 `tier: "pro"`、`blockCategory: "marketing"`，在 `/blocks` `BlockStage` 与 `/preview/blocks/[slug]` 下四套预设与多视口正常，`public/r/` 无 Pro 实现源码泄露；`npm test` 与 `npm run build` 通过。
+  - **完成情况（`2026-12-01`）**：新增视差舞台首屏、命令行交互首屏、双轨标识与指标带、吸顶特性叙事节、方案能力对比区块、文末转化横幅、多列页脚区块 7 个 Pro 营销区块，分别复用样机、跑马灯、吸顶联动、追光卡片与流光轨。两个滚动驱动的区块可传滚动容器，演示里自带滚动区。对比表宽屏吸顶分组、差异格加底色，窄屏改为单方案聚焦；页脚订阅表单带校验、提交态与错误提示。新增 `tests/agents-blocks/marketing.test.tsx` 12 条用例，`npm test` 483 条、无障碍 171 条、副本构建 224 个页面都通过，`public/r/` 与 `out/r/` 中 7 个区块均无源码。
 
 - [ ] **`P13-2` 新增 SaaS 应用与控制台区块（`B.28`–`B.33`：`app-shell-sidebar` 至 `audit-log-timeline`）**
   - **涉及文件**：`src/registry/blocks/{app-shell-sidebar,analytics-dashboard-block,billing-subscription-block,onboarding-wizard,team-rbac-panel,audit-log-timeline}/**`、`src/components/previews/block-previews.tsx`
@@ -668,3 +669,5 @@
 | `2026-12-01` | `P12-4` | `[x]` | 新增 `src/registry/motion/{spotlight-card,border-beam,magnetic-button,device-mockup,animated-list,bloom-menu,kanban-board,funnel-chart}` 三件套。追光卡片在指针移动时只写 `--mx`、`--my`，边框层用 mask 的 exclude 合成只露出 1px，用例确认移动指针时不重渲染、触屏不响应。边框流光沿 `offset-path` 的圆角矩形绕行，只改 `offset-distance`，减弱动效时隐藏。磁吸容器用两个 `useSpring`（`SPRING_SNAPPY`）驱动位移，最大 8px。设备样机有浏览器、手机、终端三种外框，全部用语义色。动态事件队列数据受控，新条目从顶部压入，另提供 `useAnimatedListStepper` 做演示步进。花瓣菜单按角度区间排布，错峰展开，收起时整组 `inert`，方向键、Home/End、Esc 都可用。看板支持鼠标拖放、卡片上的左右按钮与 Alt+方向键三种移动方式，`applyKanbanMove` 单独导出，每次移动写入 status 区域。漏斗图为零依赖 SVG，宽度按数值比例，右侧每步是按钮，聚焦时显示较上一步与累计转化率。`src/data/catalog.ts` 的 `CHART_COLLECTION` 加入 `funnel-chart`；同步 `motion-previews.tsx`、`preload-preview.ts` 与 MCP 场景词（漏斗、转化、样机、光效、磁吸、拖拽、动态等）。处理问题：边框流光原用 padding-box 与 border-box 求交的遮罩写法不够确定，改为与追光卡片一致的 exclude 合成；手机样机屏幕原为可滚动，会触发无障碍的可滚动区域检查，改为不滚动；看板卡片与根节点补齐 listitem 与 group 角色，避免在无角色元素上使用 aria-label。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（154 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 426 条通过；`npm run test:a11y` 154 条通过；`npm run mcp:smoke` 通过；副本中 `npm run build` 退出码 0；浏览器中确认流光沿边框移动、漏斗图各层比例与转化率、看板三列与卡片渲染、`/charts` 出现漏斗图 | 衔接 `P12-5`：AI 代理打底原语与东方雅集免费原子件 |
 | `2026-12-01` | `P12-5` | `[-]` | 开始新增 `A.20`–`A.25`：上下文用量表、流式思考折叠条、工具调用瀑布流、消息分支切换、快捷指令卡片、MCP 服务状态卡；以及 `E.23`–`E.26`：卷轴展开容器、宣纸印款分割线、竖排题跋卡、绢本装裱画框。 | 开工，待测试与构建验收 | 写完后做阶段 12 收口 |
 | `2026-12-01` | `P12-5` | `[x]` | 新增 `src/registry/agents/{token-usage-meter,chain-of-thought,tool-call-timeline,branch-switcher,prompt-suggestions,mcp-server-card}` 与 `src/registry/oriental/{scroll-roller,xuan-divider,vertical-colophon,gongbi-frame}` 三件套。用量表为 `role=meter`，条形按累计占比叠层 `scaleX`，环形只改 `strokeDashoffset`，超过 70% 与 90% 换警示色与危险色。思考折叠条按 idle、streaming、done、error 四态自动展开或收起，流式计时每 100ms 直接改写文字。瀑布流按相对耗时排布，条形用 `clipPath` 裁出区间并保留圆角，展开后并排显示输入输出。分支切换默认停在最新版本，组内方向键切换，切换结果通过 aria-live 播报。快捷指令卡片用容器查询切换列数，点击回传完整提示词。MCP 状态卡有四种连接状态、可折叠工具清单、重连与配置复制，演示配置使用真实包名 `@linyi-ui/mcp`。卷轴画心用 `clipPath` 从中缝展开，木轴只做 x 位移；分割线支持朱文与白文印款和三种墨线；题跋卡按自身宽度在竖排与横排之间切换，也可手动切换；装裱画框按立轴、册页、横披比例留出绫边。新增 `tests/oriental/atoms.test.tsx`，并在 `tests/agents-blocks/core.test.tsx` 追加 6 组用例；同步 `agent-previews.tsx`、`oriental-previews.tsx`、`preload-preview.ts`、MCP 场景词（用量、思考、工具调用、分支、卷轴、题跋、装裱等）、`README.md` 与 `tests/README.md`。另把阶段 12 演示中的安装命令统一为真实命名空间 `@linyi-ui/`。处理问题：题跋卡在详情页里宽度刚好不足 `@md`，自动模式显示为横排，把门槛降到 `@sm`；深色预设下分割线墨线几乎看不见，默认墨色改为回退到主题的次要文字色；竖排正文和工具调用的输入输出块可滚动，补上键盘焦点。阶段收口：在 375 与 768 两档宽度下逐页检查阶段 12 全部 36 个详情页及 `/charts`、`/components`，共 56 次加载均无横向溢出且无未找到页面；在端砚黑漆与中性深色预设下抽查状态卡、扫光文字、分割线、装裱画框、漏斗图与用量表显示正常，检查后已把浏览器恢复为浅色与东方素宣。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（164 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 457 条通过；`npm run test:a11y` 164 条通过；`npm run mcp:smoke` 通过；最终副本 `npm run build` 退出码 0（204 个页面）；`out/r` 中 15 个 Pro 条目均无源码，新增免费组件带完整源码 | 阶段 12 完成，衔接 `P13-1`：营销动效区块 |
+| `2026-12-01` | `P13-1` | `[-]` | 开工：按 `docs/品类扩充与UI方案.md` 5.1 节在 `src/registry/blocks/` 下新增 `hero-showcase-scroll`、`hero-interactive-terminal`、`logo-marquee-wall`、`feature-scroll-story`、`comparison-table-block`、`cta-ambient-banner`、`site-footer-matrix` 七个 Pro 营销区块（`B.21`–`B.27`），复用阶段 12 的样机、跑马灯、吸顶联动与流光轨；区块预览在 iframe 内按内容撑高且页面不滚动，两个滚动驱动的区块在演示中自带滚动容器 | 进行中 | 完成七个区块后同步预览注册、预热映射、MCP 场景词与测试 |
+| `2026-12-01` | `P13-1` | `[x]` | 新增 `src/registry/blocks/{hero-showcase-scroll,hero-interactive-terminal,logo-marquee-wall,feature-scroll-story,comparison-table-block,cta-ambient-banner,site-footer-matrix}` 三件套，全部 `tier: "pro"`、`blockCategory: "marketing"`、`stageWidth: "wide"`。视差首屏用 `useScroll` + `useTransform` 只驱动样机的俯仰、缩放与下沉；命令行首屏按间隔逐条点亮命令，点击某步停止自动播放，每条命令可复制并播报结果，演示命令与站内安装写法一致；标识墙两轨反向滚动，数量不少于 6 个时自动分轨；叙事节组合 `sticky-scroll-reveal`，顶部章节导航点击后滚到容器中部；对比表宽屏吸顶分组并标出与左侧方案不同的格子，“只看差异”可受控，窄屏切换为单方案聚焦并逐行标注变化；转化横幅提供宣纸与曜石两种表面，追光与流光可单独关闭；页脚含品牌区、四列链接、订阅表单、服务状态点、合规与社交链接，底部留安全区。同步 `block-previews.tsx`（横幅接入表面与光效参数）、`preload-preview.ts`、MCP 场景词（首屏、落地页、终端、页脚、订阅、对比、方案、横幅等）、`README.md` 与 `tests/README.md`。处理问题：终端组件的 `onCopy` 与原生剪贴板事件同名，改为从继承属性中排除；页脚 `brand` 写成内联对象类型时属性契约生成的最小示例无法通过类型检查，抽成 `FooterBrand` 接口后 171 个全部通过；终端演示原先写了未发布到 npm 的 MCP 包名，改为站内使用的本地路径写法；横幅演示原先写了与站内授权不一致的购买说法，改为虚构产品的试用文案。浏览器检查：在构建副本的静态产物上逐个打开 7 个独立预览，抽查东方素宣、端砚黑漆、中性浅色、中性深色四套组合，订阅表单的格式错误与提交成功都正常；375 与 768 两档宽度共 14 次加载均无横向溢出。 | `npm run writing:check` 零命中；`npm run registry:verify` 通过（171 个组件）；`npx tsc --noEmit` 无错误；`npm run lint` 零错误零警告；`npm test` 483 条通过；`npm run test:a11y` 171 条通过；`npm run mcp:smoke` 通过；副本 `npm run build` 退出码 0（224 个页面），两条 CSS 优化警告来自 `ROADMAP.md` 中被扫描到的示例类名，与本次改动无关 | 衔接 `P13-2`：SaaS 应用与控制台区块 |

@@ -3149,6 +3149,139 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nexport type DataTableDensity = \"default\" | \"compact\";\nexport type SortDirection = \"asc\" | \"desc\";\nexport interface DataTableSortState {\n  columnId: string;\n  direction: SortDirection;\n}\nexport interface DataTableFacetOption {\n  value: string;\n  label: string;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/hero-showcase-scroll": {
+    "slug": "hero-showcase-scroll",
+    "registryName": "hero-showcase-scroll",
+    "section": "blocks",
+    "targetPath": "components/linyi/hero-showcase-scroll.tsx",
+    "registryUrl": "/r/hero-showcase-scroll.json",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "device-mockup"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useScroll, useTransform } from \"motion/react\";\nimport { ArrowRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { DeviceMockup } from \"@/components/linyi/device-mockup\";\nexport interface HeroShowcaseAction {\n  label: string;\n  /** 传入时渲染为链接 */\n  href?: string;\n  onClick?: () => void;\n}",
+    "componentCode": "",
+    "demoCode": ""
+  },
+  "blocks/hero-interactive-terminal": {
+    "slug": "hero-interactive-terminal",
+    "registryName": "hero-interactive-terminal",
+    "section": "blocks",
+    "targetPath": "components/linyi/hero-interactive-terminal.tsx",
+    "registryUrl": "/r/hero-interactive-terminal.json",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme",
+      "device-mockup"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nexport interface TerminalStep {\n  id: string;\n  /** 可复制的命令 */\n  command: string;\n  /** 命令上方的注释，显示为 # 开头的灰字 */\n  comment?: string;\n  /** 执行后的输出行 */\n  output?: string[];\n}",
+    "componentCode": "",
+    "demoCode": ""
+  },
+  "blocks/logo-marquee-wall": {
+    "slug": "logo-marquee-wall",
+    "registryName": "logo-marquee-wall",
+    "section": "blocks",
+    "targetPath": "components/linyi/logo-marquee-wall.tsx",
+    "registryUrl": "/r/logo-marquee-wall.json",
+    "dependencies": [],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "marquee"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { cn } from \"@/lib/cn\";\nimport { Marquee } from \"@/components/linyi/marquee\";\nexport interface MarqueeLogo {\n  id: string;\n  /** 品牌名，图标缺省时作为文字标识显示 */\n  name: string;\n  /** 品牌图标节点，建议使用 currentColor 的单色矢量图 */\n  icon?: React.ReactNode;\n}",
+    "componentCode": "",
+    "demoCode": ""
+  },
+  "blocks/feature-scroll-story": {
+    "slug": "feature-scroll-story",
+    "registryName": "feature-scroll-story",
+    "section": "blocks",
+    "targetPath": "components/linyi/feature-scroll-story.tsx",
+    "registryUrl": "/r/feature-scroll-story.json",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "sticky-scroll-reveal"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nexport interface StoryFeature {\n  id: string;\n  title: string;\n  description: React.ReactNode;\n  /** 右侧吸顶面板的内容，可放可操作的界面 */\n  visual: React.ReactNode;\n  /** 描述下方的要点 */\n  points?: string[];\n  /** 章节导航里显示在标题前的图标 */\n  icon?: React.ReactNode;\n}",
+    "componentCode": "",
+    "demoCode": ""
+  },
+  "blocks/comparison-table-block": {
+    "slug": "comparison-table-block",
+    "registryName": "comparison-table-block",
+    "section": "blocks",
+    "targetPath": "components/linyi/comparison-table-block.tsx",
+    "registryUrl": "/r/comparison-table-block.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { Check, Minus } from \"lucide-react\";\nexport type ComparisonValue = boolean | string | number | null;\nexport interface ComparisonRow {\n  id: string;\n  label: string;\n  /** 行标题下方的说明 */\n  hint?: string;\n  /** 以方案 id 为键的取值 */\n  values: Record<string, ComparisonValue>;\n}",
+    "componentCode": "",
+    "demoCode": ""
+  },
+  "blocks/cta-ambient-banner": {
+    "slug": "cta-ambient-banner",
+    "registryName": "cta-ambient-banner",
+    "section": "blocks",
+    "targetPath": "components/linyi/cta-ambient-banner.tsx",
+    "registryUrl": "/r/cta-ambient-banner.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "spotlight-card",
+      "border-beam"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { ArrowRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SpotlightCard } from \"@/components/linyi/spotlight-card\";\nexport interface CtaAction {\n  label: string;\n  href?: string;\n  onClick?: () => void;\n}\nexport type CtaSurface = \"paper\" | \"obsidian\";\nexport type CtaEffect = \"spotlight\" | \"beam\" | \"both\" | \"none\";",
+    "componentCode": "",
+    "demoCode": ""
+  },
+  "blocks/site-footer-matrix": {
+    "slug": "site-footer-matrix",
+    "registryName": "site-footer-matrix",
+    "section": "blocks",
+    "targetPath": "components/linyi/site-footer-matrix.tsx",
+    "registryUrl": "/r/site-footer-matrix.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nexport interface FooterLink {\n  label: string;\n  href: string;\n  /** 外部链接在新窗口打开 */\n  external?: boolean;\n  /** 链接后的小标记，如 “新” */\n  badge?: string;\n}\nexport type FooterSystemState = \"operational\" | \"degraded\" | \"outage\";\nexport type SubscribeStatus = \"idle\" | \"submitting\" | \"success\" | \"error\";",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

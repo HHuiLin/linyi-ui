@@ -180,6 +180,13 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "blocks/changelog-feed": () => import("@/registry/blocks/changelog-feed/demo"),
   "blocks/beam-flow": () => import("@/registry/blocks/beam-flow/demo"),
   "blocks/data-table": () => import("@/registry/blocks/data-table/demo"),
+  "blocks/hero-showcase-scroll": () => import("@/registry/blocks/hero-showcase-scroll/demo"),
+  "blocks/hero-interactive-terminal": () => import("@/registry/blocks/hero-interactive-terminal/demo"),
+  "blocks/logo-marquee-wall": () => import("@/registry/blocks/logo-marquee-wall/demo"),
+  "blocks/feature-scroll-story": () => import("@/registry/blocks/feature-scroll-story/demo"),
+  "blocks/comparison-table-block": () => import("@/registry/blocks/comparison-table-block/demo"),
+  "blocks/cta-ambient-banner": () => import("@/registry/blocks/cta-ambient-banner/demo"),
+  "blocks/site-footer-matrix": () => import("@/registry/blocks/site-footer-matrix/demo"),
 };
 
 export type PreloadSectionTarget = CatalogSection | "all" | "charts" | "sounds";

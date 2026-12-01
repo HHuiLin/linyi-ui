@@ -13,7 +13,7 @@
 - `setup.ts`：jsdom 补丁（`ResizeObserver`、`IntersectionObserver` 立即进入视口、`matchMedia`、指针捕获、画布返回 `null`）。
 - `support/demos.ts`：自动收集 `src/registry/*/*/demo.tsx`，新增组件无需手动登记。
 - `support/axe.ts`：无障碍校验工具。jsdom 没有真实布局与配色，颜色对比度与页面地标规则在此跳过，对比度由浏览器抽检覆盖。
-- `registry/`：全部演示渲染冒烟；`a11y/`：全部演示无障碍校验；`ui/`：44 个基础原语交互；`motion/`：阶段 12 新增的文字、滚动、光效与交互动效；`oriental/`：东方雅集原子件；`agents-blocks/`：核心代理与业务区块；`mcp/`：MCP 工具调用。
+- `registry/`：全部演示渲染冒烟；`a11y/`：全部演示无障碍校验；`ui/`：44 个基础原语交互；`motion/`：阶段 12 新增的文字、滚动、光效与交互动效；`oriental/`：东方雅集原子件；`agents-blocks/`：核心代理与业务区块，`marketing.test.tsx` 覆盖阶段 13 的营销区块；`mcp/`：MCP 工具调用。
 
 ## 新增组件时
 

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { PreviewFallback } from "./preview-fallback";
 import type { DynamicIslandMode } from "@/registry/blocks/dynamic-island/component";
 import type { DataTableDensity } from "@/registry/blocks/data-table/component";
+import type { CtaEffect, CtaSurface } from "@/registry/blocks/cta-ambient-banner/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
 const AIWorkspaceDemo = dynamic(
@@ -87,6 +88,35 @@ const DataTableDemo = dynamic(
   { loading: PreviewFallback }
 );
 
+const HeroShowcaseScrollDemo = dynamic(
+  () => import("@/registry/blocks/hero-showcase-scroll/demo").then((m) => ({ default: m.HeroShowcaseScrollDemo })),
+  { loading: PreviewFallback }
+);
+const HeroInteractiveTerminalDemo = dynamic(
+  () => import("@/registry/blocks/hero-interactive-terminal/demo").then((m) => ({ default: m.HeroInteractiveTerminalDemo })),
+  { loading: PreviewFallback }
+);
+const LogoMarqueeWallDemo = dynamic(
+  () => import("@/registry/blocks/logo-marquee-wall/demo").then((m) => ({ default: m.LogoMarqueeWallDemo })),
+  { loading: PreviewFallback }
+);
+const FeatureScrollStoryDemo = dynamic(
+  () => import("@/registry/blocks/feature-scroll-story/demo").then((m) => ({ default: m.FeatureScrollStoryDemo })),
+  { loading: PreviewFallback }
+);
+const ComparisonTableBlockDemo = dynamic(
+  () => import("@/registry/blocks/comparison-table-block/demo").then((m) => ({ default: m.ComparisonTableBlockDemo })),
+  { loading: PreviewFallback }
+);
+const CtaAmbientBannerDemo = dynamic(
+  () => import("@/registry/blocks/cta-ambient-banner/demo").then((m) => ({ default: m.CtaAmbientBannerDemo })),
+  { loading: PreviewFallback }
+);
+const SiteFooterMatrixDemo = dynamic(
+  () => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })),
+  { loading: PreviewFallback }
+);
+
 export function BlockPreview({
   slug,
   values = {},
@@ -159,6 +189,26 @@ export function BlockPreview({
           compact={compact}
         />
       );
+    case "hero-showcase-scroll":
+      return <HeroShowcaseScrollDemo compact={compact} />;
+    case "hero-interactive-terminal":
+      return <HeroInteractiveTerminalDemo compact={compact} />;
+    case "logo-marquee-wall":
+      return <LogoMarqueeWallDemo compact={compact} />;
+    case "feature-scroll-story":
+      return <FeatureScrollStoryDemo compact={compact} />;
+    case "comparison-table-block":
+      return <ComparisonTableBlockDemo compact={compact} />;
+    case "cta-ambient-banner":
+      return (
+        <CtaAmbientBannerDemo
+          surface={(values.surface as CtaSurface) ?? "paper"}
+          effect={(values.effect as CtaEffect) ?? "both"}
+          compact={compact}
+        />
+      );
+    case "site-footer-matrix":
+      return <SiteFooterMatrixDemo compact={compact} />;
     default:
       return null;
   }

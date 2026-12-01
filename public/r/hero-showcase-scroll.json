@@ -1,0 +1,170 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-showcase-scroll",
+  "type": "registry:block",
+  "title": "视差舞台首屏",
+  "description": "居中标题与双按钮的营销首屏，下方浏览器样机随滚动由微倾归平。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "device-mockup"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/hero-showcase-scroll/component.tsx",
+      "target": "components/linyi/hero-showcase-scroll.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "hero-showcase-scroll",
+    "section": "blocks",
+    "code": "B.21",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/hero-showcase-scroll",
+    "specs": [
+      {
+        "label": "滚动驱动舞台",
+        "content": "useScroll 读取舞台进入视口的进度，useTransform 换算为俯仰角、缩放与下沉，只改 transform。"
+      },
+      {
+        "label": "可换舞台内容",
+        "content": "样机屏幕放任意界面；可传滚动容器，嵌在面板或预览框里也能联动。"
+      },
+      {
+        "label": "首屏直接可见",
+        "content": "标题与按钮没有入场淡入，减弱动效时舞台直接放平，不随滚动变化。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "HeroShowcaseScroll",
+          "kind": "component"
+        },
+        {
+          "name": "HeroShowcaseAction",
+          "kind": "type"
+        },
+        {
+          "name": "HeroShowcaseScrollProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "HeroShowcaseScroll",
+          "props": [
+            {
+              "name": "badge",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "标题上方的版本或公告标记"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "primaryAction",
+              "type": "HeroShowcaseAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "secondaryAction",
+              "type": "HeroShowcaseAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h1\" | \"h2\" | \"h3\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"h1\"",
+              "description": "标题标签层级，默认 h1"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "舞台屏幕里的界面内容，不传时显示无文字的骨架画面"
+            },
+            {
+              "name": "stageUrl",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "舞台浏览器地址栏文字"
+            },
+            {
+              "name": "stageLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "舞台的读屏说明"
+            },
+            {
+              "name": "container",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "滚动容器；不传时跟随页面滚动"
+            },
+            {
+              "name": "tilt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "22",
+              "description": "舞台起始俯仰角（度），默认 22"
+            },
+            {
+              "name": "startScale",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.9",
+              "description": "舞台起始缩放，默认 0.9"
+            },
+            {
+              "name": "lift",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "40",
+              "description": "舞台起始下沉距离（像素），默认 40"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "视差舞台首屏：居中标题与双按钮，下方浏览器样机随滚动由微倾归平。"
+        }
+      ],
+      "primary": "HeroShowcaseScroll",
+      "example": "import { HeroShowcaseScroll } from \"@/components/linyi/hero-showcase-scroll\";\n\nexport function Example() {\n  return (\n    <HeroShowcaseScroll title=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

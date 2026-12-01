@@ -5256,6 +5256,216 @@
           "dataTableVariants"
         ]
       }
+    },
+    {
+      "name": "hero-showcase-scroll",
+      "type": "registry:block",
+      "title": "视差舞台首屏",
+      "description": "居中标题与双按钮的营销首屏，下方浏览器样机随滚动由微倾归平。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "device-mockup"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/hero-showcase-scroll/component.tsx",
+          "target": "components/linyi/hero-showcase-scroll.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "hero-showcase-scroll",
+        "section": "blocks",
+        "code": "B.21",
+        "tier": "pro",
+        "exports": [
+          "HeroShowcaseScroll"
+        ]
+      }
+    },
+    {
+      "name": "hero-interactive-terminal",
+      "type": "registry:block",
+      "title": "命令行交互首屏",
+      "description": "开发者产品的双栏首屏，右侧多标签终端按安装、配置、运行逐条点亮命令并可单独复制。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme",
+        "device-mockup"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/hero-interactive-terminal/component.tsx",
+          "target": "components/linyi/hero-interactive-terminal.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "hero-interactive-terminal",
+        "section": "blocks",
+        "code": "B.22",
+        "tier": "pro",
+        "exports": [
+          "HeroInteractiveTerminal"
+        ]
+      }
+    },
+    {
+      "name": "logo-marquee-wall",
+      "type": "registry:block",
+      "title": "双轨标识与指标带",
+      "description": "两条反向滚动的标识跑马灯，下方 4 列等宽数字信任指标。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "marquee"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/logo-marquee-wall/component.tsx",
+          "target": "components/linyi/logo-marquee-wall.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "logo-marquee-wall",
+        "section": "blocks",
+        "code": "B.23",
+        "tier": "pro",
+        "exports": [
+          "LogoMarqueeWall"
+        ]
+      }
+    },
+    {
+      "name": "feature-scroll-story",
+      "type": "registry:block",
+      "title": "吸顶特性叙事节",
+      "description": "左侧产品能力分节随滚动前进，右侧吸顶面板同步切换，顶部章节导航可点击定位。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "sticky-scroll-reveal"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/feature-scroll-story/component.tsx",
+          "target": "components/linyi/feature-scroll-story.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "feature-scroll-story",
+        "section": "blocks",
+        "code": "B.24",
+        "tier": "pro",
+        "exports": [
+          "FeatureScrollStory"
+        ]
+      }
+    },
+    {
+      "name": "comparison-table-block",
+      "type": "registry:block",
+      "title": "方案能力对比区块",
+      "description": "吸顶表头的分组能力对比表，差异格加底色，窄屏切换为单方案聚焦对比。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/comparison-table-block/component.tsx",
+          "target": "components/linyi/comparison-table-block.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "comparison-table-block",
+        "section": "blocks",
+        "code": "B.25",
+        "tier": "pro",
+        "exports": [
+          "ComparisonTableBlock"
+        ]
+      }
+    },
+    {
+      "name": "cta-ambient-banner",
+      "type": "registry:block",
+      "title": "文末转化横幅",
+      "description": "页面结尾的转化横幅，浅色宣纸与深色曜石两种表面，带 1px 边界追光与流光轨。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "spotlight-card",
+        "border-beam"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/cta-ambient-banner/component.tsx",
+          "target": "components/linyi/cta-ambient-banner.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "cta-ambient-banner",
+        "section": "blocks",
+        "code": "B.26",
+        "tier": "pro",
+        "exports": [
+          "CtaAmbientBanner"
+        ]
+      }
+    },
+    {
+      "name": "site-footer-matrix",
+      "type": "registry:block",
+      "title": "多列页脚区块",
+      "description": "品牌区、四列链接、邮件订阅表单、服务状态点与合规链接组成的多列页脚。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/site-footer-matrix/component.tsx",
+          "target": "components/linyi/site-footer-matrix.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "site-footer-matrix",
+        "section": "blocks",
+        "code": "B.27",
+        "tier": "pro",
+        "exports": [
+          "SiteFooterMatrix"
+        ]
+      }
     }
   ]
 }

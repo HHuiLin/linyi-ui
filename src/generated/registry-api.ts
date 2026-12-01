@@ -2898,6 +2898,264 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { CommandPalette } from \"@/components/linyi/command-palette-block\";\n\nexport function Example() {\n  return (\n    <CommandPalette />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/comparison-table-block": {
+    "exports": [
+      {
+        "name": "ComparisonTableBlock",
+        "kind": "component"
+      },
+      {
+        "name": "ComparisonValue",
+        "kind": "type"
+      },
+      {
+        "name": "ComparisonPlan",
+        "kind": "type"
+      },
+      {
+        "name": "ComparisonRow",
+        "kind": "type"
+      },
+      {
+        "name": "ComparisonGroup",
+        "kind": "type"
+      },
+      {
+        "name": "ComparisonTableBlockProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ComparisonTableBlock",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"h2\"",
+            "description": "标题标签层级，默认 h2"
+          },
+          {
+            "name": "plans",
+            "type": "ComparisonPlan[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "groups",
+            "type": "ComparisonGroup[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "focusPlan",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：窄屏下聚焦的方案"
+          },
+          {
+            "name": "defaultFocusPlan",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "窄屏默认聚焦的方案，默认取推荐方案"
+          },
+          {
+            "name": "onFocusPlanChange",
+            "type": "((planId: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "diffOnly",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控：只显示各方案取值不同的行"
+          },
+          {
+            "name": "defaultDiffOnly",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          },
+          {
+            "name": "onDiffOnlyChange",
+            "type": "((diffOnly: boolean) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "highlightDiff",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "与左侧相邻方案取值不同的格子加底色，默认开启"
+          },
+          {
+            "name": "stickyTop",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"0px\"",
+            "description": "表头吸顶距离，默认 0px，页面有固定顶栏时传入顶栏高度"
+          },
+          {
+            "name": "labels",
+            "type": "{ included?: string | undefined; excluded?: string | undefined; diffOnly?: string | undefined; changed?: ((previousPlan: string) => string)…",
+            "required": false,
+            "source": "own",
+            "description": "界面文字"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "方案能力对比区块：宽屏为吸顶表头的分组对比表，与左侧方案取值不同的格子加底色； 按自身宽度在窄屏切换为单方案聚焦视图，逐行标出相对上一档的变化。"
+      }
+    ],
+    "primary": "ComparisonTableBlock",
+    "example": "import { ComparisonTableBlock } from \"@/components/linyi/comparison-table-block\";\n\nexport function Example() {\n  return (\n    <ComparisonTableBlock plans={[]} groups={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/cta-ambient-banner": {
+    "exports": [
+      {
+        "name": "CtaAmbientBanner",
+        "kind": "component"
+      },
+      {
+        "name": "CtaAction",
+        "kind": "type"
+      },
+      {
+        "name": "CtaSurface",
+        "kind": "type"
+      },
+      {
+        "name": "CtaEffect",
+        "kind": "type"
+      },
+      {
+        "name": "CtaAmbientBannerProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "CtaAmbientBanner",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"h2\"",
+            "description": "标题标签层级，默认 h2"
+          },
+          {
+            "name": "primaryAction",
+            "type": "CtaAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "secondaryAction",
+            "type": "CtaAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "note",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "按钮下方的补充说明"
+          },
+          {
+            "name": "surface",
+            "type": "CtaSurface",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"paper\"",
+            "description": "表面：浅色宣纸或深色曜石，默认 paper"
+          },
+          {
+            "name": "effect",
+            "type": "CtaEffect",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"both\"",
+            "description": "边界光效：指针追光、流光轨、两者或关闭，默认 both"
+          },
+          {
+            "name": "beamDuration",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "8",
+            "description": "流光绕一圈的秒数，默认 8"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "文末转化横幅：浅色宣纸与深色曜石两种表面，1px 边界追光与流光轨可单独开关。"
+      }
+    ],
+    "primary": "CtaAmbientBanner",
+    "example": "import { CtaAmbientBanner } from \"@/components/linyi/cta-ambient-banner\";\n\nexport function Example() {\n  return (\n    <CtaAmbientBanner title=\"示例\" />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/data-table": {
     "exports": [
       {
@@ -3298,6 +3556,123 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { FeatureBento } from \"@/components/linyi/feature-bento\";\n\nexport function Example() {\n  return (\n    <FeatureBento />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/feature-scroll-story": {
+    "exports": [
+      {
+        "name": "FeatureScrollStory",
+        "kind": "component"
+      },
+      {
+        "name": "StoryFeature",
+        "kind": "type"
+      },
+      {
+        "name": "FeatureScrollStoryProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "FeatureScrollStory",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"h2\"",
+            "description": "标题标签层级，默认 h2"
+          },
+          {
+            "name": "features",
+            "type": "StoryFeature[]",
+            "required": true,
+            "source": "own",
+            "description": "产品能力分节，建议 4 段"
+          },
+          {
+            "name": "activeId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前高亮的分节"
+          },
+          {
+            "name": "defaultActiveId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onActiveChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "container",
+            "type": "RefObject<HTMLElement | null>",
+            "required": false,
+            "source": "own",
+            "description": "滚动容器；不传时跟随页面滚动"
+          },
+          {
+            "name": "stepHeight",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"20rem\"",
+            "description": "每段最小高度，决定滚动多远切换一次，默认 20rem"
+          },
+          {
+            "name": "stickyTop",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"1.5rem\"",
+            "description": "吸顶面板距离顶部的距离，默认 1.5rem"
+          },
+          {
+            "name": "showIndex",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "显示章节导航，点击滚动到对应分节，默认开启"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "吸顶特性叙事节：组合 sticky-scroll-reveal，左侧分节随滚动前进，右侧面板吸顶切换。"
+      }
+    ],
+    "primary": "FeatureScrollStory",
+    "example": "import { FeatureScrollStory } from \"@/components/linyi/feature-scroll-story\";\n\nexport function Example() {\n  return (\n    <FeatureScrollStory features={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/file-upload": {
     "exports": [
       {
@@ -3475,6 +3850,267 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { FloatingActionBar } from \"@/components/linyi/floating-action-bar\";\n\nexport function Example() {\n  return (\n    <FloatingActionBar selectedCount={0} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/hero-interactive-terminal": {
+    "exports": [
+      {
+        "name": "HeroInteractiveTerminal",
+        "kind": "component"
+      },
+      {
+        "name": "TerminalStep",
+        "kind": "type"
+      },
+      {
+        "name": "TerminalTab",
+        "kind": "type"
+      },
+      {
+        "name": "HeroTerminalAction",
+        "kind": "type"
+      },
+      {
+        "name": "HeroInteractiveTerminalProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "HeroInteractiveTerminal",
+        "props": [
+          {
+            "name": "badge",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "highlights",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "描述下方的要点列表"
+          },
+          {
+            "name": "primaryAction",
+            "type": "HeroTerminalAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "secondaryAction",
+            "type": "HeroTerminalAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h1\" | \"h2\" | \"h3\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"h1\"",
+            "description": "标题标签层级，默认 h1"
+          },
+          {
+            "name": "tabs",
+            "type": "TerminalTab[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "activeTab",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前标签"
+          },
+          {
+            "name": "defaultTab",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onTabChange",
+            "type": "((tabId: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "autoPlay",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "切换标签后逐条显示命令，默认开启；减弱动效时直接全部显示"
+          },
+          {
+            "name": "stepInterval",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "900",
+            "description": "每条命令的间隔（毫秒），默认 900"
+          },
+          {
+            "name": "onCopy",
+            "type": "((detail: { tabId: string; step: TerminalStep; ok: boolean; }) => void)",
+            "required": false,
+            "source": "own",
+            "description": "复制命令后回调，复制失败时 ok 为 false"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 275
+          }
+        ],
+        "acceptsRef": true,
+        "description": "命令行交互首屏：左侧定位与双按钮，右侧多标签终端。"
+      }
+    ],
+    "primary": "HeroInteractiveTerminal",
+    "example": "import { HeroInteractiveTerminal } from \"@/components/linyi/hero-interactive-terminal\";\n\nexport function Example() {\n  return (\n    <HeroInteractiveTerminal title=\"示例\" tabs={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/hero-showcase-scroll": {
+    "exports": [
+      {
+        "name": "HeroShowcaseScroll",
+        "kind": "component"
+      },
+      {
+        "name": "HeroShowcaseAction",
+        "kind": "type"
+      },
+      {
+        "name": "HeroShowcaseScrollProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "HeroShowcaseScroll",
+        "props": [
+          {
+            "name": "badge",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "标题上方的版本或公告标记"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "primaryAction",
+            "type": "HeroShowcaseAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "secondaryAction",
+            "type": "HeroShowcaseAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h1\" | \"h2\" | \"h3\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"h1\"",
+            "description": "标题标签层级，默认 h1"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "舞台屏幕里的界面内容，不传时显示无文字的骨架画面"
+          },
+          {
+            "name": "stageUrl",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "舞台浏览器地址栏文字"
+          },
+          {
+            "name": "stageLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "舞台的读屏说明"
+          },
+          {
+            "name": "container",
+            "type": "RefObject<HTMLElement | null>",
+            "required": false,
+            "source": "own",
+            "description": "滚动容器；不传时跟随页面滚动"
+          },
+          {
+            "name": "tilt",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "22",
+            "description": "舞台起始俯仰角（度），默认 22"
+          },
+          {
+            "name": "startScale",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0.9",
+            "description": "舞台起始缩放，默认 0.9"
+          },
+          {
+            "name": "lift",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "40",
+            "description": "舞台起始下沉距离（像素），默认 40"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "视差舞台首屏：居中标题与双按钮，下方浏览器样机随滚动由微倾归平。"
+      }
+    ],
+    "primary": "HeroShowcaseScroll",
+    "example": "import { HeroShowcaseScroll } from \"@/components/linyi/hero-showcase-scroll\";\n\nexport function Example() {\n  return (\n    <HeroShowcaseScroll title=\"示例\" />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/hero-split": {
     "exports": [
       {
@@ -3603,6 +4239,116 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "HeroSplit",
     "example": "import { HeroSplit } from \"@/components/linyi/hero-split\";\n\nexport function Example() {\n  return (\n    <HeroSplit />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/logo-marquee-wall": {
+    "exports": [
+      {
+        "name": "LogoMarqueeWall",
+        "kind": "component"
+      },
+      {
+        "name": "MarqueeLogo",
+        "kind": "type"
+      },
+      {
+        "name": "TrustMetric",
+        "kind": "type"
+      },
+      {
+        "name": "LogoMarqueeWallProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "LogoMarqueeWall",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"h2\"",
+            "description": "标题标签层级，默认 h2"
+          },
+          {
+            "name": "logos",
+            "type": "MarqueeLogo[]",
+            "required": true,
+            "source": "own",
+            "description": "第一轨标识；不传 secondRow 时，数量不少于 6 个会对半分到两轨"
+          },
+          {
+            "name": "secondRow",
+            "type": "MarqueeLogo[]",
+            "required": false,
+            "source": "own",
+            "description": "第二轨标识，反向滚动"
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "32",
+            "description": "滚动速度，像素每秒，默认 32"
+          },
+          {
+            "name": "pauseOnHover",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "悬停或键盘聚焦时暂停，默认开启"
+          },
+          {
+            "name": "metrics",
+            "type": "TrustMetric[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "底部信任指标，建议 4 项"
+          },
+          {
+            "name": "rowLabels",
+            "type": "[string, string]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[\"标识第一组\", \"标识第二组\"]",
+            "description": "两条轨道的读屏名称"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "双轨标识与指标带：两条跑马灯反向滚动的标识墙，下方 4 列等宽数字指标。"
+      }
+    ],
+    "primary": "LogoMarqueeWall",
+    "example": "import { LogoMarqueeWall } from \"@/components/linyi/logo-marquee-wall\";\n\nexport function Example() {\n  return (\n    <LogoMarqueeWall logos={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/notification-stack": {
@@ -4252,6 +4998,169 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "SettingsPanel",
     "example": "import { SettingsPanel } from \"@/components/linyi/settings-panel\";\n\nexport function Example() {\n  return (\n    <SettingsPanel />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/site-footer-matrix": {
+    "exports": [
+      {
+        "name": "SiteFooterMatrix",
+        "kind": "component"
+      },
+      {
+        "name": "FooterLink",
+        "kind": "type"
+      },
+      {
+        "name": "FooterColumn",
+        "kind": "type"
+      },
+      {
+        "name": "FooterSocial",
+        "kind": "type"
+      },
+      {
+        "name": "FooterBrand",
+        "kind": "type"
+      },
+      {
+        "name": "FooterSystemState",
+        "kind": "type"
+      },
+      {
+        "name": "SubscribeStatus",
+        "kind": "type"
+      },
+      {
+        "name": "FooterNewsletter",
+        "kind": "type"
+      },
+      {
+        "name": "SiteFooterMatrixProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "SiteFooterMatrix",
+        "props": [
+          {
+            "name": "brand",
+            "type": "FooterBrand",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "columns",
+            "type": "FooterColumn[]",
+            "required": true,
+            "source": "own",
+            "description": "链接分栏，建议 4 列"
+          },
+          {
+            "name": "newsletter",
+            "type": "false | FooterNewsletter",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_NEWSLETTER",
+            "description": "订阅表单，传 false 时隐藏"
+          },
+          {
+            "name": "onSubscribe",
+            "type": "((email: string) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "提交订阅；返回 Promise 时自动管理提交态，抛错时显示错误"
+          },
+          {
+            "name": "subscribeStatus",
+            "type": "SubscribeStatus",
+            "required": false,
+            "source": "own",
+            "description": "受控：订阅状态"
+          },
+          {
+            "name": "subscribeError",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：错误提示，配合 subscribeStatus=\"error\""
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：邮箱输入值"
+          },
+          {
+            "name": "defaultEmail",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"\""
+          },
+          {
+            "name": "onEmailChange",
+            "type": "((email: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "status",
+            "type": "{ state: FooterSystemState; label: string; href?: string | undefined; }",
+            "required": false,
+            "source": "own",
+            "description": "服务状态指示"
+          },
+          {
+            "name": "legal",
+            "type": "FooterLink[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "底部合规链接"
+          },
+          {
+            "name": "copyright",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "socials",
+            "type": "FooterSocial[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "onLinkClick",
+            "type": "((link: FooterLink, event: MouseEvent<HTMLAnchorElement, MouseEvent>) => void)",
+            "required": false,
+            "source": "own",
+            "description": "链接点击回调，可用于路由接管或埋点"
+          },
+          {
+            "name": "navLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"页脚导航\"",
+            "description": "链接导航的读屏名称，默认 “页脚导航”"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 278
+          }
+        ],
+        "acceptsRef": true,
+        "description": "多列页脚区块：品牌区、链接分栏、邮件订阅受控表单、服务状态点与合规链接。"
+      }
+    ],
+    "primary": "SiteFooterMatrix",
+    "example": "import { SiteFooterMatrix } from \"@/components/linyi/site-footer-matrix\";\n\nexport function Example() {\n  return (\n    <SiteFooterMatrix brand={{} as never} columns={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/testimonials-wall": {
@@ -6637,7 +7546,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
             "required": false,
             "source": "own"
           },
@@ -6931,7 +7840,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-autocomplete",
-            "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+            "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
             "required": false,
             "source": "own"
           },
@@ -8342,7 +9251,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
             "required": false,
             "source": "own"
           },
@@ -8630,7 +9539,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-autocomplete",
-            "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+            "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
             "required": false,
             "source": "own"
           },
@@ -9989,7 +10898,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
             "required": false,
             "source": "own"
           },
@@ -10283,7 +11192,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-autocomplete",
-            "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+            "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
             "required": false,
             "source": "own"
           },
@@ -12986,7 +13895,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
             "required": false,
             "source": "own"
           },
@@ -13280,7 +14189,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-autocomplete",
-            "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+            "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
             "required": false,
             "source": "own"
           },
@@ -25634,7 +26543,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\" | \"both\"",
+            "type": "\"both\" | \"horizontal\" | \"vertical\"",
             "required": false,
             "source": "own",
             "defaultValue": "\"vertical\"",
@@ -27422,7 +28331,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "resize",
-            "type": "\"vertical\" | \"none\" | \"auto\"",
+            "type": "\"none\" | \"vertical\" | \"auto\"",
             "required": false,
             "source": "own",
             "defaultValue": "\"vertical\""
@@ -28064,7 +28973,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "trackCursorAxis",
-            "type": "\"none\" | \"both\" | \"x\" | \"y\"",
+            "type": "\"both\" | \"none\" | \"x\" | \"y\"",
             "required": false,
             "source": "base-ui",
             "defaultValue": "'none'",

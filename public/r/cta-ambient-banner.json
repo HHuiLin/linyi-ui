@@ -1,0 +1,156 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cta-ambient-banner",
+  "type": "registry:block",
+  "title": "文末转化横幅",
+  "description": "页面结尾的转化横幅，浅色宣纸与深色曜石两种表面，带 1px 边界追光与流光轨。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "spotlight-card",
+    "border-beam"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/cta-ambient-banner/component.tsx",
+      "target": "components/linyi/cta-ambient-banner.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "cta-ambient-banner",
+    "section": "blocks",
+    "code": "B.26",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/cta-ambient-banner",
+    "specs": [
+      {
+        "label": "双表面",
+        "content": "paper 使用浅色表面，obsidian 使用反色表面，次按钮按表面换成对应描边样式。"
+      },
+      {
+        "label": "边界光效",
+        "content": "组合 spotlight-card 与 border-beam，追光只写 CSS 变量，流光走关键帧，可单独关闭。"
+      },
+      {
+        "label": "宽窄排版",
+        "content": "按自身宽度在居中堆叠与左文右按钮之间切换，窄屏主按钮高 40px。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CtaAmbientBanner",
+          "kind": "component"
+        },
+        {
+          "name": "CtaAction",
+          "kind": "type"
+        },
+        {
+          "name": "CtaSurface",
+          "kind": "type"
+        },
+        {
+          "name": "CtaEffect",
+          "kind": "type"
+        },
+        {
+          "name": "CtaAmbientBannerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CtaAmbientBanner",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"h2\"",
+              "description": "标题标签层级，默认 h2"
+            },
+            {
+              "name": "primaryAction",
+              "type": "CtaAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "secondaryAction",
+              "type": "CtaAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "note",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "按钮下方的补充说明"
+            },
+            {
+              "name": "surface",
+              "type": "CtaSurface",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"paper\"",
+              "description": "表面：浅色宣纸或深色曜石，默认 paper"
+            },
+            {
+              "name": "effect",
+              "type": "CtaEffect",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"both\"",
+              "description": "边界光效：指针追光、流光轨、两者或关闭，默认 both"
+            },
+            {
+              "name": "beamDuration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8",
+              "description": "流光绕一圈的秒数，默认 8"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "文末转化横幅：浅色宣纸与深色曜石两种表面，1px 边界追光与流光轨可单独开关。"
+        }
+      ],
+      "primary": "CtaAmbientBanner",
+      "example": "import { CtaAmbientBanner } from \"@/components/linyi/cta-ambient-banner\";\n\nexport function Example() {\n  return (\n    <CtaAmbientBanner title=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

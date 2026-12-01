@@ -181,7 +181,7 @@
             },
             {
               "name": "autoCapitalize",
-              "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+              "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
               "required": false,
               "source": "own"
             },
@@ -475,7 +475,7 @@
             },
             {
               "name": "aria-autocomplete",
-              "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+              "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
               "required": false,
               "source": "own"
             },
@@ -1886,7 +1886,7 @@
             },
             {
               "name": "autoCapitalize",
-              "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+              "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
               "required": false,
               "source": "own"
             },
@@ -2174,7 +2174,7 @@
             },
             {
               "name": "aria-autocomplete",
-              "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+              "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
               "required": false,
               "source": "own"
             },
@@ -3533,7 +3533,7 @@
             },
             {
               "name": "autoCapitalize",
-              "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+              "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
               "required": false,
               "source": "own"
             },
@@ -3827,7 +3827,7 @@
             },
             {
               "name": "aria-autocomplete",
-              "type": "\"inline\" | \"none\" | \"list\" | \"both\"",
+              "type": "\"inline\" | \"both\" | \"none\" | \"list\"",
               "required": false,
               "source": "own"
             },

@@ -1,0 +1,152 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-marquee-wall",
+  "type": "registry:block",
+  "title": "双轨标识与指标带",
+  "description": "两条反向滚动的标识跑马灯，下方 4 列等宽数字信任指标。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "marquee"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/logo-marquee-wall/component.tsx",
+      "target": "components/linyi/logo-marquee-wall.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "logo-marquee-wall",
+    "section": "blocks",
+    "code": "B.23",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/logo-marquee-wall",
+    "specs": [
+      {
+        "label": "双轨反向",
+        "content": "组合 marquee，两轨方向相反；悬停或键盘聚焦时暂停，减弱动效时停住。"
+      },
+      {
+        "label": "自动分轨",
+        "content": "只传一组标识时，数量不少于 6 个会对半分到两轨，较少时两轨共用一组。"
+      },
+      {
+        "label": "等宽指标",
+        "content": "指标用 dl 语义与等宽数字排列，窄屏 2 列、宽屏 4 列，以 1px 细线分隔。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "LogoMarqueeWall",
+          "kind": "component"
+        },
+        {
+          "name": "MarqueeLogo",
+          "kind": "type"
+        },
+        {
+          "name": "TrustMetric",
+          "kind": "type"
+        },
+        {
+          "name": "LogoMarqueeWallProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "LogoMarqueeWall",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"h2\"",
+              "description": "标题标签层级，默认 h2"
+            },
+            {
+              "name": "logos",
+              "type": "MarqueeLogo[]",
+              "required": true,
+              "source": "own",
+              "description": "第一轨标识；不传 secondRow 时，数量不少于 6 个会对半分到两轨"
+            },
+            {
+              "name": "secondRow",
+              "type": "MarqueeLogo[]",
+              "required": false,
+              "source": "own",
+              "description": "第二轨标识，反向滚动"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "32",
+              "description": "滚动速度，像素每秒，默认 32"
+            },
+            {
+              "name": "pauseOnHover",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "悬停或键盘聚焦时暂停，默认开启"
+            },
+            {
+              "name": "metrics",
+              "type": "TrustMetric[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "底部信任指标，建议 4 项"
+            },
+            {
+              "name": "rowLabels",
+              "type": "[string, string]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[\"标识第一组\", \"标识第二组\"]",
+              "description": "两条轨道的读屏名称"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "双轨标识与指标带：两条跑马灯反向滚动的标识墙，下方 4 列等宽数字指标。"
+        }
+      ],
+      "primary": "LogoMarqueeWall",
+      "example": "import { LogoMarqueeWall } from \"@/components/linyi/logo-marquee-wall\";\n\nexport function Example() {\n  return (\n    <LogoMarqueeWall logos={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

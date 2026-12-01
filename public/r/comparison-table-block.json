@@ -1,0 +1,190 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "comparison-table-block",
+  "type": "registry:block",
+  "title": "方案能力对比区块",
+  "description": "吸顶表头的分组能力对比表，差异格加底色，窄屏切换为单方案聚焦对比。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/comparison-table-block/component.tsx",
+      "target": "components/linyi/comparison-table-block.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "comparison-table-block",
+    "section": "blocks",
+    "code": "B.25",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/comparison-table-block",
+    "specs": [
+      {
+        "label": "吸顶分组表",
+        "content": "表头吸顶并可传入顶栏高度，能力按组分节，行列使用 scope 语义，读屏可逐格读出方案与能力。"
+      },
+      {
+        "label": "差异高亮",
+        "content": "与左侧相邻方案取值不同的格子加底色，“只看差异”开关隐藏各方案完全相同的行，均可受控。"
+      },
+      {
+        "label": "窄屏单方案",
+        "content": "按自身宽度切换为方案胶囊加逐行清单，每行标出相对上一档的变化，不出现横向滚动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ComparisonTableBlock",
+          "kind": "component"
+        },
+        {
+          "name": "ComparisonValue",
+          "kind": "type"
+        },
+        {
+          "name": "ComparisonPlan",
+          "kind": "type"
+        },
+        {
+          "name": "ComparisonRow",
+          "kind": "type"
+        },
+        {
+          "name": "ComparisonGroup",
+          "kind": "type"
+        },
+        {
+          "name": "ComparisonTableBlockProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ComparisonTableBlock",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"h2\"",
+              "description": "标题标签层级，默认 h2"
+            },
+            {
+              "name": "plans",
+              "type": "ComparisonPlan[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "groups",
+              "type": "ComparisonGroup[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "focusPlan",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：窄屏下聚焦的方案"
+            },
+            {
+              "name": "defaultFocusPlan",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "窄屏默认聚焦的方案，默认取推荐方案"
+            },
+            {
+              "name": "onFocusPlanChange",
+              "type": "((planId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "diffOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：只显示各方案取值不同的行"
+            },
+            {
+              "name": "defaultDiffOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onDiffOnlyChange",
+              "type": "((diffOnly: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "highlightDiff",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "与左侧相邻方案取值不同的格子加底色，默认开启"
+            },
+            {
+              "name": "stickyTop",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"0px\"",
+              "description": "表头吸顶距离，默认 0px，页面有固定顶栏时传入顶栏高度"
+            },
+            {
+              "name": "labels",
+              "type": "{ included?: string | undefined; excluded?: string | undefined; diffOnly?: string | undefined; changed?: ((previousPlan: string) => string)…",
+              "required": false,
+              "source": "own",
+              "description": "界面文字"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "方案能力对比区块：宽屏为吸顶表头的分组对比表，与左侧方案取值不同的格子加底色； 按自身宽度在窄屏切换为单方案聚焦视图，逐行标出相对上一档的变化。"
+        }
+      ],
+      "primary": "ComparisonTableBlock",
+      "example": "import { ComparisonTableBlock } from \"@/components/linyi/comparison-table-block\";\n\nexport function Example() {\n  return (\n    <ComparisonTableBlock plans={[]} groups={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

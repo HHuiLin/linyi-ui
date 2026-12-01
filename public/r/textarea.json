@@ -94,7 +94,7 @@
             },
             {
               "name": "resize",
-              "type": "\"vertical\" | \"none\" | \"auto\"",
+              "type": "\"none\" | \"vertical\" | \"auto\"",
               "required": false,
               "source": "own",
               "defaultValue": "\"vertical\""
