@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
-import { EASE_OUT } from "@/lib/motion";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { LazyStage } from "@/components/ui/lazy-stage";
 import { TemplateRenderer } from "./template-renderer";
@@ -16,7 +14,16 @@ export interface TemplatesShowcaseProps {
 
 export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps) {
   const [idx, setIdx] = useState(0);
+  const [mounted, setMounted] = useState<number[]>([0]);
   const current = TEMPLATES[idx] ?? TEMPLATES[0];
+
+  useEffect(() => {
+    setMounted((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+  }, [idx]);
+
+  const warm = (index: number) => {
+    setMounted((prev) => (prev.includes(index) ? prev : [...prev, index]));
+  };
 
   const prev = () => setIdx((i) => (i - 1 + TEMPLATES.length) % TEMPLATES.length);
   const next = () => setIdx((i) => (i + 1) % TEMPLATES.length);
@@ -38,6 +45,8 @@ export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps
                 key={t.slug}
                 type="button"
                 onClick={() => setIdx(tIdx)}
+                onPointerEnter={() => warm(tIdx)}
+                onFocus={() => warm(tIdx)}
                 aria-pressed={tIdx === idx}
                 className={`tactile rounded-pill px-3 py-1 text-xs ${
                   tIdx === idx ? "font-medium text-fg" : "text-fg-secondary"
@@ -103,14 +112,16 @@ export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps
           className="inset-well max-h-[520px] overflow-y-auto no-scrollbar"
           fallback={<div aria-hidden="true" className="h-[460px]" />}
         >
-          <motion.div
-            key={current.slug}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={EASE_OUT}
-          >
-            <TemplateRenderer slug={current.slug} embedded />
-          </motion.div>
+          {mounted.map((index) => {
+            const tpl = TEMPLATES[index];
+            if (!tpl) return null;
+            const shown = index === idx;
+            return (
+              <div key={tpl.slug} className={shown ? undefined : "hidden"} inert={shown ? undefined : true}>
+                <TemplateRenderer slug={tpl.slug} embedded />
+              </div>
+            );
+          })}
         </LazyStage>
 
         <div className="px-2 py-1 flex flex-wrap items-center justify-between gap-3 text-xs">

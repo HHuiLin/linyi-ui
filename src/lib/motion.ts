@@ -33,6 +33,20 @@ export const SPRING_PROGRESS: Transition = {
   mass: 0.5,
 };
 
+/** 开关滑块：略欠阻尼，松手后轻轻越过终点再停住 */
+export const SPRING_SWITCH = {
+  stiffness: 380,
+  damping: 26,
+  mass: 0.62,
+};
+
+/** 按下时的横向拉伸，过阻尼，只拉开再收回 */
+export const SPRING_SWITCH_PRESS = {
+  stiffness: 520,
+  damping: 36,
+  mass: 0.4,
+};
+
 export const SPRING_KEYCAP: Transition = {
   type: "spring",
   stiffness: 200,

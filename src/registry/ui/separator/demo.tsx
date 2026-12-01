@@ -53,8 +53,6 @@ export function SeparatorDemo({
         <span>东方素宣</span>
         <Separator orientation="vertical" tone={tone} className="h-3.5" />
         <span>端砚黑漆</span>
-        <Separator orientation="vertical" tone={tone} className="h-3.5" />
-        <span>现代中性</span>
       </div>
       <Separator tone={tone} label="或继续浏览" />
       <p className="text-center text-[11px] text-fg-muted">

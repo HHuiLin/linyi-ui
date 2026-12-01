@@ -26,10 +26,10 @@ const PRESET_OPTIONS = [
     tag: "默认",
   },
   {
-    value: "neutral",
-    label: "现代中性",
-    description: "纯中性灰阶底座，适合数据中后台与通用业务。",
-    tag: "通用",
+    value: "obsidian",
+    label: "端砚黑漆",
+    description: "深色砚台底色配亮朱砂，适合夜间阅读。",
+    tag: "深色",
   },
   {
     value: "compact",

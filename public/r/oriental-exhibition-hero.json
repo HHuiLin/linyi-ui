@@ -1,0 +1,165 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "oriental-exhibition-hero",
+  "type": "registry:block",
+  "title": "山水卷轴整屏开场",
+  "description": "卷轴展开标题、云岚景深、竖排题跋，以及两个操作按钮。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "scroll-roller",
+    "song-mist-hero",
+    "vertical-colophon"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/oriental-exhibition-hero/component.tsx",
+      "target": "components/linyi/oriental-exhibition-hero.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "oriental-exhibition-hero",
+    "section": "blocks",
+    "code": "B.39",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/oriental-exhibition-hero",
+    "specs": [
+      {
+        "label": "卷轴标题",
+        "content": "标题写在卷轴画心里，进入视口时从中缝展开，也可以受控开关。"
+      },
+      {
+        "label": "云岚景深",
+        "content": "复用山水云岚的三层墨色，指针移动只驱动位移，不逐帧重渲染。"
+      },
+      {
+        "label": "竖排题跋",
+        "content": "题跋在宽时竖排、窄时横排，印章颜色走可覆盖的器物变量。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "OrientalExhibitionHero",
+          "kind": "component"
+        },
+        {
+          "name": "ExhibitionAction",
+          "kind": "type"
+        },
+        {
+          "name": "ExhibitionColophon",
+          "kind": "type"
+        },
+        {
+          "name": "OrientalExhibitionHeroProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "OrientalExhibitionHero",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"云岚\"",
+              "description": "卷轴上的标题"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headline",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "云岚画心上的短句"
+            },
+            {
+              "name": "caption",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "mood",
+              "type": "SongHeroMood",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onMoodChange",
+              "type": "((mood: SongHeroMood) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "mistDensity",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "primaryAction",
+              "type": "ExhibitionAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "secondaryAction",
+              "type": "ExhibitionAction",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "colophon",
+              "type": "ExhibitionColophon",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "scrollOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：卷轴是否展开"
+            },
+            {
+              "name": "defaultScrollOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onScrollOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "山水卷轴整屏开场：卷轴标题、云岚景深、竖排题跋和两个操作。"
+        }
+      ],
+      "primary": "OrientalExhibitionHero",
+      "example": "import { OrientalExhibitionHero } from \"@/components/linyi/oriental-exhibition-hero\";\n\nexport function Example() {\n  return (\n    <OrientalExhibitionHero />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

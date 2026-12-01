@@ -31,7 +31,7 @@ export const meta: RegistryMeta = {
     },
     {
       label: "语义变量",
-      content: "外框、地址栏和窗口按钮全部取语义色与 1px 描边，四套预设和明暗主题下都协调。",
+      content: "外框、地址栏和窗口按钮全部取语义色与 1px 描边，浅色和深色下都协调。",
     },
     {
       label: "语义",

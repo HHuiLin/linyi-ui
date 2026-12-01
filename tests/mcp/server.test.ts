@@ -125,7 +125,7 @@ describe("Linyi UI MCP 服务", () => {
   it("list_presets 返回主题与密度并可筛选", async () => {
     const res = await call("list_presets", { mode: "dark", includeVariables: true });
     const themes = res.structuredContent!.themes as Structured[];
-    expect(themes.map((t) => t.id).sort()).toEqual(["inkstone-obsidian", "neutral-dark"]);
+    expect(themes.map((t) => t.id).sort()).toEqual(["inkstone-obsidian"]);
     expect(themes[0].variables["--accent"]).toBeTruthy();
     expect(res.structuredContent!.densities).toHaveLength(3);
   });

@@ -1,0 +1,186 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "billing-subscription-block",
+  "type": "registry:block",
+  "title": "账单与订阅管理",
+  "description": "当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "alert-dialog"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/billing-subscription-block/component.tsx",
+      "target": "components/linyi/billing-subscription-block.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "billing-subscription-block",
+    "section": "blocks",
+    "code": "B.30",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/billing-subscription-block",
+    "specs": [
+      {
+        "label": "配额进度条",
+        "content": "用量条为 role=meter，填充只改 scaleX；达到 warnAt（默认 80%）换警示色，用满换危险色。"
+      },
+      {
+        "label": "回调受控",
+        "content": "调整套餐、取消订阅、支付方式与账单下载都走回调；取消订阅和下载返回 Promise 时自动显示处理中。"
+      },
+      {
+        "label": "安全展示",
+        "content": "支付方式只接收卡组织名与末四位；账单表在窄屏横向滚动，滚动区可用键盘聚焦。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BillingSubscriptionBlock",
+          "kind": "component"
+        },
+        {
+          "name": "SubscriptionStatus",
+          "kind": "type"
+        },
+        {
+          "name": "InvoiceStatus",
+          "kind": "type"
+        },
+        {
+          "name": "BillingPlan",
+          "kind": "type"
+        },
+        {
+          "name": "BillingQuota",
+          "kind": "type"
+        },
+        {
+          "name": "PaymentMethod",
+          "kind": "type"
+        },
+        {
+          "name": "BillingInvoice",
+          "kind": "type"
+        },
+        {
+          "name": "BillingSubscriptionBlockProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BillingSubscriptionBlock",
+          "props": [
+            {
+              "name": "plan",
+              "type": "BillingPlan",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "quotas",
+              "type": "BillingQuota[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "paymentMethods",
+              "type": "PaymentMethod[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "invoices",
+              "type": "BillingInvoice[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onChangePlan",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCancelSubscription",
+              "type": "(() => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "确认取消订阅；返回 Promise 时对话框显示处理中"
+            },
+            {
+              "name": "cancelDescription",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"确认后，当前计费周期结束前仍可继续使用。\"",
+              "description": "取消确认说明，由业务方写清停用后的变化"
+            },
+            {
+              "name": "onAddPaymentMethod",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSetDefaultPaymentMethod",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRemovePaymentMethod",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDownloadInvoice",
+              "type": "((invoice: BillingInvoice) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "下载账单；返回 Promise 时该行显示下载中"
+            },
+            {
+              "name": "warnAt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.8",
+              "description": "用量达到该比例显示警示色，默认 0.8"
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "账单与订阅管理：当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。"
+        }
+      ],
+      "primary": "BillingSubscriptionBlock",
+      "example": "import { BillingSubscriptionBlock } from \"@/components/linyi/billing-subscription-block\";\n\nexport function Example() {\n  return (\n    <BillingSubscriptionBlock plan={{} as never} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

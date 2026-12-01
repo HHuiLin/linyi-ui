@@ -1,0 +1,105 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "craft-process-timeline",
+  "type": "registry:block",
+  "title": "工艺工序长卷",
+  "description": "左侧工序目录，右侧材质肌理和等宽规格，可逐步切换。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/craft-process-timeline/component.tsx",
+      "target": "components/linyi/craft-process-timeline.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "craft-process-timeline",
+    "section": "blocks",
+    "code": "B.41",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/craft-process-timeline",
+    "specs": [
+      {
+        "label": "逐步切换",
+        "content": "目录、上一道和下一道都改当前工序，方向键也能移动。当前项可受控。"
+      },
+      {
+        "label": "肌理色",
+        "content": "每道工序用可覆盖的器物色变量铺底，未知编号回退到表面色。"
+      },
+      {
+        "label": "窄屏横滑",
+        "content": "窄屏时工序目录横向滚动，规格表保持在下方，页面不被撑宽。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CraftProcessTimeline",
+          "kind": "component"
+        },
+        {
+          "name": "CraftSpec",
+          "kind": "type"
+        },
+        {
+          "name": "CraftStep",
+          "kind": "type"
+        },
+        {
+          "name": "CraftProcessTimelineProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CraftProcessTimeline",
+          "props": [
+            {
+              "name": "steps",
+              "type": "CraftStep[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "activeId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前工序编号"
+            },
+            {
+              "name": "defaultActiveId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onActiveChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "工艺工序长卷：左侧工序目录，右侧肌理与等宽规格。可点选，也可上一步、下一步。"
+        }
+      ],
+      "primary": "CraftProcessTimeline",
+      "example": "import { CraftProcessTimeline } from \"@/components/linyi/craft-process-timeline\";\n\nexport function Example() {\n  return (\n    <CraftProcessTimeline />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

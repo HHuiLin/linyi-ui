@@ -9,11 +9,11 @@ import {
   readPreviewQuery,
 } from "@/components/blocks/preview-protocol";
 
-function applyAppearance(theme: string | null, preset: string | null) {
+function applyAppearance(theme: string | null) {
   const root = document.documentElement;
   root.dataset.preview = "true";
   root.dataset.theme = theme === "obsidian" ? "obsidian" : "paper";
-  root.dataset.preset = preset === "neutral" ? "neutral" : "xuan";
+  root.dataset.preset = "xuan";
   document.body.style.minHeight = "0";
   document.body.style.overflow = "hidden";
 }
@@ -24,13 +24,13 @@ export function BlockPreviewCanvas({ slug }: { slug: string }) {
 
   useEffect(() => {
     const initial = readPreviewQuery(window.location.search);
-    applyAppearance(initial.theme, initial.preset);
+    applyAppearance(initial.theme);
 
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (!isPreviewControl(event.data)) return;
-      applyAppearance(event.data.theme, event.data.preset);
-      setReplay(event.data.replay);
+      applyAppearance(event.data.theme);
+      setReplay((prev) => (prev === event.data.replay ? prev : event.data.replay));
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);

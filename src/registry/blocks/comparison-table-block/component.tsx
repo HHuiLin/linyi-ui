@@ -183,18 +183,18 @@ export function ComparisonTableBlock({
       role="switch"
       aria-checked={onlyDiff}
       onClick={toggleDiff}
-      className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-pill px-1 text-xs text-fg-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group inline-flex h-8 cursor-pointer items-center gap-2 rounded-pill px-1 text-xs text-fg-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <span
         aria-hidden="true"
         className={cn(
-          "relative inline-flex h-[18px] w-8 items-center rounded-pill border transition-colors duration-150",
+          "relative inline-flex h-[18px] w-8 items-center rounded-pill border transition-colors duration-300",
           onlyDiff ? "border-accent bg-accent" : "border-line-strong bg-well"
         )}
       >
         <span
           className={cn(
-            "absolute left-0.5 size-3 rounded-pill bg-surface shadow-panel transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "absolute left-0.5 size-3 origin-center rounded-pill bg-surface shadow-panel transition-[transform,translate,scale] duration-500 ease-[cubic-bezier(0.34,1.28,0.42,1)] motion-reduce:transition-none group-active:scale-x-[1.14]",
             onlyDiff && "translate-x-[14px]"
           )}
         />

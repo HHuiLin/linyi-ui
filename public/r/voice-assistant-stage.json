@@ -1,0 +1,162 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "voice-assistant-stage",
+  "type": "registry:block",
+  "title": "实时语音交互舞台",
+  "description": "语音球、流式转写、静音、打断和输入设备切换。状态由外部传入。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "voice-orb"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/voice-assistant-stage/component.tsx",
+      "target": "components/linyi/voice-assistant-stage.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "voice-assistant-stage",
+    "section": "blocks",
+    "code": "B.38",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/voice-assistant-stage",
+    "specs": [
+      {
+        "label": "状态外置",
+        "content": "待命、聆听、整理、说话四态可受控。组件不申请麦克风。"
+      },
+      {
+        "label": "静音与打断",
+        "content": "静音时语音球回到待命；整理或说话时可以打断。"
+      },
+      {
+        "label": "转写区",
+        "content": "逐句列出你和助手的文字，未说完的一句可标为进行中。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "VoiceAssistantStage",
+          "kind": "component"
+        },
+        {
+          "name": "VoiceStageStatus",
+          "kind": "type"
+        },
+        {
+          "name": "TranscriptLine",
+          "kind": "type"
+        },
+        {
+          "name": "VoiceDevice",
+          "kind": "type"
+        },
+        {
+          "name": "VoiceAssistantStageProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "VoiceAssistantStage",
+          "props": [
+            {
+              "name": "status",
+              "type": "VoiceOrbState",
+              "required": false,
+              "source": "own",
+              "description": "受控：待命、聆听、整理、说话"
+            },
+            {
+              "name": "defaultStatus",
+              "type": "VoiceOrbState",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"idle\""
+            },
+            {
+              "name": "onStatusChange",
+              "type": "((status: VoiceOrbState) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "lines",
+              "type": "TranscriptLine[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "muted",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultMuted",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onMutedChange",
+              "type": "((muted: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "devices",
+              "type": "VoiceDevice[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "deviceId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultDeviceId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onDeviceChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInterrupt",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "说话或整理时打断"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "实时语音舞台：语音球、流式转写、静音、打断和输入设备切换。"
+        }
+      ],
+      "primary": "VoiceAssistantStage",
+      "example": "import { VoiceAssistantStage } from \"@/components/linyi/voice-assistant-stage\";\n\nexport function Example() {\n  return (\n    <VoiceAssistantStage />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

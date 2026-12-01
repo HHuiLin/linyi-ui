@@ -34,7 +34,7 @@ args = ["/path/to/linyi-ui/packages/mcp/src/index.mjs"]
 { "mcpServers": { "linyi-ui": { "command": "node", "args": ["/path/to/linyi-ui/packages/mcp/src/index.mjs"] } } }
 ```
 
-Workflow: `search_components` → `get_component` (source + prop contract + verified example + install command) → `get_design_rules` before writing UI → `list_presets` when switching theme or density.
+Workflow: `search_components` → `get_component` (source + prop contract + verified example + install command) → `get_design_rules` before writing UI → `list_presets` when switching theme or density. Before adding or editing a block, read “区块舞台、宽度与切换” in `DESIGN_PRINCIPLES.md`: the preview shell changes document width once and scales the frame. Do not animate iframe `width` or preview `max-width`, and do not size a block root with `100vh`.
 
 ## Installing Components
 
@@ -69,9 +69,9 @@ npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json
 
 ## Design & Engineering Baseline
 
-- **Source of Truth (In-Repo Contributions)**: Read `DESIGN_PRINCIPLES.md` (copy & writing, visual, motion, performance, accessibility, component contracts, testing, backfill protocol, pitfalls) and `ROADMAP.md` (staged execution plan) before starting any repository iteration. A project-agnostic copy lives in `docs/通用规范.md`.
+- **Source of Truth (In-Repo Contributions)**: Read `DESIGN_PRINCIPLES.md` (copy & writing, visual, motion, performance, accessibility, component contracts, testing, backfill protocol, pitfalls) before changing the repository. In `ROADMAP.md`, read only the execution pointer and the single unfinished task card. Completed phases live in `docs/历程/` and are opened only when that card says to compare an earlier implementation. A project-agnostic copy of the rules lives in `docs/通用规范.md`.
 - **Copy Check**: All UI copy, docs and comments must pass `npm run writing:check` (word list in `scripts/writing-rules.mjs`, run automatically before `npm run build`).
-- **Canvas & Presets**: Four semantic theme presets — Eastern Xuan Paper light (`#EFECE4` / `#F9F7F1`), Inkstone Lacquer dark (`#12110F` / `#1A1815`), and Neutral light/dark (`data-preset="xuan" | "neutral"`) — plus three information density modes (`data-density="compact" | "default" | "comfortable"`), 1px hairline borders, and 20px / 12px concentric radii.
+- **Canvas & Presets**: Light Eastern Xuan Paper (`#EFECE4` / `#F9F7F1`) and dark Inkstone Lacquer (`#12110F` / `#1A1815`), switched with `data-theme`, plus three information density modes (`data-density="compact" | "default" | "comfortable"`), 1px hairline borders, and 20px / 12px concentric radii.
 - **Button Material & Tactility**: Default buttons (`Button` / `.ui-btn`) use flat 1px hairline styling with restrained press feedback (`scale(0.975)`). Thin optical Liquid Glass (`LiquidGlassButton` / `.lg-btn`) and 1px border beam (`.btn-beam`) are reserved strictly for 1–2 primary CTA buttons per page; curved refractive lenses use WebGL 1 Snell refraction shaders.
 - **Single Accent**: Cinnabar Vermilion (`#C23B26`, dark `#DA523B`) with Pine-Jade (`#2C6B5E`) for positive status.
 - **Interactive Primitives**: Built on headless `@base-ui/react` primitives (MIT) + `cva` + `cn()`, with zero global site coupling.

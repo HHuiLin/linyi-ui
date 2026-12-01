@@ -10,7 +10,7 @@ interface PresetSource {
   file: string;
   name: string;
   mode: "light" | "dark";
-  family: "xuan" | "neutral";
+  family: "xuan";
   attributes: Record<string, string>;
   description: string;
 }
@@ -33,24 +33,6 @@ const PRESETS: PresetSource[] = [
     family: "xuan",
     attributes: { "data-theme": "dark" },
     description: "东方深色预设：砚台黑漆底色与亮朱砂主色，适合夜间阅读与沉浸式展示。",
-  },
-  {
-    id: "neutral-light",
-    file: "src/styles/presets/neutral-light.css",
-    name: "中性浅色",
-    mode: "light",
-    family: "neutral",
-    attributes: { "data-preset": "neutral", "data-theme": "light" },
-    description: "现代极简中性浅色：去除东方材质倾向，适合中后台、SaaS 与通用产品界面，可通过 --accent 覆盖品牌色。",
-  },
-  {
-    id: "neutral-dark",
-    file: "src/styles/presets/neutral-dark.css",
-    name: "中性深色",
-    mode: "dark",
-    family: "neutral",
-    attributes: { "data-preset": "neutral", "data-theme": "dark" },
-    description: "现代极简中性深色：适合开发者工具、数据控制台与代理工作台。",
   },
 ];
 
@@ -187,7 +169,7 @@ export async function writeAgentManifests(root: string, outDir: string, siteUrl:
     homepage: siteUrl,
     install: `npx shadcn@latest add ${siteUrl}/r/linyi-theme.json`,
     usage:
-      "安装主题样式包后在入口样式中引入 styles/linyi-theme.css；在 <html> 上设置 data-theme（light / dark）切换明暗，设置 data-preset=\"neutral\" 切换为中性预设。data-density 用于表格或工作区等局部容器，不作为全站开关。",
+      "安装主题样式包后在入口样式中引入 styles/linyi-theme.css；在 <html> 上设置 data-theme（light / dark，站点里也写作 paper / obsidian）切换浅色东方素宣与深色端砚黑漆。data-density 用于表格或工作区等局部容器，不作为全站开关。",
     themes,
     densities,
   };

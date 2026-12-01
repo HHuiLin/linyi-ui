@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     siteName: "Linyi UI",
     title: "Linyi UI",
     description:
-      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的 React 组件库，提供四套主题预设、源码安装与原生 MCP 代理接入。",
+      "基于 Base UI、Tailwind CSS v4 与 Motion 构建的 React 组件库，提供浅色东方素宣、深色端砚黑漆、源码安装与原生 MCP 代理接入。",
   },
   twitter: {
     card: "summary_large_image",
@@ -59,7 +59,7 @@ const THEME_INIT_SCRIPT = `
       document.documentElement.dataset.preview = "true";
       var params = new URLSearchParams(location.search);
       document.documentElement.dataset.theme = params.get("theme") === "obsidian" ? "obsidian" : "paper";
-      document.documentElement.dataset.preset = params.get("preset") === "neutral" ? "neutral" : "xuan";
+      document.documentElement.dataset.preset = "xuan";
       return;
     }
     var pref = localStorage.getItem("linyi-theme-pref");
@@ -70,8 +70,8 @@ const THEME_INIT_SCRIPT = `
       ? "paper"
       : (pref === "system" && hasDarkMQ ? "obsidian" : "paper");
     document.documentElement.dataset.theme = resolved;
-    var preset = localStorage.getItem("linyi-theme-preset");
-    document.documentElement.dataset.preset = preset === "neutral" ? "neutral" : "xuan";
+    document.documentElement.dataset.preset = "xuan";
+    localStorage.removeItem("linyi-theme-preset");
   } catch (e) {
     document.documentElement.dataset.theme = "paper";
     document.documentElement.dataset.preset = "xuan";

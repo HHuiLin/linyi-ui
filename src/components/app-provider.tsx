@@ -8,7 +8,6 @@ import { ProPromoPopup } from "./pro-promo-popup";
 
 export type ThemeMode = "paper" | "obsidian";
 export type ThemePreference = "paper" | "obsidian" | "system";
-export type ThemePreset = "xuan" | "neutral";
 export type ProLicenseTier = "none" | "blocks" | "bundle" | "team";
 
 export const STATIC_LICENSE_MESSAGE =
@@ -19,9 +18,6 @@ interface AppContextValue {
   themePref: ThemePreference;
   setThemePref: (next: ThemePreference) => void;
   toggleTheme: () => void;
-  preset: ThemePreset;
-  setPreset: (next: ThemePreset) => void;
-  togglePreset: () => void;
   proUnlocked: boolean;
   proTier: ProLicenseTier;
   licenseKey: string | null;
@@ -53,7 +49,6 @@ function resolveSystemTheme(): ThemeMode {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [themePref, setThemePrefState] = useState<ThemePreference>("paper");
   const [theme, setTheme] = useState<ThemeMode>("paper");
-  const [preset, setPresetState] = useState<ThemePreset>("xuan");
   const [proUnlocked, setProUnlocked] = useState(false);
   const [proTier, setProTier] = useState<ProLicenseTier>("none");
   const [licenseKey, setLicenseKey] = useState<string | null>(null);
@@ -123,12 +118,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.dataset.preview = "true";
       const params = new URLSearchParams(window.location.search);
       const nextTheme: ThemeMode = params.get("theme") === "obsidian" ? "obsidian" : "paper";
-      const nextPreset: ThemePreset = params.get("preset") === "neutral" ? "neutral" : "xuan";
       setThemePrefState(nextTheme);
       setTheme(nextTheme);
-      setPresetState(nextPreset);
       document.documentElement.dataset.theme = nextTheme;
-      document.documentElement.dataset.preset = nextPreset;
+      document.documentElement.dataset.preset = "xuan";
       try {
         if (localStorage.getItem("linyi-sound") === "0") {
           setSoundEnabled(false);
@@ -150,10 +143,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } else {
         applyResolvedTheme("paper", false);
       }
-      const savedPreset = localStorage.getItem("linyi-theme-preset");
-      const nextPreset: ThemePreset = savedPreset === "neutral" ? "neutral" : "xuan";
-      setPresetState(nextPreset);
-      document.documentElement.dataset.preset = nextPreset;
+      localStorage.removeItem("linyi-theme-preset");
+      document.documentElement.dataset.preset = "xuan";
       const savedSound = localStorage.getItem("linyi-sound");
       if (savedSound === "0") {
         setSoundEnabled(false);
@@ -199,20 +190,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = useCallback(() => {
     applyResolvedTheme(theme === "paper" ? "obsidian" : "paper", true);
   }, [theme, applyResolvedTheme]);
-
-  const setPreset = useCallback((next: ThemePreset) => {
-    setPresetState(next);
-    document.documentElement.dataset.preset = next;
-    try {
-      localStorage.setItem("linyi-theme-preset", next);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const togglePreset = useCallback(() => {
-    setPreset(preset === "xuan" ? "neutral" : "xuan");
-  }, [preset, setPreset]);
 
   const unlockPro = useCallback(
     async (rawKey: string) => {
@@ -335,9 +312,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           themePref,
           setThemePref,
           toggleTheme,
-          preset,
-          setPreset,
-          togglePreset,
           proUnlocked,
           proTier,
           licenseKey,

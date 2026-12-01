@@ -1,4 +1,5 @@
 import { SECTION_META, getCliCommand } from "@/data/catalog";
+import { PAGES } from "@/data/pages";
 import { PRICES, yuan } from "@/data/pricing";
 import { REGISTRY_ITEMS, getRegistrySource } from "@/generated/registry-sources";
 import { getRegistryApi } from "@/generated/registry-api";
@@ -12,7 +13,7 @@ export function GET() {
   const lines: string[] = [
     "# Linyi UI",
     "",
-    "> 官网：https://linyiui.cn — 基于 Base UI、Tailwind CSS v4、Motion 与 Web Audio API 构建的 React 组件库，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持四套主题预设与原生 MCP 服务。",
+    "> 官网：https://linyiui.cn — 基于 Base UI、Tailwind CSS v4、Motion 与 Web Audio API 构建的 React 组件库，覆盖基础原语、东方雅集器物材质、动效组件、业务区块与 AI 代理套件，支持浅色东方素宣、深色端砚黑漆与原生 MCP 服务。",
     "",
     "## 主流 AI 编码代理快速适配（Claude Code / OpenAI Codex / Google Gemini / Cursor / VS Code）",
     "- 标准代理说明文件：https://linyiui.cn/AGENTS.md",
@@ -37,7 +38,7 @@ export function GET() {
     "- **shadcn CLI (`components.json`)**：配置 `\"registries\": { \"@linyi-ui\": \"https://linyiui.cn/r/{name}.json\" }` 后可直接使用 `bunx --bun shadcn@latest add @linyi-ui/<slug>`。",
     "",
     "## 设计与文案规范",
-    "- 仓库协作真源：参与源码迭代前须先阅读仓库根目录的 `DESIGN_PRINCIPLES.md`（文案与写作、视觉、动效、性能、无障碍、工程契约、测试与回填协议）与 `ROADMAP.md`（分阶段执行手册）；跨项目可复制的通用版为 `docs/通用规范.md`。",
+    "- 仓库协作真源：参与源码迭代前先读 `DESIGN_PRINCIPLES.md`。`ROADMAP.md` 只读开头的执行指针和下一张未完成的任务卡。已完成阶段在 `docs/历程/`，任务卡写明要对照旧实现时再打开。跨项目通用版为 `docs/通用规范.md`。",
     "- 文案：自然、平实的中文，不用身体感动词、促销用语、网感词与模板句；词表在 `scripts/writing-rules.mjs`，`npm run writing:check` 在构建前自动检查。",
     "- 画布底色：东方素宣 #EFECE4 / 端砚黑漆 #12110F，1px 发丝描边，20/12px 同心圆角。",
     "- 按钮材质与触感：默认按钮（`Button` / `.ui-btn`）保持 1px 细描边平面触感与克制按压微收缩（`scale(0.975)`）；薄液态玻璃（`LiquidGlassButton` / `.lg-btn`）与 1px 边框流光（`.btn-beam`）仅用于每页 1–2 处核心主操作按钮；曲面折射透镜采用 WebGL 1 Snell 着色器。",
@@ -56,6 +57,10 @@ export function GET() {
     `- ${SECTION_META.agents.label}: /components/agents`,
     `- ${SECTION_META.blocks.label}: /components/blocks`,
     "- 区块与整页全宽预览: /blocks",
+    ...PAGES.map(
+      (page) =>
+        `- [${page.name}](/pages/${page.slug}) (${page.code} · PRO): ${page.summary} 预览: /preview/pages/${page.slug}`
+    ),
     "- 图表: /charts",
     "- 交互音效: /sounds",
     "- 完整交互模板: /templates (AI 产品官网 / AI 代理工作台 / SaaS 数据控制台 / 东方器物品牌官网)",
@@ -71,8 +76,8 @@ export function GET() {
     "",
     "## 授权概览",
     `- 开源免费 (¥0 · MIT): ${freeCount} 个组件可从公开清单直接安装。Pro 条目的公开 JSON 不含实现，需要私有令牌或买断授权。`,
-    `- Pro 区块与整页 (${yuan(PRICES.blocksYearly)}/年 或 ${yuan(PRICES.blocksLifetime)} 买断): 全部 ${proCount} 个 Pro 区块与完整单页。`,
-    `- Pro 全量含模板 (${yuan(PRICES.bundle)} 买断): 全部 Pro 区块、完整单页与全部整站模板，以及后续更新。`,
+    `- Pro 区块与整页 (${yuan(PRICES.blocksYearly)}/年 或 ${yuan(PRICES.blocksLifetime)} 买断): 全部 ${proCount} 个 Pro 区块与 ${PAGES.length} 套完整单页。`,
+    `- Pro 全量含模板 (${yuan(PRICES.bundle)} 买断): 全部 Pro 区块、${PAGES.length} 套完整单页与全部整站模板，以及后续更新。`,
     `- 整站模板单买 (${yuan(PRICES.template)}): 只在模板页提供，不包含其余 Pro 区块。`,
     "",
     `## 已发布 Registry 真组件 (${REGISTRY_ITEMS.length})`,

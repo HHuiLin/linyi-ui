@@ -1,0 +1,156 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "onboarding-wizard",
+  "type": "registry:block",
+  "title": "多步引导向导",
+  "description": "左侧步骤清单，右侧 3 到 4 步受控表单逐步切换，支持上一步、跳过、校验阻塞与完成回调。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/onboarding-wizard/component.tsx",
+      "target": "components/linyi/onboarding-wizard.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "onboarding-wizard",
+    "section": "blocks",
+    "code": "B.31",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/onboarding-wizard",
+    "specs": [
+      {
+        "label": "校验阻塞",
+        "content": "每一步可挂 validate，返回错误文字时停在当前步并用 role=alert 提示；返回 Promise 时按钮显示校验中。"
+      },
+      {
+        "label": "步骤清单",
+        "content": "已到达的步骤可从清单直接回看，可选步骤可跳过并标为已跳过；当前步与完成态都可受控。"
+      },
+      {
+        "label": "切换与焦点",
+        "content": "步骤内容按前进或后退方向轻微位移淡入，减弱动效时只淡入；切换后焦点移到新步骤标题。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "OnboardingWizard",
+          "kind": "component"
+        },
+        {
+          "name": "WizardStep",
+          "kind": "type"
+        },
+        {
+          "name": "OnboardingWizardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "OnboardingWizard",
+          "props": [
+            {
+              "name": "steps",
+              "type": "WizardStep[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "step",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前步骤编号"
+            },
+            {
+              "name": "defaultStep",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onStepChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSkip",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "跳过可选步骤"
+            },
+            {
+              "name": "onComplete",
+              "type": "(() => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "最后一步校验通过后调用；返回 Promise 时按钮显示提交中"
+            },
+            {
+              "name": "completed",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：是否已完成；完成后右侧显示 doneContent"
+            },
+            {
+              "name": "doneContent",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<{ steps: string; back: string; next: string; skip: string; finish: string; validating: string; submitting: string; optional: string…",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "多步引导向导：左侧步骤清单，右侧受控表单逐步切换。"
+        }
+      ],
+      "primary": "OnboardingWizard",
+      "example": "import { OnboardingWizard } from \"@/components/linyi/onboarding-wizard\";\n\nexport function Example() {\n  return (\n    <OnboardingWizard steps={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

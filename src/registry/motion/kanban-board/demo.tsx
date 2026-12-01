@@ -32,7 +32,7 @@ const INITIAL: KanbanColumn<Task>[] = [
   {
     id: "done",
     title: "已完成",
-    cards: [{ id: "t4", title: "四套预设对比度复核", tag: "主题", owner: "何" }],
+    cards: [{ id: "t4", title: "浅色与深色对比度复核", tag: "主题", owner: "何" }],
   },
 ];
 

@@ -3,17 +3,11 @@
 import Link from "next/link";
 import { SidebarNav } from "./sidebar-nav";
 import { ProBadge } from "./ui/pro-badge";
-import { SpringTabs } from "./ui/spring-tabs";
-import { useApp, type ThemePreset } from "./app-provider";
+import { useApp } from "./app-provider";
 import { PRICES, yuan } from "@/data/pricing";
 
-const PRESET_OPTIONS = [
-  { id: "xuan" as ThemePreset, label: "东方素宣" },
-  { id: "neutral" as ThemePreset, label: "中性极简" },
-] as const;
-
 export function ComponentsShell({ children }: { children: React.ReactNode }) {
-  const { proUnlocked, preset, setPreset } = useApp();
+  const { proUnlocked } = useApp();
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
@@ -52,23 +46,6 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
                 <span>全部 Pro 组件</span>
               </Link>
             </div>
-          </div>
-
-          {/* 主题预设 */}
-          <div
-            className="rounded-[18px] p-4 space-y-3 text-xs"
-            style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
-          >
-            <div className="font-medium">外观预设</div>
-            <SpringTabs
-              layoutId="rail-preset-pill"
-              ariaLabel="侧栏主题预设"
-              size="sm"
-              fullWidth
-              options={PRESET_OPTIONS}
-              value={preset}
-              onChange={setPreset}
-            />
           </div>
 
           <div

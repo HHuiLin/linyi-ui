@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CATALOG_ITEMS, type CatalogSection } from "@/data/catalog";
+import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 
 export const dynamic = "force-static";
@@ -32,6 +33,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...TEMPLATES.map((tpl) => ({
       url: `${BASE_URL}/templates/${tpl.slug}/`,
+      lastModified: now,
+      priority: 0.8,
+    })),
+    ...PAGES.map((page) => ({
+      url: `${BASE_URL}/pages/${page.slug}/`,
       lastModified: now,
       priority: 0.8,
     })),

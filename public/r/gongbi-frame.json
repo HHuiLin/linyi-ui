@@ -93,7 +93,7 @@
             },
             {
               "name": "format",
-              "type": "\"horizontal\" | \"hanging\" | \"album\" | null",
+              "type": "\"hanging\" | \"album\" | \"horizontal\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"album\"",

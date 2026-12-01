@@ -1,0 +1,193 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "workflow-node-canvas",
+  "type": "registry:block",
+  "title": "代理工作流画布",
+  "description": "触发、模型、工具、分支四类节点与贝塞尔连线，支持缩放平移、上下游高亮和模拟运行。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/workflow-node-canvas/component.tsx",
+      "target": "components/linyi/workflow-node-canvas.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "workflow-node-canvas",
+    "section": "blocks",
+    "code": "B.35",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/workflow-node-canvas",
+    "specs": [
+      {
+        "label": "拖拽不重渲染",
+        "content": "拖动节点和平移画布时只改 transform 与路径，松手才写回坐标并回调。"
+      },
+      {
+        "label": "上下游高亮",
+        "content": "点击节点后，沿连线标出上游与下游，其余节点降低不透明度。"
+      },
+      {
+        "label": "模拟运行",
+        "content": "按入度顺序逐步切换待命、运行中与完成，可随时停止。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "workflowEdgePath",
+          "kind": "function"
+        },
+        {
+          "name": "traceWorkflow",
+          "kind": "function"
+        },
+        {
+          "name": "orderWorkflow",
+          "kind": "function"
+        },
+        {
+          "name": "WorkflowNodeCanvas",
+          "kind": "component"
+        },
+        {
+          "name": "WorkflowNodeKind",
+          "kind": "type"
+        },
+        {
+          "name": "WorkflowNodeRun",
+          "kind": "type"
+        },
+        {
+          "name": "WorkflowNode",
+          "kind": "type"
+        },
+        {
+          "name": "WorkflowEdge",
+          "kind": "type"
+        },
+        {
+          "name": "WorkflowView",
+          "kind": "type"
+        },
+        {
+          "name": "WorkflowNodeCanvasProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "WorkflowNodeCanvas",
+          "props": [
+            {
+              "name": "nodes",
+              "type": "WorkflowNode[]",
+              "required": false,
+              "source": "own",
+              "description": "节点。传入后为受控，位置在松手时通过 onNodesChange 回写"
+            },
+            {
+              "name": "defaultNodes",
+              "type": "WorkflowNode[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onNodesChange",
+              "type": "((nodes: WorkflowNode[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "edges",
+              "type": "WorkflowEdge[]",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultEdges",
+              "type": "WorkflowEdge[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前选中节点，用于高亮上下游"
+            },
+            {
+              "name": "defaultSelectedId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectedChange",
+              "type": "((id: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "view",
+              "type": "WorkflowView",
+              "required": false,
+              "source": "own",
+              "description": "受控：画布平移与缩放。拖拽平移在松手时回写"
+            },
+            {
+              "name": "defaultView",
+              "type": "WorkflowView",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_VIEW"
+            },
+            {
+              "name": "onViewChange",
+              "type": "((view: WorkflowView) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "stepMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "520",
+              "description": "每步模拟运行的间隔（毫秒），默认 520"
+            },
+            {
+              "name": "onRunEnd",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "运行结束"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "代理工作流画布：触发、模型、工具、分支四类节点，贝塞尔连线，缩放与平移。"
+        }
+      ],
+      "primary": "WorkflowNodeCanvas",
+      "example": "import { WorkflowNodeCanvas } from \"@/components/linyi/workflow-node-canvas\";\n\nexport function Example() {\n  return (\n    <WorkflowNodeCanvas />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

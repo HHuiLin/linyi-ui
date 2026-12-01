@@ -12,7 +12,7 @@ export interface ScrollProgressDemoProps {
 
 const SECTIONS = [
   { title: "一、安装", body: "用 shadcn 命令行添加组件，源码直接落在项目里，可以随意改。" },
-  { title: "二、主题", body: "四套预设通过 data-preset 与 data-theme 切换，组件只读取语义变量。" },
+  { title: "二、主题", body: "浅色和深色通过 data-theme 切换，组件只读取语义变量。" },
   { title: "三、动效", body: "统一从 @/lib/motion 引用缓动与弹簧，只动 transform、opacity 与 clipPath。" },
   { title: "四、测试", body: "演示冒烟与无障碍用例自动覆盖新组件，交互用例按模板补齐。" },
   { title: "五、发布", body: "构建前依次执行写作检查、清单校验与属性契约提取。" },

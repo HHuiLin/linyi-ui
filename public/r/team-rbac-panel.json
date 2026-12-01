@@ -1,0 +1,224 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "team-rbac-panel",
+  "type": "registry:block",
+  "title": "成员与角色权限区块",
+  "description": "邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵与移除确认对话框。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "tabs",
+    "switch",
+    "alert-dialog"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/team-rbac-panel/component.tsx",
+      "target": "components/linyi/team-rbac-panel.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "team-rbac-panel",
+    "section": "blocks",
+    "code": "B.32",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/team-rbac-panel",
+    "specs": [
+      {
+        "label": "邀请表单",
+        "content": "发送前校验邮箱格式与重复邀请，onInvite 返回 Promise 时显示发送中，抛错时在表单下方显示错误信息。"
+      },
+      {
+        "label": "权限矩阵",
+        "content": "按分组列出权限，每格一个开关并带“角色：权限”读屏名称；锁定角色不可修改，矩阵可受控。"
+      },
+      {
+        "label": "成员管理",
+        "content": "按姓名、邮箱与角色筛选，行内改角色；移除走确认对话框，回调完成前保持打开并显示处理中。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TeamRbacPanel",
+          "kind": "component"
+        },
+        {
+          "name": "TeamRole",
+          "kind": "type"
+        },
+        {
+          "name": "TeamPermission",
+          "kind": "type"
+        },
+        {
+          "name": "TeamMember",
+          "kind": "type"
+        },
+        {
+          "name": "TeamInvite",
+          "kind": "type"
+        },
+        {
+          "name": "TeamPanelTab",
+          "kind": "type"
+        },
+        {
+          "name": "RoleGrants",
+          "kind": "type"
+        },
+        {
+          "name": "TeamRbacPanelProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TeamRbacPanel",
+          "props": [
+            {
+              "name": "members",
+              "type": "TeamMember[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "roles",
+              "type": "TeamRole[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "permissions",
+              "type": "TeamPermission[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "invites",
+              "type": "TeamInvite[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "grants",
+              "type": "RoleGrants",
+              "required": false,
+              "source": "own",
+              "description": "受控：角色编号到权限编号列表"
+            },
+            {
+              "name": "defaultGrants",
+              "type": "RoleGrants",
+              "required": false,
+              "source": "own",
+              "defaultValue": "{}"
+            },
+            {
+              "name": "onGrantsChange",
+              "type": "((next: RoleGrants, change: { roleId: string; permissionId: string; granted: boolean; }) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onInvite",
+              "type": "((email: string, roleId: string) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "发送邀请；抛错时在表单下方显示错误信息"
+            },
+            {
+              "name": "onRoleChange",
+              "type": "((memberId: string, roleId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRemoveMember",
+              "type": "((memberId: string) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "确认移除成员；返回 Promise 时对话框显示处理中"
+            },
+            {
+              "name": "removeDescription",
+              "type": "ReactNode | ((member: TeamMember) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "description": "移除确认说明；传入函数时可按成员生成"
+            },
+            {
+              "name": "onResendInvite",
+              "type": "((inviteId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRevokeInvite",
+              "type": "((inviteId: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "tab",
+              "type": "TeamPanelTab",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultTab",
+              "type": "TeamPanelTab",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"members\""
+            },
+            {
+              "name": "onTabChange",
+              "type": "((tab: TeamPanelTab) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultInviteRoleId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "邀请表单默认角色，默认取第一个未锁定的角色"
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"成员与权限\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "成员与角色权限区块：邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵。"
+        }
+      ],
+      "primary": "TeamRbacPanel",
+      "example": "import { TeamRbacPanel } from \"@/components/linyi/team-rbac-panel\";\n\nexport function Example() {\n  return (\n    <TeamRbacPanel members={[]} roles={[]} permissions={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

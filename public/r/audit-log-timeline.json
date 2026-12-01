@@ -1,0 +1,168 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "audit-log-timeline",
+  "type": "registry:block",
+  "title": "审计日志流",
+  "description": "按操作人、动作类型与日期筛选的日志表，按天分组，点击一行在侧边抽屉查看变更详情。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "sheet"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/audit-log-timeline/component.tsx",
+      "target": "components/linyi/audit-log-timeline.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "audit-log-timeline",
+    "section": "blocks",
+    "code": "B.33",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/audit-log-timeline",
+    "specs": [
+      {
+        "label": "筛选受控",
+        "content": "操作人、动作与起止日期都可受控，筛选后实时播报条数，有条件时显示清除筛选。"
+      },
+      {
+        "label": "变更抽屉",
+        "content": "点击行或行尾按钮打开 sheet；changes 含 before 与 after 时逐字段列出差异，并附原始数据。"
+      },
+      {
+        "label": "窄屏滚动",
+        "content": "日志表最小宽度 640px，窄屏横向滚动，滚动区与原始数据块都可用键盘聚焦。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AuditLogTimeline",
+          "kind": "component"
+        },
+        {
+          "name": "AuditTone",
+          "kind": "type"
+        },
+        {
+          "name": "AuditActor",
+          "kind": "type"
+        },
+        {
+          "name": "AuditAction",
+          "kind": "type"
+        },
+        {
+          "name": "AuditEntry",
+          "kind": "type"
+        },
+        {
+          "name": "AuditFilters",
+          "kind": "type"
+        },
+        {
+          "name": "AuditLogTimelineProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AuditLogTimeline",
+          "props": [
+            {
+              "name": "entries",
+              "type": "AuditEntry[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "actions",
+              "type": "AuditAction[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "filters",
+              "type": "AuditFilters",
+              "required": false,
+              "source": "own",
+              "description": "受控：筛选条件；actorId 与 actionId 为 \"all\" 表示不过滤"
+            },
+            {
+              "name": "defaultFilters",
+              "type": "Partial<AuditFilters>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onFiltersChange",
+              "type": "((filters: AuditFilters) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：抽屉中查看的记录"
+            },
+            {
+              "name": "onSelectedChange",
+              "type": "((id: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "formatTime",
+              "type": "((date: Date) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "defaultTime",
+              "description": "时间格式化，默认 HH:mm:ss"
+            },
+            {
+              "name": "formatDay",
+              "type": "((date: Date) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "defaultDay",
+              "description": "日期分组标题格式化，默认 “12月1日 周二”"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"审计日志\""
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "审计日志流：按操作人、动作类型与日期筛选，记录按天分组；点击一行在右侧抽屉查看变更详情。"
+        }
+      ],
+      "primary": "AuditLogTimeline",
+      "example": "import { AuditLogTimeline } from \"@/components/linyi/audit-log-timeline\";\n\nexport function Example() {\n  return (\n    <AuditLogTimeline entries={[]} actions={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

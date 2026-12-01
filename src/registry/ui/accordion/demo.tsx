@@ -17,9 +17,9 @@ export interface AccordionDemoProps {
 const ITEMS = [
   {
     value: "theme",
-    title: "如何切换东方素宣与现代中性预设？",
+    title: "如何切换浅色和深色？",
     content:
-      "在根节点设置 data-preset 为 xuan 或 neutral 即可无缝热切换，所有基础原语自动消费同一套语义变量。",
+      "在根节点设置 data-theme 为 paper 或 obsidian。组件读取同一套语义变量。",
   },
   {
     value: "registry",

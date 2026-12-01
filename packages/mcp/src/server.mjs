@@ -30,8 +30,8 @@ const SYNONYMS = {
   上传: ["upload", "file-upload"],
   日期: ["date", "calendar", "date-picker"],
   日历: ["calendar", "date-picker"],
-  聊天: ["message", "prompt", "chat", "streaming"],
-  对话: ["message", "prompt", "chat"],
+  对话: ["message", "prompt", "chat", "agent-chat-shell"],
+  聊天: ["message", "prompt", "chat", "streaming", "agent-chat-shell"],
   登录: ["auth"],
   注册: ["auth"],
   定价: ["pricing"],
@@ -48,7 +48,7 @@ const SYNONYMS = {
   按钮: ["button"],
   头像: ["avatar"],
   分页: ["pagination"],
-  面包屑: ["breadcrumb"],
+  面包屑: ["breadcrumb", "app-shell-sidebar"],
   折叠: ["accordion", "collapsible", "tree-view"],
   导航: ["navigation-menu", "breadcrumb", "tabs"],
   目录: ["tree-view"],
@@ -76,7 +76,7 @@ const SYNONYMS = {
   光效: ["spotlight-card", "border-beam"],
   流光: ["border-beam", "beam-flow"],
   磁吸: ["magnetic-button"],
-  拖拽: ["kanban-board", "resizable-panels", "drawer"],
+  拖拽: ["kanban-board", "resizable-panels", "drawer", "workflow-node-canvas"],
   动态: ["animated-list", "agent-activity"],
   用量: ["token-usage-meter"],
   上下文: ["token-usage-meter"],
@@ -115,7 +115,34 @@ const SYNONYMS = {
   方案: ["comparison-table-block", "pricing-matrix", "dual-pricing"],
   横幅: ["cta-ambient-banner"],
   页脚: ["site-footer-matrix"],
-  订阅: ["site-footer-matrix"],
+  订阅: ["site-footer-matrix", "billing-subscription-block"],
+  侧栏: ["app-shell-sidebar"],
+  应用壳: ["app-shell-sidebar"],
+  分析看板: ["analytics-dashboard-block"],
+  账单: ["billing-subscription-block"],
+  配额: ["billing-subscription-block"],
+  支付方式: ["billing-subscription-block"],
+  引导: ["onboarding-wizard"],
+  向导: ["onboarding-wizard"],
+  成员: ["team-rbac-panel"],
+  权限: ["team-rbac-panel"],
+  角色: ["team-rbac-panel"],
+  审计: ["audit-log-timeline"],
+  操作记录: ["audit-log-timeline"],
+  工作流: ["workflow-node-canvas"],
+  画布: ["workflow-node-canvas"],
+  评测: ["eval-benchmark-matrix"],
+  知识库: ["knowledge-base-manager"],
+  切片: ["knowledge-base-manager"],
+  召回: ["knowledge-base-manager"],
+  语音: ["voice-assistant-stage", "voice-orb"],
+  转写: ["voice-assistant-stage"],
+  展陈: ["oriental-exhibition-hero", "artifact-collection-wall"],
+  典藏: ["artifact-collection-wall"],
+  器物: ["artifact-collection-wall", "oriental"],
+  工序: ["craft-process-timeline"],
+  工艺: ["craft-process-timeline"],
+  对页: ["atelier-editorial-split"],
 };
 
 function normalize(text) {
@@ -411,19 +438,18 @@ export function createServer(options = {}) {
     {
       title: "列出主题预设",
       description:
-        "列出四套主题预设与组件级信息密度变量。密度由表格或工作区容器上的 data-density 控制，不作为全站开关。",
+        "列出浅色东方素宣、深色端砚黑漆，以及组件级信息密度变量。密度由表格或工作区容器上的 data-density 控制，不作为全站开关。",
       inputSchema: {
         mode: z.enum(["light", "dark"]).optional().describe("按明暗筛选"),
-        family: z.enum(["xuan", "neutral"]).optional().describe("按风格筛选：xuan 东方 / neutral 中性"),
         includeVariables: z.boolean().optional().describe("是否返回全部样式变量，默认 false"),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async ({ mode, family, includeVariables }) => {
+    async ({ mode, includeVariables }) => {
       try {
         const presets = await source.readJson("presets.json");
         const themes = presets.themes
-          .filter((t) => (!mode || t.mode === mode) && (!family || t.family === family))
+          .filter((t) => !mode || t.mode === mode)
           .map(({ variables, ...rest }) => ({
             ...rest,
             variableCount: Object.keys(variables).length,

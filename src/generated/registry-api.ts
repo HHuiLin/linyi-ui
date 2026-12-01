@@ -2364,6 +2364,202 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { VoiceOrb } from \"@/components/linyi/voice-orb\";\n\nexport function Example() {\n  return (\n    <VoiceOrb />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/agent-chat-shell": {
+    "exports": [
+      {
+        "name": "AgentChatShell",
+        "kind": "component"
+      },
+      {
+        "name": "ChatThread",
+        "kind": "type"
+      },
+      {
+        "name": "ChatThought",
+        "kind": "type"
+      },
+      {
+        "name": "ChatBranch",
+        "kind": "type"
+      },
+      {
+        "name": "ChatMessage",
+        "kind": "type"
+      },
+      {
+        "name": "ChatArtifact",
+        "kind": "type"
+      },
+      {
+        "name": "ChatContextItem",
+        "kind": "type"
+      },
+      {
+        "name": "ChatPanelTab",
+        "kind": "type"
+      },
+      {
+        "name": "AgentChatShellProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AgentChatShell",
+        "props": [
+          {
+            "name": "threads",
+            "type": "ChatThread[]",
+            "required": false,
+            "source": "own",
+            "description": "左侧会话。传入后为受控"
+          },
+          {
+            "name": "defaultThreads",
+            "type": "ChatThread[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "activeThreadId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultThreadId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onThreadChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onCreateThread",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "未受控时组件自己追加一条会话；受控时只回调，由外部追加"
+          },
+          {
+            "name": "messages",
+            "type": "ChatMessage[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "artifacts",
+            "type": "ChatArtifact[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "contexts",
+            "type": "ChatContextItem[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "panelOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultPanelOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          },
+          {
+            "name": "onPanelOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "panelTab",
+            "type": "ChatPanelTab",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultPanelTab",
+            "type": "ChatPanelTab",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"artifacts\""
+          },
+          {
+            "name": "onPanelTabChange",
+            "type": "((tab: ChatPanelTab) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "promptStatus",
+            "type": "PromptStatus",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"idle\""
+          },
+          {
+            "name": "onPromptSubmit",
+            "type": "((payload: PromptSubmitPayload) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onPromptStop",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "promptPlaceholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"输入问题，Enter 发送\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "顶栏标题。不传时使用当前会话名"
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "三栏 AI 对话应用壳：左侧会话列表，中间流式对话，右侧可折叠的产物与上下文。"
+      }
+    ],
+    "primary": "AgentChatShell",
+    "example": "import { AgentChatShell } from \"@/components/linyi/agent-chat-shell\";\n\nexport function Example() {\n  return (\n    <AgentChatShell />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/ai-workspace": {
     "exports": [
       {
@@ -2449,6 +2645,679 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "AIWorkspace",
     "example": "import { AIWorkspace } from \"@/components/linyi/ai-workspace\";\n\nexport function Example() {\n  return (\n    <AIWorkspace />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/analytics-dashboard-block": {
+    "exports": [
+      {
+        "name": "AnalyticsDashboardBlock",
+        "kind": "component"
+      },
+      {
+        "name": "DashboardRange",
+        "kind": "type"
+      },
+      {
+        "name": "DashboardKpi",
+        "kind": "type"
+      },
+      {
+        "name": "DashboardSnapshot",
+        "kind": "type"
+      },
+      {
+        "name": "AnalyticsDashboardBlockProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AnalyticsDashboardBlock",
+        "props": [
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "ranges",
+            "type": "DashboardRange[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "range",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前时间区间"
+          },
+          {
+            "name": "defaultRange",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onRangeChange",
+            "type": "((range: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "data",
+            "type": "Record<string, DashboardSnapshot<TRow>>",
+            "required": false,
+            "source": "own",
+            "description": "按区间编号存放的数据，切换区间时全部图表一起更新"
+          },
+          {
+            "name": "snapshot",
+            "type": "DashboardSnapshot<TRow>",
+            "required": false,
+            "source": "own",
+            "description": "直接传当前区间的数据，优先于 data；适合切换后再请求接口的场景"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "数据加载中：保留旧数据并压暗，表格显示骨架"
+          },
+          {
+            "name": "trendSeries",
+            "type": "AreaChartSeries[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "breakdownSeries",
+            "type": "BarChartSeries[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "columns",
+            "type": "DataTableColumn<TRow>[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "getRowId",
+            "type": "(row: TRow) => string",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "funnelActiveIndex",
+            "type": "number | null",
+            "required": false,
+            "source": "own",
+            "description": "受控：漏斗高亮的步骤"
+          },
+          {
+            "name": "onFunnelActiveChange",
+            "type": "((index: number | null) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "actions",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "标题右侧操作区，如导出按钮"
+          },
+          {
+            "name": "chartTitles",
+            "type": "Partial<{ range: string; trend: string; breakdown: string; funnel: string; table: string; }>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "valueFormatter",
+            "type": "((value: number) => string)",
+            "required": false,
+            "source": "own",
+            "description": "图表数值格式化"
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3",
+            "required": false,
+            "source": "own",
+            "defaultValue": "2"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "多图联动分析看板：时间区间切换后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。"
+      }
+    ],
+    "primary": "AnalyticsDashboardBlock",
+    "example": "import { AnalyticsDashboardBlock } from \"@/components/linyi/analytics-dashboard-block\";\n\nexport function Example() {\n  return (\n    <AnalyticsDashboardBlock ranges={[]} trendSeries={[]} breakdownSeries={[]} columns={[]} getRowId={() => \"示例\"} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/app-shell-sidebar": {
+    "exports": [
+      {
+        "name": "AppShellSidebar",
+        "kind": "component"
+      },
+      {
+        "name": "ShellWorkspace",
+        "kind": "type"
+      },
+      {
+        "name": "ShellNavItem",
+        "kind": "type"
+      },
+      {
+        "name": "ShellNavGroup",
+        "kind": "type"
+      },
+      {
+        "name": "ShellBreadcrumb",
+        "kind": "type"
+      },
+      {
+        "name": "ShellUser",
+        "kind": "type"
+      },
+      {
+        "name": "AppShellSidebarProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AppShellSidebar",
+        "props": [
+          {
+            "name": "workspaces",
+            "type": "ShellWorkspace[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "workspaceId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前工作区"
+          },
+          {
+            "name": "defaultWorkspaceId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onWorkspaceChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "navGroups",
+            "type": "ShellNavGroup[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "activeItemId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前导航项"
+          },
+          {
+            "name": "defaultActiveItemId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onNavigate",
+            "type": "((item: ShellNavItem, event: MouseEvent<HTMLElement, MouseEvent>) => void)",
+            "required": false,
+            "source": "own",
+            "description": "点击导航叶子项；可在此接管路由"
+          },
+          {
+            "name": "collapsed",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控：侧栏是否折叠为图标栏"
+          },
+          {
+            "name": "defaultCollapsed",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          },
+          {
+            "name": "onCollapsedChange",
+            "type": "((collapsed: boolean) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "mobileOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控：窄屏抽屉是否打开"
+          },
+          {
+            "name": "onMobileOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "mobileBreakpoint",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "768",
+            "description": "区块自身宽度小于该值时侧栏改为抽屉，默认 768"
+          },
+          {
+            "name": "breadcrumbs",
+            "type": "ShellBreadcrumb[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "onSearchOpen",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "点击顶栏搜索入口；不传时不显示搜索入口"
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"搜索页面与命令\""
+          },
+          {
+            "name": "searchShortcut",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "搜索入口右侧的快捷键提示，如 “⌘K”"
+          },
+          {
+            "name": "headerActions",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "顶栏右侧操作区"
+          },
+          {
+            "name": "user",
+            "type": "ShellUser",
+            "required": false,
+            "source": "own",
+            "description": "侧栏底部用户信息"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<{ nav: string; switchWorkspace: string; workspaces: string; collapse: string; expand: string; openMenu: string; breadcrumb: string;…",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "多级侧栏应用壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口。"
+      }
+    ],
+    "primary": "AppShellSidebar",
+    "example": "import { AppShellSidebar } from \"@/components/linyi/app-shell-sidebar\";\n\nexport function Example() {\n  return (\n    <AppShellSidebar workspaces={[]} navGroups={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/artifact-collection-wall": {
+    "exports": [
+      {
+        "name": "ArtifactCollectionWall",
+        "kind": "component"
+      },
+      {
+        "name": "ArtifactSpec",
+        "kind": "type"
+      },
+      {
+        "name": "ArtifactItem",
+        "kind": "type"
+      },
+      {
+        "name": "ArtifactCollectionWallProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ArtifactCollectionWall",
+        "props": [
+          {
+            "name": "items",
+            "type": "ArtifactItem[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "dynasty",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：朝代筛选，all 表示全部"
+          },
+          {
+            "name": "defaultDynasty",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"all\""
+          },
+          {
+            "name": "onDynastyChange",
+            "type": "((dynasty: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "material",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultMaterial",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"all\""
+          },
+          {
+            "name": "onMaterialChange",
+            "type": "((material: string) => void)",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "器物典藏展陈墙：按朝代和材质筛选，卡片大小不一，点击后展开规格与考据。"
+      }
+    ],
+    "primary": "ArtifactCollectionWall",
+    "example": "import { ArtifactCollectionWall } from \"@/components/linyi/artifact-collection-wall\";\n\nexport function Example() {\n  return (\n    <ArtifactCollectionWall />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/atelier-editorial-split": {
+    "exports": [
+      {
+        "name": "AtelierEditorialSplit",
+        "kind": "component"
+      },
+      {
+        "name": "MineralSwatch",
+        "kind": "type"
+      },
+      {
+        "name": "AtelierSpec",
+        "kind": "type"
+      },
+      {
+        "name": "AtelierEditorialSplitProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AtelierEditorialSplit",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "paragraphs",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "右侧正文，一段一条"
+          },
+          {
+            "name": "specs",
+            "type": "AtelierSpec[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "swatches",
+            "type": "MineralSwatch[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "swatchId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前矿物色"
+          },
+          {
+            "name": "defaultSwatchId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onSwatchChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "frameTitle",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "frameCaption",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "format",
+            "type": "\"hanging\" | \"album\" | \"horizontal\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"album\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "品牌叙事对页：左侧装裱画心与矿物色号，右侧故事和器物参数。"
+      }
+    ],
+    "primary": "AtelierEditorialSplit",
+    "example": "import { AtelierEditorialSplit } from \"@/components/linyi/atelier-editorial-split\";\n\nexport function Example() {\n  return (\n    <AtelierEditorialSplit />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/audit-log-timeline": {
+    "exports": [
+      {
+        "name": "AuditLogTimeline",
+        "kind": "component"
+      },
+      {
+        "name": "AuditTone",
+        "kind": "type"
+      },
+      {
+        "name": "AuditActor",
+        "kind": "type"
+      },
+      {
+        "name": "AuditAction",
+        "kind": "type"
+      },
+      {
+        "name": "AuditEntry",
+        "kind": "type"
+      },
+      {
+        "name": "AuditFilters",
+        "kind": "type"
+      },
+      {
+        "name": "AuditLogTimelineProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AuditLogTimeline",
+        "props": [
+          {
+            "name": "entries",
+            "type": "AuditEntry[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "actions",
+            "type": "AuditAction[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "filters",
+            "type": "AuditFilters",
+            "required": false,
+            "source": "own",
+            "description": "受控：筛选条件；actorId 与 actionId 为 \"all\" 表示不过滤"
+          },
+          {
+            "name": "defaultFilters",
+            "type": "Partial<AuditFilters>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onFiltersChange",
+            "type": "((filters: AuditFilters) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "selectedId",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "受控：抽屉中查看的记录"
+          },
+          {
+            "name": "onSelectedChange",
+            "type": "((id: string | null) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "formatTime",
+            "type": "((date: Date) => string)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "defaultTime",
+            "description": "时间格式化，默认 HH:mm:ss"
+          },
+          {
+            "name": "formatDay",
+            "type": "((date: Date) => string)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "defaultDay",
+            "description": "日期分组标题格式化，默认 “12月1日 周二”"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"审计日志\""
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3",
+            "required": false,
+            "source": "own",
+            "defaultValue": "2"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "审计日志流：按操作人、动作类型与日期筛选，记录按天分组；点击一行在右侧抽屉查看变更详情。"
+      }
+    ],
+    "primary": "AuditLogTimeline",
+    "example": "import { AuditLogTimeline } from \"@/components/linyi/audit-log-timeline\";\n\nexport function Example() {\n  return (\n    <AuditLogTimeline entries={[]} actions={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/auth-card": {
@@ -2707,6 +3576,148 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "BentoMetrics",
     "example": "import { BentoMetrics } from \"@/components/linyi/bento-metrics\";\n\nexport function Example() {\n  return (\n    <BentoMetrics />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/billing-subscription-block": {
+    "exports": [
+      {
+        "name": "BillingSubscriptionBlock",
+        "kind": "component"
+      },
+      {
+        "name": "SubscriptionStatus",
+        "kind": "type"
+      },
+      {
+        "name": "InvoiceStatus",
+        "kind": "type"
+      },
+      {
+        "name": "BillingPlan",
+        "kind": "type"
+      },
+      {
+        "name": "BillingQuota",
+        "kind": "type"
+      },
+      {
+        "name": "PaymentMethod",
+        "kind": "type"
+      },
+      {
+        "name": "BillingInvoice",
+        "kind": "type"
+      },
+      {
+        "name": "BillingSubscriptionBlockProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "BillingSubscriptionBlock",
+        "props": [
+          {
+            "name": "plan",
+            "type": "BillingPlan",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "quotas",
+            "type": "BillingQuota[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "paymentMethods",
+            "type": "PaymentMethod[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "invoices",
+            "type": "BillingInvoice[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "onChangePlan",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onCancelSubscription",
+            "type": "(() => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "确认取消订阅；返回 Promise 时对话框显示处理中"
+          },
+          {
+            "name": "cancelDescription",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"确认后，当前计费周期结束前仍可继续使用。\"",
+            "description": "取消确认说明，由业务方写清停用后的变化"
+          },
+          {
+            "name": "onAddPaymentMethod",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onSetDefaultPaymentMethod",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onRemovePaymentMethod",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onDownloadInvoice",
+            "type": "((invoice: BillingInvoice) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "下载账单；返回 Promise 时该行显示下载中"
+          },
+          {
+            "name": "warnAt",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0.8",
+            "description": "用量达到该比例显示警示色，默认 0.8"
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3",
+            "required": false,
+            "source": "own",
+            "defaultValue": "2"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 278
+          }
+        ],
+        "acceptsRef": true,
+        "description": "账单与订阅管理：当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。"
+      }
+    ],
+    "primary": "BillingSubscriptionBlock",
+    "example": "import { BillingSubscriptionBlock } from \"@/components/linyi/billing-subscription-block\";\n\nexport function Example() {\n  return (\n    <BillingSubscriptionBlock plan={{} as never} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/changelog-feed": {
@@ -3045,6 +4056,70 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { ComparisonTableBlock } from \"@/components/linyi/comparison-table-block\";\n\nexport function Example() {\n  return (\n    <ComparisonTableBlock plans={[]} groups={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/craft-process-timeline": {
+    "exports": [
+      {
+        "name": "CraftProcessTimeline",
+        "kind": "component"
+      },
+      {
+        "name": "CraftSpec",
+        "kind": "type"
+      },
+      {
+        "name": "CraftStep",
+        "kind": "type"
+      },
+      {
+        "name": "CraftProcessTimelineProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "CraftProcessTimeline",
+        "props": [
+          {
+            "name": "steps",
+            "type": "CraftStep[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "activeId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前工序编号"
+          },
+          {
+            "name": "defaultActiveId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onActiveChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "工艺工序长卷：左侧工序目录，右侧肌理与等宽规格。可点选，也可上一步、下一步。"
+      }
+    ],
+    "primary": "CraftProcessTimeline",
+    "example": "import { CraftProcessTimeline } from \"@/components/linyi/craft-process-timeline\";\n\nexport function Example() {\n  return (\n    <CraftProcessTimeline />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/cta-ambient-banner": {
     "exports": [
       {
@@ -3346,6 +4421,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "scrollLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"数据表格\"",
+            "description": "表格滚动区的读屏名称，默认 “数据表格”"
+          },
+          {
             "name": "variant",
             "type": "\"surface\" | \"well\" | null",
             "required": false,
@@ -3517,6 +4600,75 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "DynamicIsland",
     "example": "import { DynamicIsland } from \"@/components/linyi/dynamic-island\";\n\nexport function Example() {\n  return (\n    <DynamicIsland />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/eval-benchmark-matrix": {
+    "exports": [
+      {
+        "name": "EvalBenchmarkMatrix",
+        "kind": "component"
+      },
+      {
+        "name": "EvalModelColumn",
+        "kind": "type"
+      },
+      {
+        "name": "EvalBenchmarkMatrixProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "EvalBenchmarkMatrix",
+        "props": [
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"\"",
+            "description": "同一条提示词"
+          },
+          {
+            "name": "models",
+            "type": "EvalModelColumn[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "scores",
+            "type": "Record<string, number>",
+            "required": false,
+            "source": "own",
+            "description": "受控：人工评分，1 到 5"
+          },
+          {
+            "name": "defaultScores",
+            "type": "Record<string, number>",
+            "required": false,
+            "source": "own",
+            "defaultValue": "{}"
+          },
+          {
+            "name": "onScore",
+            "type": "((modelId: string, score: number) => void)",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "多模型评测对比：同一提示词下并排输出，附首字延迟、吞吐、成本，以及 1 到 5 的人工评分。"
+      }
+    ],
+    "primary": "EvalBenchmarkMatrix",
+    "example": "import { EvalBenchmarkMatrix } from \"@/components/linyi/eval-benchmark-matrix\";\n\nexport function Example() {\n  return (\n    <EvalBenchmarkMatrix />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/feature-bento": {
@@ -4241,6 +5393,124 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { HeroSplit } from \"@/components/linyi/hero-split\";\n\nexport function Example() {\n  return (\n    <HeroSplit />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/knowledge-base-manager": {
+    "exports": [
+      {
+        "name": "KnowledgeBaseManager",
+        "kind": "component"
+      },
+      {
+        "name": "IndexStatus",
+        "kind": "type"
+      },
+      {
+        "name": "KnowledgeChunk",
+        "kind": "type"
+      },
+      {
+        "name": "KnowledgeDocument",
+        "kind": "type"
+      },
+      {
+        "name": "RecallHit",
+        "kind": "type"
+      },
+      {
+        "name": "KnowledgeBaseManagerProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "KnowledgeBaseManager",
+        "props": [
+          {
+            "name": "documents",
+            "type": "KnowledgeDocument[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "activeId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前文档"
+          },
+          {
+            "name": "defaultActiveId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onActiveChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onFilesAdded",
+            "type": "((files: File[]) => void)",
+            "required": false,
+            "source": "own",
+            "description": "选择文件后回调，组件不自行上传"
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\".pdf,.md,.txt\""
+          },
+          {
+            "name": "query",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultQuery",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"\""
+          },
+          {
+            "name": "onQueryChange",
+            "type": "((query: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "hits",
+            "type": "RecallHit[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "onSearch",
+            "type": "((query: string) => void)",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "知识库与切片：文档队列、索引状态、切片预览，以及顶部的相似度召回。"
+      }
+    ],
+    "primary": "KnowledgeBaseManager",
+    "example": "import { KnowledgeBaseManager } from \"@/components/linyi/knowledge-base-manager\";\n\nexport function Example() {\n  return (\n    <KnowledgeBaseManager />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/logo-marquee-wall": {
     "exports": [
       {
@@ -4397,6 +5667,238 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "NotificationStack",
     "example": "import { NotificationStack } from \"@/components/linyi/notification-stack\";\n\nexport function Example() {\n  return (\n    <NotificationStack />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/onboarding-wizard": {
+    "exports": [
+      {
+        "name": "OnboardingWizard",
+        "kind": "component"
+      },
+      {
+        "name": "WizardStep",
+        "kind": "type"
+      },
+      {
+        "name": "OnboardingWizardProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "OnboardingWizard",
+        "props": [
+          {
+            "name": "steps",
+            "type": "WizardStep[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "step",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前步骤编号"
+          },
+          {
+            "name": "defaultStep",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onStepChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onSkip",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "跳过可选步骤"
+          },
+          {
+            "name": "onComplete",
+            "type": "(() => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "最后一步校验通过后调用；返回 Promise 时按钮显示提交中"
+          },
+          {
+            "name": "completed",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控：是否已完成；完成后右侧显示 doneContent"
+          },
+          {
+            "name": "doneContent",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<{ steps: string; back: string; next: string; skip: string; finish: string; validating: string; submitting: string; optional: string…",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3",
+            "required": false,
+            "source": "own",
+            "defaultValue": "2"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "多步引导向导：左侧步骤清单，右侧受控表单逐步切换。"
+      }
+    ],
+    "primary": "OnboardingWizard",
+    "example": "import { OnboardingWizard } from \"@/components/linyi/onboarding-wizard\";\n\nexport function Example() {\n  return (\n    <OnboardingWizard steps={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/oriental-exhibition-hero": {
+    "exports": [
+      {
+        "name": "OrientalExhibitionHero",
+        "kind": "component"
+      },
+      {
+        "name": "ExhibitionAction",
+        "kind": "type"
+      },
+      {
+        "name": "ExhibitionColophon",
+        "kind": "type"
+      },
+      {
+        "name": "OrientalExhibitionHeroProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "OrientalExhibitionHero",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"云岚\"",
+            "description": "卷轴上的标题"
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headline",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "云岚画心上的短句"
+          },
+          {
+            "name": "caption",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "mood",
+            "type": "SongHeroMood",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onMoodChange",
+            "type": "((mood: SongHeroMood) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "mistDensity",
+            "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "primaryAction",
+            "type": "ExhibitionAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "secondaryAction",
+            "type": "ExhibitionAction",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "colophon",
+            "type": "ExhibitionColophon",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "scrollOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控：卷轴是否展开"
+          },
+          {
+            "name": "defaultScrollOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          },
+          {
+            "name": "onScrollOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "山水卷轴整屏开场：卷轴标题、云岚景深、竖排题跋和两个操作。"
+      }
+    ],
+    "primary": "OrientalExhibitionHero",
+    "example": "import { OrientalExhibitionHero } from \"@/components/linyi/oriental-exhibition-hero\";\n\nexport function Example() {\n  return (\n    <OrientalExhibitionHero />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/otp-input": {
@@ -5163,6 +6665,184 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { SiteFooterMatrix } from \"@/components/linyi/site-footer-matrix\";\n\nexport function Example() {\n  return (\n    <SiteFooterMatrix brand={{} as never} columns={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/team-rbac-panel": {
+    "exports": [
+      {
+        "name": "TeamRbacPanel",
+        "kind": "component"
+      },
+      {
+        "name": "TeamRole",
+        "kind": "type"
+      },
+      {
+        "name": "TeamPermission",
+        "kind": "type"
+      },
+      {
+        "name": "TeamMember",
+        "kind": "type"
+      },
+      {
+        "name": "TeamInvite",
+        "kind": "type"
+      },
+      {
+        "name": "TeamPanelTab",
+        "kind": "type"
+      },
+      {
+        "name": "RoleGrants",
+        "kind": "type"
+      },
+      {
+        "name": "TeamRbacPanelProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "TeamRbacPanel",
+        "props": [
+          {
+            "name": "members",
+            "type": "TeamMember[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "roles",
+            "type": "TeamRole[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "permissions",
+            "type": "TeamPermission[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "invites",
+            "type": "TeamInvite[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "grants",
+            "type": "RoleGrants",
+            "required": false,
+            "source": "own",
+            "description": "受控：角色编号到权限编号列表"
+          },
+          {
+            "name": "defaultGrants",
+            "type": "RoleGrants",
+            "required": false,
+            "source": "own",
+            "defaultValue": "{}"
+          },
+          {
+            "name": "onGrantsChange",
+            "type": "((next: RoleGrants, change: { roleId: string; permissionId: string; granted: boolean; }) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onInvite",
+            "type": "((email: string, roleId: string) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "发送邀请；抛错时在表单下方显示错误信息"
+          },
+          {
+            "name": "onRoleChange",
+            "type": "((memberId: string, roleId: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onRemoveMember",
+            "type": "((memberId: string) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "确认移除成员；返回 Promise 时对话框显示处理中"
+          },
+          {
+            "name": "removeDescription",
+            "type": "ReactNode | ((member: TeamMember) => ReactNode)",
+            "required": false,
+            "source": "own",
+            "description": "移除确认说明；传入函数时可按成员生成"
+          },
+          {
+            "name": "onResendInvite",
+            "type": "((inviteId: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onRevokeInvite",
+            "type": "((inviteId: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "tab",
+            "type": "TeamPanelTab",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultTab",
+            "type": "TeamPanelTab",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"members\""
+          },
+          {
+            "name": "onTabChange",
+            "type": "((tab: TeamPanelTab) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultInviteRoleId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "邀请表单默认角色，默认取第一个未锁定的角色"
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3",
+            "required": false,
+            "source": "own",
+            "defaultValue": "2"
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"成员与权限\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "成员与角色权限区块：邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵。"
+      }
+    ],
+    "primary": "TeamRbacPanel",
+    "example": "import { TeamRbacPanel } from \"@/components/linyi/team-rbac-panel\";\n\nexport function Example() {\n  return (\n    <TeamRbacPanel members={[]} roles={[]} permissions={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/testimonials-wall": {
     "exports": [
       {
@@ -5202,6 +6882,276 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "TestimonialsWall",
     "example": "import { TestimonialsWall } from \"@/components/linyi/testimonials-wall\";\n\nexport function Example() {\n  return (\n    <TestimonialsWall />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/voice-assistant-stage": {
+    "exports": [
+      {
+        "name": "VoiceAssistantStage",
+        "kind": "component"
+      },
+      {
+        "name": "VoiceStageStatus",
+        "kind": "type"
+      },
+      {
+        "name": "TranscriptLine",
+        "kind": "type"
+      },
+      {
+        "name": "VoiceDevice",
+        "kind": "type"
+      },
+      {
+        "name": "VoiceAssistantStageProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "VoiceAssistantStage",
+        "props": [
+          {
+            "name": "status",
+            "type": "VoiceOrbState",
+            "required": false,
+            "source": "own",
+            "description": "受控：待命、聆听、整理、说话"
+          },
+          {
+            "name": "defaultStatus",
+            "type": "VoiceOrbState",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"idle\""
+          },
+          {
+            "name": "onStatusChange",
+            "type": "((status: VoiceOrbState) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "lines",
+            "type": "TranscriptLine[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "muted",
+            "type": "boolean",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultMuted",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false"
+          },
+          {
+            "name": "onMutedChange",
+            "type": "((muted: boolean) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "devices",
+            "type": "VoiceDevice[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "deviceId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultDeviceId",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onDeviceChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onInterrupt",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "说话或整理时打断"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "实时语音舞台：语音球、流式转写、静音、打断和输入设备切换。"
+      }
+    ],
+    "primary": "VoiceAssistantStage",
+    "example": "import { VoiceAssistantStage } from \"@/components/linyi/voice-assistant-stage\";\n\nexport function Example() {\n  return (\n    <VoiceAssistantStage />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/workflow-node-canvas": {
+    "exports": [
+      {
+        "name": "workflowEdgePath",
+        "kind": "function"
+      },
+      {
+        "name": "traceWorkflow",
+        "kind": "function"
+      },
+      {
+        "name": "orderWorkflow",
+        "kind": "function"
+      },
+      {
+        "name": "WorkflowNodeCanvas",
+        "kind": "component"
+      },
+      {
+        "name": "WorkflowNodeKind",
+        "kind": "type"
+      },
+      {
+        "name": "WorkflowNodeRun",
+        "kind": "type"
+      },
+      {
+        "name": "WorkflowNode",
+        "kind": "type"
+      },
+      {
+        "name": "WorkflowEdge",
+        "kind": "type"
+      },
+      {
+        "name": "WorkflowView",
+        "kind": "type"
+      },
+      {
+        "name": "WorkflowNodeCanvasProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "WorkflowNodeCanvas",
+        "props": [
+          {
+            "name": "nodes",
+            "type": "WorkflowNode[]",
+            "required": false,
+            "source": "own",
+            "description": "节点。传入后为受控，位置在松手时通过 onNodesChange 回写"
+          },
+          {
+            "name": "defaultNodes",
+            "type": "WorkflowNode[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "onNodesChange",
+            "type": "((nodes: WorkflowNode[]) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "edges",
+            "type": "WorkflowEdge[]",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "defaultEdges",
+            "type": "WorkflowEdge[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]"
+          },
+          {
+            "name": "selectedId",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "受控：当前选中节点，用于高亮上下游"
+          },
+          {
+            "name": "defaultSelectedId",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "null"
+          },
+          {
+            "name": "onSelectedChange",
+            "type": "((id: string | null) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "view",
+            "type": "WorkflowView",
+            "required": false,
+            "source": "own",
+            "description": "受控：画布平移与缩放。拖拽平移在松手时回写"
+          },
+          {
+            "name": "defaultView",
+            "type": "WorkflowView",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_VIEW"
+          },
+          {
+            "name": "onViewChange",
+            "type": "((view: WorkflowView) => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "stepMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "520",
+            "description": "每步模拟运行的间隔（毫秒），默认 520"
+          },
+          {
+            "name": "onRunEnd",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "运行结束"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "代理工作流画布：触发、模型、工具、分支四类节点，贝塞尔连线，缩放与平移。"
+      }
+    ],
+    "primary": "WorkflowNodeCanvas",
+    "example": "import { WorkflowNodeCanvas } from \"@/components/linyi/workflow-node-canvas\";\n\nexport function Example() {\n  return (\n    <WorkflowNodeCanvas />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/animated-alert": {
@@ -16281,7 +18231,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "format",
-            "type": "\"horizontal\" | \"hanging\" | \"album\" | null",
+            "type": "\"hanging\" | \"album\" | \"horizontal\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"album\"",
@@ -26543,7 +28493,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "orientation",
-            "type": "\"both\" | \"horizontal\" | \"vertical\"",
+            "type": "\"horizontal\" | \"both\" | \"vertical\"",
             "required": false,
             "source": "own",
             "defaultValue": "\"vertical\"",

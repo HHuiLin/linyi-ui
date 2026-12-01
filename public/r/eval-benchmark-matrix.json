@@ -1,0 +1,110 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "eval-benchmark-matrix",
+  "type": "registry:block",
+  "title": "多模型评测对比矩阵",
+  "description": "同一提示词下并排对比多模型输出，含首字延迟、吞吐、成本和人工评分。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/eval-benchmark-matrix/component.tsx",
+      "target": "components/linyi/eval-benchmark-matrix.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "eval-benchmark-matrix",
+    "section": "blocks",
+    "code": "B.36",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/eval-benchmark-matrix",
+    "specs": [
+      {
+        "label": "并排输出",
+        "content": "每个模型一列，窄屏在区块内横向滚动，不把页面撑宽。"
+      },
+      {
+        "label": "三项指标",
+        "content": "首字延迟、每秒字数和单次成本用等宽数字对齐。"
+      },
+      {
+        "label": "人工评分",
+        "content": "每列 1 到 5 分，可受控；点击只回调，不自行改受控分数。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "EvalBenchmarkMatrix",
+          "kind": "component"
+        },
+        {
+          "name": "EvalModelColumn",
+          "kind": "type"
+        },
+        {
+          "name": "EvalBenchmarkMatrixProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "EvalBenchmarkMatrix",
+          "props": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"\"",
+              "description": "同一条提示词"
+            },
+            {
+              "name": "models",
+              "type": "EvalModelColumn[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "scores",
+              "type": "Record<string, number>",
+              "required": false,
+              "source": "own",
+              "description": "受控：人工评分，1 到 5"
+            },
+            {
+              "name": "defaultScores",
+              "type": "Record<string, number>",
+              "required": false,
+              "source": "own",
+              "defaultValue": "{}"
+            },
+            {
+              "name": "onScore",
+              "type": "((modelId: string, score: number) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "多模型评测对比：同一提示词下并排输出，附首字延迟、吞吐、成本，以及 1 到 5 的人工评分。"
+        }
+      ],
+      "primary": "EvalBenchmarkMatrix",
+      "example": "import { EvalBenchmarkMatrix } from \"@/components/linyi/eval-benchmark-matrix\";\n\nexport function Example() {\n  return (\n    <EvalBenchmarkMatrix />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

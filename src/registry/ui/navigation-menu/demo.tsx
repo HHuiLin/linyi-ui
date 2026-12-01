@@ -29,7 +29,7 @@ const PRODUCT_LINKS = [
 
 const DOC_LINKS = [
   { href: "#install", title: "安装与配置", description: "用 shadcn 命令行添加组件" },
-  { href: "#theming", title: "主题与预设", description: "四套预设与语义变量" },
+  { href: "#theming", title: "主题", description: "浅色、深色与语义变量" },
   { href: "#mcp", title: "MCP 接入", description: "在编辑器里检索组件契约" },
 ];
 

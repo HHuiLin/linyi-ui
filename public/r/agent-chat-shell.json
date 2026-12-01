@@ -1,0 +1,242 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-chat-shell",
+  "type": "registry:block",
+  "title": "三栏 AI 对话应用壳",
+  "description": "左侧会话列表与新建，中间流式对话，右侧可折叠的产物与上下文。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "chain-of-thought",
+    "branch-switcher",
+    "prompt-input"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/agent-chat-shell/component.tsx",
+      "target": "components/linyi/agent-chat-shell.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "agent-chat-shell",
+    "section": "blocks",
+    "code": "B.34",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/agent-chat-shell",
+    "specs": [
+      {
+        "label": "三栏随宽度变化",
+        "content": "宽屏并排会话、对话和侧栏；窄屏两侧改为盖层，由顶栏按钮打开。"
+      },
+      {
+        "label": "对话四件套",
+        "content": "助手消息可嵌思考折叠条和回复版本切换，底部是指令输入。"
+      },
+      {
+        "label": "会话与侧栏受控",
+        "content": "当前会话、侧栏开关和产物/上下文标签都可受控，新建只在未受控时自己追加。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AgentChatShell",
+          "kind": "component"
+        },
+        {
+          "name": "ChatThread",
+          "kind": "type"
+        },
+        {
+          "name": "ChatThought",
+          "kind": "type"
+        },
+        {
+          "name": "ChatBranch",
+          "kind": "type"
+        },
+        {
+          "name": "ChatMessage",
+          "kind": "type"
+        },
+        {
+          "name": "ChatArtifact",
+          "kind": "type"
+        },
+        {
+          "name": "ChatContextItem",
+          "kind": "type"
+        },
+        {
+          "name": "ChatPanelTab",
+          "kind": "type"
+        },
+        {
+          "name": "AgentChatShellProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AgentChatShell",
+          "props": [
+            {
+              "name": "threads",
+              "type": "ChatThread[]",
+              "required": false,
+              "source": "own",
+              "description": "左侧会话。传入后为受控"
+            },
+            {
+              "name": "defaultThreads",
+              "type": "ChatThread[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "activeThreadId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultThreadId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onThreadChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onCreateThread",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "未受控时组件自己追加一条会话；受控时只回调，由外部追加"
+            },
+            {
+              "name": "messages",
+              "type": "ChatMessage[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "artifacts",
+              "type": "ChatArtifact[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "contexts",
+              "type": "ChatContextItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "panelOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultPanelOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onPanelOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "panelTab",
+              "type": "ChatPanelTab",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultPanelTab",
+              "type": "ChatPanelTab",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"artifacts\""
+            },
+            {
+              "name": "onPanelTabChange",
+              "type": "((tab: ChatPanelTab) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "promptStatus",
+              "type": "PromptStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"idle\""
+            },
+            {
+              "name": "onPromptSubmit",
+              "type": "((payload: PromptSubmitPayload) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPromptStop",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "promptPlaceholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"输入问题，Enter 发送\""
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "顶栏标题。不传时使用当前会话名"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "三栏 AI 对话应用壳：左侧会话列表，中间流式对话，右侧可折叠的产物与上下文。"
+        }
+      ],
+      "primary": "AgentChatShell",
+      "example": "import { AgentChatShell } from \"@/components/linyi/agent-chat-shell\";\n\nexport function Example() {\n  return (\n    <AgentChatShell />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

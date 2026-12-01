@@ -87,7 +87,7 @@ export function ContextMenuDemo({ compact = false }: ContextMenuDemoProps) {
             <ContextMenuLabel>表面预设</ContextMenuLabel>
             <ContextMenuRadioGroup value={preset} onValueChange={setPreset}>
               <ContextMenuRadioItem value="xuan">东方素宣</ContextMenuRadioItem>
-              <ContextMenuRadioItem value="neutral">现代中性</ContextMenuRadioItem>
+              <ContextMenuRadioItem value="obsidian">端砚黑漆</ContextMenuRadioItem>
             </ContextMenuRadioGroup>
           </ContextMenuGroup>
 

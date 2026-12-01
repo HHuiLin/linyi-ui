@@ -6,10 +6,12 @@
   "description": "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
   "dependencies": [
     "@base-ui/react",
-    "class-variance-authority"
+    "class-variance-authority",
+    "motion"
   ],
   "registryDependencies": [
     "cn",
+    "motion",
     "linyi-theme"
   ],
   "files": [
@@ -17,7 +19,7 @@
       "path": "src/registry/ui/switch/component.tsx",
       "target": "components/linyi/switch.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as BaseSwitch } from \"@base-ui/react/switch\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const switchRootVariants = cva(\n  \"group relative inline-flex items-center flex-shrink-0 rounded-pill border border-line-strong bg-well shadow-[inset_0_1px_2px_rgba(0,0,0,0.10)] cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[checked]:bg-accent data-[checked]:border-accent data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      size: {\n        sm: \"w-9 h-5 p-[2px]\",\n        md: \"w-[46px] h-[26px] p-[2px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport const switchThumbVariants = cva(\n  \"block rounded-pill bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_rgba(255,255,255,0.98)] transition-[transform,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]\",\n  {\n    variants: {\n      size: {\n        sm: \"w-4 h-3.5 group-[:active:not([data-disabled])]:w-5 data-[checked]:translate-x-[14px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[10px]\",\n        md: \"w-6 h-5 group-[:active:not([data-disabled])]:w-7 data-[checked]:translate-x-[16px] group-[:active:not([data-disabled])]:data-[checked]:translate-x-[12px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SwitchProps\n  extends React.ComponentPropsWithRef<typeof BaseSwitch.Root>,\n    VariantProps<typeof switchRootVariants> {}\n\nexport function Switch({ className, size = \"md\", ...props }: SwitchProps) {\n  return (\n    <BaseSwitch.Root className={cn(switchRootVariants({ size }), className)} {...props}>\n      <BaseSwitch.Thumb className={switchThumbVariants({ size })} />\n    </BaseSwitch.Root>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as BaseSwitch } from \"@base-ui/react/switch\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { motion, useReducedMotion, useSpring } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SWITCH, SPRING_SWITCH_PRESS } from \"@/lib/motion\";\n\nconst TRAVEL = { sm: 14, md: 16 } as const;\n\nexport const switchRootVariants = cva(\n  \"group relative inline-flex items-center flex-shrink-0 rounded-pill border border-line-strong bg-well shadow-[inset_0_1px_2px_rgba(0,0,0,0.10)] cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[checked]:bg-accent data-[checked]:border-accent data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed\",\n  {\n    variants: {\n      size: {\n        sm: \"w-9 h-5 p-[2px]\",\n        md: \"w-[46px] h-[26px] p-[2px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport const switchThumbVariants = cva(\n  \"pointer-events-none block origin-center rounded-pill bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22),inset_0_1.5px_1px_rgba(255,255,255,0.98)]\",\n  {\n    variants: {\n      size: {\n        sm: \"w-4 h-3.5\",\n        md: \"w-6 h-5\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  }\n);\n\nexport interface SwitchProps\n  extends React.ComponentPropsWithRef<typeof BaseSwitch.Root>,\n    VariantProps<typeof switchRootVariants> {}\n\nexport function Switch({\n  className,\n  size = \"md\",\n  checked,\n  defaultChecked = false,\n  onCheckedChange,\n  disabled,\n  onPointerDown,\n  onPointerUp,\n  onPointerCancel,\n  onPointerLeave,\n  ref,\n  ...props\n}: SwitchProps) {\n  const reduce = useReducedMotion();\n  const [inner, setInner] = React.useState(Boolean(defaultChecked));\n  const on = Boolean(checked ?? inner);\n  const travel = TRAVEL[size ?? \"md\"];\n  const glide = reduce ? { duration: 0 } : SPRING_SWITCH;\n  const press = reduce ? { duration: 0 } : SPRING_SWITCH_PRESS;\n  const x = useSpring(on ? travel : 0, glide);\n  const stretch = useSpring(1, press);\n\n  React.useEffect(() => {\n    x.set(on ? travel : 0);\n  }, [on, travel, x]);\n\n  return (\n    <BaseSwitch.Root\n      {...props}\n      ref={ref}\n      className={cn(switchRootVariants({ size }), className)}\n      disabled={disabled}\n      {...(checked === undefined ? { defaultChecked } : { checked })}\n      onCheckedChange={(next, event) => {\n        if (checked === undefined) setInner(next);\n        onCheckedChange?.(next, event);\n      }}\n      onPointerDown={(event) => {\n        onPointerDown?.(event);\n        if (!disabled && !event.defaultPrevented) stretch.set(1.14);\n      }}\n      onPointerUp={(event) => {\n        onPointerUp?.(event);\n        stretch.set(1);\n      }}\n      onPointerCancel={(event) => {\n        onPointerCancel?.(event);\n        stretch.set(1);\n      }}\n      onPointerLeave={(event) => {\n        onPointerLeave?.(event);\n        stretch.set(1);\n      }}\n    >\n      <BaseSwitch.Thumb\n        className={switchThumbVariants({ size })}\n        render={<motion.span style={{ x, scaleX: stretch }} />}\n      />\n    </BaseSwitch.Root>\n  );\n}\n"
     }
   ],
   "meta": {
@@ -33,7 +35,7 @@
       },
       {
         "label": "弹性手感",
-        "content": "按压时滑块横向延展，松手后通过弹性曲线回弹至目标端点。"
+        "content": "滑块只用弹簧做位移和横向拉伸，松手后轻轻越过终点再停住，不改宽度。"
       },
       {
         "label": "双态一致",

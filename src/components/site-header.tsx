@@ -22,7 +22,6 @@ import {
   LayoutGrid,
   LineChart,
   AudioLines,
-  SlidersHorizontal,
 } from "lucide-react";
 import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, getItemsBySection } from "@/data/catalog";
 import { SOUND_EFFECT_NAMES } from "@/lib/sound";
@@ -31,11 +30,7 @@ import { isPathActive, normalizePathname } from "@/lib/pathname";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { SpringTabs } from "./ui/spring-tabs";
 import { SidebarNav } from "./sidebar-nav";
-import {
-  useApp,
-  type ThemePreference,
-  type ThemePreset,
-} from "./app-provider";
+import { useApp, type ThemePreference } from "./app-provider";
 
 const DIRECT_NAV = [
   { href: "/blocks", label: "区块与整页", match: "/blocks" },
@@ -62,19 +57,12 @@ const THEME_OPTIONS = [
   { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
 ] as const;
 
-const PRESET_OPTIONS = [
-  { id: "xuan" as ThemePreset, label: "东方素宣" },
-  { id: "neutral" as ThemePreset, label: "中性极简" },
-] as const;
-
 export function SiteHeader() {
   const rawPathname = usePathname();
   const pathname = normalizePathname(rawPathname);
   const {
     themePref,
     setThemePref,
-    preset,
-    setPreset,
     setCmdOpen,
     proUnlocked,
     proTier,
@@ -86,9 +74,7 @@ export function SiteHeader() {
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const appearanceRef = useRef<HTMLDivElement>(null);
 
   const isCatalogRoute =
     pathname === "/components" ||
@@ -100,11 +86,12 @@ export function SiteHeader() {
   // 页头版心跟随页面主体版心，超宽屏下品牌标识与正文左边缘对齐
   const headerMaxWidth = isCatalogRoute
     ? "max-w-[1440px]"
-    : /^\/templates\/[^/]+/.test(pathname)
+    : /^\/(templates|pages)\/[^/]+/.test(pathname)
       ? "max-w-[1360px]"
       : "max-w-[1160px]";
 
-  const isBlocksActive = pathname === "/blocks" || isPathActive(pathname, "/components/blocks");
+  const isBlocksActive =
+    pathname === "/blocks" || isPathActive(pathname, "/components/blocks") || isPathActive(pathname, "/pages");
   const isComponentsActive =
     !isBlocksActive &&
     (pathname === "/components" ||
@@ -181,24 +168,19 @@ export function SiteHeader() {
   useEffect(() => {
     setMobileNavOpen(false);
     setMenuOpen(false);
-    setAppearanceOpen(false);
   }, [pathname, setMobileNavOpen]);
 
   useEffect(() => {
-    if (!menuOpen && !appearanceOpen) return;
+    if (!menuOpen) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
       if (menuOpen && menuRef.current && !menuRef.current.contains(target)) {
         setMenuOpen(false);
       }
-      if (appearanceOpen && appearanceRef.current && !appearanceRef.current.contains(target)) {
-        setAppearanceOpen(false);
-      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
-        setAppearanceOpen(false);
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -207,7 +189,7 @@ export function SiteHeader() {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen, appearanceOpen]);
+  }, [menuOpen]);
 
   const pathRef = useRef(pathname);
   useEffect(() => {
@@ -231,7 +213,6 @@ export function SiteHeader() {
   }, [mobileNavOpen, setMobileNavOpen]);
 
   const showGlass = scrolled || isCatalogRoute || mobileNavOpen;
-  const hasCustomAppearance = preset !== "xuan";
 
   return (
     <header
@@ -288,7 +269,6 @@ export function SiteHeader() {
                 aria-haspopup="menu"
                 onMouseEnter={() => preloadRoutePreviews("/components")}
                 onClick={() => {
-                  setAppearanceOpen(false);
                   setMenuOpen((v) => !v);
                 }}
                 className="tactile-ghost relative px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap inline-flex items-center gap-1 cursor-pointer hover:text-[var(--fg-primary)]"
@@ -490,69 +470,6 @@ export function SiteHeader() {
             )}
           </button>
 
-          {/* Appearance Popover: Theme Preset (东方素宣 / 中性极简) */}
-          <div ref={appearanceRef} className="relative hidden sm:block">
-            <button
-              type="button"
-              aria-expanded={appearanceOpen}
-              aria-haspopup="dialog"
-              aria-label="主题预设"
-              title="切换主题预设"
-              onClick={() => {
-                setMenuOpen(false);
-                setAppearanceOpen((v) => !v);
-              }}
-              className="ui-btn ui-btn-ghost relative w-control-md h-control-md flex-shrink-0"
-              style={appearanceOpen ? { color: "var(--fg-primary)" } : undefined}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              {hasCustomAppearance && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
-                  style={{ background: "var(--accent)" }}
-                />
-              )}
-            </button>
-
-            <AnimatePresence>
-              {appearanceOpen && (
-                <motion.div
-                  role="dialog"
-                  aria-label="主题预设设置"
-                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                  transition={EASE_OUT}
-                  className="absolute right-0 top-full mt-2 w-[264px] p-3.5 rounded-[16px] z-[var(--z-popover)] space-y-3.5"
-                  style={{
-                    background: "var(--bg-surface)",
-                    border: "1px solid var(--line-strong)",
-                    boxShadow: "var(--elevation-popover)",
-                  }}
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-fg">主题预设</span>
-                      <span className="font-mono-num text-fg-muted">
-                        {preset === "xuan" ? "xuan" : "neutral"}
-                      </span>
-                    </div>
-                    <SpringTabs
-                      layoutId="header-preset-pill"
-                      ariaLabel="主题预设切换"
-                      size="sm"
-                      fullWidth
-                      options={PRESET_OPTIONS}
-                      value={preset}
-                      onChange={setPreset}
-                    />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
           <div className="hidden sm:block">
             <SpringTabs
               layoutId="header-theme-pill"
@@ -651,19 +568,6 @@ export function SiteHeader() {
                     options={THEME_OPTIONS}
                     value={themePref}
                     onChange={setThemePref}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
-                    主题预设
-                  </span>
-                  <SpringTabs
-                    layoutId="drawer-preset-pill"
-                    ariaLabel="主题预设"
-                    size="sm"
-                    options={PRESET_OPTIONS}
-                    value={preset}
-                    onChange={setPreset}
                   />
                 </div>
               </div>

@@ -1,0 +1,241 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-shell-sidebar",
+  "type": "registry:block",
+  "title": "多级侧栏应用壳",
+  "description": "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "dropdown-menu",
+    "sheet"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/app-shell-sidebar/component.tsx",
+      "target": "components/linyi/app-shell-sidebar.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "app-shell-sidebar",
+    "section": "blocks",
+    "code": "B.28",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/app-shell-sidebar",
+    "specs": [
+      {
+        "label": "受控状态",
+        "content": "工作区、当前导航项、折叠状态与抽屉开合都可受控，onNavigate 回传条目与点击事件，便于接管路由。"
+      },
+      {
+        "label": "多级导航",
+        "content": "条目可嵌套子项，当前项所在的上级自动展开；折叠为图标栏时点击带子项的条目会先展开侧栏。"
+      },
+      {
+        "label": "按自身宽度切换",
+        "content": "用 ResizeObserver 读取区块宽度，小于 mobileBreakpoint 时侧栏改为左侧抽屉，面包屑只留最后两级。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AppShellSidebar",
+          "kind": "component"
+        },
+        {
+          "name": "ShellWorkspace",
+          "kind": "type"
+        },
+        {
+          "name": "ShellNavItem",
+          "kind": "type"
+        },
+        {
+          "name": "ShellNavGroup",
+          "kind": "type"
+        },
+        {
+          "name": "ShellBreadcrumb",
+          "kind": "type"
+        },
+        {
+          "name": "ShellUser",
+          "kind": "type"
+        },
+        {
+          "name": "AppShellSidebarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AppShellSidebar",
+          "props": [
+            {
+              "name": "workspaces",
+              "type": "ShellWorkspace[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "workspaceId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前工作区"
+            },
+            {
+              "name": "defaultWorkspaceId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onWorkspaceChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "navGroups",
+              "type": "ShellNavGroup[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "activeItemId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前导航项"
+            },
+            {
+              "name": "defaultActiveItemId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onNavigate",
+              "type": "((item: ShellNavItem, event: MouseEvent<HTMLElement, MouseEvent>) => void)",
+              "required": false,
+              "source": "own",
+              "description": "点击导航叶子项；可在此接管路由"
+            },
+            {
+              "name": "collapsed",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：侧栏是否折叠为图标栏"
+            },
+            {
+              "name": "defaultCollapsed",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false"
+            },
+            {
+              "name": "onCollapsedChange",
+              "type": "((collapsed: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "mobileOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：窄屏抽屉是否打开"
+            },
+            {
+              "name": "onMobileOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "mobileBreakpoint",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "768",
+              "description": "区块自身宽度小于该值时侧栏改为抽屉，默认 768"
+            },
+            {
+              "name": "breadcrumbs",
+              "type": "ShellBreadcrumb[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onSearchOpen",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "点击顶栏搜索入口；不传时不显示搜索入口"
+            },
+            {
+              "name": "searchPlaceholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"搜索页面与命令\""
+            },
+            {
+              "name": "searchShortcut",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "搜索入口右侧的快捷键提示，如 “⌘K”"
+            },
+            {
+              "name": "headerActions",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "顶栏右侧操作区"
+            },
+            {
+              "name": "user",
+              "type": "ShellUser",
+              "required": false,
+              "source": "own",
+              "description": "侧栏底部用户信息"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<{ nav: string; switchWorkspace: string; workspaces: string; collapse: string; expand: string; openMenu: string; breadcrumb: string;…",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "多级侧栏应用壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口。"
+        }
+      ],
+      "primary": "AppShellSidebar",
+      "example": "import { AppShellSidebar } from \"@/components/linyi/app-shell-sidebar\";\n\nexport function Example() {\n  return (\n    <AppShellSidebar workspaces={[]} navGroups={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

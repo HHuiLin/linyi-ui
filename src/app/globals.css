@@ -2,7 +2,5 @@
 @import "../styles/tokens.css";
 @import "../styles/presets/xuan-paper.css";
 @import "../styles/presets/inkstone-obsidian.css";
-@import "../styles/presets/neutral-light.css";
-@import "../styles/presets/neutral-dark.css";
 @import "../styles/primitives.css";
 @import "../styles/site.css";

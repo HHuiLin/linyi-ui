@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Monitor, Moon, RotateCcw, Smartphone, Sun, Tablet } from "lucide-react";
 import { getCliCommand, type CatalogItem } from "@/data/catalog";
-import type { ThemeMode, ThemePreset } from "@/components/app-provider";
+import type { ThemeMode } from "@/components/app-provider";
 import { useApp } from "@/components/app-provider";
 import { BlockPreviewFrame, type BlockViewport } from "@/components/blocks/block-preview-frame";
 import { CodeViewer } from "@/components/ui/code-viewer";
@@ -32,21 +32,26 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
   const [mode, setMode] = useState<StageMode>("preview");
   const [viewport, setViewport] = useState<BlockViewport>("desktop");
   const [theme, setTheme] = useState<ThemeMode>(app.theme);
-  const [preset, setPreset] = useState<ThemePreset>(app.preset);
   const [themeTouched, setThemeTouched] = useState(false);
-  const [presetTouched, setPresetTouched] = useState(false);
   const [replay, setReplay] = useState(0);
+  const [panelEnter, setPanelEnter] = useState(false);
+  const modeSeen = useRef(mode);
 
   useEffect(() => {
     if (!themeTouched) setTheme(app.theme);
   }, [app.theme, themeTouched]);
 
   useEffect(() => {
-    if (!presetTouched) setPreset(app.preset);
-  }, [app.preset, presetTouched]);
+    if (modeSeen.current === mode) return;
+    modeSeen.current = mode;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setPanelEnter(true);
+    const id = window.setTimeout(() => setPanelEnter(false), 200);
+    return () => window.clearTimeout(id);
+  }, [mode]);
 
   const detailHref = `/components/blocks/${item.slug}`;
-  const previewHref = `/preview/blocks/${item.slug}/?theme=${theme}&preset=${preset}`;
+  const previewHref = `/preview/blocks/${item.slug}/?theme=${theme}&preset=xuan`;
   const cli = getCliCommand(item, "npm", "url");
   const locked = item.tier === "pro" || !source.componentCode;
 
@@ -103,17 +108,6 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
           </button>
           <button
             type="button"
-            className="ui-btn ui-btn-ghost h-7 min-w-7 px-2 text-[11px]"
-            aria-label={preset === "xuan" ? "切换为中性极简" : "切换为东方素宣"}
-            onClick={() => {
-              setPresetTouched(true);
-              setPreset((prev) => (prev === "xuan" ? "neutral" : "xuan"));
-            }}
-          >
-            {preset === "xuan" ? "宣" : "简"}
-          </button>
-          <button
-            type="button"
             className="ui-btn ui-btn-ghost h-7 w-7"
             aria-label="重播入场动效"
             onClick={() => setReplay((n) => n + 1)}
@@ -132,17 +126,29 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
         </div>
       </div>
 
-      {mode === "preview" ? (
+      <div
+        className={mode === "preview" ? undefined : "hidden"}
+        inert={mode === "preview" ? undefined : true}
+        style={mode === "preview" && panelEnter ? { animation: "preview-in 180ms ease-out" } : undefined}
+      >
         <BlockPreviewFrame
           slug={item.slug}
           title={`${item.name} 预览`}
           theme={theme}
-          preset={preset}
+          preset="xuan"
           replay={replay}
           viewport={viewport}
         />
-      ) : (
-        <div className="min-w-0" style={{ background: "var(--code-surface-bg, #141412)", color: "var(--code-surface-fg, #E6E4DC)" }}>
+      </div>
+      {mode === "preview" ? null : (
+        <div
+          className="min-w-0"
+          style={{
+            background: "var(--code-surface-bg, #141412)",
+            color: "var(--code-surface-fg, #E6E4DC)",
+            animation: panelEnter ? "preview-in 180ms ease-out" : undefined,
+          }}
+        >
           {locked ? (
             <div className="space-y-3 p-4">
               <p className="text-xs">下面是导出签名，不含实现。</p>

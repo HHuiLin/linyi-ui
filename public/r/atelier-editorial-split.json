@@ -1,0 +1,146 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "atelier-editorial-split",
+  "type": "registry:block",
+  "title": "品牌叙事对页区块",
+  "description": "左侧装裱画心与矿物色号，右侧品牌故事和器物参数。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "gongbi-frame"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/atelier-editorial-split/component.tsx",
+      "target": "components/linyi/atelier-editorial-split.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "atelier-editorial-split",
+    "section": "blocks",
+    "code": "B.42",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/atelier-editorial-split",
+    "specs": [
+      {
+        "label": "装裱画心",
+        "content": "画心放在绢本画框里，落款显示当前矿物色的名称和色号。"
+      },
+      {
+        "label": "色号可切换",
+        "content": "矿物色由数据传入，选中项可受控。色块使用调用方给的变量。"
+      },
+      {
+        "label": "窄屏上下排",
+        "content": "宽时左右对页，窄时画框在上、正文和参数在下。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AtelierEditorialSplit",
+          "kind": "component"
+        },
+        {
+          "name": "MineralSwatch",
+          "kind": "type"
+        },
+        {
+          "name": "AtelierSpec",
+          "kind": "type"
+        },
+        {
+          "name": "AtelierEditorialSplitProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AtelierEditorialSplit",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "paragraphs",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "右侧正文，一段一条"
+            },
+            {
+              "name": "specs",
+              "type": "AtelierSpec[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "swatches",
+              "type": "MineralSwatch[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "swatchId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前矿物色"
+            },
+            {
+              "name": "defaultSwatchId",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSwatchChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "frameTitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "frameCaption",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "format",
+              "type": "\"hanging\" | \"album\" | \"horizontal\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"album\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "品牌叙事对页：左侧装裱画心与矿物色号，右侧故事和器物参数。"
+        }
+      ],
+      "primary": "AtelierEditorialSplit",
+      "example": "import { AtelierEditorialSplit } from \"@/components/linyi/atelier-editorial-split\";\n\nexport function Example() {\n  return (\n    <AtelierEditorialSplit />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

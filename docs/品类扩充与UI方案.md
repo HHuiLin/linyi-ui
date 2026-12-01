@@ -1,7 +1,7 @@
 # Linyi UI 品类扩充、源码治理与 UI 执行方案
 
 > 本文档为已确认的正式执行方案，供后续编码代理严格按阶段落地。
-> 开工前必须同时阅读 [DESIGN_PRINCIPLES.md](../DESIGN_PRINCIPLES.md)、[ROADMAP.md](../ROADMAP.md)、[scripts/writing-rules.mjs](../scripts/writing-rules.mjs) 与 [tests/README.md](../tests/README.md)。执行时将本文档第六章任务卡片写入 [ROADMAP.md](../ROADMAP.md) 第四章，并严格遵守其单步推进与四处回填协议。
+> 开工前阅读 [DESIGN_PRINCIPLES.md](../DESIGN_PRINCIPLES.md) 里跟这次改动有关的章节，以及 [ROADMAP.md](../ROADMAP.md) 的执行指针和当前任务卡。已完成阶段在 `docs/历程/`，任务卡写明要对照旧实现时再打开。写作词表见 [scripts/writing-rules.mjs](../scripts/writing-rules.mjs)，测试约定见 [tests/README.md](../tests/README.md)。执行时把本文档第六章里还没写进手册的任务卡写入 [ROADMAP.md](../ROADMAP.md) 第四章，并按设计规范第九章回填。
 
 ---
 
@@ -168,7 +168,7 @@ stageWidth?: PreviewStageWidth;   // 用于 PreviewFit，未填时按 section �
      - 左侧：编号（如 `B.13`）+ 中文名 + `Free` / `Pro` 标识 + 详情页链接；
      - 右侧：预览 / 源码切换（`SpringTabs`）、视口宽度切换（桌面 `100%` / 平板 `768px` / 手机 `390px`）、局部明暗切换、局部主题预设切换（东方素宣 / 中性极简）、重播动效按钮、新窗口全屏打开链接（`/preview/blocks/<slug>`）。
    - **主体舞台**：
-     - 预览态渲染同源 `<iframe>`（宽度随视口切换平滑过渡，容器由 `LazyStage` 控制前 2 块 `eager`、其余视口懒挂载，外层带 `[contain:paint]`）；
+     - 预览态渲染同源 `<iframe>`。换宽度时文档宽度只改一次，外观用 `transform: scale` 过渡，外壳高度在这一次点击里跟着过渡；容器由 `LazyStage` 控制前 2 块 `eager`、其余视口懒挂载，外层带 `[contain:paint]`。细则见 `DESIGN_PRINCIPLES.md` 第四章第 7 节。
      - 源码态：免费区块展示 `CodeViewer` + 复制按钮 + CLI 命令条；Pro 区块展示接口签名预告 + 前往授权说明（与详情页门禁一致）。
 3. **升级 `/blocks` 与 `/components/blocks`**：
    - 将 `/blocks`（[src/app/blocks/page.tsx](../src/app/blocks/page.tsx)）与 `/components/blocks`（在 `SectionCatalogClient` 中针对 `section === "blocks"` 分流，或统一复用新组件 `BlocksShowcaseClient`）从 3 列 `282px` 小卡片改为：**顶部场景筛选（全部 / 营销 / SaaS / AI / 东方 / 完整单页）+ 权限筛选（全部 / 免费 / Pro）+ 左侧目录锚点（桌面端粘性）+ 右侧单列全宽 `BlockStage` 列表**。
@@ -318,7 +318,7 @@ stageWidth?: PreviewStageWidth;   // 用于 PreviewFit，未填时按 section �
 
 ## 六、可直接并入 ROADMAP.md 的分阶段任务卡片
 
-执行代理开工时，先将本章节内容复制到 [ROADMAP.md](../ROADMAP.md) 第四章末尾，同步更新「三、阶段进度总览」与「一、当前执行指针」，再严格按序逐张推进。
+执行代理开工时，先把本章还没写进手册的任务卡复制到 [ROADMAP.md](../ROADMAP.md) 第四章，同步更新「三、阶段进度总览」与「一、当前执行指针」，再按序逐张推进。已经做完的卡片留在 `docs/历程/`。
 
 ### 阶段 10：源码门禁、分层重划与全站口径收口
 

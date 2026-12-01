@@ -151,7 +151,7 @@ export function LicenseComparisonTable({
           bundle: true,
         },
         {
-          feature: "四套主题预设与 MCP",
+          feature: "浅色、深色与 MCP",
           free: true,
           blocks: true,
           bundle: true,

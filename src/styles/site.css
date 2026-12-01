@@ -182,22 +182,6 @@ body::before {
     }
   }
 
-  [data-preset="neutral"] .specimen-panel {
-    --line-subtle: rgba(17, 19, 21, 0.09);
-    --line-strong: rgba(17, 19, 21, 0.19);
-    background: var(--bg-surface);
-    border-color: var(--line-subtle);
-    box-shadow: var(--panel-shadow);
-  }
-  [data-preset="neutral"][data-theme="obsidian"] .specimen-panel,
-  [data-preset="neutral"][data-theme="dark"] .specimen-panel {
-    --line-subtle: rgba(255, 255, 255, 0.09);
-    --line-strong: rgba(255, 255, 255, 0.19);
-    background: var(--bg-surface);
-    border-color: var(--line-subtle);
-    box-shadow: var(--panel-shadow);
-  }
-
   .specimen-panel .crosshair {
     position: absolute;
     width: 9px;
@@ -498,7 +482,9 @@ body::before {
   .specimen-panel,
   .specimen-panel .crosshair,
   .linyi-keycap,
-  .preview-fit-canvas {
+  .preview-fit-canvas,
+  .block-preview-shell,
+  .block-preview-sizer {
     transition-duration: 1ms !important;
     animation: none !important;
   }

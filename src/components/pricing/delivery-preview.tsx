@@ -30,7 +30,7 @@ const CONTENT: Record<
       "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json https://linyiui.cn/r/liquid-glass-lens.json",
     lines: [
       { prompt: "$", text: "npx shadcn@latest add https://linyiui.cn/r/linyi-theme.json" },
-      { text: "写入 styles/linyi-theme.css（四套主题预设与图表色板）", muted: true },
+      { text: "写入 styles/linyi-theme.css（浅色、深色与图表色板）", muted: true },
       { prompt: "$", text: "npx shadcn@latest add https://linyiui.cn/r/liquid-glass-lens.json" },
       { text: "写入 components/linyi/liquid-glass-lens.tsx", accent: true },
       { text: "自动补充 lib/cn.ts · lib/motion.ts · lib/sound.ts", muted: true },
@@ -43,7 +43,7 @@ const CONTENT: Record<
       { prompt: "1.", text: "MCP search_components → 按场景与分类检索组件" },
       { prompt: "2.", text: "MCP get_component → 返回源码、属性契约与已校验最小示例", accent: true },
       { prompt: "3.", text: "GET /llms.txt · /llms-full.txt → 静态索引与全量接口表", muted: true },
-      { prompt: "4.", text: "MCP list_presets / get_design_rules → 读取四套预设与规范", muted: true },
+      { prompt: "4.", text: "MCP list_presets / get_design_rules → 读取浅色、深色与规范", muted: true },
     ],
   },
   source: {

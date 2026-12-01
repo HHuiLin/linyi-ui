@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, ArrowRight, Sun, Moon, Palette } from "lucide-react";
+import { Search, ArrowRight, Sun, Moon } from "lucide-react";
 import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, type CatalogSection } from "@/data/catalog";
 import { SOUND_EFFECT_NAMES } from "@/lib/sound";
+import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { ProBadge } from "./ui/pro-badge";
@@ -14,8 +15,7 @@ import { useApp } from "./app-provider";
 type PaletteAction =
   | { kind: "item"; id: string; href: string; code: string; name: string; section: string; pro: boolean }
   | { kind: "page"; id: string; href: string; code: string; name: string; section: string; pro?: boolean; keywords?: string }
-  | { kind: "theme"; id: string; name: string }
-  | { kind: "preset"; id: string; name: string };
+  | { kind: "theme"; id: string; name: string };
 
 const SECTION_ORDER: CatalogSection[] = ["ui", "motion", "oriental", "agents", "blocks"];
 
@@ -44,7 +44,7 @@ const QUICK_PAGES: {
     section: "分区",
     keywords:
       sec === "blocks"
-        ? "blocks 区块 整页 全宽 业务区块"
+        ? "blocks 区块 整页 全宽 业务区块 完整单页"
         : `${sec} ${SECTION_META[sec].label} ${SECTION_META[sec].title}`,
   })),
   {
@@ -80,6 +80,24 @@ const QUICK_PAGES: {
     section: "模板",
     pro: true,
     keywords: `${tpl.slug} ${tpl.name} ${tpl.summary} 模板`,
+  })),
+  {
+    id: "page-full-pages",
+    href: "/blocks#pages",
+    code: "PGS",
+    name: `完整单页（${PAGES.length} 套）`,
+    section: "页面",
+    pro: true,
+    keywords: "pages 完整单页 着陆页 定价 认证 文档",
+  },
+  ...PAGES.map((page) => ({
+    id: `page-full-${page.slug}`,
+    href: `/pages/${page.slug}`,
+    code: page.code,
+    name: page.name,
+    section: "完整单页",
+    pro: true,
+    keywords: `${page.slug} ${page.name} ${page.summary} 单页`,
   })),
   {
     id: "page-pro",
@@ -118,7 +136,7 @@ const QUICK_PAGES: {
 ];
 
 export function CommandPalette() {
-  const { cmdOpen, setCmdOpen, theme, toggleTheme, preset, togglePreset } = useApp();
+  const { cmdOpen, setCmdOpen, theme, toggleTheme } = useApp();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -169,14 +187,8 @@ export function CommandPalette() {
       name: `切换为${theme === "paper" ? "端砚深色" : "素宣浅色"}`,
     });
 
-    list.push({
-      kind: "preset",
-      id: "toggle-preset",
-      name: `切换主题预设为${preset === "xuan" ? "中性极简（Neutral）" : "东方素宣（Xuan）"}`,
-    });
-
     return list;
-  }, [query, theme, preset]);
+  }, [query, theme]);
 
   const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
 
@@ -213,13 +225,11 @@ export function CommandPalette() {
       setCmdOpen(false);
       if (action.kind === "item" || action.kind === "page") {
         router.push(action.href);
-      } else if (action.kind === "preset") {
-        togglePreset();
       } else {
         toggleTheme();
       }
     },
-    [router, setCmdOpen, toggleTheme, togglePreset]
+    [router, setCmdOpen, toggleTheme]
   );
 
   useEffect(() => {
@@ -338,11 +348,6 @@ export function CommandPalette() {
                           <ArrowRight className="w-3.5 h-3.5 opacity-45" aria-hidden="true" />
                         </div>
                       </>
-                    ) : action.kind === "preset" ? (
-                      <span className="relative z-10 flex items-center gap-2.5">
-                        <Palette className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{action.name}</span>
-                      </span>
                     ) : (
                       <span className="relative z-10 flex items-center gap-2.5">
                         {theme === "paper" ? (

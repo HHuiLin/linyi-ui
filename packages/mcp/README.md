@@ -9,7 +9,7 @@ Linyi UI 原生 MCP 服务。编码代理通过它检索组件、读取源码与
 | `search_components` | 按场景、中英文名称或导出符号检索组件，支持中文场景同义词（如「弹窗」「数据表格」「上传」） | `query`、`section`、`tier`、`limit` |
 | `get_component` | 返回完整源码、属性契约（导出符号、属性类型、默认值）、构建期已通过类型检查的最小示例、依赖与安装命令 | `name`（注册名 / slug / 中文名 / 编号）、`includeSource`、`includeBaseUiProps` |
 | `get_design_rules` | 返回文案、视觉材质、动效与性能红线、反模式清单、样式变量约束与代理接入说明 | `topic` |
-| `list_presets` | 列出四套主题预设与组件级信息密度变量 | `mode`、`family`、`includeVariables` |
+| `list_presets` | 列出浅色东方素宣、深色端砚黑漆与组件级信息密度变量 | `mode`、`includeVariables` |
 
 全部工具只读，同时返回文本 JSON 与 `structuredContent` 结构化数据。
 

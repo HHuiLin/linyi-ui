@@ -296,7 +296,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
-      "class-variance-authority"
+      "class-variance-authority",
+      "motion"
     ],
     "registryDependencies": [],
     "params": [
@@ -330,7 +331,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "弹性手感",
-        "content": "按压时滑块横向延展，松手后通过弹性曲线回弹至目标端点。"
+        "content": "滑块只用弹簧做位移和横向拉伸，松手后轻轻越过终点再停住，不改宽度。"
       },
       {
         "label": "双态一致",
@@ -1980,7 +1981,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "表面一致",
-        "content": "复用同心圆角与语义描边令牌，在四套主题预设下均具有清晰层次。"
+        "content": "复用同心圆角与语义描边令牌，浅色和深色下都有清晰层次。"
       }
     ]
   },
@@ -3802,12 +3803,14 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "液态弹性开关",
     "summary": "按压横向延展的液态拨动开关。",
     "tier": "free",
-    "dependencies": [],
+    "dependencies": [
+      "motion"
+    ],
     "registryDependencies": [],
     "specs": [
       {
         "label": "液态延展",
-        "content": "按压瞬间滑块横向拉长形变，松手后沿弹性贝塞尔曲线回弹至目标端点。"
+        "content": "滑块用弹簧做位移，按下只做横向拉伸，松手后轻轻越过终点再停住。"
       },
       {
         "label": "完整语义",
@@ -4136,7 +4139,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "specs": [
       {
         "label": "多主题图表色板",
-        "content": "零硬编码色值，全量消费 --chart-1 至 --chart-8 语义变量，自动适配东方与中性深浅四套主题。"
+        "content": "零硬编码色值，全量消费 --chart-1 至 --chart-8 语义变量，浅色和深色都跟着走。"
       },
       {
         "label": "合成层生长动效",
@@ -4899,7 +4902,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "语义变量",
-        "content": "外框、地址栏和窗口按钮全部取语义色与 1px 描边，四套预设和明暗主题下都协调。"
+        "content": "外框、地址栏和窗口按钮全部取语义色与 1px 描边，浅色和深色下都协调。"
       },
       {
         "label": "语义",
@@ -8371,6 +8374,466 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "多端适配",
         "content": "按自身宽度从 2 列切到 4 列，输入框在窄屏使用 16px 字号，底部与左侧留出刘海和手势条安全区。"
+      }
+    ]
+  },
+  {
+    "slug": "app-shell-sidebar",
+    "section": "blocks",
+    "code": "B.28",
+    "name": "多级侧栏应用壳",
+    "summary": "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
+    "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "dropdown-menu",
+      "sheet"
+    ],
+    "specs": [
+      {
+        "label": "受控状态",
+        "content": "工作区、当前导航项、折叠状态与抽屉开合都可受控，onNavigate 回传条目与点击事件，便于接管路由。"
+      },
+      {
+        "label": "多级导航",
+        "content": "条目可嵌套子项，当前项所在的上级自动展开；折叠为图标栏时点击带子项的条目会先展开侧栏。"
+      },
+      {
+        "label": "按自身宽度切换",
+        "content": "用 ResizeObserver 读取区块宽度，小于 mobileBreakpoint 时侧栏改为左侧抽屉，面包屑只留最后两级。"
+      }
+    ]
+  },
+  {
+    "slug": "analytics-dashboard-block",
+    "section": "blocks",
+    "code": "B.29",
+    "name": "多图联动分析看板",
+    "summary": "切换时间区间后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。",
+    "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "area-chart",
+      "bar-chart",
+      "funnel-chart",
+      "data-table"
+    ],
+    "params": [
+      {
+        "key": "loading",
+        "label": "加载态",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "区间联动",
+        "content": "区间用单选组切换，方向键可在选项间移动；data 按区间存放，也可直接传 snapshot 由接口返回后再更新。"
+      },
+      {
+        "label": "环比指标",
+        "content": "指标卡按 previous 计算环比，lowerIsBetter 的指标下降时显示为正向颜色，数字用等宽字体。"
+      },
+      {
+        "label": "加载与表格",
+        "content": "loading 时保留旧数据并压暗，明细表显示骨架；明细表复用 data-table，窄屏横向滚动且可键盘聚焦。"
+      }
+    ]
+  },
+  {
+    "slug": "billing-subscription-block",
+    "section": "blocks",
+    "code": "B.30",
+    "name": "账单与订阅管理",
+    "summary": "当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。",
+    "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "alert-dialog"
+    ],
+    "specs": [
+      {
+        "label": "配额进度条",
+        "content": "用量条为 role=meter，填充只改 scaleX；达到 warnAt（默认 80%）换警示色，用满换危险色。"
+      },
+      {
+        "label": "回调受控",
+        "content": "调整套餐、取消订阅、支付方式与账单下载都走回调；取消订阅和下载返回 Promise 时自动显示处理中。"
+      },
+      {
+        "label": "安全展示",
+        "content": "支付方式只接收卡组织名与末四位；账单表在窄屏横向滚动，滚动区可用键盘聚焦。"
+      }
+    ]
+  },
+  {
+    "slug": "onboarding-wizard",
+    "section": "blocks",
+    "code": "B.31",
+    "name": "多步引导向导",
+    "summary": "左侧步骤清单，右侧 3 到 4 步受控表单逐步切换，支持上一步、跳过、校验阻塞与完成回调。",
+    "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "校验阻塞",
+        "content": "每一步可挂 validate，返回错误文字时停在当前步并用 role=alert 提示；返回 Promise 时按钮显示校验中。"
+      },
+      {
+        "label": "步骤清单",
+        "content": "已到达的步骤可从清单直接回看，可选步骤可跳过并标为已跳过；当前步与完成态都可受控。"
+      },
+      {
+        "label": "切换与焦点",
+        "content": "步骤内容按前进或后退方向轻微位移淡入，减弱动效时只淡入；切换后焦点移到新步骤标题。"
+      }
+    ]
+  },
+  {
+    "slug": "team-rbac-panel",
+    "section": "blocks",
+    "code": "B.32",
+    "name": "成员与角色权限区块",
+    "summary": "邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵与移除确认对话框。",
+    "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "tabs",
+      "switch",
+      "alert-dialog"
+    ],
+    "specs": [
+      {
+        "label": "邀请表单",
+        "content": "发送前校验邮箱格式与重复邀请，onInvite 返回 Promise 时显示发送中，抛错时在表单下方显示错误信息。"
+      },
+      {
+        "label": "权限矩阵",
+        "content": "按分组列出权限，每格一个开关并带“角色：权限”读屏名称；锁定角色不可修改，矩阵可受控。"
+      },
+      {
+        "label": "成员管理",
+        "content": "按姓名、邮箱与角色筛选，行内改角色；移除走确认对话框，回调完成前保持打开并显示处理中。"
+      }
+    ]
+  },
+  {
+    "slug": "audit-log-timeline",
+    "section": "blocks",
+    "code": "B.33",
+    "name": "审计日志流",
+    "summary": "按操作人、动作类型与日期筛选的日志表，按天分组，点击一行在侧边抽屉查看变更详情。",
+    "tier": "pro",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "sheet"
+    ],
+    "specs": [
+      {
+        "label": "筛选受控",
+        "content": "操作人、动作与起止日期都可受控，筛选后实时播报条数，有条件时显示清除筛选。"
+      },
+      {
+        "label": "变更抽屉",
+        "content": "点击行或行尾按钮打开 sheet；changes 含 before 与 after 时逐字段列出差异，并附原始数据。"
+      },
+      {
+        "label": "窄屏滚动",
+        "content": "日志表最小宽度 640px，窄屏横向滚动，滚动区与原始数据块都可用键盘聚焦。"
+      }
+    ]
+  },
+  {
+    "slug": "agent-chat-shell",
+    "section": "blocks",
+    "code": "B.34",
+    "name": "三栏 AI 对话应用壳",
+    "summary": "左侧会话列表与新建，中间流式对话，右侧可折叠的产物与上下文。",
+    "tier": "pro",
+    "blockCategory": "ai",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "chain-of-thought",
+      "branch-switcher",
+      "prompt-input"
+    ],
+    "specs": [
+      {
+        "label": "三栏随宽度变化",
+        "content": "宽屏并排会话、对话和侧栏；窄屏两侧改为盖层，由顶栏按钮打开。"
+      },
+      {
+        "label": "对话四件套",
+        "content": "助手消息可嵌思考折叠条和回复版本切换，底部是指令输入。"
+      },
+      {
+        "label": "会话与侧栏受控",
+        "content": "当前会话、侧栏开关和产物/上下文标签都可受控，新建只在未受控时自己追加。"
+      }
+    ]
+  },
+  {
+    "slug": "workflow-node-canvas",
+    "section": "blocks",
+    "code": "B.35",
+    "name": "代理工作流画布",
+    "summary": "触发、模型、工具、分支四类节点与贝塞尔连线，支持缩放平移、上下游高亮和模拟运行。",
+    "tier": "pro",
+    "blockCategory": "ai",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "拖拽不重渲染",
+        "content": "拖动节点和平移画布时只改 transform 与路径，松手才写回坐标并回调。"
+      },
+      {
+        "label": "上下游高亮",
+        "content": "点击节点后，沿连线标出上游与下游，其余节点降低不透明度。"
+      },
+      {
+        "label": "模拟运行",
+        "content": "按入度顺序逐步切换待命、运行中与完成，可随时停止。"
+      }
+    ]
+  },
+  {
+    "slug": "eval-benchmark-matrix",
+    "section": "blocks",
+    "code": "B.36",
+    "name": "多模型评测对比矩阵",
+    "summary": "同一提示词下并排对比多模型输出，含首字延迟、吞吐、成本和人工评分。",
+    "tier": "pro",
+    "blockCategory": "ai",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "并排输出",
+        "content": "每个模型一列，窄屏在区块内横向滚动，不把页面撑宽。"
+      },
+      {
+        "label": "三项指标",
+        "content": "首字延迟、每秒字数和单次成本用等宽数字对齐。"
+      },
+      {
+        "label": "人工评分",
+        "content": "每列 1 到 5 分，可受控；点击只回调，不自行改受控分数。"
+      }
+    ]
+  },
+  {
+    "slug": "knowledge-base-manager",
+    "section": "blocks",
+    "code": "B.37",
+    "name": "知识库与切片管理",
+    "summary": "文档队列、索引状态、切片预览，以及按相似度召回的调试条。",
+    "tier": "pro",
+    "blockCategory": "ai",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "文档队列",
+        "content": "添加文件只回调，不在组件内上传。状态分为排队、索引中、可检索和失败。"
+      },
+      {
+        "label": "索引进度",
+        "content": "进度条固定宽度，只用 scaleX 改变填充，避免改宽度引起重排。"
+      },
+      {
+        "label": "召回调试",
+        "content": "顶部查询提交后回调原文，结果由外部传入，列出文档名、分数和切片。"
+      }
+    ]
+  },
+  {
+    "slug": "voice-assistant-stage",
+    "section": "blocks",
+    "code": "B.38",
+    "name": "实时语音交互舞台",
+    "summary": "语音球、流式转写、静音、打断和输入设备切换。状态由外部传入。",
+    "tier": "pro",
+    "blockCategory": "ai",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "voice-orb"
+    ],
+    "specs": [
+      {
+        "label": "状态外置",
+        "content": "待命、聆听、整理、说话四态可受控。组件不申请麦克风。"
+      },
+      {
+        "label": "静音与打断",
+        "content": "静音时语音球回到待命；整理或说话时可以打断。"
+      },
+      {
+        "label": "转写区",
+        "content": "逐句列出你和助手的文字，未说完的一句可标为进行中。"
+      }
+    ]
+  },
+  {
+    "slug": "oriental-exhibition-hero",
+    "section": "blocks",
+    "code": "B.39",
+    "name": "山水卷轴整屏开场",
+    "summary": "卷轴展开标题、云岚景深、竖排题跋，以及两个操作按钮。",
+    "tier": "pro",
+    "blockCategory": "oriental",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "scroll-roller",
+      "song-mist-hero",
+      "vertical-colophon"
+    ],
+    "specs": [
+      {
+        "label": "卷轴标题",
+        "content": "标题写在卷轴画心里，进入视口时从中缝展开，也可以受控开关。"
+      },
+      {
+        "label": "云岚景深",
+        "content": "复用山水云岚的三层墨色，指针移动只驱动位移，不逐帧重渲染。"
+      },
+      {
+        "label": "竖排题跋",
+        "content": "题跋在宽时竖排、窄时横排，印章颜色走可覆盖的器物变量。"
+      }
+    ]
+  },
+  {
+    "slug": "artifact-collection-wall",
+    "section": "blocks",
+    "code": "B.40",
+    "name": "器物典藏展陈墙",
+    "summary": "按朝代和材质筛选的错落展陈墙，点击后展开规格与考据。",
+    "tier": "pro",
+    "blockCategory": "oriental",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "morphing-dialog"
+    ],
+    "specs": [
+      {
+        "label": "两级筛选",
+        "content": "朝代和材质从数据里收集，可受控。没有结果时给出空状态。"
+      },
+      {
+        "label": "错落网格",
+        "content": "卡片可占两列或两行，窄屏一律两列，避免单列过长。"
+      },
+      {
+        "label": "展开考据",
+        "content": "点击卡片变形为对话框，列出等宽规格和一段考据，关闭后焦点回到卡片。"
+      }
+    ]
+  },
+  {
+    "slug": "craft-process-timeline",
+    "section": "blocks",
+    "code": "B.41",
+    "name": "工艺工序长卷",
+    "summary": "左侧工序目录，右侧材质肌理和等宽规格，可逐步切换。",
+    "tier": "pro",
+    "blockCategory": "oriental",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "逐步切换",
+        "content": "目录、上一道和下一道都改当前工序，方向键也能移动。当前项可受控。"
+      },
+      {
+        "label": "肌理色",
+        "content": "每道工序用可覆盖的器物色变量铺底，未知编号回退到表面色。"
+      },
+      {
+        "label": "窄屏横滑",
+        "content": "窄屏时工序目录横向滚动，规格表保持在下方，页面不被撑宽。"
+      }
+    ]
+  },
+  {
+    "slug": "atelier-editorial-split",
+    "section": "blocks",
+    "code": "B.42",
+    "name": "品牌叙事对页区块",
+    "summary": "左侧装裱画心与矿物色号，右侧品牌故事和器物参数。",
+    "tier": "pro",
+    "blockCategory": "oriental",
+    "stageWidth": "wide",
+    "isNew": true,
+    "dependencies": [],
+    "registryDependencies": [
+      "gongbi-frame"
+    ],
+    "specs": [
+      {
+        "label": "装裱画心",
+        "content": "画心放在绢本画框里，落款显示当前矿物色的名称和色号。"
+      },
+      {
+        "label": "色号可切换",
+        "content": "矿物色由数据传入，选中项可受控。色块使用调用方给的变量。"
+      },
+      {
+        "label": "窄屏上下排",
+        "content": "宽时左右对页，窄时画框在上、正文和参数在下。"
       }
     ]
   }

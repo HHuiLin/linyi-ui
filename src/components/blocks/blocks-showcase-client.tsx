@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { getItemsBySection, type BlockCategory, type ItemTier } from "@/data/catalog";
+import { PAGES } from "@/data/pages";
 import { BlockStage } from "@/components/blocks/block-stage";
+import { PageStage } from "@/components/blocks/page-stage";
 import type { BlockStageSource } from "@/components/blocks/block-source";
 import { LazyStage } from "@/components/ui/lazy-stage";
 import { SpringTabs } from "@/components/ui/spring-tabs";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
-type SceneId = "all" | BlockCategory;
+type SceneId = "all" | BlockCategory | "pages";
 
 const SCENE_LABEL: { id: BlockCategory; label: string }[] = [
   { id: "marketing", label: "营销" },
@@ -30,29 +34,47 @@ export function BlocksShowcaseClient({
   const blocks = useMemo(() => getItemsBySection("blocks"), []);
   const scenes = useMemo(() => {
     const present = SCENE_LABEL.filter((scene) => blocks.some((item) => item.blockCategory === scene.id));
-    return [{ id: "all" as const, label: "全部" }, ...present];
+    return [{ id: "all" as const, label: "全部" }, ...present, { id: "pages" as const, label: "完整单页" }];
   }, [blocks]);
 
   const [scene, setScene] = useState<SceneId>("all");
   const [tier, setTier] = useState<"all" | ItemTier>("all");
 
+  useEffect(() => {
+    if (window.location.hash === "#pages") setScene("pages");
+  }, []);
+
+  const showPages = scene === "pages";
+  const visiblePages = useMemo(() => {
+    if (!showPages || tier === "free") return [];
+    return PAGES.filter((page) => tier === "all" || page.tier === tier);
+  }, [showPages, tier]);
+
   const filtered = useMemo(() => {
+    if (showPages) return [];
     return blocks.filter((item) => {
       if (scene !== "all" && item.blockCategory !== scene) return false;
       if (tier !== "all" && item.tier !== tier) return false;
       return true;
     });
-  }, [blocks, scene, tier]);
+  }, [blocks, scene, showPages, tier]);
+
+  const selectScene = (next: SceneId) => {
+    setScene(next);
+    const base = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", next === "pages" ? `${base}#pages` : base);
+  };
 
   const jumpTo = (slug: string) => {
-    document.getElementById(`block-${slug}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const prefix = showPages ? "page" : "block";
+    document.getElementById(`${prefix}-${slug}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <div className="min-w-0 space-y-6">
       <div className="space-y-4">
         <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          {blocks.length} 个区块
+          {showPages ? `${PAGES.length} 套完整单页` : `${blocks.length} 个区块`}
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">区块与整页</h1>
@@ -66,7 +88,7 @@ export function BlocksShowcaseClient({
           />
         </div>
         <div role="tablist" aria-label="场景" className="flex flex-wrap gap-1">
-          {scenes.map((item) => {
+          {scenes.map((item, index) => {
             const active = scene === item.id;
             return (
               <button
@@ -74,16 +96,41 @@ export function BlocksShowcaseClient({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setScene(item.id)}
-                className="h-8 rounded-full px-3 text-xs"
+                tabIndex={active ? 0 : -1}
+                onClick={() => selectScene(item.id)}
+                onKeyDown={(event) => {
+                  const nextIndex =
+                    event.key === "ArrowRight"
+                      ? (index + 1) % scenes.length
+                      : event.key === "ArrowLeft"
+                        ? (index - 1 + scenes.length) % scenes.length
+                        : event.key === "Home"
+                          ? 0
+                          : event.key === "End"
+                            ? scenes.length - 1
+                            : null;
+                  if (nextIndex == null) return;
+                  event.preventDefault();
+                  selectScene(scenes[nextIndex].id);
+                  const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                  tabs?.[nextIndex]?.focus();
+                }}
+                className="relative h-8 rounded-full px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 style={{
-                  background: active ? "var(--groove-bg)" : "transparent",
                   color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
                   border: "1px solid var(--line-subtle)",
                   fontWeight: active ? 500 : 400,
                 }}
               >
-                {item.label}
+                {active ? (
+                  <motion.span
+                    layoutId="blocks-scene"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-full"
+                    style={{ background: "var(--groove-bg)" }}
+                  />
+                ) : null}
+                <span className="relative">{item.label}</span>
               </button>
             );
           })}
@@ -93,7 +140,7 @@ export function BlocksShowcaseClient({
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[11.5rem_minmax(0,1fr)]">
         <div className="min-w-0">
           <label className="block lg:hidden">
-            <span className="sr-only">跳到区块</span>
+            <span className="sr-only">{showPages ? "跳到单页" : "跳到区块"}</span>
             <select
               className="h-control-md w-full rounded-full border px-3 text-xs"
               style={{
@@ -107,8 +154,8 @@ export function BlocksShowcaseClient({
                 if (slug) jumpTo(slug);
               }}
             >
-              <option value="">跳到区块</option>
-              {filtered.map((item) => (
+              <option value="">{showPages ? "跳到单页" : "跳到区块"}</option>
+              {(showPages ? visiblePages : filtered).map((item) => (
                 <option key={item.slug} value={item.slug}>
                   {item.code} {item.name}
                 </option>
@@ -116,12 +163,12 @@ export function BlocksShowcaseClient({
             </select>
           </label>
 
-          <nav aria-label="区块目录" className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto lg:block">
+          <nav aria-label={showPages ? "单页目录" : "区块目录"} className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto lg:block">
             <ul className="space-y-0.5">
-              {filtered.map((item) => (
+              {(showPages ? visiblePages : filtered).map((item) => (
                 <li key={item.slug}>
                   <a
-                    href={`#block-${item.slug}`}
+                    href={showPages ? `#page-${item.slug}` : `#block-${item.slug}`}
                     className="flex min-h-8 items-baseline gap-2 rounded-[8px] px-2 py-1 text-xs hover:bg-[var(--bg-surface)]"
                     style={{ color: "var(--fg-secondary)" }}
                   >
@@ -135,13 +182,35 @@ export function BlocksShowcaseClient({
         </div>
 
         <div className="min-w-0 space-y-8">
-          {filtered.length === 0 ? (
+          {showPages && visiblePages.length === 0 ? (
+            <p className="text-sm" style={{ color: "var(--fg-secondary)" }}>
+              没有符合的完整单页
+            </p>
+          ) : null}
+          {!showPages && filtered.length === 0 ? (
             <p className="text-sm" style={{ color: "var(--fg-secondary)" }}>
               没有符合的区块
             </p>
-          ) : (
-            filtered.map((item, index) => (
-              <div key={item.slug} id={`block-${item.slug}`} className="scroll-mt-24">
+          ) : null}
+          {showPages
+            ? visiblePages.map((page, index) => (
+                <div key={page.slug} id={`page-${page.slug}`} className="scroll-mt-24">
+                  <LazyStage eager={index < 1} fallback={<div aria-hidden="true" className="min-h-[20rem]" />}>
+                    <PageStage page={page} />
+                  </LazyStage>
+                </div>
+              ))
+            : null}
+          {!showPages && blocks.map((item, index) => {
+            const shown = filtered.some((entry) => entry.slug === item.slug);
+            return (
+              <div
+                key={item.slug}
+                id={shown ? `block-${item.slug}` : undefined}
+                hidden={!shown}
+                inert={shown ? undefined : true}
+                className={shown ? "scroll-mt-24" : undefined}
+              >
                 <LazyStage
                   eager={index < 2}
                   fallback={<div aria-hidden="true" className="min-h-[20rem]" />}
@@ -158,8 +227,8 @@ export function BlocksShowcaseClient({
                   />
                 </LazyStage>
               </div>
-            ))
-          )}
+            );
+          })}
         </div>
       </div>
     </div>

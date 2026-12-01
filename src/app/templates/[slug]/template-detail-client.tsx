@@ -6,6 +6,7 @@ import { ArrowLeft, Monitor, Tablet, Smartphone } from "lucide-react";
 import { TEMPLATES, getTemplateBySlug } from "@/data/templates";
 import { getItemBySlug } from "@/data/catalog";
 import { SpringTabs } from "@/components/ui/spring-tabs";
+import { FrameSizer } from "@/components/blocks/frame-sizer";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
 
@@ -32,9 +33,6 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
       </main>
     );
   }
-
-  const maxWidth =
-    viewport === "mobile" ? "390px" : viewport === "tablet" ? "820px" : "100%";
 
   return (
     <main className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-5">
@@ -85,18 +83,15 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
       </div>
 
       <div className="specimen-panel p-2.5">
-        <div className="flex justify-center">
-          <div
-            style={{
-              maxWidth,
-              backgroundColor: "var(--bg-canvas)",
-              color: "var(--fg-primary)",
-            }}
-            className="w-full inset-well transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          >
+        <FrameSizer
+          viewport={viewport}
+          nominal={viewport === "desktop" ? null : viewport === "tablet" ? 820 : 390}
+          className="inset-well"
+        >
+          <div style={{ backgroundColor: "var(--bg-canvas)", color: "var(--fg-primary)" }}>
             <TemplateRenderer slug={tpl.slug} />
           </div>
-        </div>
+        </FrameSizer>
       </div>
 
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">

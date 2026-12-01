@@ -35,6 +35,7 @@ import type { ComponentApi } from "@/registry/api-types";
 import { ApiReference } from "@/components/api-reference";
 import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
+import { FrameSizer } from "@/components/blocks/frame-sizer";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { LiquidSwitch } from "@/components/ui/liquid-switch";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -73,12 +74,6 @@ const VIEWPORT_OPTIONS = [
   { id: "tablet" as StageViewport, label: "平板", icon: <Tablet className="w-3.5 h-3.5" /> },
   { id: "mobile" as StageViewport, label: "手机", icon: <Smartphone className="w-3.5 h-3.5" /> },
 ] as const;
-
-const VIEWPORT_META: Record<StageViewport, { maxWidth: string; badge?: string }> = {
-  desktop: { maxWidth: "100%" },
-  tablet: { maxWidth: "768px", badge: "768px" },
-  mobile: { maxWidth: "375px", badge: "375px" },
-};
 
 const PM_OPTIONS = [
   { id: "bun" as PM, label: "bun" },
@@ -187,7 +182,8 @@ export function ComponentDetailClient({
       : pm === "yarn"
       ? `yarn dlx shadcn@latest add ${themeTarget}`
       : `npx shadcn@latest add ${themeTarget}`;
-  const activeViewport = VIEWPORT_META[viewport];
+  const frameNominal =
+    viewport === "desktop" ? null : viewport === "tablet" ? 768 : item.section === "blocks" ? 390 : 375;
 
   const handleUnlock = async () => {
     const res = await unlockPro(licenseInput);
@@ -310,18 +306,19 @@ export function ComponentDetailClient({
                 item.section === "blocks" ? "px-0 pb-2" : "px-4 pb-6"
               }`}
             >
-              <div
-                style={{ maxWidth: activeViewport.maxWidth }}
-                className={`w-full transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              <FrameSizer
+                viewport={viewport}
+                nominal={frameNominal}
+                className={
                   viewport !== "desktop"
                     ? "rounded-[14px] border border-[var(--line-strong)] bg-[var(--bg-canvas)]/80 shadow-[var(--elevation-panel)] overflow-hidden"
-                    : ""
-                }`}
+                    : undefined
+                }
               >
-                {activeViewport.badge && (
+                {frameNominal != null && (
                   <div className="px-3 py-1.5 border-b border-[var(--line-subtle)] flex items-center justify-between font-mono-num text-[10px] text-[var(--fg-muted)]">
                     <span>{viewport === "tablet" ? "平板视口" : "手机视口"}</span>
-                    <span>{activeViewport.badge}</span>
+                    <span>{frameNominal}px</span>
                   </div>
                 )}
                 <div
@@ -336,7 +333,7 @@ export function ComponentDetailClient({
                     forcedTheme={theme}
                   />
                 </div>
-              </div>
+              </FrameSizer>
             </div>
           </div>
 

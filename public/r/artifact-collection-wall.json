@@ -1,0 +1,126 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "artifact-collection-wall",
+  "type": "registry:block",
+  "title": "器物典藏展陈墙",
+  "description": "按朝代和材质筛选的错落展陈墙，点击后展开规格与考据。",
+  "dependencies": [],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "morphing-dialog"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/artifact-collection-wall/component.tsx",
+      "target": "components/linyi/artifact-collection-wall.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "artifact-collection-wall",
+    "section": "blocks",
+    "code": "B.40",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/artifact-collection-wall",
+    "specs": [
+      {
+        "label": "两级筛选",
+        "content": "朝代和材质从数据里收集，可受控。没有结果时给出空状态。"
+      },
+      {
+        "label": "错落网格",
+        "content": "卡片可占两列或两行，窄屏一律两列，避免单列过长。"
+      },
+      {
+        "label": "展开考据",
+        "content": "点击卡片变形为对话框，列出等宽规格和一段考据，关闭后焦点回到卡片。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ArtifactCollectionWall",
+          "kind": "component"
+        },
+        {
+          "name": "ArtifactSpec",
+          "kind": "type"
+        },
+        {
+          "name": "ArtifactItem",
+          "kind": "type"
+        },
+        {
+          "name": "ArtifactCollectionWallProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ArtifactCollectionWall",
+          "props": [
+            {
+              "name": "items",
+              "type": "ArtifactItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "dynasty",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：朝代筛选，all 表示全部"
+            },
+            {
+              "name": "defaultDynasty",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"all\""
+            },
+            {
+              "name": "onDynastyChange",
+              "type": "((dynasty: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "material",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "defaultMaterial",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"all\""
+            },
+            {
+              "name": "onMaterialChange",
+              "type": "((material: string) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "器物典藏展陈墙：按朝代和材质筛选，卡片大小不一，点击后展开规格与考据。"
+        }
+      ],
+      "primary": "ArtifactCollectionWall",
+      "example": "import { ArtifactCollectionWall } from \"@/components/linyi/artifact-collection-wall\";\n\nexport function Example() {\n  return (\n    <ArtifactCollectionWall />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

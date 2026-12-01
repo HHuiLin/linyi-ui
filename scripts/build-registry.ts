@@ -145,8 +145,6 @@ const THEME_BUNDLE_FILES = [
   "src/styles/tokens.css",
   "src/styles/presets/xuan-paper.css",
   "src/styles/presets/inkstone-obsidian.css",
-  "src/styles/presets/neutral-light.css",
-  "src/styles/presets/neutral-dark.css",
   "src/styles/primitives.css",
 ] as const;
 

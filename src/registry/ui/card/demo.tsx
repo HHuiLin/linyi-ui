@@ -51,7 +51,7 @@ export function CardDemo({
         <div className="min-w-0">
           <CardTitle>语义样式包发布记录</CardTitle>
           <CardDescription>
-            支持东方素宣与现代中性双预设，按需注入宿主项目样式表。
+            浅色东方素宣与深色端砚黑漆，按需注入宿主项目样式表。
           </CardDescription>
         </div>
         <CardAction>

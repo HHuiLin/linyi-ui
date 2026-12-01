@@ -187,6 +187,21 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "blocks/comparison-table-block": () => import("@/registry/blocks/comparison-table-block/demo"),
   "blocks/cta-ambient-banner": () => import("@/registry/blocks/cta-ambient-banner/demo"),
   "blocks/site-footer-matrix": () => import("@/registry/blocks/site-footer-matrix/demo"),
+  "blocks/app-shell-sidebar": () => import("@/registry/blocks/app-shell-sidebar/demo"),
+  "blocks/analytics-dashboard-block": () => import("@/registry/blocks/analytics-dashboard-block/demo"),
+  "blocks/billing-subscription-block": () => import("@/registry/blocks/billing-subscription-block/demo"),
+  "blocks/onboarding-wizard": () => import("@/registry/blocks/onboarding-wizard/demo"),
+  "blocks/team-rbac-panel": () => import("@/registry/blocks/team-rbac-panel/demo"),
+  "blocks/audit-log-timeline": () => import("@/registry/blocks/audit-log-timeline/demo"),
+  "blocks/agent-chat-shell": () => import("@/registry/blocks/agent-chat-shell/demo"),
+  "blocks/workflow-node-canvas": () => import("@/registry/blocks/workflow-node-canvas/demo"),
+  "blocks/eval-benchmark-matrix": () => import("@/registry/blocks/eval-benchmark-matrix/demo"),
+  "blocks/knowledge-base-manager": () => import("@/registry/blocks/knowledge-base-manager/demo"),
+  "blocks/voice-assistant-stage": () => import("@/registry/blocks/voice-assistant-stage/demo"),
+  "blocks/oriental-exhibition-hero": () => import("@/registry/blocks/oriental-exhibition-hero/demo"),
+  "blocks/artifact-collection-wall": () => import("@/registry/blocks/artifact-collection-wall/demo"),
+  "blocks/craft-process-timeline": () => import("@/registry/blocks/craft-process-timeline/demo"),
+  "blocks/atelier-editorial-split": () => import("@/registry/blocks/atelier-editorial-split/demo"),
 };
 
 export type PreloadSectionTarget = CatalogSection | "all" | "charts" | "sounds";

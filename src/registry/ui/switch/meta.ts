@@ -8,7 +8,7 @@ export const meta: RegistryMeta = {
   summary: "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
   tier: "free",
   featuredHome: true,
-  dependencies: ["@base-ui/react", "class-variance-authority"],
+  dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
   registryDependencies: [],
   params: [
     {
@@ -25,7 +25,7 @@ export const meta: RegistryMeta = {
   ],
   specs: [
     { label: "底层原语", content: "基于 @base-ui/react/switch，内置 role=switch、空格切换与原生表单提交值。" },
-    { label: "弹性手感", content: "按压时滑块横向延展，松手后通过弹性曲线回弹至目标端点。" },
+    { label: "弹性手感", content: "滑块只用弹簧做位移和横向拉伸，松手后轻轻越过终点再停住，不改宽度。" },
     { label: "双态一致", content: "支持受控与非受控模式，禁用态自动禁止延展并降低透明度。" },
   ],
 };

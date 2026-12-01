@@ -4,9 +4,9 @@
 
 ## 特性概览
 
-- **四套主题预设与组件级密度**：覆盖东方素宣浅色（`#EFECE4` / `#F9F7F1`）、端砚黑漆深色（`#12110F` / `#1A1815`）与中性浅深四套预设。`data-density` 供表格、工作区在自身容器上切换，8 色低饱和图表调色盘与朱砂印泥（`#C23B26` / `#DA523B`）为单一强调色。
-- **5 大组件目录与专题聚合（171 个独立源码组件，以 `public/r/registry.json` 实时清单为准）**：基础原语（UI）、动效组件（Motion）、东方雅集（Oriental）、AI 代理（Agents）与业务区块（Blocks），另提供 `/components` 全量目录、`/charts` 图表聚合页与 `/sounds` 交互音效聚合页。
-- **设计规范与演进路线**：文案与写作、视觉、动效、性能、无障碍、工程契约、测试与回填协议见 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md)，可复制到其他项目的通用版见 [docs/通用规范.md](./docs/通用规范.md)，分阶段迭代计划与执行状态见 [ROADMAP.md](./ROADMAP.md)。
+- **浅色和深色**：浅色是东方素宣（底 `#EFECE4`、表面 `#F9F7F1`），深色是端砚黑漆（底 `#12110F`、表面 `#1A1815`）。组件读同一套颜色变量。表格和工作区可以在自己的容器上改信息密度。图表用 8 个低饱和色，强调色是朱砂印泥（`#C23B26`，深色 `#DA523B`）。
+- **5 大组件目录与专题聚合（186 个独立源码组件，以 `public/r/registry.json` 实时清单为准）**：基础原语（UI）、动效组件（Motion）、东方雅集（Oriental）、AI 代理（Agents）与业务区块（Blocks），另提供 `/components` 全量目录、`/charts` 图表聚合页与 `/sounds` 交互音效聚合页。
+- **设计规范与演进路线**：文案与写作、视觉、动效、性能、无障碍、工程契约、测试与回填协议见 [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md)，可复制到其他项目的通用版见 [docs/通用规范.md](./docs/通用规范.md)，当前任务见 [ROADMAP.md](./ROADMAP.md)，已完成阶段见 [docs/历程](./docs/历程/README.md)。
 - **4 套完整交互模板**：AI 产品官网、AI 代理工作台、SaaS 数据控制台与东方器物品牌官网。
 - **Registry 源码交付**：内置 `scripts/build-registry.ts`，自动构建 `public/r/registry.json`、`public/r/linyi-theme.json` 及单组件 JSON 清单，同时提供 `/llms.txt` 结构化索引。
 - **自动属性契约**：构建时基于 TypeScript 编译器接口提取每个组件的导出符号、属性类型、默认值与可编译最小示例，输出到组件详情页「接口」标签、`/llms-full.txt` 与 `public/r/registry-api.json`。

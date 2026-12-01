@@ -46,7 +46,7 @@ export const meta: RegistryMeta = {
     },
     {
       label: "表面一致",
-      content: "复用同心圆角与语义描边令牌，在四套主题预设下均具有清晰层次。",
+      content: "复用同心圆角与语义描边令牌，浅色和深色下都有清晰层次。",
     },
   ],
 };

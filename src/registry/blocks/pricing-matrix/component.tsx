@@ -200,7 +200,7 @@ export function PricingMatrix({
         name: "开源免费",
         price: 0,
         unit: "MIT",
-        features: [`全部 ${freeComponents} 个免费组件`, "四套主题预设", "MCP 与公开清单"],
+        features: [`全部 ${freeComponents} 个免费组件`, "浅色与深色", "MCP 与公开清单"],
       },
       {
         id: blockSku,
@@ -572,7 +572,7 @@ export function PricingMatrix({
                     ? "含 2 套整站模板（AI 产品官网 + SaaS 控制台）"
                     : "授权期内 UI 与区块更新（不含整站模板与 AI 套件）",
                   uiCycle === "lifetime"
-                    ? "含四套主题预设与后续 UI 组件长期更新"
+                    ? "含浅色、深色与后续 UI 组件长期更新"
                     : "标准 shadcn CLI 安装与本地源码归属",
                   audience === "team"
                     ? `${activeSeats} 席位团队内部与客户商用授权`

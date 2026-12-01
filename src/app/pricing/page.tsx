@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
+import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 import { PRICES, yuan } from "@/data/pricing";
 import { useApp } from "@/components/app-provider";
@@ -88,6 +89,9 @@ export default function PricingPage() {
                 {counts.blocksProCount} 个 Pro 区块
               </span>
               <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
+                {PAGES.length} 套完整单页
+              </span>
+              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
                 {TEMPLATES.length} 套模板
               </span>
             </div>
@@ -123,6 +127,7 @@ export default function PricingPage() {
             blocksLifetime={PRICES.blocksLifetime}
             bundleLifetime={PRICES.bundle}
             blocksProCount={counts.blocksProCount}
+            pagesCount={PAGES.length}
             templatesCount={TEMPLATES.length}
             freeComponents={counts.freeCount}
             proUnlocked={proUnlocked}
@@ -134,6 +139,7 @@ export default function PricingPage() {
         <LicenseComparisonTable
           freeCount={counts.freeCount}
           blocksProCount={counts.blocksProCount}
+          pagesCount={PAGES.length}
           templatesCount={TEMPLATES.length}
           onSelectPlan={handleSelectTablePlan}
         />

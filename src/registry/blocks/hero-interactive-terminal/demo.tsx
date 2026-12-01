@@ -58,7 +58,7 @@ export function HeroInteractiveTerminalDemo({ compact = false }: { compact?: boo
         badge="CLI 1.4 · 开源"
         title="三条命令接入整套组件"
         description="源码直接写进项目，主题变量与依赖一并声明。终端里按顺序执行即可在本地看到效果。"
-        highlights={compact ? [] : ["组件源码归你所有，可自由修改", "四套主题预设共用一套语义变量", "MCP 服务让代理读懂组件契约"]}
+        highlights={compact ? [] : ["组件源码归你所有，可自由修改", "浅色和深色共用一套语义变量", "MCP 服务让代理读懂组件契约"]}
         primaryAction={{ label: "开始使用", onClick: () => setNotice("已点击开始使用") }}
         secondaryAction={{ label: "查看源码", onClick: () => setNotice("已点击查看源码") }}
         tabs={TABS}

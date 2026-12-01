@@ -30,9 +30,9 @@ const ITEMS: StickyScrollItem[] = [
   },
   {
     id: "theme",
-    title: "切换主题预设",
-    description: "东方素宣、端砚黑漆与两套中性预设共用一套语义变量，组件不用改一行。",
-    visual: <Panel label="预设" tone="bg-accent" rows={["东方素宣", "端砚黑漆", "中性浅色", "中性深色"]} />,
+    title: "切换浅色和深色",
+    description: "东方素宣和端砚黑漆共用一套语义变量，组件不用改一行。",
+    visual: <Panel label="主题" tone="bg-accent" rows={["东方素宣", "端砚黑漆"]} />,
   },
   {
     id: "agent",

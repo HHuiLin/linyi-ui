@@ -164,10 +164,12 @@
       "description": "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
       "dependencies": [
         "@base-ui/react",
-        "class-variance-authority"
+        "class-variance-authority",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -2301,9 +2303,12 @@
       "type": "registry:ui",
       "title": "液态弹性开关",
       "description": "按压横向延展的液态拨动开关。",
-      "dependencies": [],
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "cn",
+        "motion",
         "sound",
         "linyi-theme"
       ],
@@ -5464,6 +5469,452 @@
         "tier": "pro",
         "exports": [
           "SiteFooterMatrix"
+        ]
+      }
+    },
+    {
+      "name": "app-shell-sidebar",
+      "type": "registry:block",
+      "title": "多级侧栏应用壳",
+      "description": "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/app-shell-sidebar/component.tsx",
+          "target": "components/linyi/app-shell-sidebar.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "app-shell-sidebar",
+        "section": "blocks",
+        "code": "B.28",
+        "tier": "pro",
+        "exports": [
+          "AppShellSidebar"
+        ]
+      }
+    },
+    {
+      "name": "analytics-dashboard-block",
+      "type": "registry:block",
+      "title": "多图联动分析看板",
+      "description": "切换时间区间后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "area-chart",
+        "bar-chart",
+        "funnel-chart",
+        "data-table"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/analytics-dashboard-block/component.tsx",
+          "target": "components/linyi/analytics-dashboard-block.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "analytics-dashboard-block",
+        "section": "blocks",
+        "code": "B.29",
+        "tier": "pro",
+        "exports": [
+          "AnalyticsDashboardBlock"
+        ]
+      }
+    },
+    {
+      "name": "billing-subscription-block",
+      "type": "registry:block",
+      "title": "账单与订阅管理",
+      "description": "当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "alert-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/billing-subscription-block/component.tsx",
+          "target": "components/linyi/billing-subscription-block.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "billing-subscription-block",
+        "section": "blocks",
+        "code": "B.30",
+        "tier": "pro",
+        "exports": [
+          "BillingSubscriptionBlock"
+        ]
+      }
+    },
+    {
+      "name": "onboarding-wizard",
+      "type": "registry:block",
+      "title": "多步引导向导",
+      "description": "左侧步骤清单，右侧 3 到 4 步受控表单逐步切换，支持上一步、跳过、校验阻塞与完成回调。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/onboarding-wizard/component.tsx",
+          "target": "components/linyi/onboarding-wizard.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "onboarding-wizard",
+        "section": "blocks",
+        "code": "B.31",
+        "tier": "pro",
+        "exports": [
+          "OnboardingWizard"
+        ]
+      }
+    },
+    {
+      "name": "team-rbac-panel",
+      "type": "registry:block",
+      "title": "成员与角色权限区块",
+      "description": "邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵与移除确认对话框。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "tabs",
+        "switch",
+        "alert-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/team-rbac-panel/component.tsx",
+          "target": "components/linyi/team-rbac-panel.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "team-rbac-panel",
+        "section": "blocks",
+        "code": "B.32",
+        "tier": "pro",
+        "exports": [
+          "TeamRbacPanel"
+        ]
+      }
+    },
+    {
+      "name": "audit-log-timeline",
+      "type": "registry:block",
+      "title": "审计日志流",
+      "description": "按操作人、动作类型与日期筛选的日志表，按天分组，点击一行在侧边抽屉查看变更详情。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "sheet"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/audit-log-timeline/component.tsx",
+          "target": "components/linyi/audit-log-timeline.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "audit-log-timeline",
+        "section": "blocks",
+        "code": "B.33",
+        "tier": "pro",
+        "exports": [
+          "AuditLogTimeline"
+        ]
+      }
+    },
+    {
+      "name": "agent-chat-shell",
+      "type": "registry:block",
+      "title": "三栏 AI 对话应用壳",
+      "description": "左侧会话列表与新建，中间流式对话，右侧可折叠的产物与上下文。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "chain-of-thought",
+        "branch-switcher",
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/agent-chat-shell/component.tsx",
+          "target": "components/linyi/agent-chat-shell.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "agent-chat-shell",
+        "section": "blocks",
+        "code": "B.34",
+        "tier": "pro",
+        "exports": [
+          "AgentChatShell"
+        ]
+      }
+    },
+    {
+      "name": "workflow-node-canvas",
+      "type": "registry:block",
+      "title": "代理工作流画布",
+      "description": "触发、模型、工具、分支四类节点与贝塞尔连线，支持缩放平移、上下游高亮和模拟运行。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/workflow-node-canvas/component.tsx",
+          "target": "components/linyi/workflow-node-canvas.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "workflow-node-canvas",
+        "section": "blocks",
+        "code": "B.35",
+        "tier": "pro",
+        "exports": [
+          "workflowEdgePath",
+          "traceWorkflow",
+          "orderWorkflow",
+          "WorkflowNodeCanvas"
+        ]
+      }
+    },
+    {
+      "name": "eval-benchmark-matrix",
+      "type": "registry:block",
+      "title": "多模型评测对比矩阵",
+      "description": "同一提示词下并排对比多模型输出，含首字延迟、吞吐、成本和人工评分。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/eval-benchmark-matrix/component.tsx",
+          "target": "components/linyi/eval-benchmark-matrix.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "eval-benchmark-matrix",
+        "section": "blocks",
+        "code": "B.36",
+        "tier": "pro",
+        "exports": [
+          "EvalBenchmarkMatrix"
+        ]
+      }
+    },
+    {
+      "name": "knowledge-base-manager",
+      "type": "registry:block",
+      "title": "知识库与切片管理",
+      "description": "文档队列、索引状态、切片预览，以及按相似度召回的调试条。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/knowledge-base-manager/component.tsx",
+          "target": "components/linyi/knowledge-base-manager.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "knowledge-base-manager",
+        "section": "blocks",
+        "code": "B.37",
+        "tier": "pro",
+        "exports": [
+          "KnowledgeBaseManager"
+        ]
+      }
+    },
+    {
+      "name": "voice-assistant-stage",
+      "type": "registry:block",
+      "title": "实时语音交互舞台",
+      "description": "语音球、流式转写、静音、打断和输入设备切换。状态由外部传入。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "voice-orb"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/voice-assistant-stage/component.tsx",
+          "target": "components/linyi/voice-assistant-stage.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "voice-assistant-stage",
+        "section": "blocks",
+        "code": "B.38",
+        "tier": "pro",
+        "exports": [
+          "VoiceAssistantStage"
+        ]
+      }
+    },
+    {
+      "name": "oriental-exhibition-hero",
+      "type": "registry:block",
+      "title": "山水卷轴整屏开场",
+      "description": "卷轴展开标题、云岚景深、竖排题跋，以及两个操作按钮。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "scroll-roller",
+        "song-mist-hero",
+        "vertical-colophon"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/oriental-exhibition-hero/component.tsx",
+          "target": "components/linyi/oriental-exhibition-hero.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "oriental-exhibition-hero",
+        "section": "blocks",
+        "code": "B.39",
+        "tier": "pro",
+        "exports": [
+          "OrientalExhibitionHero"
+        ]
+      }
+    },
+    {
+      "name": "artifact-collection-wall",
+      "type": "registry:block",
+      "title": "器物典藏展陈墙",
+      "description": "按朝代和材质筛选的错落展陈墙，点击后展开规格与考据。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "morphing-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/artifact-collection-wall/component.tsx",
+          "target": "components/linyi/artifact-collection-wall.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "artifact-collection-wall",
+        "section": "blocks",
+        "code": "B.40",
+        "tier": "pro",
+        "exports": [
+          "ArtifactCollectionWall"
+        ]
+      }
+    },
+    {
+      "name": "craft-process-timeline",
+      "type": "registry:block",
+      "title": "工艺工序长卷",
+      "description": "左侧工序目录，右侧材质肌理和等宽规格，可逐步切换。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/craft-process-timeline/component.tsx",
+          "target": "components/linyi/craft-process-timeline.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "craft-process-timeline",
+        "section": "blocks",
+        "code": "B.41",
+        "tier": "pro",
+        "exports": [
+          "CraftProcessTimeline"
+        ]
+      }
+    },
+    {
+      "name": "atelier-editorial-split",
+      "type": "registry:block",
+      "title": "品牌叙事对页区块",
+      "description": "左侧装裱画心与矿物色号，右侧品牌故事和器物参数。",
+      "dependencies": [],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "gongbi-frame"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/atelier-editorial-split/component.tsx",
+          "target": "components/linyi/atelier-editorial-split.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "atelier-editorial-split",
+        "section": "blocks",
+        "code": "B.42",
+        "tier": "pro",
+        "exports": [
+          "AtelierEditorialSplit"
         ]
       }
     }

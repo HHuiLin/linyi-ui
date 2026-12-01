@@ -5,12 +5,13 @@ import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { EASE_OUT } from "@/lib/motion";
 import { PRICES, blocksTwoYears, bundleSavings, yuan } from "@/data/pricing";
+import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 
 const PRICING_FAQS = [
   {
     q: "免费、Pro 区块与整页、Pro 全量含模板有什么区别？",
-    a: `免费档包含全部开源组件、四套主题预设和 MCP。Pro 区块与整页包含全部 Pro 区块和完整单页，可选年度 ${yuan(PRICES.blocksYearly)} 或买断 ${yuan(PRICES.blocksLifetime)}。Pro 全量含模板一次 ${yuan(PRICES.bundle)}，包含全部区块、完整单页和全部 ${TEMPLATES.length} 套整站模板。区块买断再加一套模板是 ${yuan(PRICES.blocksLifetime + PRICES.template)}，比全量多 ${yuan(bundleSavings)}。`,
+    a: `免费档包含全部开源组件、浅色与深色主题和 MCP。Pro 区块与整页包含全部 Pro 区块和 ${PAGES.length} 套完整单页，可选年度 ${yuan(PRICES.blocksYearly)} 或买断 ${yuan(PRICES.blocksLifetime)}。Pro 全量含模板一次 ${yuan(PRICES.bundle)}，包含全部区块、${PAGES.length} 套完整单页和全部 ${TEMPLATES.length} 套整站模板。区块买断再加一套模板是 ${yuan(PRICES.blocksLifetime + PRICES.template)}，比全量多 ${yuan(bundleSavings)}。`,
   },
   {
     q: "区块档的年度和买断有什么区别？",

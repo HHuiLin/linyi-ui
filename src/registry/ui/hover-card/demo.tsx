@@ -47,7 +47,7 @@ export function HoverCardDemo({
                 </span>
               </div>
               <p className="text-[11px] leading-relaxed text-fg-secondary">
-                内置东方素宣、端砚黑漆与现代中性浅深 4 套预设，零站点全局污染。
+                内置浅色东方素宣与深色端砚黑漆，零站点全局污染。
               </p>
               <div className="flex items-center gap-3 pt-1 font-mono-num text-[10px] text-fg-muted">
                 <span>4 套主题</span>

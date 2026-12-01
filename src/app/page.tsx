@@ -64,7 +64,7 @@ export default function HomePage() {
   const proCount = CATALOG_ITEMS.filter((i) => i.tier === "pro").length;
   const freeCount = CATALOG_ITEMS.length - proCount;
   const proTiers = [
-    { name: "开源免费", price: "¥0", detail: `${freeCount} 个组件，四套预设，MCP` },
+    { name: "开源免费", price: "¥0", detail: `${freeCount} 个组件，浅色与深色，MCP` },
     {
       name: "区块与整页",
       price: `${yuan(PRICES.blocksYearly)} / 年`,

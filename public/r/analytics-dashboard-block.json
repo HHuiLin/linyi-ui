@@ -1,0 +1,212 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "analytics-dashboard-block",
+  "type": "registry:block",
+  "title": "多图联动分析看板",
+  "description": "切换时间区间后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "area-chart",
+    "bar-chart",
+    "funnel-chart",
+    "data-table"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/analytics-dashboard-block/component.tsx",
+      "target": "components/linyi/analytics-dashboard-block.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "analytics-dashboard-block",
+    "section": "blocks",
+    "code": "B.29",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/analytics-dashboard-block",
+    "specs": [
+      {
+        "label": "区间联动",
+        "content": "区间用单选组切换，方向键可在选项间移动；data 按区间存放，也可直接传 snapshot 由接口返回后再更新。"
+      },
+      {
+        "label": "环比指标",
+        "content": "指标卡按 previous 计算环比，lowerIsBetter 的指标下降时显示为正向颜色，数字用等宽字体。"
+      },
+      {
+        "label": "加载与表格",
+        "content": "loading 时保留旧数据并压暗，明细表显示骨架；明细表复用 data-table，窄屏横向滚动且可键盘聚焦。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AnalyticsDashboardBlock",
+          "kind": "component"
+        },
+        {
+          "name": "DashboardRange",
+          "kind": "type"
+        },
+        {
+          "name": "DashboardKpi",
+          "kind": "type"
+        },
+        {
+          "name": "DashboardSnapshot",
+          "kind": "type"
+        },
+        {
+          "name": "AnalyticsDashboardBlockProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AnalyticsDashboardBlock",
+          "props": [
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "ranges",
+              "type": "DashboardRange[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "range",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前时间区间"
+            },
+            {
+              "name": "defaultRange",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onRangeChange",
+              "type": "((range: string) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "data",
+              "type": "Record<string, DashboardSnapshot<TRow>>",
+              "required": false,
+              "source": "own",
+              "description": "按区间编号存放的数据，切换区间时全部图表一起更新"
+            },
+            {
+              "name": "snapshot",
+              "type": "DashboardSnapshot<TRow>",
+              "required": false,
+              "source": "own",
+              "description": "直接传当前区间的数据，优先于 data；适合切换后再请求接口的场景"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "数据加载中：保留旧数据并压暗，表格显示骨架"
+            },
+            {
+              "name": "trendSeries",
+              "type": "AreaChartSeries[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "breakdownSeries",
+              "type": "BarChartSeries[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "columns",
+              "type": "DataTableColumn<TRow>[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "getRowId",
+              "type": "(row: TRow) => string",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "funnelActiveIndex",
+              "type": "number | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：漏斗高亮的步骤"
+            },
+            {
+              "name": "onFunnelActiveChange",
+              "type": "((index: number | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "actions",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "标题右侧操作区，如导出按钮"
+            },
+            {
+              "name": "chartTitles",
+              "type": "Partial<{ range: string; trend: string; breakdown: string; funnel: string; table: string; }>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "description": "图表数值格式化"
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "多图联动分析看板：时间区间切换后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。"
+        }
+      ],
+      "primary": "AnalyticsDashboardBlock",
+      "example": "import { AnalyticsDashboardBlock } from \"@/components/linyi/analytics-dashboard-block\";\n\nexport function Example() {\n  return (\n    <AnalyticsDashboardBlock ranges={[]} trendSeries={[]} breakdownSeries={[]} columns={[]} getRowId={() => \"示例\"} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

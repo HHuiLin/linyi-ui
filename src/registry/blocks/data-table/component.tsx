@@ -103,6 +103,8 @@ export interface DataTableProps<TData>
   emptyTitle?: string;
   emptyDescription?: string;
   toolbarExtra?: React.ReactNode;
+  /** 表格滚动区的读屏名称，默认 “数据表格” */
+  scrollLabel?: string;
 }
 
 function getColumnValue<TData>(row: TData, col: DataTableColumn<TData>): unknown {
@@ -176,6 +178,7 @@ export function DataTable<TData>({
   emptyTitle = "暂无符合条件的数据",
   emptyDescription = "请调整检索词或重置筛选条件后重试。",
   toolbarExtra,
+  scrollLabel = "数据表格",
   variant = "surface",
   className,
   ...props
@@ -622,8 +625,13 @@ export function DataTable<TData>({
         </div>
       )}
 
-      {/* Responsive table container */}
-      <div className="w-full overflow-x-auto">
+      {/* 窄屏横向滚动：容器可聚焦，键盘用户也能左右滚动 */}
+      <div
+        role="region"
+        aria-label={scrollLabel}
+        tabIndex={0}
+        className="w-full overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      >
         <table
           className="w-full min-w-[540px] border-collapse text-left text-xs"
           aria-busy={loading || undefined}

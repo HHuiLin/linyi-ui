@@ -230,6 +230,14 @@
               "source": "own"
             },
             {
+              "name": "scrollLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"数据表格\"",
+              "description": "表格滚动区的读屏名称，默认 “数据表格”"
+            },
+            {
               "name": "variant",
               "type": "\"surface\" | \"well\" | null",
               "required": false,

@@ -117,6 +117,68 @@ const SiteFooterMatrixDemo = dynamic(
   { loading: PreviewFallback }
 );
 
+const AppShellSidebarDemo = dynamic(
+  () => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })),
+  { loading: PreviewFallback }
+);
+const AnalyticsDashboardBlockDemo = dynamic(
+  () => import("@/registry/blocks/analytics-dashboard-block/demo").then((m) => ({ default: m.AnalyticsDashboardBlockDemo })),
+  { loading: PreviewFallback }
+);
+const BillingSubscriptionBlockDemo = dynamic(
+  () => import("@/registry/blocks/billing-subscription-block/demo").then((m) => ({ default: m.BillingSubscriptionBlockDemo })),
+  { loading: PreviewFallback }
+);
+const OnboardingWizardDemo = dynamic(
+  () => import("@/registry/blocks/onboarding-wizard/demo").then((m) => ({ default: m.OnboardingWizardDemo })),
+  { loading: PreviewFallback }
+);
+const TeamRbacPanelDemo = dynamic(
+  () => import("@/registry/blocks/team-rbac-panel/demo").then((m) => ({ default: m.TeamRbacPanelDemo })),
+  { loading: PreviewFallback }
+);
+const AuditLogTimelineDemo = dynamic(
+  () => import("@/registry/blocks/audit-log-timeline/demo").then((m) => ({ default: m.AuditLogTimelineDemo })),
+  { loading: PreviewFallback }
+);
+
+const AgentChatShellDemo = dynamic(
+  () => import("@/registry/blocks/agent-chat-shell/demo").then((m) => ({ default: m.AgentChatShellDemo })),
+  { loading: PreviewFallback }
+);
+const WorkflowNodeCanvasDemo = dynamic(
+  () => import("@/registry/blocks/workflow-node-canvas/demo").then((m) => ({ default: m.WorkflowNodeCanvasDemo })),
+  { loading: PreviewFallback }
+);
+const EvalBenchmarkMatrixDemo = dynamic(
+  () => import("@/registry/blocks/eval-benchmark-matrix/demo").then((m) => ({ default: m.EvalBenchmarkMatrixDemo })),
+  { loading: PreviewFallback }
+);
+const KnowledgeBaseManagerDemo = dynamic(
+  () => import("@/registry/blocks/knowledge-base-manager/demo").then((m) => ({ default: m.KnowledgeBaseManagerDemo })),
+  { loading: PreviewFallback }
+);
+const VoiceAssistantStageDemo = dynamic(
+  () => import("@/registry/blocks/voice-assistant-stage/demo").then((m) => ({ default: m.VoiceAssistantStageDemo })),
+  { loading: PreviewFallback }
+);
+const OrientalExhibitionHeroDemo = dynamic(
+  () => import("@/registry/blocks/oriental-exhibition-hero/demo").then((m) => ({ default: m.OrientalExhibitionHeroDemo })),
+  { loading: PreviewFallback }
+);
+const ArtifactCollectionWallDemo = dynamic(
+  () => import("@/registry/blocks/artifact-collection-wall/demo").then((m) => ({ default: m.ArtifactCollectionWallDemo })),
+  { loading: PreviewFallback }
+);
+const CraftProcessTimelineDemo = dynamic(
+  () => import("@/registry/blocks/craft-process-timeline/demo").then((m) => ({ default: m.CraftProcessTimelineDemo })),
+  { loading: PreviewFallback }
+);
+const AtelierEditorialSplitDemo = dynamic(
+  () => import("@/registry/blocks/atelier-editorial-split/demo").then((m) => ({ default: m.AtelierEditorialSplitDemo })),
+  { loading: PreviewFallback }
+);
+
 export function BlockPreview({
   slug,
   values = {},
@@ -209,6 +271,36 @@ export function BlockPreview({
       );
     case "site-footer-matrix":
       return <SiteFooterMatrixDemo compact={compact} />;
+    case "app-shell-sidebar":
+      return <AppShellSidebarDemo compact={compact} />;
+    case "analytics-dashboard-block":
+      return <AnalyticsDashboardBlockDemo compact={compact} loading={Boolean(values.loading)} />;
+    case "billing-subscription-block":
+      return <BillingSubscriptionBlockDemo compact={compact} />;
+    case "onboarding-wizard":
+      return <OnboardingWizardDemo compact={compact} />;
+    case "team-rbac-panel":
+      return <TeamRbacPanelDemo compact={compact} />;
+    case "audit-log-timeline":
+      return <AuditLogTimelineDemo compact={compact} />;
+    case "agent-chat-shell":
+      return <AgentChatShellDemo compact={compact} />;
+    case "workflow-node-canvas":
+      return <WorkflowNodeCanvasDemo compact={compact} />;
+    case "eval-benchmark-matrix":
+      return <EvalBenchmarkMatrixDemo compact={compact} />;
+    case "knowledge-base-manager":
+      return <KnowledgeBaseManagerDemo compact={compact} />;
+    case "voice-assistant-stage":
+      return <VoiceAssistantStageDemo compact={compact} />;
+    case "oriental-exhibition-hero":
+      return <OrientalExhibitionHeroDemo compact={compact} />;
+    case "artifact-collection-wall":
+      return <ArtifactCollectionWallDemo compact={compact} />;
+    case "craft-process-timeline":
+      return <CraftProcessTimelineDemo compact={compact} />;
+    case "atelier-editorial-split":
+      return <AtelierEditorialSplitDemo compact={compact} />;
     default:
       return null;
   }

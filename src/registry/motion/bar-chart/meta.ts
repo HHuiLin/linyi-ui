@@ -31,7 +31,7 @@ export const meta: RegistryMeta = {
   specs: [
     {
       label: "多主题图表色板",
-      content: "零硬编码色值，全量消费 --chart-1 至 --chart-8 语义变量，自动适配东方与中性深浅四套主题。",
+      content: "零硬编码色值，全量消费 --chart-1 至 --chart-8 语义变量，浅色和深色都跟着走。",
     },
     {
       label: "合成层生长动效",

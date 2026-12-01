@@ -7,12 +7,12 @@ export const meta: RegistryMeta = {
   name: "液态弹性开关",
   summary: "按压横向延展的液态拨动开关。",
   tier: "free",
-  dependencies: [],
+  dependencies: ["motion"],
   registryDependencies: [],
   specs: [
     {
       label: "液态延展",
-      content: "按压瞬间滑块横向拉长形变，松手后沿弹性贝塞尔曲线回弹至目标端点。",
+      content: "滑块用弹簧做位移，按下只做横向拉伸，松手后轻轻越过终点再停住。",
     },
     {
       label: "完整语义",
