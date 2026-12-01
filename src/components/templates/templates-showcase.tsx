@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { LazyStage } from "@/components/ui/lazy-stage";
+import { preloadTemplate } from "@/components/previews/preload-preview";
 import { TemplateRenderer } from "./template-renderer";
 
 export interface TemplatesShowcaseProps {
@@ -22,6 +23,8 @@ export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps
   }, [idx]);
 
   const warm = (index: number) => {
+    const slug = TEMPLATES[index]?.slug;
+    if (slug) preloadTemplate(slug);
     setMounted((prev) => (prev.includes(index) ? prev : [...prev, index]));
   };
 
@@ -100,6 +103,8 @@ export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps
             </span>
             <Link
               href={`/templates/${current.slug}`}
+              onPointerEnter={() => preloadTemplate(current.slug)}
+              onFocus={() => preloadTemplate(current.slug)}
               className="ui-btn ui-btn-solid h-8 px-3.5 text-xs"
             >
               <span>全屏预览</span>

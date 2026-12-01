@@ -9,7 +9,7 @@ export const meta: RegistryMeta = {
   tier: "free",
   isNew: true,
   featuredHome: false,
-  dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+  dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],
   params: [
     {
@@ -47,7 +47,7 @@ export const meta: RegistryMeta = {
     },
     {
       label: "克制动效",
-      content: "勾选框按压微缩并采用低延迟缩放显现指示符，自动响应系统减弱动效偏好。",
+      content: "勾选时对勾沿描边画出，半选时画出短横线。按下微缩。系统开启减少动态效果时标记直接出现。",
     },
   ],
 };

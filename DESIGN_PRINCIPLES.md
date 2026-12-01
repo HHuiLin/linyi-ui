@@ -39,6 +39,13 @@
 - 按钮、图标按钮与输入框都要有可读的名字（可见文字或 `aria-label`），页面上不留占位文字。
 - 规格卡片、属性说明与演示文案写“是什么、能做什么”，不写感叹与形容堆叠。
 
+### 5. 组件说明怎么写
+
+- 摘要和规格写这个控件能做什么、状态怎么变、动效在确认哪一件事。例如「勾选时对勾沿描边画出」「进入错误态时轻晃一次」。
+- 不写手感形容词堆叠：`丝滑`、`高级`、`惊艳`、`极致`、`细腻手感`。
+- 不把参照站的英文宣传句翻译进界面或文档。参照只用来核对源码里的组合方式和交互。
+- 同一批组件的摘要，首句前 4 个字不要重复。
+
 ---
 
 ## 二、产品与设计原则
@@ -92,6 +99,7 @@
   - `SPRING_PROGRESS`: `stiffness: 700, damping: 50, mass: 0.5`（进度填充、滑块跟随）
   - `SPRING_KEYCAP`: `stiffness: 200, damping: 15, mass: 0.3`（拟物机械按键物理回弹）
 - **禁止** `mass > 0.7` 的粘滞弹簧；**禁止**页面首屏或区块 `Reveal` 超过 `0.4s`（统一 `0.38s` + `[0.16, 1, 0.3, 1]`）。
+- 每个控件该怎么动，按第十二章的状态表达做。时长和弹簧仍只用上面这些令牌。
 - **开关只改滑动，不改外观和用法**：`Switch`、`LiquidSwitch` 与 `.lg-switch` 的轨道、滑块尺寸、颜色和现有属性保持不变（受控 `checked`、非受控 `defaultChecked`、`onCheckedChange`）。滑块只用 `translate` 移动，按下时只用 `scaleX` 轻微拉长（约 `1.14`），松手后由 `SPRING_SWITCH` 轻轻越过终点再停住。禁止用 `width` 过渡滑块，也禁止在约 `200ms` 内同时改位置和宽度。没有弹簧可写的样式开关，用约 `460ms`、带轻微过冲的 `transform` 过渡（`cubic-bezier(0.34, 1.28, 0.42, 1)`）。减弱动效时滑块直接到位。
 
 ### 2. 连续手势与高频进度必须绕过 React 渲染
@@ -323,3 +331,92 @@
 - 五大分区的标准名与简称（基础原语、动效组件、东方雅集、AI 代理、业务区块）只在 `src/data/catalog.ts` 定义，全站引用，同一分类只有一个叫法。
 - 根布局 `title.template` 负责追加品牌后缀，子页面 `title` 只写页面名，不再拼 `— Linyi UI`。
 - 界面不加装饰性英文标签，与第一章全中文要求一致。
+
+---
+
+## 十二、参照源码、状态表达与同步范围
+
+对照 [ui.shadcn.com](https://ui.shadcn.com) 的组件源码，以及 [beui.dev](https://beui.dev) 的组件文档和原始源码。先读源码里的组合、状态和动画属性，再看演示。已有同名组件时补表达，不另起一个几乎一样的组件。
+
+### 1. 读哪一段源码
+
+- **shadcn**：读组件页和 registry 条目。看组合关系（`Root`、`Trigger`、`Content`、`Indicator`）、`render`、变体函数导出、图标上的 `data-icon`。链接用 `buttonVariants` 套在 `<a>` 上。Base UI 的 `Button` 会写上 `role="button"`，不要拿它去包链接。
+- **beui**：读 `https://beui.dev/r/{slug}.md` 和原始源码。看弹簧令牌、减弱动效分支、键盘、以及手势有没有绕过每帧 `setState`。
+- 色值、文案、东方材质不跟参照走。界面文字仍按第一章写。
+- 博彩、预测市场、钱包和链上交易类演示不纳入。它们和本库的界面组件、东方器物、AI 工作台无关。
+
+### 2. 动一下之前先定目的
+
+1. **看频率**。反复出现的操作几乎立刻完成。幅度大的动作只留给少见的确认，例如长按、发送、删除。
+2. **写出目的**。这段动画只做一件事：说明它从哪来、确认点到了、显示状态变了，或把一次替换变轻。
+3. **选物理**。入场用 `EASE_OUT`，离场用 `EASE_EXIT`。已经在屏幕上的东西换位置，用共享布局或 `SPRING_SNAPPY`。进度用 `SPRING_PROGRESS` 或线性。按压和拖拽用弹簧。
+4. **写出减弱动效**。保留颜色、透明度和最终状态。去掉位移、缩放、视差、过冲和来回晃动。
+
+界面动画默认短于 `300ms`。更长的只用于说明空间的大面板，或营销演示。
+
+| 交互 | 时长 | 令牌 |
+| --- | --- | --- |
+| 按下 | 100–160ms | `scale(0.975)`，曲线同 `EASE_OUT` |
+| 提示、气泡 | 125–200ms | 从触发器方向缩放淡入，`EASE_OUT` |
+| 下拉、选择 | 150–250ms | 从触发器长出，或从靠触发器的一角展开 |
+| 弹窗、抽屉 | 200–400ms | `SPRING_SMOOTH` 或 `EASE_OUT` |
+| 标签、单选指示 | 一次切换 | `SPRING_SNAPPY` 共享布局 |
+
+### 3. 状态表达
+
+下面这些是控件自己的反馈。默认按钮保持平面和克制按压，不追加波纹、金属扫光或液态形变。那些留在 `motion` 里的专门组件。
+
+| 控件 | 要做成 | 现在容易缺的 |
+| --- | --- | --- |
+| 按钮 | 按下 `scale(0.975)`。加载时图标换成转圈，宽度不猛跳 | 只有颜色变化 |
+| 复选 | 对勾沿描边画出。半选是短横线画出。按下微缩 | 图标突然出现 |
+| 单选 | 一个圆点滑到新的选中项 | 每一项各自缩放出来 |
+| 开关 | 按第四章：`translate` 加按下 `scaleX`，松手轻轻越过终点 | 用 `width` 拉滑块 |
+| 输入 | 从有效变成错误时横向轻晃一次。通过时右侧对勾画出。错误提示占稳定高度 | 只有红边 |
+| 标签页 | 指示条滑到新标签。位置用 `translate`。能改成共享布局时不再过渡 `width` | 同时动画 `left` 和 `width` |
+| 选择、菜单、气泡 | 面板从触发器长出。当前行用高亮条滑过去 | 从画面中央淡入 |
+| 数字 | 变化时按位滚动，数字等宽 | 数字瞬间换掉 |
+| 图标按钮 | 图标做它代表的那件事：复制收成对勾，发送飞出，刷新转正后停下 | 两张图标硬切 |
+| 一小段文字替换 | 旧的用 `EASE_EXIT` 先走，新的再来，位移只有几像素 | 等很久或整块跳 |
+| 折叠、变形面板 | 外形先变，文字后出现 | 高度和文字一起抖 |
+
+标签页指示条若仍由 Base UI 写入宽度变量，位置必须用 `translate`，`width` 与 `height` 的过渡不超过 `220ms`，曲线用 `EASE_OUT`。这一处是过渡，下一步改成共享布局后去掉 `width` 过渡。
+
+### 4. 扩大后的参照范围
+
+**已有组件，先补表达，不新增 slug**
+
+- 基础：`checkbox`、`radio-group`、`input`、`tabs`、`select`、`dropdown-menu`、`popover`、`tooltip`、`accordion`、`slider`、`number-field`。
+- 动效与区块里已经有名字、但反馈还浅的：`otp-input`（按位滚入、错误轻晃、通过对勾）、`color-picker`（拖拽时放大镜抬起）、`pagination`、`breadcrumb`、`command-palette-block`（当前行滑过去）、`token-usage-meter`（展开用量明细）、`copy-field`。
+
+**shadcn 源码里有、本库还没有的组合原语**（放进 `ui`，基于 `@base-ui/react`）
+
+| 参照 | 建议 slug | 源码里要保住的结构 |
+| --- | --- | --- |
+| Button Group | `button-group` | 一组按钮共用外框，方向、分隔和尺寸从组上传下来 |
+| Input Group | `input-group` | 前缀、后缀、按钮作为插件，和输入框同一行对齐 |
+| Item | `item` | 列表行：媒体、标题、描述、动作，可放进菜单和侧栏 |
+| Kbd | `kbd` | 按键外形，可嵌进 `Item` 和按钮 |
+| Spinner | `spinner` | 独立加载指示，可放进按钮，尊重减弱动效 |
+| Native Select | `native-select` | 原生 `<select>` 的样式壳，不重做浮层 |
+| Menubar | `menubar` | 横向菜单条，子菜单沿用下拉的键盘规则 |
+| Aspect Ratio | `aspect-ratio` | 只锁比例，内容在槽里换 |
+
+侧栏、警告条、分页、折叠、面包屑已有对应实现（`app-shell-sidebar`、`animated-alert`、`pagination`、`collapsible`、`breadcrumb`）。缺的是上面这组组合零件，以及它们之间能套在一起用。
+
+**shadcn AI Elements 里值得补进 `agents` 的**
+
+`message-scroller`（跟着流式输出走，读者上滑后放开）、`attachment`、`bubble`、`marker`、`plan`、`checkpoint`、`queue`、`stack-trace`、`subagent`、`test-results`。已有 `message-bubble`、`prompt-input`、`chain-of-thought`、`citations`、`tool-result` 的，只补缺的那一层交互。
+
+**beui 新加、本库还没有的**（读 raw 源码后再做）
+
+| 组别 | slug 方向 | 表达要点 |
+| --- | --- | --- |
+| 手势 | `wheel-picker`、`sortable-stack`、`pull-to-refresh` | 惯性、吸附、键盘；拖拽不每帧 `setState` |
+| 变形 | `morphing-modal`、`action-swap`、`digit-swap`、`bouncy-accordion` | 外形连续，文字后到；数字按位滚 |
+| 微交互 | 复制、发送、铃铛、喜欢、书签、状态图标 | 图标完成它代表的动作，然后回到静止 |
+| 对话 | `voice-note`、`message-scroller` | 录音条从麦克风圆钮长出；滚动跟随可被读者打断 |
+| 图像与二维码 | `image-viewer`、`qr-code` | 灯箱从缩略图长出；二维码可重播，减弱动效时直接画完 |
+| 图表 | `sankey-chart`、`treemap`、`heat-calendar` | 数据变化时形变，读数仍可键盘访问 |
+
+一次只做上表里的一组。做完再开下一组。每组都要补预览、测试，并过第八章的校验。

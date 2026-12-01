@@ -10,6 +10,7 @@ import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { ProBadge } from "./ui/pro-badge";
+import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { useApp } from "./app-provider";
 
 type PaletteAction =
@@ -191,6 +192,12 @@ export function CommandPalette() {
   }, [query, theme]);
 
   const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
+
+  useEffect(() => {
+    if (!cmdOpen) return;
+    const action = actions[activeIdx];
+    if (action && "href" in action) preloadRoutePreviews(action.href);
+  }, [actions, activeIdx, cmdOpen]);
 
   useEffect(() => {
     if (!cmdOpen) return;

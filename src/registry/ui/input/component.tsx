@@ -38,6 +38,8 @@ export interface InputProps
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
   containerClassName?: string;
+  /** 校验通过时在右侧画出对勾。已传入 trailing 时，对勾排在它前面 */
+  success?: boolean;
 }
 
 export function Input({
@@ -46,16 +48,37 @@ export function Input({
   variant = "surface",
   size = "md",
   invalid = false,
+  success = false,
   leading,
   trailing,
   disabled,
   ...props
 }: InputProps) {
+  const wasInvalid = React.useRef(invalid);
+  const [shake, setShake] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!invalid) {
+      wasInvalid.current = false;
+      return;
+    }
+    if (wasInvalid.current) return;
+    wasInvalid.current = true;
+    setShake(true);
+    const id = window.setTimeout(() => setShake(false), 220);
+    return () => window.clearTimeout(id);
+  }, [invalid]);
+
   return (
     <div
       data-invalid={invalid ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
-      className={cn(inputContainerVariants({ variant, size, invalid }), containerClassName)}
+      data-success={success && !invalid ? "true" : undefined}
+      className={cn(
+        inputContainerVariants({ variant, size, invalid }),
+        shake && "ui-input-shake",
+        containerClassName
+      )}
     >
       {leading && (
         <span className="flex items-center text-fg-muted flex-shrink-0" aria-hidden="true">
@@ -71,6 +94,21 @@ export function Input({
         )}
         {...props}
       />
+      {success && !invalid ? (
+        <span className="flex items-center text-success flex-shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" className="size-3.5">
+            <path
+              d="M3.2 8.3 6.5 11.5 12.8 4.7"
+              pathLength={1}
+              className="ui-check-draw"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      ) : null}
       {trailing && <span className="flex items-center flex-shrink-0">{trailing}</span>}
     </div>
   );

@@ -58,6 +58,8 @@ export function HeroGithubPill() {
         <Link
           href="/templates"
           className="inline-flex min-h-7 items-center gap-1 rounded-full py-1 px-3 transition-opacity hover:opacity-80"
+          onMouseEnter={() => preloadRoutePreviews("/templates")}
+          onFocus={() => preloadRoutePreviews("/templates")}
         >
           <span className="font-mono-num font-medium" style={{ color: "var(--fg-primary)" }}>
             {templateCount}

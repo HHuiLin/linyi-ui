@@ -4,7 +4,6 @@ import * as React from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const checkboxVariants = cva(
@@ -42,8 +41,8 @@ export const checkboxIndicatorVariants = cva(
   [
     "flex items-center justify-center text-current pointer-events-none",
     "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-    "data-[starting-style]:opacity-0 data-[starting-style]:scale-75",
-    "data-[ending-style]:opacity-0 data-[ending-style]:scale-75",
+    "data-[starting-style]:opacity-0 data-[starting-style]:scale-90",
+    "data-[ending-style]:opacity-0 data-[ending-style]:scale-90",
   ].join(" "),
   {
     variants: {
@@ -117,14 +116,37 @@ export function Checkbox({
       {...props}
     >
       <BaseCheckbox.Indicator className={checkboxIndicatorVariants({ size })}>
-        <Check
-          className="stroke-[2.5] group-data-[indeterminate]:hidden"
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
           aria-hidden="true"
-        />
-        <Minus
-          className="hidden stroke-[2.5] group-data-[indeterminate]:block"
+          className="group-data-[indeterminate]:hidden"
+        >
+          <path
+            d="M3.2 8.3 6.5 11.5 12.8 4.7"
+            pathLength={1}
+            className="ui-check-draw"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
           aria-hidden="true"
-        />
+          className="hidden group-data-[indeterminate]:block"
+        >
+          <path
+            d="M4 8 H12"
+            pathLength={1}
+            className="ui-check-draw"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        </svg>
       </BaseCheckbox.Indicator>
     </BaseCheckbox.Root>
   );

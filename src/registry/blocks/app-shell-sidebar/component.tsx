@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
 import { Check, ChevronRight, ChevronsUpDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuGroup } from "@/registry/ui/dropdown-menu/component";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/ui/sheet/component";
 
@@ -228,6 +230,7 @@ export function AppShellSidebar({
   };
 
   const rail = collapsed;
+  const navSliderId = React.useId();
 
   const renderItem = (item: ShellNavItem, depth: number): React.ReactNode => {
     const hasChildren = Boolean(item.children?.length);
@@ -235,15 +238,23 @@ export function AppShellSidebar({
     const inTrail = activeTrail.includes(item.id);
     const open = expanded.has(item.id);
     const base = cn(
-      "group/nav flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-[8px] text-left text-[13px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent",
+      "group/nav relative flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-[8px] text-left text-[13px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent",
       rail ? "justify-center px-0" : depth > 0 ? "pl-9 pr-2.5" : "px-2.5",
       isActive
-        ? "bg-surface font-medium text-fg shadow-panel ring-1 ring-line"
+        ? "font-medium text-fg"
         : cn(
             inTrail ? "text-fg" : "text-fg-secondary",
             "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-well [@media(hover:hover)_and_(pointer:fine)]:hover:text-fg"
           )
     );
+    const highlight = isActive ? (
+      <motion.span
+        layoutId={navSliderId}
+        data-shell-slider=""
+        transition={SPRING_SNAPPY}
+        className="pointer-events-none absolute inset-0 rounded-[8px] bg-surface shadow-panel ring-1 ring-line"
+      />
+    ) : null;
     const icon = item.icon ? (
       <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4">
         {item.icon}
@@ -312,15 +323,21 @@ export function AppShellSidebar({
       <li key={item.id}>
         {item.href ? (
           <a href={item.href} {...common} onClick={(e) => navigate(item, e)}>
-            {icon}
-            {text}
-            {badge}
+            {highlight}
+            <span className={cn("relative z-10 flex min-w-0 items-center gap-2.5", !rail && "flex-1")}>
+              {icon}
+              {text}
+              {badge}
+            </span>
           </a>
         ) : (
           <button type="button" {...common} onClick={(e) => navigate(item, e)}>
-            {icon}
-            {text}
-            {badge}
+            {highlight}
+            <span className={cn("relative z-10 flex min-w-0 items-center gap-2.5", !rail && "flex-1")}>
+              {icon}
+              {text}
+              {badge}
+            </span>
           </button>
         )}
       </li>

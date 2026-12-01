@@ -8,6 +8,7 @@ export interface InputDemoProps {
   variant?: InputProps["variant"];
   size?: InputProps["size"];
   invalid?: boolean;
+  success?: boolean;
   disabled?: boolean;
   compact?: boolean;
 }
@@ -16,6 +17,7 @@ export function InputDemo({
   variant = "surface",
   size = "md",
   invalid = false,
+  success = false,
   disabled = false,
   compact = false,
 }: InputDemoProps) {
@@ -61,6 +63,7 @@ export function InputDemo({
           variant={variant}
           size={size}
           invalid={invalid}
+          success={success}
           disabled={disabled}
           value={value}
           onChange={(e) => setValue(e.target.value)}

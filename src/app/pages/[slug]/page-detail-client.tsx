@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Monitor, Smartphone, Tablet } from "lucide-react";
 import { getItemBySlug } from "@/data/catalog";
 import { PAGES, getPageBySlug } from "@/data/pages";
+import { preloadPage, preloadPreview } from "@/components/previews/preload-preview";
 import { PageRenderer } from "@/components/pages/page-renderer";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { SpringTabs } from "@/components/ui/spring-tabs";
@@ -52,6 +53,8 @@ export function PageDetailClient({ slug }: { slug: string }) {
               <Link
                 key={item.slug}
                 href={`/pages/${item.slug}`}
+                onPointerEnter={() => preloadPage(item.slug)}
+                onFocus={() => preloadPage(item.slug)}
                 className={`rounded-pill border px-3 py-1 text-xs transition-colors ${
                   item.slug === page.slug
                     ? "border-line-strong bg-surface font-medium text-fg"
@@ -76,7 +79,7 @@ export function PageDetailClient({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <div className="specimen-panel p-2.5">
+      <div className="specimen-panel p-2.5 [&_.page-fallback]:min-h-[720px]">
         <FrameSizer
           viewport={viewport}
           nominal={viewport === "desktop" ? null : viewport === "tablet" ? 768 : 390}
@@ -103,6 +106,8 @@ export function PageDetailClient({ slug }: { slug: string }) {
                 <li key={blockSlug}>
                   <Link
                     href={`/components/${item.section}/${item.slug}`}
+                    onPointerEnter={() => preloadPreview(item.section, item.slug)}
+                    onFocus={() => preloadPreview(item.section, item.slug)}
                     className="flex min-h-8 items-baseline gap-2 text-xs hover:underline"
                   >
                     <span className="font-mono-num shrink-0 text-fg-muted">{item.code}</span>

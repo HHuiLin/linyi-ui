@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TEMPLATES } from "@/data/templates";
 import { ProBadge } from "@/components/ui/pro-badge";
+import { preloadTemplate } from "@/components/previews/preload-preview";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/ui/reveal";
@@ -42,6 +43,8 @@ export default function TemplatesPage() {
                   <Link
                     href={`/templates/${tpl.slug}`}
                     className="ui-btn ui-btn-solid h-8 px-4 text-xs"
+                    onPointerEnter={() => preloadTemplate(tpl.slug)}
+                    onFocus={() => preloadTemplate(tpl.slug)}
                   >
                     <span>全屏交互预览</span>
                   </Link>

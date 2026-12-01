@@ -203,15 +203,11 @@
   --lacquer-surface-shadow:
     0 1px 2px rgba(0, 0, 0, 0.55),
     0 14px 28px -18px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 236, 210, 0.05),
     inset 0 -2px 4px rgba(0, 0, 0, 0.35);
   --lacquer-surface-shadow-hover:
     0 2px 4px rgba(0, 0, 0, 0.62),
     0 16px 32px -18px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(255, 236, 210, 0.08),
     inset 0 -2px 4px rgba(0, 0, 0, 0.40);
-  --lacquer-gilt-shadow: 0 1px 0 rgba(255, 230, 190, 0.08), 0 0 8px rgba(214, 176, 106, 0.4);
-  --lacquer-gilt-opacity: 0.85;
   --code-surface-bg: #0D0C0A;
   --code-surface-fg: #E6E4DC;
   --thumb-bg: #FFFFFF;

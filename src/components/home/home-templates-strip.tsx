@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { TEMPLATES } from "@/data/templates";
 import { yuan } from "@/data/pricing";
+import { preloadRoutePreviews, preloadTemplate } from "@/components/previews/preload-preview";
 
 export function HomeTemplatesStrip() {
   return (
@@ -12,7 +15,13 @@ export function HomeTemplatesStrip() {
             {TEMPLATES.length}
           </span>
         </div>
-        <Link href="/templates" className="text-sm" style={{ color: "var(--fg-secondary)" }}>
+        <Link
+          href="/templates"
+          className="text-sm"
+          style={{ color: "var(--fg-secondary)" }}
+          onPointerEnter={() => preloadRoutePreviews("/templates")}
+          onFocus={() => preloadRoutePreviews("/templates")}
+        >
           全部模板
         </Link>
       </div>
@@ -39,7 +48,12 @@ export function HomeTemplatesStrip() {
               ))}
             </div>
             <div className="mt-4">
-              <Link href={`/templates/${tpl.slug}`} className="ui-btn ui-btn-default h-control-sm px-3 text-xs">
+              <Link
+                href={`/templates/${tpl.slug}`}
+                className="ui-btn ui-btn-default h-control-sm px-3 text-xs"
+                onPointerEnter={() => preloadTemplate(tpl.slug)}
+                onFocus={() => preloadTemplate(tpl.slug)}
+              >
                 <span>全屏预览</span>
               </Link>
             </div>

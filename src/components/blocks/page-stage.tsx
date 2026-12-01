@@ -7,6 +7,7 @@ import type { PageItem } from "@/data/pages";
 import type { ThemeMode } from "@/components/app-provider";
 import { useApp } from "@/components/app-provider";
 import { BlockPreviewFrame, type BlockViewport } from "@/components/blocks/block-preview-frame";
+import { preloadPage } from "@/components/previews/preload-preview";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 
@@ -37,7 +38,12 @@ export function PageStage({ page }: { page: PageItem }) {
           <span className="font-mono-num shrink-0 text-[11px]" style={{ color: "var(--fg-muted)" }}>
             {page.code}
           </span>
-          <Link href={detailHref} className="truncate text-sm font-medium hover:underline">
+          <Link
+            href={detailHref}
+            className="truncate text-sm font-medium hover:underline"
+            onPointerEnter={() => preloadPage(page.slug)}
+            onFocus={() => preloadPage(page.slug)}
+          >
             {page.name}
           </Link>
           <ProBadge />

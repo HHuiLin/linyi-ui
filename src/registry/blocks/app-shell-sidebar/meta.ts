@@ -10,7 +10,7 @@ export const meta: RegistryMeta = {
   blockCategory: "saas",
   stageWidth: "wide",
   isNew: true,
-  dependencies: ["lucide-react"],
+  dependencies: ["lucide-react", "motion"],
   registryDependencies: ["dropdown-menu", "sheet"],
   specs: [
     { label: "受控状态", content: "工作区、当前导航项、折叠状态与抽屉开合都可受控，onNavigate 回传条目与点击事件，便于接管路由。" },

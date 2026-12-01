@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
 import { AuditLogTimelineDemo } from "@/registry/blocks/audit-log-timeline/demo";
 import { BillingSubscriptionBlockDemo } from "@/registry/blocks/billing-subscription-block/demo";
 import { SettingsPanel } from "@/registry/blocks/settings-panel/component";
 import { TeamRbacPanelDemo } from "@/registry/blocks/team-rbac-panel/demo";
+import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
 
 type SectionId = "general" | "team" | "billing" | "audit";
 
@@ -17,6 +19,10 @@ const SECTIONS: { id: SectionId; label: string }[] = [
 
 export function WorkspaceSettingsPage() {
   const [section, setSection] = React.useState<SectionId>("general");
+  const sliderId = React.useId();
+  const skipEnter = React.useRef(true);
+  const sectionEnter = skipEnter.current ? false : { opacity: 0 };
+  if (skipEnter.current) skipEnter.current = false;
 
   return (
     <div className="@container min-w-0 overflow-x-clip bg-canvas text-fg">
@@ -32,21 +38,36 @@ export function WorkspaceSettingsPage() {
                   type="button"
                   aria-current={on ? "page" : undefined}
                   onClick={() => setSection(item.id)}
-                  className={`h-9 shrink-0 rounded-[8px] px-3 text-left text-xs @[768px]:w-full ${on ? "bg-well font-medium text-fg" : "text-fg-secondary"}`}
+                  className={`relative h-9 shrink-0 rounded-[8px] px-3 text-left text-xs @[768px]:w-full ${on ? "font-medium text-fg" : "text-fg-secondary"}`}
                 >
-                  {item.label}
+                  {on ? (
+                    <motion.span
+                      layoutId={sliderId}
+                      data-settings-slider=""
+                      transition={SPRING_SNAPPY}
+                      className="pointer-events-none absolute inset-0 rounded-[8px] bg-well"
+                    />
+                  ) : null}
+                  <span className="relative">{item.label}</span>
                 </button>
               );
             })}
           </nav>
         </div>
 
-        <div className="min-w-0">
+        <motion.div
+          key={section}
+          data-settings-panel=""
+          initial={sectionEnter}
+          animate={{ opacity: 1 }}
+          transition={EASE_OUT}
+          className="min-w-0"
+        >
           {section === "general" ? <SettingsPanel defaultWorkspaceName="青简" /> : null}
           {section === "team" ? <TeamRbacPanelDemo /> : null}
           {section === "billing" ? <BillingSubscriptionBlockDemo /> : null}
           {section === "audit" ? <AuditLogTimelineDemo /> : null}
-        </div>
+        </motion.div>
       </div>
     </div>
   );

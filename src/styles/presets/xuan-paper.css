@@ -182,7 +182,6 @@
   --lacquer-edge-hover: rgba(31, 28, 24, 0.20);
   --groove-bg: #EAE5D9;
   --track-shadow: inset 0 1px 2px rgba(31, 28, 24, 0.07);
-  --gilt-line: linear-gradient(90deg, transparent, rgba(206, 164, 92, 0.85) 30%, rgba(232, 196, 128, 1) 50%, rgba(206, 164, 92, 0.85) 70%, transparent);
   --tactile-accent-bg: rgba(194, 59, 38, 0.085);
   --tactile-accent-shadow: 0 0.5px 1px rgba(194, 59, 38, 0.08);
 
@@ -203,15 +202,11 @@
   --lacquer-surface-shadow:
     0 1px 2px rgba(70, 55, 30, 0.07),
     0 12px 26px -20px rgba(70, 55, 30, 0.34),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
     inset 0 -2px 3px rgba(150, 120, 70, 0.08);
   --lacquer-surface-shadow-hover:
     0 2px 3px rgba(70, 55, 30, 0.08),
     0 16px 30px -20px rgba(70, 55, 30, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
     inset 0 -2px 3px rgba(150, 120, 70, 0.08);
-  --lacquer-gilt-shadow: 0 1px 0 rgba(255, 250, 236, 0.9), 0 0 6px rgba(214, 176, 106, 0.3);
-  --lacquer-gilt-opacity: 0.85;
   --code-surface-bg: #141412;
   --code-surface-fg: #E6E4DC;
   --thumb-bg: #FFFFFF;

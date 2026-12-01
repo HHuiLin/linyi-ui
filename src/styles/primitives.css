@@ -55,7 +55,7 @@ button,
 @property --beam-angle {
   syntax: "<angle>";
   initial-value: 0deg;
-  inherits: false;
+  inherits: true;
 }
 
 @keyframes linyi-beam-spin {
@@ -652,49 +652,12 @@ button,
     background-color: var(--lacquer-surface-bg, var(--bg-surface));
     border: 1px solid var(--lacquer-surface-border, var(--line-subtle));
     box-shadow: var(--lacquer-surface-shadow, var(--panel-shadow));
-    transition: border-color 220ms ease, box-shadow 260ms ease, transform 420ms var(--ease-out-soft);
-  }
-  .lacquer-panel::before,
-  .lacquer-panel::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: 8px;
-    right: 8px;
-    height: 1px;
-    pointer-events: none;
-    transform: scaleX(0.94);
-    transition: transform 480ms var(--ease-out-soft), opacity 220ms ease;
-  }
-  .lacquer-panel::before {
-    background: var(--gilt-line);
-    box-shadow: var(--lacquer-gilt-shadow, none);
-    opacity: var(--lacquer-gilt-opacity, 0.85);
-  }
-  .lacquer-panel::after {
-    background: linear-gradient(90deg, transparent 0 44%, rgba(255, 248, 224, 1) 50%, transparent 56% 100%) no-repeat;
-    background-size: 320% 100%;
-    background-position: 100% 0;
-    opacity: 0;
-    /* fade out first, then rewind the glint off-screen — no visible snap-back */
-    transition: transform 480ms var(--ease-out-soft), opacity 200ms ease, background-position 0s linear 220ms;
+    transition: border-color 220ms ease, box-shadow 260ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .lacquer-panel:hover {
       border-color: var(--lacquer-surface-border-hover, var(--line-strong));
       box-shadow: var(--lacquer-surface-shadow-hover, var(--panel-shadow-hover));
-    }
-    .lacquer-panel:hover::before {
-      transform: scaleX(1);
-      opacity: 1;
-    }
-    .lacquer-panel:hover::after {
-      transform: scaleX(1);
-      opacity: 1;
-      background-position: 0 0;
-      transition: transform 480ms var(--ease-out-soft), opacity 200ms ease,
-        background-position 1200ms var(--ease-out-soft);
     }
   }
 
@@ -895,6 +858,47 @@ button,
 }
 
 /* ============================================================================
+   STATE EXPRESSION — drawn check, one-shot input shake
+   ============================================================================ */
+
+@keyframes ui-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ui-check-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: ui-check-draw 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-ending-style] .ui-check-draw {
+  animation: none;
+  stroke-dashoffset: 1;
+}
+
+@keyframes ui-input-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+}
+
+.ui-input-shake {
+  animation: ui-input-shake 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================================
    REDUCED MOTION — COMPONENT PRIMITIVES
    ============================================================================ */
 
@@ -911,8 +915,6 @@ button,
   .lg-btn::after,
   .btn-beam::before,
   .lacquer-panel,
-  .lacquer-panel::before,
-  .lacquer-panel::after,
   .tactile,
   .tactile-ghost,
   .tactile-ghost::before,
@@ -926,12 +928,13 @@ button,
     transition-duration: 1ms !important;
   }
   .btn-beam::before,
-  .linyi-diag-stripes {
+  .linyi-diag-stripes,
+  .ui-input-shake {
     animation: none !important;
   }
-  .lacquer-panel::after {
-    display: none !important;
-    transition: none !important;
+  .ui-check-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
   }
   :is(.ui-btn, .lg-btn, .tactile, .tactile-ghost):hover
     :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-chevron-right) {

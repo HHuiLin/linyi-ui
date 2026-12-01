@@ -8,6 +8,7 @@ import { getItemBySlug } from "@/data/catalog";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { FrameSizer } from "@/components/blocks/frame-sizer";
 import { ProBadge } from "@/components/ui/pro-badge";
+import { preloadPreview, preloadTemplate } from "@/components/previews/preload-preview";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
 
 type Viewport = "desktop" | "tablet" | "mobile";
@@ -56,6 +57,8 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
               <Link
                 key={t.slug}
                 href={`/templates/${t.slug}`}
+                onPointerEnter={() => preloadTemplate(t.slug)}
+                onFocus={() => preloadTemplate(t.slug)}
                 className={`rounded-pill border px-3 py-1 text-xs transition-colors ${
                   t.slug === tpl.slug
                     ? "border-line-strong bg-surface font-medium text-fg"
@@ -82,7 +85,7 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <div className="specimen-panel p-2.5">
+      <div className="specimen-panel p-2.5 [&_.template-fallback]:h-[720px]">
         <FrameSizer
           viewport={viewport}
           nominal={viewport === "desktop" ? null : viewport === "tablet" ? 820 : 390}
@@ -111,6 +114,8 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
                 <li key={slug}>
                   <Link
                     href={`/components/${item.section}/${item.slug}`}
+                    onPointerEnter={() => preloadPreview(item.section, item.slug)}
+                    onFocus={() => preloadPreview(item.section, item.slug)}
                     className="flex min-h-8 items-baseline gap-2 text-xs hover:underline"
                   >
                     <span className="font-mono-num shrink-0" style={{ color: "var(--fg-muted)" }}>

@@ -1,6 +1,10 @@
 "use client";
 
 import type { CatalogSection } from "@/data/catalog";
+import { preloadPage } from "@/components/pages/page-renderer";
+import { preloadTemplate } from "@/components/templates/template-renderer";
+
+export { preloadPage, preloadTemplate };
 
 type DemoLoader = () => Promise<unknown>;
 
@@ -295,7 +299,16 @@ export function preloadSectionPreviews(target: PreloadSectionTarget) {
 }
 
 export function preloadRoutePreviews(href: string) {
-  const normalized = href.replace(/\/+$/, "") || "/";
+  const normalized = (href.split("#")[0]?.split("?")[0] ?? href).replace(/\/+$/, "") || "/";
+  if (normalized === "/templates") {
+    preloadTemplate("ai-landing");
+  } else if (normalized.startsWith("/templates/")) {
+    const slug = normalized.slice("/templates/".length).split("/")[0] ?? "";
+    if (slug) preloadTemplate(slug);
+  } else if (normalized.startsWith("/pages/")) {
+    const slug = normalized.slice("/pages/".length).split("/")[0] ?? "";
+    if (slug) preloadPage(slug);
+  }
   if (normalized === "/components") {
     preloadSectionPreviews("all");
   } else if (normalized === "/blocks") {

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { CreditCard, GitBranch, Library, MessageSquare, Table2 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { EASE_OUT } from "@/lib/motion";
 import { AgentChatShellDemo } from "@/registry/blocks/agent-chat-shell/demo";
 import { AppShellSidebar, type ShellNavGroup } from "@/registry/blocks/app-shell-sidebar/component";
 import { BillingSubscriptionBlockDemo } from "@/registry/blocks/billing-subscription-block/demo";
@@ -53,6 +55,9 @@ export function AiEvalHubTemplate({ embedded }: { embedded?: boolean }) {
   const [searchNote, setSearchNote] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const workspace = WORKSPACES.find((item) => item.id === workspaceId) ?? WORKSPACES[0];
+  const skipEnter = useRef(true);
+  const viewEnter = skipEnter.current ? false : { opacity: 0 };
+  if (skipEnter.current) skipEnter.current = false;
 
   useEffect(
     () => () => {
@@ -77,14 +82,22 @@ export function AiEvalHubTemplate({ embedded }: { embedded?: boolean }) {
         navGroups={NAV}
         activeItemId={view}
         onNavigate={(item) => {
-          if (isViewId(item.id)) setView(item.id);
+          if (!isViewId(item.id)) return;
+          setView(item.id);
         }}
         breadcrumbs={[{ label: workspace.name }, { label: VIEW_LABEL[view] }]}
         onSearchOpen={openSearch}
         searchPlaceholder="搜索会话与文档"
         user={{ name: "编辑", email: "editor@qingjian.example" }}
       >
-        <div className="min-w-0 space-y-3 p-3">
+        <motion.div
+          key={view}
+          data-eval-panel=""
+          initial={viewEnter}
+          animate={{ opacity: 1 }}
+          transition={EASE_OUT}
+          className="min-w-0 space-y-3 p-3"
+        >
           {searchNote && (
             <p role="status" className="font-mono-num text-xs text-accent">
               {searchNote}
@@ -95,7 +108,7 @@ export function AiEvalHubTemplate({ embedded }: { embedded?: boolean }) {
           {view === "eval" ? <EvalBenchmarkMatrixDemo /> : null}
           {view === "workflow" ? <WorkflowNodeCanvasDemo /> : null}
           {view === "billing" ? <BillingSubscriptionBlockDemo /> : null}
-        </div>
+        </motion.div>
       </AppShellSidebar>
     </div>
   );

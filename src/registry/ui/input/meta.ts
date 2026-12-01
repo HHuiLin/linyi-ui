@@ -34,11 +34,15 @@ export const meta: RegistryMeta = {
       defaultValue: "md",
     },
     { key: "invalid", label: "校验错误", type: "toggle", defaultValue: false },
+    { key: "success", label: "校验通过", type: "toggle", defaultValue: false },
     { key: "disabled", label: "禁用", type: "toggle", defaultValue: false },
   ],
   specs: [
     { label: "底层原语", content: "基于 @base-ui/react/input 构建，完整兼容 Field 状态属性与原生表单校验。" },
     { label: "几何阶梯", content: "高度与按钮严格对齐 32px / 36px / 42px，避免表单行内高低错位。" },
-    { label: "状态反馈", content: "内置 hover 边框增强、focus-visible 朱砂焦点环与 invalid 语义红描边。" },
+    {
+      label: "状态反馈",
+      content: "悬停加深边框，聚焦为朱砂焦点环。变成错误时轻晃一次并改用红色描边。传入 success 时在右侧画出对勾。",
+    },
   ],
 };

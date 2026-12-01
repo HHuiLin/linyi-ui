@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { motion } from "motion/react";
+import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
 import { Input } from "@/registry/ui/input/component";
 import { Textarea } from "@/registry/ui/textarea/component";
 import {
@@ -105,6 +107,8 @@ export function DesignStudioTemplate({ embedded }: { embedded?: boolean }) {
   const nameId = useId();
   const emailId = useId();
   const briefId = useId();
+  const categorySliderId = useId();
+  const serviceSliderId = useId();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("全部");
   const [service, setService] = useState<(typeof SERVICES)[number]["id"]>("talk");
   const [name, setName] = useState("");
@@ -113,6 +117,9 @@ export function DesignStudioTemplate({ embedded }: { embedded?: boolean }) {
   const [formNote, setFormNote] = useState("");
   const [navHint, setNavHint] = useState<string | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const skipWorksEnter = useRef(true);
+  const worksEnter = skipWorksEnter.current ? false : { opacity: 0 };
+  if (skipWorksEnter.current) skipWorksEnter.current = false;
   const visible = WORKS.filter((work) => category === "全部" || work.category === category);
   const current = SERVICES.find((item) => item.id === service) ?? SERVICES[0];
 
@@ -200,15 +207,29 @@ export function DesignStudioTemplate({ embedded }: { embedded?: boolean }) {
                   aria-checked={on}
                   aria-label={`类别：${item}`}
                   onClick={() => setCategory(item)}
-                  className={`h-8 rounded-full border px-3 text-xs ${on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-secondary"}`}
+                  className={`relative h-8 rounded-full border px-3 text-xs ${on ? "border-accent text-fg" : "border-line text-fg-secondary"}`}
                 >
-                  {item}
+                  {on ? (
+                    <motion.span
+                      layoutId={categorySliderId}
+                      data-studio-slider=""
+                      transition={SPRING_SNAPPY}
+                      className="pointer-events-none absolute inset-0 rounded-full bg-accent-soft"
+                    />
+                  ) : null}
+                  <span className="relative">{item}</span>
                 </button>
               );
             })}
           </div>
         </div>
-        <div className="grid min-w-0 gap-3 @[720px]:grid-cols-2 @[1100px]:grid-cols-3">
+        <motion.div
+          key={category}
+          initial={worksEnter}
+          animate={{ opacity: 1 }}
+          transition={EASE_OUT}
+          className="grid min-w-0 gap-3 @[720px]:grid-cols-2 @[1100px]:grid-cols-3"
+        >
           {visible.map((work) => (
             <MorphingDialog key={work.id}>
               <MorphingDialogTrigger className="w-full border border-line bg-surface">
@@ -243,7 +264,7 @@ export function DesignStudioTemplate({ embedded }: { embedded?: boolean }) {
               </MorphingDialogContent>
             </MorphingDialog>
           ))}
-        </div>
+        </motion.div>
         {visible.length === 0 && <p className="text-sm text-fg-muted">这一类还没有作品。</p>}
       </section>
 
@@ -261,9 +282,16 @@ export function DesignStudioTemplate({ embedded }: { embedded?: boolean }) {
                     role="tab"
                     aria-selected={on}
                     onClick={() => setService(item.id)}
-                    className={`h-8 rounded-full border px-3 text-xs ${on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-secondary"}`}
+                    className={`relative h-8 rounded-full border px-3 text-xs ${on ? "border-accent text-fg" : "border-line text-fg-secondary"}`}
                   >
-                    {item.title}
+                    {on ? (
+                      <motion.span
+                        layoutId={serviceSliderId}
+                        transition={SPRING_SNAPPY}
+                        className="pointer-events-none absolute inset-0 rounded-full bg-accent-soft"
+                      />
+                    ) : null}
+                    <span className="relative">{item.title}</span>
                   </button>
                 );
               })}
