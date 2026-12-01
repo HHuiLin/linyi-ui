@@ -119,10 +119,10 @@ export interface LicenseComparisonTableProps {
 }
 
 export function LicenseComparisonTable({
-  freeCount = 113,
-  blocksProCount = 15,
-  pagesCount = 0,
-  templatesCount = 4,
+  freeCount = 149,
+  blocksProCount = 37,
+  pagesCount = 6,
+  templatesCount = 8,
   onSelectPlan,
 }: LicenseComparisonTableProps) {
   const [focus, setFocus] = useState<PlanKey>("blocks");

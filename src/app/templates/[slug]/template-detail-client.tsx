@@ -50,8 +50,8 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="hidden md:flex items-center gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="hidden min-w-0 flex-wrap items-center gap-1 md:flex">
             {TEMPLATES.map((t) => (
               <Link
                 key={t.slug}

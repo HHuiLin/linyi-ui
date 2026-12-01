@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import {
   PREVIEW_CONTROL,
   isPreviewHeight,
+  isPreviewReady,
   type PreviewPreset,
   type PreviewTheme,
 } from "@/components/blocks/preview-protocol";
@@ -49,7 +50,6 @@ export function BlockPreviewFrame({
   const queryRef = useRef({ slug: "", search: "" });
   const [stageWidth, setStageWidth] = useState(0);
   const [height, setHeight] = useState(560);
-  const [loaded, setLoaded] = useState(false);
   const heightRef = useRef(560);
   const easeUntil = useRef(0);
   const cancelScale = useRef<(() => void) | null>(null);
@@ -79,10 +79,6 @@ export function BlockPreviewFrame({
   }, []);
 
   useEffect(() => {
-    setLoaded(false);
-  }, [slug]);
-
-  useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (event.source !== frameRef.current?.contentWindow) return;
@@ -95,12 +91,25 @@ export function BlockPreviewFrame({
   }, [maxHeight, slug]);
 
   useEffect(() => {
-    if (!loaded) return;
     frameRef.current?.contentWindow?.postMessage(
       { type: PREVIEW_CONTROL, theme, preset, replay },
       window.location.origin,
     );
-  }, [loaded, theme, preset, replay]);
+  }, [theme, preset, replay]);
+
+  useEffect(() => {
+    const onReady = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== frameRef.current?.contentWindow) return;
+      if (!isPreviewReady(event.data) || event.data.slug !== slug) return;
+      frameRef.current?.contentWindow?.postMessage(
+        { type: PREVIEW_CONTROL, theme, preset, replay },
+        window.location.origin,
+      );
+    };
+    window.addEventListener("message", onReady);
+    return () => window.removeEventListener("message", onReady);
+  }, [slug, theme, preset, replay]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -179,7 +188,6 @@ export function BlockPreviewFrame({
           title={title}
           src={src}
           scrolling="no"
-          onLoad={() => setLoaded(true)}
           className="block w-full border-0 bg-transparent"
           style={{ height }}
         />

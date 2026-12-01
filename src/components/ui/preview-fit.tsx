@@ -129,7 +129,9 @@ export function PreviewFit({
       const widthScale = Math.min(maxScale, Math.max(MIN_SCALE, fitW));
       const portrait = ink.h > ink.w * 1.05;
       const overflows = ink.h * widthScale > stageH * 1.04;
-      const useFade = fade ?? (portrait && overflows);
+      // 按宽度放大后会裁掉高度时，改为整块放进画框，避免按钮被切掉
+      const enlargingCrop = widthScale > 1 && overflows;
+      const useFade = fade === true ? true : fade === false ? false : portrait && overflows && !enlargingCrop;
       const raw = useFade ? fitW : Math.min(fitW, fitH);
       const scale = Math.min(maxScale, Math.max(MIN_SCALE, raw));
 
@@ -182,7 +184,7 @@ export function PreviewFit({
       <div
         className="preview-fit-canvas"
         data-ready={ready ? "true" : "false"}
-        data-zoom={zoom ? "true" : "false"}
+        data-zoom={zoom && !useFade && scale <= 1 ? "true" : "false"}
         data-fade={useFade ? "true" : "false"}
         style={style}
       >

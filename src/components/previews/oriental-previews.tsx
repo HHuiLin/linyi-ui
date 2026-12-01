@@ -135,10 +135,12 @@ export function OrientalPreview({
   slug,
   values = {},
   compact = false,
+  onValuesChange,
 }: {
   slug: string;
   values?: Record<string, number | string | boolean>;
   compact?: boolean;
+  onValuesChange?: (patch: Record<string, number | string | boolean>) => void;
 }) {
   switch (slug) {
     case "ru-kiln-surface":
@@ -148,6 +150,7 @@ export function OrientalPreview({
           sheen={Number(values.sheen ?? 0.7)}
           mineral={Number(values.mineral ?? 0.18)}
           compact={compact}
+          onKilnChange={(next) => onValuesChange?.({ kiln: next })}
         />
       );
     case "lattice-aperture":
@@ -156,6 +159,7 @@ export function OrientalPreview({
           aperture={(values.aperture as ApertureShape) ?? "moon"}
           depth={Number(values.depth ?? 14)}
           compact={compact}
+          onApertureChange={(next) => onValuesChange?.({ aperture: next })}
         />
       );
     case "inlay-stele":
@@ -164,6 +168,7 @@ export function OrientalPreview({
           finish={(values.finish as SteleFinish) ?? "bronze"}
           luster={Number(values.luster ?? 0.75)}
           compact={compact}
+          onFinishChange={(next) => onValuesChange?.({ finish: next })}
         />
       );
     case "cinnabar-seal":
@@ -180,6 +185,7 @@ export function OrientalPreview({
           method={(values.method as RubbingMethod) ?? "wujin"}
           brushSize={Number(values.brushSize ?? 38)}
           compact={compact}
+          onMethodChange={(next) => onValuesChange?.({ method: next })}
         />
       );
     case "bamboo-slips-ledger":
@@ -205,6 +211,7 @@ export function OrientalPreview({
           brew={(values.brew as TeaBrewState) ?? "foam"}
           viscosity={Number(values.viscosity ?? 0.7)}
           compact={compact}
+          onBrewChange={(next) => onValuesChange?.({ brew: next })}
         />
       );
     case "butterfly-folio":
@@ -220,6 +227,7 @@ export function OrientalPreview({
           mood={(values.mood as SongHeroMood) ?? "morning"}
           mistDensity={Number(values.mistDensity ?? 0.75)}
           compact={compact}
+          onMoodChange={(next) => onValuesChange?.({ mood: next })}
         />
       );
     case "jade-translucency-pad":
@@ -228,6 +236,7 @@ export function OrientalPreview({
           jade={(values.jade as JadeVariety) ?? "mutton"}
           translucency={Number(values.translucency ?? 0.8)}
           compact={compact}
+          onJadeChange={(next) => onValuesChange?.({ jade: next })}
         />
       );
     case "silk-brocade-card":
@@ -236,6 +245,7 @@ export function OrientalPreview({
           fabric={(values.fabric as SilkFabric) ?? "raw"}
           anisotropy={Number(values.anisotropy ?? 0.8)}
           compact={compact}
+          onFabricChange={(next) => onValuesChange?.({ fabric: next })}
         />
       );
     case "carved-lacquer-card":
@@ -244,6 +254,7 @@ export function OrientalPreview({
           lacquer={(values.lacquer as LacquerCraft) ?? "cinnabar"}
           polish={Number(values.polish ?? 0.85)}
           compact={compact}
+          onLacquerChange={(next) => onValuesChange?.({ lacquer: next })}
         />
       );
     case "duobaoge-bento":
@@ -258,6 +269,7 @@ export function OrientalPreview({
         <DynastyPaletteStudioDemo
           dynasty={(values.dynasty as DynastyKey) ?? "song"}
           compact={compact}
+          onDynastyChange={(next) => onValuesChange?.({ dynasty: next })}
         />
       );
     case "ink-tones":

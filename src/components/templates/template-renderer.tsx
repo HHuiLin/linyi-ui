@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 import type { TemplateItem } from "@/data/templates";
 
@@ -40,6 +41,37 @@ const OrientalAtelierTemplate = dynamic<TemplateProps>(
   { loading: TemplateFallback }
 );
 
+const DevtoolDocsTemplate = dynamic<TemplateProps>(
+  () => import("./devtool-docs-template").then((m) => ({ default: m.DevtoolDocsTemplate })),
+  { loading: TemplateFallback }
+);
+
+const AiEvalHubTemplate = dynamic<TemplateProps>(
+  () => import("./ai-eval-hub-template").then((m) => ({ default: m.AiEvalHubTemplate })),
+  { loading: TemplateFallback }
+);
+
+const DesignStudioTemplate = dynamic<TemplateProps>(
+  () => import("./design-studio-template").then((m) => ({ default: m.DesignStudioTemplate })),
+  { loading: TemplateFallback }
+);
+
+const OrientalCommerceTemplate = dynamic<TemplateProps>(
+  () => import("./oriental-commerce-template").then((m) => ({ default: m.OrientalCommerceTemplate })),
+  { loading: TemplateFallback }
+);
+
+const TEMPLATES_BY_SLUG: Record<TemplateItem["slug"], ComponentType<TemplateProps>> = {
+  "ai-landing": AiLandingTemplate,
+  "agent-studio": AgentStudioTemplate,
+  "saas-console": SaasConsoleTemplate,
+  "oriental-atelier": OrientalAtelierTemplate,
+  "devtool-docs": DevtoolDocsTemplate,
+  "ai-eval-hub": AiEvalHubTemplate,
+  "design-studio": DesignStudioTemplate,
+  "oriental-commerce": OrientalCommerceTemplate,
+};
+
 export function TemplateRenderer({
   slug,
   embedded = false,
@@ -47,14 +79,6 @@ export function TemplateRenderer({
   slug: TemplateItem["slug"];
   embedded?: boolean;
 }) {
-  const Template =
-    slug === "ai-landing"
-      ? AiLandingTemplate
-      : slug === "agent-studio"
-        ? AgentStudioTemplate
-        : slug === "oriental-atelier"
-          ? OrientalAtelierTemplate
-          : SaasConsoleTemplate;
-
+  const Template = TEMPLATES_BY_SLUG[slug];
   return <Template embedded={embedded} />;
 }

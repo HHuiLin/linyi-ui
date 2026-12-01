@@ -5291,7 +5291,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "string",
             "required": false,
             "source": "own",
-            "defaultValue": "\"v2.6 · 128 个源码组件\""
+            "defaultValue": "\"v2.6 · 186 个源码组件\""
           },
           {
             "name": "title",
@@ -6081,7 +6081,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "87"
+            "defaultValue": "149"
           },
           {
             "name": "proUnlocked",
@@ -6184,21 +6184,21 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "15"
+            "defaultValue": "37"
           },
           {
             "name": "pagesCount",
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "0"
+            "defaultValue": "6"
           },
           {
             "name": "templatesCount",
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "4"
+            "defaultValue": "8"
           },
           {
             "name": "blocksYearly",

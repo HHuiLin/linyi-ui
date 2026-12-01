@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { getPageBySlug } from "@/data/pages";
 import { PageRenderer } from "@/components/pages/page-renderer";
-import { isPreviewControl, readPreviewQuery } from "@/components/blocks/preview-protocol";
-import { PREVIEW_HEIGHT } from "@/components/blocks/preview-protocol";
+import { isPreviewControl, readPreviewQuery, PREVIEW_HEIGHT, PREVIEW_READY } from "@/components/blocks/preview-protocol";
 
 function applyAppearance(theme: string | null, preset: string | null, framed: boolean) {
   const root = document.documentElement;
@@ -36,8 +35,11 @@ export function PagePreviewCanvas({ slug }: { slug: string }) {
       setReplay((prev) => (prev === event.data.replay ? prev : event.data.replay));
     };
     window.addEventListener("message", onMessage);
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: PREVIEW_READY, slug }, window.location.origin);
+    }
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
     const root = document.getElementById("page-preview-root");

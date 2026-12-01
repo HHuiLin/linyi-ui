@@ -48,7 +48,12 @@ try {
   assert(rules.topics.length === 1 && rules.topics[0].content.length > 200, "get_design_rules 未返回动效规范");
 
   const presets = await call("list_presets", {});
-  assert(presets.themes.length === 4 && presets.densities.length === 3, "list_presets 应返回 4 套主题与 3 档密度");
+  const themeIds = presets.themes.map((theme) => theme.id).sort();
+  assert(
+    JSON.stringify(themeIds) === JSON.stringify(["inkstone-obsidian", "xuan-paper"]) &&
+      presets.densities.length === 3,
+    `list_presets 应返回浅色东方素宣、深色端砚黑漆与 3 档密度，实际主题 ${themeIds.join(", ")}，密度 ${presets.densities.length} 档`
+  );
 
   console.log(
     `[mcp:smoke] 通过：${tools.length} 个工具；检索首位 ${search.results[0].name}；Switch 契约 ${component.api.components[0].props.length} 个属性；主题 ${presets.themes.length} 套`

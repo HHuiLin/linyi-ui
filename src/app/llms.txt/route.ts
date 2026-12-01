@@ -1,6 +1,7 @@
 import { SECTION_META, getCliCommand } from "@/data/catalog";
 import { PAGES } from "@/data/pages";
 import { PRICES, yuan } from "@/data/pricing";
+import { TEMPLATES } from "@/data/templates";
 import { REGISTRY_ITEMS, getRegistrySource } from "@/generated/registry-sources";
 import { getRegistryApi } from "@/generated/registry-api";
 
@@ -63,7 +64,7 @@ export function GET() {
     ),
     "- 图表: /charts",
     "- 交互音效: /sounds",
-    "- 完整交互模板: /templates (AI 产品官网 / AI 代理工作台 / SaaS 数据控制台 / 东方器物品牌官网)",
+    `- 完整交互模板: /templates (${TEMPLATES.map((tpl) => tpl.name).join(" / ")})`,
     "- Linyi Pro 组件与模板: /pro",
     "- 定价与授权: /pricing",
     "- 隐私政策: /privacy",

@@ -1,17 +1,32 @@
 "use client";
 
 import { RuKilnSurface, type SongKilnPreset } from "./component";
+import { useSyncedState } from "@/lib/use-synced-state";
 
 export function RuKilnSurfaceDemo({
-  kiln = "ru",
+  kiln: kilnProp = "ru",
   sheen = 0.7,
   mineral = 0.18,
   compact = false,
+  onKilnChange,
 }: {
   kiln?: SongKilnPreset;
   sheen?: number;
   mineral?: number;
   compact?: boolean;
+  onKilnChange?: (kiln: SongKilnPreset) => void;
 }) {
-  return <RuKilnSurface kiln={kiln} sheen={sheen} mineral={mineral} compact={compact} />;
+  const [kiln, setKiln] = useSyncedState(kilnProp);
+  return (
+    <RuKilnSurface
+      kiln={kiln}
+      sheen={sheen}
+      mineral={mineral}
+      compact={compact}
+      onKilnChange={(next) => {
+        setKiln(next);
+        onKilnChange?.(next);
+      }}
+    />
+  );
 }

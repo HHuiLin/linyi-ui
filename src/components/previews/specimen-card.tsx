@@ -49,6 +49,13 @@ export function SpecimenCard({
       href={`/components/${section}/${slug}`}
       onMouseEnter={() => preloadPreview(section, slug)}
       onFocus={() => preloadPreview(section, slug)}
+      onClick={(event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest("button, input, textarea, select, canvas, [role='tab'], [role='slider'], [role='button']")) {
+          event.preventDefault();
+        }
+      }}
       className={cn(
         "specimen-panel group flex h-full min-h-0 flex-col text-inherit no-underline",
         className,
@@ -59,7 +66,7 @@ export function SpecimenCard({
         className="inset-well relative min-h-0 flex-1 overflow-hidden"
         style={{ color: "var(--fg-primary)" }}
       >
-        <PreviewFit zoom stageWidth={stageWidth ?? previewStageWidth(slug)}>
+        <PreviewFit interactive zoom stageWidth={stageWidth ?? previewStageWidth(slug)}>
           <CatalogPreview section={section} slug={slug} forcedTheme={forcedTheme} />
         </PreviewFit>
       </LazyStage>

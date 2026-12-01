@@ -19,7 +19,7 @@ const PRICING_FAQS = [
   },
   {
     q: "整站模板为什么可以单买？",
-    a: `只需要某一个网站时，在模板页单买 ${yuan(PRICES.template)}。全量买断已经包含全部模板。四套分开买是 ${yuan(PRICES.template * TEMPLATES.length)}，高于全量 ${yuan(PRICES.bundle)}。`,
+    a: `只需要某一个网站时，在模板页单买 ${yuan(PRICES.template)}。全量买断已经包含全部模板。${TEMPLATES.length} 套分开买是 ${yuan(PRICES.template * TEMPLATES.length)}，高于全量 ${yuan(PRICES.bundle)}。`,
   },
   {
     q: "个人授权和团队席位如何计算？",

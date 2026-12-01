@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CATALOG_ITEMS } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 import { ChangelogFeed } from "@/registry/blocks/changelog-feed/component";
 import { DualPricing } from "@/registry/blocks/dual-pricing/component";
@@ -18,6 +19,16 @@ export function AiLandingTemplate({ embedded }: { embedded?: boolean }) {
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     },
     []
+  );
+
+  const total = String(CATALOG_ITEMS.length);
+  const heroStats = useMemo(
+    () => [
+      { value: total, label: "独立源码" },
+      { value: "0", label: "运行时锁定" },
+      { value: "MIT", label: "基础开源" },
+    ],
+    [total]
   );
 
   const handleJump = (id: string, label: string) => {
@@ -71,6 +82,8 @@ export function AiLandingTemplate({ embedded }: { embedded?: boolean }) {
 
       <HeroSplit
         className="max-w-none"
+        badge={`v2.6 · ${total} 个源码组件`}
+        stats={heroStats}
         onPrimaryAction={() => handleJump("tpl-ai-pricing", "定价方案")}
         onSecondaryAction={() => handleJump("tpl-ai-features", "特性网格")}
       />

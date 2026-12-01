@@ -1,7 +1,17 @@
 import { PRICES } from "@/data/pricing";
 
+export type TemplateSlug =
+  | "ai-landing"
+  | "agent-studio"
+  | "saas-console"
+  | "oriental-atelier"
+  | "devtool-docs"
+  | "ai-eval-hub"
+  | "design-studio"
+  | "oriental-commerce";
+
 export interface TemplateItem {
-  slug: "ai-landing" | "agent-studio" | "saas-console" | "oriental-atelier";
+  slug: TemplateSlug;
   code: string;
   name: string;
   summary: string;
@@ -126,6 +136,121 @@ export const TEMPLATES: readonly TemplateItem[] = [
       "再安装烟岚首屏、名窑釉面、花窗、多宝格、大漆卡和朝代色谱。",
       "按展陈顺序排进同一页。",
       "这些组件目前都在免费目录里，按公开清单安装。",
+    ],
+  },
+  {
+    slug: "devtool-docs",
+    code: "T.05",
+    name: "开发者工具与文档站",
+    summary: "包含命令行首屏、多语言 SDK、接口调试与文档树、方案对比和更新记录的文档站。",
+    demoHost: "linyiui.cn/templates/devtool-docs",
+    price: PRICES.template,
+    includedIn: ["Pro 全量含模板"],
+    sections: ["命令行首屏", "多语言 SDK", "接口调试", "方案对比", "更新记录"],
+    stack: ["Next.js 15", "Tailwind v4", "Base UI", "Motion"],
+    blockSlugs: ["hero-interactive-terminal", "code-block", "tree-view", "comparison-table-block", "changelog-feed"],
+    fileTree: [
+      "app/page.tsx",
+      "components/linyi/hero-interactive-terminal.tsx",
+      "components/linyi/code-block.tsx",
+      "components/linyi/tree-view.tsx",
+      "components/linyi/comparison-table-block.tsx",
+      "components/linyi/changelog-feed.tsx",
+    ],
+    setupSteps: [
+      "先安装 linyi-theme 样式包。",
+      "再安装命令行首屏、代码块、文档树、方案对比和更新记录。",
+      "首屏按钮滚到 SDK 和接口调试。",
+      "Pro 区块改用私有源，并配置 LINYI_PRO_TOKEN。",
+    ],
+  },
+  {
+    slug: "ai-eval-hub",
+    code: "T.06",
+    name: "AI 知识库与评测平台",
+    summary: "用应用壳切换对话、知识库、评测矩阵、工作流画布和账单，数据与操作都留在各自区块里。",
+    demoHost: "linyiui.cn/templates/ai-eval-hub",
+    price: PRICES.template,
+    includedIn: ["Pro 全量含模板"],
+    sections: ["应用壳", "对话", "知识库", "评测矩阵", "工作流", "账单"],
+    stack: ["Next.js 15", "Tailwind v4", "Base UI", "Motion"],
+    blockSlugs: [
+      "app-shell-sidebar",
+      "agent-chat-shell",
+      "knowledge-base-manager",
+      "eval-benchmark-matrix",
+      "workflow-node-canvas",
+      "billing-subscription-block",
+    ],
+    fileTree: [
+      "app/page.tsx",
+      "components/linyi/app-shell-sidebar.tsx",
+      "components/linyi/agent-chat-shell.tsx",
+      "components/linyi/knowledge-base-manager.tsx",
+      "components/linyi/eval-benchmark-matrix.tsx",
+      "components/linyi/workflow-node-canvas.tsx",
+      "components/linyi/billing-subscription-block.tsx",
+    ],
+    setupSteps: [
+      "先安装 linyi-theme 样式包。",
+      "再安装应用壳、对话壳、知识库、评测矩阵、工作流画布和账单。",
+      "侧栏只切换当前视图，其余视图先不挂载。",
+      "Pro 区块改用私有源，并配置 LINYI_PRO_TOKEN。",
+    ],
+  },
+  {
+    slug: "design-studio",
+    code: "T.07",
+    name: "作品集与设计工作室站",
+    summary: "大标题首屏、按类别筛选的作品墙、点开后展开的案例、服务步骤、委托表单和页脚。",
+    demoHost: "linyiui.cn/templates/design-studio",
+    price: PRICES.template,
+    includedIn: ["Pro 全量含模板"],
+    sections: ["大标题首屏", "作品墙", "案例展开", "服务步骤", "委托表单", "页脚"],
+    stack: ["Next.js 15", "Tailwind v4", "Base UI", "Motion"],
+    blockSlugs: ["morphing-dialog", "site-footer-matrix"],
+    fileTree: [
+      "app/page.tsx",
+      "components/linyi/morphing-dialog.tsx",
+      "components/linyi/site-footer-matrix.tsx",
+    ],
+    setupSteps: [
+      "先安装 linyi-theme 样式包。",
+      "再安装变形弹层和多列页脚。",
+      "作品按类别筛选，点开一张才展开案例。",
+      "Pro 区块改用私有源，并配置 LINYI_PRO_TOKEN。",
+    ],
+  },
+  {
+    slug: "oriental-commerce",
+    code: "T.08",
+    name: "东方器物与茶室商店",
+    summary: "卷轴开场、器物展陈墙、材质切换与规格碑、工序长卷，以及底部拉出的购物清单。",
+    demoHost: "linyiui.cn/templates/oriental-commerce",
+    price: PRICES.template,
+    includedIn: ["Pro 全量含模板"],
+    sections: ["卷轴开场", "器物展陈", "规格碑", "工序", "购物清单"],
+    stack: ["Next.js 15", "Tailwind v4", "Base UI", "Motion"],
+    blockSlugs: [
+      "oriental-exhibition-hero",
+      "artifact-collection-wall",
+      "vertical-colophon",
+      "craft-process-timeline",
+      "drawer",
+    ],
+    fileTree: [
+      "app/page.tsx",
+      "components/linyi/oriental-exhibition-hero.tsx",
+      "components/linyi/artifact-collection-wall.tsx",
+      "components/linyi/vertical-colophon.tsx",
+      "components/linyi/craft-process-timeline.tsx",
+      "components/linyi/drawer.tsx",
+    ],
+    setupSteps: [
+      "先安装 linyi-theme 样式包。",
+      "再安装卷轴开场、展陈墙、题跋、工序长卷和抽屉。",
+      "材质和规格写在器物详情里，清单从底部拉出。",
+      "Pro 区块改用私有源，并配置 LINYI_PRO_TOKEN。",
     ],
   },
 ];

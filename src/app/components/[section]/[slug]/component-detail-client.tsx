@@ -331,6 +331,7 @@ export function ComponentDetailClient({
                     slug={item.slug}
                     values={values}
                     forcedTheme={theme}
+                    onValuesChange={(patch) => setValues((prev) => ({ ...prev, ...patch }))}
                   />
                 </div>
               </FrameSizer>

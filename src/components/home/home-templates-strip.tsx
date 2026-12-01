@@ -6,7 +6,12 @@ export function HomeTemplatesStrip() {
   return (
     <section className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-2xl font-medium tracking-tight sm:text-[1.75rem]">整站模板</h2>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-2xl font-medium tracking-tight sm:text-[1.75rem]">整站模板</h2>
+          <span className="font-mono-num text-sm" style={{ color: "var(--fg-muted)" }}>
+            {TEMPLATES.length}
+          </span>
+        </div>
         <Link href="/templates" className="text-sm" style={{ color: "var(--fg-secondary)" }}>
           全部模板
         </Link>

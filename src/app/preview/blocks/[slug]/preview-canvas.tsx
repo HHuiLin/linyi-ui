@@ -5,6 +5,7 @@ import { getItemBySlug } from "@/data/catalog";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
 import {
   PREVIEW_HEIGHT,
+  PREVIEW_READY,
   isPreviewControl,
   readPreviewQuery,
 } from "@/components/blocks/preview-protocol";
@@ -33,8 +34,11 @@ export function BlockPreviewCanvas({ slug }: { slug: string }) {
       setReplay((prev) => (prev === event.data.replay ? prev : event.data.replay));
     };
     window.addEventListener("message", onMessage);
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: PREVIEW_READY, slug }, window.location.origin);
+    }
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
     const root = document.getElementById("block-preview-root");

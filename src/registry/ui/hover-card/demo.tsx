@@ -50,7 +50,7 @@ export function HoverCardDemo({
                 内置浅色东方素宣与深色端砚黑漆，零站点全局污染。
               </p>
               <div className="flex items-center gap-3 pt-1 font-mono-num text-[10px] text-fg-muted">
-                <span>4 套主题</span>
+                <span>2 套主题</span>
                 <span>3 档密度</span>
                 <span>8 色图表</span>
               </div>

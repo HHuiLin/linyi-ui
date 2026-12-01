@@ -1,5 +1,6 @@
 export const PREVIEW_CONTROL = "linyi-preview-control";
 export const PREVIEW_HEIGHT = "linyi-preview-height";
+export const PREVIEW_READY = "linyi-preview-ready";
 
 export type PreviewTheme = "paper" | "obsidian";
 export type PreviewPreset = "xuan" | "neutral";
@@ -15,6 +16,11 @@ export interface PreviewHeightMessage {
   type: typeof PREVIEW_HEIGHT;
   slug: string;
   height: number;
+}
+
+export interface PreviewReadyMessage {
+  type: typeof PREVIEW_READY;
+  slug: string;
 }
 
 export function isPreviewPath(pathname: string) {
@@ -39,6 +45,12 @@ export function isPreviewControl(data: unknown): data is PreviewControlMessage {
     typeof msg.replay === "number" &&
     Number.isFinite(msg.replay)
   );
+}
+
+export function isPreviewReady(data: unknown): data is PreviewReadyMessage {
+  if (!data || typeof data !== "object") return false;
+  const msg = data as PreviewReadyMessage;
+  return msg.type === PREVIEW_READY && typeof msg.slug === "string";
 }
 
 export function isPreviewHeight(data: unknown): data is PreviewHeightMessage {

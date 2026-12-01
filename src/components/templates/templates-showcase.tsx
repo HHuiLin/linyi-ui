@@ -38,8 +38,8 @@ export function TemplatesShowcase({ heading = "模板" }: TemplatesShowcaseProps
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-1.5 mr-1">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <div className="hidden min-w-0 flex-wrap items-center gap-1.5 sm:flex">
             {TEMPLATES.map((t, tIdx) => (
               <button
                 key={t.slug}
