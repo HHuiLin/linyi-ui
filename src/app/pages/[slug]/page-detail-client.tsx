@@ -1,27 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Monitor, Smartphone, Tablet } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getItemBySlug } from "@/data/catalog";
 import { PAGES, getPageBySlug } from "@/data/pages";
 import { preloadPage, preloadPreview } from "@/components/previews/preload-preview";
 import { PageRenderer } from "@/components/pages/page-renderer";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { SpringTabs } from "@/components/ui/spring-tabs";
-import { FrameSizer } from "@/components/blocks/frame-sizer";
-
-type Viewport = "desktop" | "tablet" | "mobile";
-
-const VIEWPORT_OPTIONS = [
-  { id: "desktop" as Viewport, label: "桌面", icon: <Monitor className="h-3.5 w-3.5" /> },
-  { id: "tablet" as Viewport, label: "平板", icon: <Tablet className="h-3.5 w-3.5" /> },
-  { id: "mobile" as Viewport, label: "手机", icon: <Smartphone className="h-3.5 w-3.5" /> },
-];
 
 export function PageDetailClient({ slug }: { slug: string }) {
   const page = getPageBySlug(slug);
-  const [viewport, setViewport] = useState<Viewport>("desktop");
 
   if (!page) {
     return (
@@ -65,14 +53,6 @@ export function PageDetailClient({ slug }: { slug: string }) {
               </Link>
             ))}
           </div>
-          <SpringTabs
-            layoutId="full-page-viewport"
-            ariaLabel="预览视口"
-            variant="icon"
-            options={VIEWPORT_OPTIONS}
-            value={viewport}
-            onChange={setViewport}
-          />
           <Link href="/pricing" className="lg-btn lg-accent btn-beam h-9 px-4 text-xs">
             <span>获取授权</span>
           </Link>
@@ -80,13 +60,9 @@ export function PageDetailClient({ slug }: { slug: string }) {
       </div>
 
       <div className="specimen-panel p-2.5 [&_.page-fallback]:min-h-[720px]">
-        <FrameSizer
-          viewport={viewport}
-          nominal={viewport === "desktop" ? null : viewport === "tablet" ? 768 : 390}
-          className="inset-well min-w-0 overflow-x-clip"
-        >
+        <div className="inset-well min-w-0 overflow-x-clip">
           <PageRenderer slug={page.slug} />
-        </FrameSizer>
+        </div>
       </div>
 
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-2">

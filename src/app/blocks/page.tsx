@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
   title: "区块与整页",
-  description: "按营销、SaaS、AI、东方和完整单页查看，桌面、平板和手机宽度都可以直接预览。",
+  description: "按营销、SaaS、AI、东方和完整单页查看，每块都可以直接预览。",
 };
 
 export default function BlocksPage() {

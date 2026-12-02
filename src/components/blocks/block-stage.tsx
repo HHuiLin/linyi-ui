@@ -2,13 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Monitor, Moon, RotateCcw, Smartphone, Sun, Tablet } from "lucide-react";
+import { ExternalLink, Moon, RotateCcw, Sun } from "lucide-react";
 import { getCliCommand, type CatalogItem } from "@/data/catalog";
 import type { ThemeMode } from "@/components/app-provider";
 import { useApp } from "@/components/app-provider";
 import { FrameSizer } from "@/components/blocks/frame-sizer";
-import type { BlockViewport } from "@/components/blocks/frame-width";
-import { MediaFrame } from "@/components/blocks/media-frame";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { CodeViewer } from "@/components/ui/code-viewer";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -24,16 +22,9 @@ const MODE_OPTIONS = [
   { id: "code" as const, label: "源码" },
 ];
 
-const VIEWPORT_OPTIONS = [
-  { id: "desktop" as const, label: "桌面", icon: <Monitor className="h-3.5 w-3.5" /> },
-  { id: "tablet" as const, label: "平板 768", icon: <Tablet className="h-3.5 w-3.5" /> },
-  { id: "mobile" as const, label: "手机 390", icon: <Smartphone className="h-3.5 w-3.5" /> },
-];
-
 export function BlockStage({ item, source }: { item: CatalogItem; source: BlockStageSource }) {
   const app = useApp();
   const [mode, setMode] = useState<StageMode>("preview");
-  const [viewport, setViewport] = useState<BlockViewport>("desktop");
   const [theme, setTheme] = useState<ThemeMode>(app.theme);
   const [themeTouched, setThemeTouched] = useState(false);
   const [replay, setReplay] = useState(0);
@@ -89,15 +80,6 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
             value={mode}
             onChange={setMode}
           />
-          <SpringTabs
-            layoutId={`block-viewport-${item.slug}`}
-            ariaLabel="视口宽度"
-            variant="icon"
-            size="sm"
-            options={VIEWPORT_OPTIONS}
-            value={viewport}
-            onChange={setViewport}
-          />
           <button
             type="button"
             className="ui-btn ui-btn-ghost h-7 w-7"
@@ -134,19 +116,11 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
         inert={mode === "preview" ? undefined : true}
         style={mode === "preview" && panelEnter ? { animation: "preview-in 180ms ease-out" } : undefined}
       >
-        <FrameSizer viewport={viewport}>
+        <FrameSizer viewport="desktop">
           <div data-theme={theme} data-preset="xuan" className="min-w-0 bg-[var(--bg-canvas)]">
-            {viewport === "desktop" ? (
-              <div key={replay}>
-                <CatalogPreview section="blocks" slug={item.slug} forcedTheme={theme} />
-              </div>
-            ) : (
-              <MediaFrame title={`${item.name} 预览`} theme={theme}>
-                <div key={replay}>
-                  <CatalogPreview section="blocks" slug={item.slug} forcedTheme={theme} />
-                </div>
-              </MediaFrame>
-            )}
+            <div key={replay}>
+              <CatalogPreview section="blocks" slug={item.slug} forcedTheme={theme} />
+            </div>
           </div>
         </FrameSizer>
       </div>

@@ -1,28 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Monitor, Tablet, Smartphone } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { TEMPLATES, getTemplateBySlug } from "@/data/templates";
 import { getItemBySlug } from "@/data/catalog";
-import { SpringTabs } from "@/components/ui/spring-tabs";
-import { FrameSizer } from "@/components/blocks/frame-sizer";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { preloadPreview, preloadTemplate } from "@/components/previews/preload-preview";
 import { TemplateRenderer } from "@/components/templates/template-renderer";
 
-type Viewport = "desktop" | "tablet" | "mobile";
-
-const VIEWPORT_OPTIONS = [
-  { id: "desktop" as Viewport, label: "桌面", icon: <Monitor className="w-3.5 h-3.5" /> },
-  { id: "tablet" as Viewport, label: "平板", icon: <Tablet className="w-3.5 h-3.5" /> },
-  { id: "mobile" as Viewport, label: "手机", icon: <Smartphone className="w-3.5 h-3.5" /> },
-] as const;
-
 export function TemplateDetailClient({ slug }: { slug: string }) {
   const tpl = getTemplateBySlug(slug);
-
-  const [viewport, setViewport] = useState<Viewport>("desktop");
 
   if (!tpl) {
     return (
@@ -70,15 +57,6 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
             ))}
           </div>
 
-          <SpringTabs
-            layoutId="template-viewport"
-            ariaLabel="预览视口"
-            variant="icon"
-            options={VIEWPORT_OPTIONS}
-            value={viewport}
-            onChange={setViewport}
-          />
-
           <Link href="/pricing" className="lg-btn lg-accent btn-beam h-9 px-4 text-xs">
             <span>获取授权</span>
           </Link>
@@ -86,15 +64,9 @@ export function TemplateDetailClient({ slug }: { slug: string }) {
       </div>
 
       <div className="specimen-panel p-2.5 [&_.template-fallback]:h-[720px]">
-        <FrameSizer
-          viewport={viewport}
-          nominal={viewport === "desktop" ? null : viewport === "tablet" ? 820 : 390}
-          className="inset-well"
-        >
-          <div style={{ backgroundColor: "var(--bg-canvas)", color: "var(--fg-primary)" }}>
-            <TemplateRenderer slug={tpl.slug} />
-          </div>
-        </FrameSizer>
+        <div className="inset-well" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--fg-primary)" }}>
+          <TemplateRenderer slug={tpl.slug} />
+        </div>
       </div>
 
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">

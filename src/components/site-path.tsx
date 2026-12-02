@@ -21,6 +21,6 @@ export function useSitePath() {
 
 export function useInstantNav() {
   const ctx = useContext(InstantNavContext);
-  if (!ctx) return { path: "/", driving: false, open: (_href: string) => false };
+  if (!ctx) return { path: "/", driving: false, open: () => false };
   return ctx;
 }

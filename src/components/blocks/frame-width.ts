@@ -1,16 +1,9 @@
-export type BlockViewport = "desktop" | "tablet" | "mobile";
+export type BlockViewport = "desktop";
 
-const NOMINAL: Record<BlockViewport, number | null> = {
-  desktop: null,
-  tablet: 768,
-  mobile: 390,
-};
-
-/** 桌面跟舞台一样宽；平板 768、手机 390，但不超出舞台。舞台还没量到时返回 0。 */
-export function frameWidthPx(viewport: BlockViewport, stageWidth: number) {
+/** 只有网页一档：跟舞台一样宽。舞台还没量到时返回 0。 */
+export function frameWidthPx(_viewport: BlockViewport, stageWidth: number) {
   if (stageWidth <= 0) return 0;
-  const nominal = NOMINAL[viewport] ?? stageWidth;
-  return Math.max(1, Math.round(Math.min(nominal, stageWidth)));
+  return Math.max(1, Math.round(stageWidth));
 }
 
 /**

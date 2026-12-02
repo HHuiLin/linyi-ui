@@ -10,9 +10,6 @@ import {
   Lock,
   SlidersHorizontal,
   Video,
-  Monitor,
-  Tablet,
-  Smartphone,
   ExternalLink,
   FileCode2,
 } from "lucide-react";
@@ -37,7 +34,6 @@ import type { ComponentApi } from "@/registry/api-types";
 import { ApiReference } from "@/components/api-reference";
 import { EASE_OUT } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
-import { FrameSizer } from "@/components/blocks/frame-sizer";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { LiquidSwitch } from "@/components/ui/liquid-switch";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -48,7 +44,6 @@ import { useApp } from "@/components/app-provider";
 
 type DeliveryTab = "code" | "api" | "cli" | "prompt" | "specs";
 type CodeView = "component" | "demo" | "params";
-type StageViewport = "desktop" | "tablet" | "mobile";
 type PM = "bun" | "npm" | "pnpm" | "yarn";
 type CliMode = "url" | "namespace";
 
@@ -68,12 +63,6 @@ const DELIVERY_TABS = [
 const CODE_VIEW_OPTIONS = [
   { id: "component" as CodeView, label: "组件源码" },
   { id: "demo" as CodeView, label: "使用示例" },
-] as const;
-
-const VIEWPORT_OPTIONS = [
-  { id: "desktop" as StageViewport, label: "桌面", icon: <Monitor className="w-3.5 h-3.5" /> },
-  { id: "tablet" as StageViewport, label: "平板", icon: <Tablet className="w-3.5 h-3.5" /> },
-  { id: "mobile" as StageViewport, label: "手机", icon: <Smartphone className="w-3.5 h-3.5" /> },
 ] as const;
 
 const PM_OPTIONS = [
@@ -106,7 +95,6 @@ export function ComponentDetailClient({
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() =>
     item ? getDefaultParams(item) : {}
   );
-  const [viewport, setViewport] = useState<StageViewport>("desktop");
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [studioOpen, setStudioOpen] = useState(false);
 
@@ -121,7 +109,6 @@ export function ComponentDetailClient({
   useEffect(() => {
     if (item) {
       setValues(getDefaultParams(item));
-      setViewport("desktop");
       setCodeView("component");
     }
   }, [item]);
@@ -257,8 +244,17 @@ export function ComponentDetailClient({
       : pm === "yarn"
       ? `yarn dlx shadcn@latest add ${themeTarget}`
       : `npx shadcn@latest add ${themeTarget}`;
-  const frameNominal =
-    viewport === "desktop" ? null : viewport === "tablet" ? 768 : item.section === "blocks" ? 390 : 375;
+  const preview = (
+    <ResolvedDemoContext.Provider value={demo}>
+      <CatalogPreview
+        section={item.section}
+        slug={item.slug}
+        values={values}
+        forcedTheme={theme}
+        onValuesChange={(patch) => setValues((prev) => ({ ...prev, ...patch }))}
+      />
+    </ResolvedDemoContext.Provider>
+  );
 
   const handleUnlock = async () => {
     const res = await unlockPro(licenseInput);
@@ -342,14 +338,6 @@ export function ComponentDetailClient({
           >
             <div className={`flex flex-wrap items-center justify-end gap-2 relative z-10 ${item.section === "blocks" ? "p-2" : "p-3"}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <SpringTabs
-                  layoutId={`stage-viewport-${item.slug}`}
-                  ariaLabel="舞台视口宽度"
-                  variant="icon"
-                  options={VIEWPORT_OPTIONS}
-                  value={viewport}
-                  onChange={setViewport}
-                />
                 {item.section === "blocks" ? (
                   <a
                     href={`/preview/blocks/${item.slug}/`}
@@ -381,37 +369,9 @@ export function ComponentDetailClient({
                 item.section === "blocks" ? "px-0 pb-2" : "px-4 pb-6"
               }`}
             >
-              <FrameSizer
-                viewport={viewport}
-                nominal={frameNominal}
-                className={
-                  viewport !== "desktop"
-                    ? "rounded-[14px] border border-[var(--line-strong)] bg-[var(--bg-canvas)]/80 shadow-[var(--elevation-panel)] overflow-hidden"
-                    : undefined
-                }
-              >
-                {frameNominal != null && (
-                  <div className="px-3 py-1.5 border-b border-[var(--line-subtle)] flex items-center justify-between font-mono-num text-[10px] text-[var(--fg-muted)]">
-                    <span>{viewport === "tablet" ? "平板视口" : "手机视口"}</span>
-                    <span>{frameNominal}px</span>
-                  </div>
-                )}
-                <div
-                  className={`flex w-full items-center justify-center ${
-                    viewport !== "desktop" ? "min-h-[220px] p-3" : item.section === "blocks" ? "min-h-[280px]" : ""
-                  }`}
-                >
-                  <ResolvedDemoContext.Provider value={demo}>
-                    <CatalogPreview
-                      section={item.section}
-                      slug={item.slug}
-                      values={values}
-                      forcedTheme={theme}
-                      onValuesChange={(patch) => setValues((prev) => ({ ...prev, ...patch }))}
-                    />
-                  </ResolvedDemoContext.Provider>
-                </div>
-              </FrameSizer>
+              <div className={`flex w-full items-center justify-center ${item.section === "blocks" ? "min-h-[280px]" : ""}`}>
+                {preview}
+              </div>
             </div>
           </div>
 

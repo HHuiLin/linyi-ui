@@ -28,7 +28,7 @@ const SECTIONS = new Set<CatalogSection>(["ui", "motion", "oriental", "agents", 
 type CatalogView =
   | { kind: "all" }
   | { kind: "section"; section: CatalogSection }
-  | { kind: "detail"; section: string; slug: string }
+  | { kind: "detail"; section: CatalogSection; slug: string }
   | { kind: "charts" }
   | { kind: "sounds" }
   | { kind: "blocksSection" }
@@ -52,29 +52,31 @@ type LoaderKey =
   | "pro"
   | "page";
 
-const viewCache = new Map<LoaderKey, ComponentType<any>>();
+type ViewComponent = ComponentType<Record<string, unknown>>;
 
-const LOADERS: Record<LoaderKey, () => Promise<ComponentType<any>>> = {
-  all: () => import("@/app/components/all-components-client").then((mod) => mod.AllComponentsClient),
+const viewCache = new Map<LoaderKey, ViewComponent>();
+
+const LOADERS: Record<LoaderKey, () => Promise<ViewComponent>> = {
+  all: () => import("@/app/components/all-components-client").then((mod) => mod.AllComponentsClient as unknown as ViewComponent),
   section: () =>
-    import("@/app/components/[section]/section-catalog-client").then((mod) => mod.SectionCatalogClient),
+    import("@/app/components/[section]/section-catalog-client").then((mod) => mod.SectionCatalogClient as unknown as ViewComponent),
   detail: () =>
     import("@/app/components/[section]/[slug]/component-detail-client").then(
-      (mod) => mod.ComponentDetailClient
+      (mod) => mod.ComponentDetailClient as unknown as ViewComponent
     ),
-  charts: () => import("@/app/charts/charts-client").then((mod) => mod.ChartsClient),
-  sounds: () => import("@/app/sounds/sounds-client").then((mod) => mod.SoundsClient),
+  charts: () => import("@/app/charts/charts-client").then((mod) => mod.ChartsClient as unknown as ViewComponent),
+  sounds: () => import("@/app/sounds/sounds-client").then((mod) => mod.SoundsClient as unknown as ViewComponent),
   blocks: () =>
     import("@/components/blocks-instant").then((mod) => {
       void mod.warmBlockSources();
-      return mod.BlocksInstant;
+      return mod.BlocksInstant as unknown as ViewComponent;
     }),
-  templates: () => import("@/app/templates/page").then((mod) => mod.default),
+  templates: () => import("@/app/templates/page").then((mod) => mod.default as unknown as ViewComponent),
   template: () =>
-    import("@/app/templates/[slug]/template-detail-client").then((mod) => mod.TemplateDetailClient),
-  pricing: () => import("@/app/pricing/page").then((mod) => mod.default),
-  pro: () => import("@/app/pro/page").then((mod) => mod.default),
-  page: () => import("@/app/pages/[slug]/page-detail-client").then((mod) => mod.PageDetailClient),
+    import("@/app/templates/[slug]/template-detail-client").then((mod) => mod.TemplateDetailClient as unknown as ViewComponent),
+  pricing: () => import("@/app/pricing/page").then((mod) => mod.default as unknown as ViewComponent),
+  pro: () => import("@/app/pro/page").then((mod) => mod.default as unknown as ViewComponent),
+  page: () => import("@/app/pages/[slug]/page-detail-client").then((mod) => mod.PageDetailClient as unknown as ViewComponent),
 };
 
 function parseCatalogPath(pathname: string): CatalogView | null {
@@ -101,7 +103,7 @@ function parseCatalogPath(pathname: string): CatalogView | null {
     return { kind: "section", section: parts[0] as CatalogSection };
   }
   if (parts.length === 2 && SECTIONS.has(parts[0] as CatalogSection)) {
-    return { kind: "detail", section: parts[0], slug: parts[1] };
+    return { kind: "detail", section: parts[0] as CatalogSection, slug: parts[1] };
   }
   return null;
 }
@@ -300,7 +302,7 @@ export function InstantNavProvider({ children }: { children: ReactNode }) {
 
 function useViewComponent(kind: LoaderKey | null) {
   const cached = kind ? (viewCache.get(kind) ?? null) : null;
-  const [loaded, setLoaded] = useState<{ kind: LoaderKey; Comp: ComponentType<any> } | null>(null);
+  const [loaded, setLoaded] = useState<{ kind: LoaderKey; Comp: ViewComponent } | null>(null);
   const Comp = cached ?? (loaded && kind && loaded.kind === kind ? loaded.Comp : null);
   useEffect(() => {
     if (!kind || Comp) return;
@@ -339,7 +341,7 @@ export function InstantCatalog({ path }: { path: string }) {
   return ready ?? lastReady.current;
 }
 
-function renderBody(view: CatalogView, Comp: ComponentType<any> | null) {
+function renderBody(view: CatalogView, Comp: ViewComponent | null) {
   if (!Comp) return null;
   if (view.kind === "all" || view.kind === "charts" || view.kind === "sounds" || view.kind === "templates" || view.kind === "pricing" || view.kind === "pro") {
     return <Comp />;
