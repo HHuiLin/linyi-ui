@@ -156,9 +156,15 @@ export function BeamFlow({
               border: "1px solid rgba(255,255,255,0.14)",
             }}
           >
-            <svg width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" />
-              <circle cx="10.2" cy="3.8" r="1.85" style={{ fill: "var(--accent)" }} />
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path
+                d="M12.75 13.5H21.25V40C21.25 43 23.75 44.5 26.25 42.5L36.25 32L26.75 13.5H36.25L43.75 29L27.75 49C22.25 54.5 12.75 51 12.75 42.5V13.5Z"
+                fill="currentColor"
+              />
+              <path
+                d="M46.25 13.5H55.25L44.75 35V51.5H36.25V33.5L46.25 13.5Z"
+                style={{ fill: "var(--accent)" }}
+              />
             </svg>
           </div>
         </div>

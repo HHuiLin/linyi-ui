@@ -8,11 +8,20 @@ import { FooterKeycaps } from "./home/footer-keycaps";
 
 const GITHUB_REPO = "https://github.com/HHuiLin/linyi-ui";
 const GITHUB_PROFILE = "https://github.com/HHuiLin";
+const TELEGRAM_CHANNEL = "https://t.me/lintingyi";
 
 function GithubIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
       <path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.09.73-.28.73-.55v-1.84c-3.03.64-3.67-1.46-3.67-1.46-.55-1.29-1.28-1.65-1.28-1.65-.92-.65.1-.65.1-.65 1.1 0 1.73 1.1 1.73 1.1.92 1.65 2.57 1.2 3.21.92a2 2 0 0 1 .64-1.47c-2.47-.27-5.04-1.19-5.04-5.5 0-1.1.46-2.1 1.2-2.84a3.76 3.76 0 0 1 0-2.93s.91-.28 3.11 1.1c1.8-.49 3.7-.49 5.5 0 2.1-1.38 3.02-1.1 3.02-1.1a3.76 3.76 0 0 1 0 2.93c.83.74 1.2 1.74 1.2 2.94 0 4.21-2.57 5.13-5.04 5.4.45.37.82.92.82 2.02v3.03c0 .27.1.64.73.55A11 11 0 0 0 12 1.27" />
+    </svg>
+  );
+}
+
+function TelegramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
+      <path d="M21.426 3.635a1.5 1.5 0 0 0-1.563-.217L2.64 10.678a1.45 1.45 0 0 0 .06 2.696l4.46 1.547 1.685 5.294a1 1 0 0 0 1.662.39l2.487-2.487 4.492 3.314a1.5 1.5 0 0 0 2.357-.882l2.144-15.49a1.5 1.5 0 0 0-.561-1.425ZM9.74 14.37l-.78 2.98-.92-2.89 8.79-6.08-7.09 5.99Z" />
     </svg>
   );
 }
@@ -100,9 +109,15 @@ export function SiteFooter({
                 className="grid size-7 place-items-center rounded-[9px]"
                 style={{ background: "var(--bg-inverse)", color: "var(--fg-inverse)" }}
               >
-                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
-                  <circle cx="10.2" cy="3.8" r="1.8" style={{ fill: "var(--accent)" }} />
+                <svg width="17" height="17" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path
+                    d="M12.75 13.5H21.25V40C21.25 43 23.75 44.5 26.25 42.5L36.25 32L26.75 13.5H36.25L43.75 29L27.75 49C22.25 54.5 12.75 51 12.75 42.5V13.5Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M46.25 13.5H55.25L44.75 35V51.5H36.25V33.5L46.25 13.5Z"
+                    style={{ fill: "var(--accent)" }}
+                  />
                 </svg>
               </span>
               <span className="text-lg font-medium tracking-[-0.01em]">Linyi UI</span>
@@ -121,7 +136,7 @@ export function SiteFooter({
               </a>
             </p>
 
-            <ul className="-ml-2 mt-3 flex items-center">
+            <ul className="-ml-2 mt-3 flex items-center gap-1">
               <li>
                 <a
                   href={GITHUB_REPO}
@@ -132,6 +147,18 @@ export function SiteFooter({
                   style={{ color: "var(--fg-secondary)" }}
                 >
                   <GithubIcon />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={TELEGRAM_CHANNEL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Telegram 频道"
+                  className="grid size-9 place-items-center rounded-full transition-colors hover:bg-[var(--bg-surface-2)] hover:text-[var(--fg-primary)]"
+                  style={{ color: "var(--fg-secondary)" }}
+                >
+                  <TelegramIcon />
                 </a>
               </li>
             </ul>
@@ -171,6 +198,9 @@ export function SiteFooter({
             <FooterLink href="/pricing">定价</FooterLink>
             <FooterLink href={GITHUB_REPO} external>
               GitHub
+            </FooterLink>
+            <FooterLink href={TELEGRAM_CHANNEL} external>
+              Telegram 频道
             </FooterLink>
           </FooterColumn>
 

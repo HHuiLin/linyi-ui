@@ -245,13 +245,14 @@ export function SiteHeader() {
                   "0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.3)",
               }}
             >
-              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M3 2.5V11.5H11" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" />
-                <circle
-                  cx="10.2"
-                  cy="3.8"
-                  r="1.85"
-                  className="origin-center [transform-box:fill-box] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.35]"
+              <svg width="16" height="16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path
+                  d="M12.75 13.5H21.25V40C21.25 43 23.75 44.5 26.25 42.5L36.25 32L26.75 13.5H36.25L43.75 29L27.75 49C22.25 54.5 12.75 51 12.75 42.5V13.5Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M46.25 13.5H55.25L44.75 35V51.5H36.25V33.5L46.25 13.5Z"
+                  className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-[1.5px] group-hover:translate-x-[1px]"
                   style={{ fill: "var(--accent)" }}
                 />
               </svg>
