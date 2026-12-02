@@ -4,6 +4,7 @@ import * as React from "react";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const HoverCard = BasePreviewCard.Root;
 
@@ -93,8 +94,10 @@ export function HoverCardContent({
   sideOffset = 8,
   showArrow = true,
   children,
+  ref,
   ...props
 }: HoverCardContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BasePreviewCard.Portal>
       <BasePreviewCard.Positioner
@@ -104,6 +107,8 @@ export function HoverCardContent({
         className="z-[var(--z-popover)] outline-none"
       >
         <BasePreviewCard.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(hoverCardContentVariants({ size }), className)}
           {...props}
         >

@@ -1,7 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { PreviewFallback } from "./preview-fallback";
+import { bindDemo } from "./bind-demo";
 import type { ButtonProps } from "@/registry/ui/button/component";
 import type { InputProps } from "@/registry/ui/input/component";
 import type { BadgeProps } from "@/registry/ui/badge/component";
@@ -52,211 +51,61 @@ import type { MentionInputProps } from "@/registry/ui/mention-input/component";
 import type { ItemProps } from "@/registry/ui/item/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
-const ButtonDemo = dynamic(
-  () => import("@/registry/ui/button/demo").then((m) => ({ default: m.ButtonDemo })),
-  { loading: PreviewFallback }
-);
-const InputDemo = dynamic(
-  () => import("@/registry/ui/input/demo").then((m) => ({ default: m.InputDemo })),
-  { loading: PreviewFallback }
-);
-const BadgeDemo = dynamic(
-  () => import("@/registry/ui/badge/demo").then((m) => ({ default: m.BadgeDemo })),
-  { loading: PreviewFallback }
-);
-const SwitchDemo = dynamic(
-  () => import("@/registry/ui/switch/demo").then((m) => ({ default: m.SwitchDemo })),
-  { loading: PreviewFallback }
-);
-const TabsDemo = dynamic(
-  () => import("@/registry/ui/tabs/demo").then((m) => ({ default: m.TabsDemo })),
-  { loading: PreviewFallback }
-);
-const SliderDemo = dynamic(
-  () => import("@/registry/ui/slider/demo").then((m) => ({ default: m.SliderDemo })),
-  { loading: PreviewFallback }
-);
-const DialogDemo = dynamic(
-  () => import("@/registry/ui/dialog/demo").then((m) => ({ default: m.DialogDemo })),
-  { loading: PreviewFallback }
-);
-const DropdownMenuDemo = dynamic(
-  () => import("@/registry/ui/dropdown-menu/demo").then((m) => ({ default: m.DropdownMenuDemo })),
-  { loading: PreviewFallback }
-);
-const SelectDemo = dynamic(
-  () => import("@/registry/ui/select/demo").then((m) => ({ default: m.SelectDemo })),
-  { loading: PreviewFallback }
-);
-const TooltipDemo = dynamic(
-  () => import("@/registry/ui/tooltip/demo").then((m) => ({ default: m.TooltipDemo })),
-  { loading: PreviewFallback }
-);
-const CheckboxDemo = dynamic(
-  () => import("@/registry/ui/checkbox/demo").then((m) => ({ default: m.CheckboxDemo })),
-  { loading: PreviewFallback }
-);
-const RadioGroupDemo = dynamic(
-  () => import("@/registry/ui/radio-group/demo").then((m) => ({ default: m.RadioGroupDemo })),
-  { loading: PreviewFallback }
-);
-const TextareaDemo = dynamic(
-  () => import("@/registry/ui/textarea/demo").then((m) => ({ default: m.TextareaDemo })),
-  { loading: PreviewFallback }
-);
-const FieldDemo = dynamic(
-  () => import("@/registry/ui/field/demo").then((m) => ({ default: m.FieldDemo })),
-  { loading: PreviewFallback }
-);
-const NumberFieldDemo = dynamic(
-  () => import("@/registry/ui/number-field/demo").then((m) => ({ default: m.NumberFieldDemo })),
-  { loading: PreviewFallback }
-);
-const PopoverDemo = dynamic(
-  () => import("@/registry/ui/popover/demo").then((m) => ({ default: m.PopoverDemo })),
-  { loading: PreviewFallback }
-);
-const AlertDialogDemo = dynamic(
-  () => import("@/registry/ui/alert-dialog/demo").then((m) => ({ default: m.AlertDialogDemo })),
-  { loading: PreviewFallback }
-);
-const HoverCardDemo = dynamic(
-  () => import("@/registry/ui/hover-card/demo").then((m) => ({ default: m.HoverCardDemo })),
-  { loading: PreviewFallback }
-);
-const SheetDemo = dynamic(
-  () => import("@/registry/ui/sheet/demo").then((m) => ({ default: m.SheetDemo })),
-  { loading: PreviewFallback }
-);
-const ContextMenuDemo = dynamic(
-  () => import("@/registry/ui/context-menu/demo").then((m) => ({ default: m.ContextMenuDemo })),
-  { loading: PreviewFallback }
-);
-const AccordionDemo = dynamic(
-  () => import("@/registry/ui/accordion/demo").then((m) => ({ default: m.AccordionDemo })),
-  { loading: PreviewFallback }
-);
-const ToggleGroupDemo = dynamic(
-  () => import("@/registry/ui/toggle-group/demo").then((m) => ({ default: m.ToggleGroupDemo })),
-  { loading: PreviewFallback }
-);
-const ScrollAreaDemo = dynamic(
-  () => import("@/registry/ui/scroll-area/demo").then((m) => ({ default: m.ScrollAreaDemo })),
-  { loading: PreviewFallback }
-);
-const CardDemo = dynamic(
-  () => import("@/registry/ui/card/demo").then((m) => ({ default: m.CardDemo })),
-  { loading: PreviewFallback }
-);
-const AvatarDemo = dynamic(
-  () => import("@/registry/ui/avatar/demo").then((m) => ({ default: m.AvatarDemo })),
-  { loading: PreviewFallback }
-);
-const ProgressDemo = dynamic(
-  () => import("@/registry/ui/progress/demo").then((m) => ({ default: m.ProgressDemo })),
-  { loading: PreviewFallback }
-);
-const SeparatorDemo = dynamic(
-  () => import("@/registry/ui/separator/demo").then((m) => ({ default: m.SeparatorDemo })),
-  { loading: PreviewFallback }
-);
-const SkeletonDemo = dynamic(
-  () => import("@/registry/ui/skeleton/demo").then((m) => ({ default: m.SkeletonDemo })),
-  { loading: PreviewFallback }
-);
-const EmptyStateDemo = dynamic(
-  () => import("@/registry/ui/empty-state/demo").then((m) => ({ default: m.EmptyStateDemo })),
-  { loading: PreviewFallback }
-);
-const ComboboxDemo = dynamic(
-  () => import("@/registry/ui/combobox/demo").then((m) => ({ default: m.ComboboxDemo })),
-  { loading: PreviewFallback }
-);
-const TagInputDemo = dynamic(
-  () => import("@/registry/ui/tag-input/demo").then((m) => ({ default: m.TagInputDemo })),
-  { loading: PreviewFallback }
-);
-const CalendarDemo = dynamic(
-  () => import("@/registry/ui/calendar/demo").then((m) => ({ default: m.CalendarDemo })),
-  { loading: PreviewFallback }
-);
-const DatePickerDemo = dynamic(
-  () => import("@/registry/ui/date-picker/demo").then((m) => ({ default: m.DatePickerDemo })),
-  { loading: PreviewFallback }
-);
-const ToastDemo = dynamic(
-  () => import("@/registry/ui/toast/demo").then((m) => ({ default: m.ToastDemo })),
-  { loading: PreviewFallback }
-);
-const DrawerDemo = dynamic(
-  () => import("@/registry/ui/drawer/demo").then((m) => ({ default: m.DrawerDemo })),
-  { loading: PreviewFallback }
-);
-const NavigationMenuDemo = dynamic(
-  () => import("@/registry/ui/navigation-menu/demo").then((m) => ({ default: m.NavigationMenuDemo })),
-  { loading: PreviewFallback }
-);
-const TreeViewDemo = dynamic(
-  () => import("@/registry/ui/tree-view/demo").then((m) => ({ default: m.TreeViewDemo })),
-  { loading: PreviewFallback }
-);
-const ResizablePanelsDemo = dynamic(
-  () => import("@/registry/ui/resizable-panels/demo").then((m) => ({ default: m.ResizablePanelsDemo })),
-  { loading: PreviewFallback }
-);
-const PasswordInputDemo = dynamic(
-  () => import("@/registry/ui/password-input/demo").then((m) => ({ default: m.PasswordInputDemo })),
-  { loading: PreviewFallback }
-);
+const ButtonDemo = bindDemo(() => import("@/registry/ui/button/demo").then((m) => ({ default: m.ButtonDemo })));
+const InputDemo = bindDemo(() => import("@/registry/ui/input/demo").then((m) => ({ default: m.InputDemo })));
+const BadgeDemo = bindDemo(() => import("@/registry/ui/badge/demo").then((m) => ({ default: m.BadgeDemo })));
+const SwitchDemo = bindDemo(() => import("@/registry/ui/switch/demo").then((m) => ({ default: m.SwitchDemo })));
+const TabsDemo = bindDemo(() => import("@/registry/ui/tabs/demo").then((m) => ({ default: m.TabsDemo })));
+const SliderDemo = bindDemo(() => import("@/registry/ui/slider/demo").then((m) => ({ default: m.SliderDemo })));
+const DialogDemo = bindDemo(() => import("@/registry/ui/dialog/demo").then((m) => ({ default: m.DialogDemo })));
+const DropdownMenuDemo = bindDemo(() => import("@/registry/ui/dropdown-menu/demo").then((m) => ({ default: m.DropdownMenuDemo })));
+const SelectDemo = bindDemo(() => import("@/registry/ui/select/demo").then((m) => ({ default: m.SelectDemo })));
+const TooltipDemo = bindDemo(() => import("@/registry/ui/tooltip/demo").then((m) => ({ default: m.TooltipDemo })));
+const CheckboxDemo = bindDemo(() => import("@/registry/ui/checkbox/demo").then((m) => ({ default: m.CheckboxDemo })));
+const RadioGroupDemo = bindDemo(() => import("@/registry/ui/radio-group/demo").then((m) => ({ default: m.RadioGroupDemo })));
+const TextareaDemo = bindDemo(() => import("@/registry/ui/textarea/demo").then((m) => ({ default: m.TextareaDemo })));
+const FieldDemo = bindDemo(() => import("@/registry/ui/field/demo").then((m) => ({ default: m.FieldDemo })));
+const NumberFieldDemo = bindDemo(() => import("@/registry/ui/number-field/demo").then((m) => ({ default: m.NumberFieldDemo })));
+const PopoverDemo = bindDemo(() => import("@/registry/ui/popover/demo").then((m) => ({ default: m.PopoverDemo })));
+const AlertDialogDemo = bindDemo(() => import("@/registry/ui/alert-dialog/demo").then((m) => ({ default: m.AlertDialogDemo })));
+const HoverCardDemo = bindDemo(() => import("@/registry/ui/hover-card/demo").then((m) => ({ default: m.HoverCardDemo })));
+const SheetDemo = bindDemo(() => import("@/registry/ui/sheet/demo").then((m) => ({ default: m.SheetDemo })));
+const ContextMenuDemo = bindDemo(() => import("@/registry/ui/context-menu/demo").then((m) => ({ default: m.ContextMenuDemo })));
+const AccordionDemo = bindDemo(() => import("@/registry/ui/accordion/demo").then((m) => ({ default: m.AccordionDemo })));
+const ToggleGroupDemo = bindDemo(() => import("@/registry/ui/toggle-group/demo").then((m) => ({ default: m.ToggleGroupDemo })));
+const ScrollAreaDemo = bindDemo(() => import("@/registry/ui/scroll-area/demo").then((m) => ({ default: m.ScrollAreaDemo })));
+const CardDemo = bindDemo(() => import("@/registry/ui/card/demo").then((m) => ({ default: m.CardDemo })));
+const AvatarDemo = bindDemo(() => import("@/registry/ui/avatar/demo").then((m) => ({ default: m.AvatarDemo })));
+const ProgressDemo = bindDemo(() => import("@/registry/ui/progress/demo").then((m) => ({ default: m.ProgressDemo })));
+const SeparatorDemo = bindDemo(() => import("@/registry/ui/separator/demo").then((m) => ({ default: m.SeparatorDemo })));
+const SkeletonDemo = bindDemo(() => import("@/registry/ui/skeleton/demo").then((m) => ({ default: m.SkeletonDemo })));
+const EmptyStateDemo = bindDemo(() => import("@/registry/ui/empty-state/demo").then((m) => ({ default: m.EmptyStateDemo })));
+const ComboboxDemo = bindDemo(() => import("@/registry/ui/combobox/demo").then((m) => ({ default: m.ComboboxDemo })));
+const TagInputDemo = bindDemo(() => import("@/registry/ui/tag-input/demo").then((m) => ({ default: m.TagInputDemo })));
+const CalendarDemo = bindDemo(() => import("@/registry/ui/calendar/demo").then((m) => ({ default: m.CalendarDemo })));
+const DatePickerDemo = bindDemo(() => import("@/registry/ui/date-picker/demo").then((m) => ({ default: m.DatePickerDemo })));
+const ToastDemo = bindDemo(() => import("@/registry/ui/toast/demo").then((m) => ({ default: m.ToastDemo })));
+const DrawerDemo = bindDemo(() => import("@/registry/ui/drawer/demo").then((m) => ({ default: m.DrawerDemo })));
+const NavigationMenuDemo = bindDemo(() => import("@/registry/ui/navigation-menu/demo").then((m) => ({ default: m.NavigationMenuDemo })));
+const TreeViewDemo = bindDemo(() => import("@/registry/ui/tree-view/demo").then((m) => ({ default: m.TreeViewDemo })));
+const ResizablePanelsDemo = bindDemo(() => import("@/registry/ui/resizable-panels/demo").then((m) => ({ default: m.ResizablePanelsDemo })));
+const PasswordInputDemo = bindDemo(() => import("@/registry/ui/password-input/demo").then((m) => ({ default: m.PasswordInputDemo })));
 
-const FormattedInputDemo = dynamic(
-  () => import("@/registry/ui/formatted-input/demo").then((m) => ({ default: m.FormattedInputDemo })),
-  { loading: PreviewFallback }
-);
+const FormattedInputDemo = bindDemo(() => import("@/registry/ui/formatted-input/demo").then((m) => ({ default: m.FormattedInputDemo })));
 
-const RatingDemo = dynamic(
-  () => import("@/registry/ui/rating/demo").then((m) => ({ default: m.RatingDemo })),
-  { loading: PreviewFallback }
-);
+const RatingDemo = bindDemo(() => import("@/registry/ui/rating/demo").then((m) => ({ default: m.RatingDemo })));
 
-const CopyFieldDemo = dynamic(
-  () => import("@/registry/ui/copy-field/demo").then((m) => ({ default: m.CopyFieldDemo })),
-  { loading: PreviewFallback }
-);
+const CopyFieldDemo = bindDemo(() => import("@/registry/ui/copy-field/demo").then((m) => ({ default: m.CopyFieldDemo })));
 
-const ColorPickerDemo = dynamic(
-  () => import("@/registry/ui/color-picker/demo").then((m) => ({ default: m.ColorPickerDemo })),
-  { loading: PreviewFallback }
-);
+const ColorPickerDemo = bindDemo(() => import("@/registry/ui/color-picker/demo").then((m) => ({ default: m.ColorPickerDemo })));
 
-const MentionInputDemo = dynamic(
-  () => import("@/registry/ui/mention-input/demo").then((m) => ({ default: m.MentionInputDemo })),
-  { loading: PreviewFallback }
-);
-const ButtonGroupDemo = dynamic(
-  () => import("@/registry/ui/button-group/demo").then((m) => ({ default: m.ButtonGroupDemo })),
-  { loading: PreviewFallback }
-);
-const InputGroupDemo = dynamic(
-  () => import("@/registry/ui/input-group/demo").then((m) => ({ default: m.InputGroupDemo })),
-  { loading: PreviewFallback }
-);
-const ItemDemo = dynamic(
-  () => import("@/registry/ui/item/demo").then((m) => ({ default: m.ItemDemo })),
-  { loading: PreviewFallback }
-);
-const KbdDemo = dynamic(
-  () => import("@/registry/ui/kbd/demo").then((m) => ({ default: m.KbdDemo })),
-  { loading: PreviewFallback }
-);
-const SpinnerDemo = dynamic(
-  () => import("@/registry/ui/spinner/demo").then((m) => ({ default: m.SpinnerDemo })),
-  { loading: PreviewFallback }
-);
-const NativeSelectDemo = dynamic(
-  () => import("@/registry/ui/native-select/demo").then((m) => ({ default: m.NativeSelectDemo })),
-  { loading: PreviewFallback }
-);
+const MentionInputDemo = bindDemo(() => import("@/registry/ui/mention-input/demo").then((m) => ({ default: m.MentionInputDemo })));
+const ButtonGroupDemo = bindDemo(() => import("@/registry/ui/button-group/demo").then((m) => ({ default: m.ButtonGroupDemo })));
+const InputGroupDemo = bindDemo(() => import("@/registry/ui/input-group/demo").then((m) => ({ default: m.InputGroupDemo })));
+const ItemDemo = bindDemo(() => import("@/registry/ui/item/demo").then((m) => ({ default: m.ItemDemo })));
+const KbdDemo = bindDemo(() => import("@/registry/ui/kbd/demo").then((m) => ({ default: m.KbdDemo })));
+const SpinnerDemo = bindDemo(() => import("@/registry/ui/spinner/demo").then((m) => ({ default: m.SpinnerDemo })));
+const NativeSelectDemo = bindDemo(() => import("@/registry/ui/native-select/demo").then((m) => ({ default: m.NativeSelectDemo })));
 
 export function UiPreview({
   slug,

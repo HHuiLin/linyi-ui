@@ -63,6 +63,7 @@ export function SpecimenCard({
     >
       <LazyStage
         eager={eager}
+        onApproach={() => preloadPreview(section, slug)}
         className="inset-well relative min-h-0 flex-1 overflow-hidden"
         style={{ color: "var(--fg-primary)" }}
       >

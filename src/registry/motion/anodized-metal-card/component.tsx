@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import { isFinePointer } from "@/lib/fine-pointer";
 
 export interface AnodizedMetalCardProps {
   maxTilt?: number;
@@ -54,6 +55,7 @@ export function AnodizedMetalCard({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isFinePointer() || e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return;
     const px = (e.clientX - r.left) / r.width;

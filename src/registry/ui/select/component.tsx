@@ -5,6 +5,7 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const Select = BaseSelect.Root;
 export const SelectGroup = BaseSelect.Group;
@@ -62,8 +63,10 @@ export function SelectContent({
   sideOffset = 6,
   align = "start",
   children,
+  ref,
   ...props
 }: SelectContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BaseSelect.Portal>
       <BaseSelect.Positioner
@@ -73,6 +76,8 @@ export function SelectContent({
         className="z-[var(--z-popover)] outline-none"
       >
         <BaseSelect.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(
             "ui-select-grow min-w-[var(--anchor-width)] max-h-[260px] overflow-y-auto rounded-[14px] border border-line-strong bg-surface/95 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none",
             className

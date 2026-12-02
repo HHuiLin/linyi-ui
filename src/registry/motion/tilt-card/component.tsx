@@ -10,6 +10,7 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 import { cn } from "@/lib/cn";
+import { isFinePointer } from "@/lib/fine-pointer";
 
 export interface TiltCardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   /** Maximum tilt angle in degrees along X and Y axes. */
@@ -48,7 +49,7 @@ export function TiltCard({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     onPointerMove?.(e);
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !isFinePointer() || e.pointerType !== "mouse") return;
 
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;

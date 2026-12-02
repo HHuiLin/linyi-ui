@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "motion/react";
 import { cn } from "@/lib/cn";
 
@@ -12,10 +12,12 @@ interface LazyStageProps {
   style?: CSSProperties;
   /** 进入视口前的占位。默认是透明空盒，不放灰色方块。 */
   fallback?: ReactNode;
-  /** 提前挂载的视口外扩距离，默认上下各 450px */
+  /** 视口外扩。默认 0：没进屏幕的不挂。 */
   margin?: InViewMargin;
   /** 首屏可见区域可直接挂载，跳过视口检测 */
   eager?: boolean;
+  /** 还没进屏幕、但已经很近时调用。只提前取脚本，不挂组件。 */
+  onApproach?: () => void;
 }
 
 const DefaultFallback = () => <div aria-hidden="true" className="min-h-0 flex-1" />;
@@ -29,12 +31,30 @@ export function LazyStage({
   className,
   style,
   fallback,
-  margin = "450px 0px",
+  margin = "0px",
   eager = false,
+  onApproach,
 }: LazyStageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin });
   const mounted = eager || inView;
+  const approachRef = useRef(onApproach);
+  approachRef.current = onApproach;
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !approachRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        approachRef.current?.();
+        observer.disconnect();
+      },
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div ref={ref} className={cn("[contain:paint]", className)} style={style}>

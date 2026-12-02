@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "registry:build": "node scripts/run-registry-build.mjs",
-    "build": "rm -rf .next out && npm run writing:check && npm run registry:verify && npm run registry:build && next build",
+    "build": "rm -rf .next out && npm run writing:check && npm run registry:verify && npm run registry:build && node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON scripts/prepare-detail-assets.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "mcp": "node packages/mcp/src/index.mjs",

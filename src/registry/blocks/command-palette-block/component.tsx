@@ -228,9 +228,15 @@ export function CommandPalette({
 
   const visibleItems = compact ? filtered.slice(0, 3) : filtered;
 
-  React.useEffect(() => {
+  const [indexQuery, setIndexQuery] = React.useState(query);
+  const [indexItems, setIndexItems] = React.useState(items);
+  if (query !== indexQuery || items !== indexItems) {
+    setIndexQuery(query);
+    setIndexItems(items);
     setActiveIndex(0);
-  }, [query, items]);
+  }
+  const row =
+    visibleItems.length === 0 ? 0 : Math.min(activeIndex, visibleItems.length - 1);
 
   const executeItem = (item: CommandItem) => {
     if (item.disabled) return;
@@ -264,7 +270,7 @@ export function CommandPalette({
       setActiveIndex(visibleItems.length - 1);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const target = visibleItems[activeIndex];
+      const target = visibleItems[row];
       if (target) executeItem(target);
     } else if (e.key === "Escape") {
       if (query) {
@@ -298,8 +304,8 @@ export function CommandPalette({
   }, [visibleItems, groupOrder]);
 
   const listboxId = `${uid}-listbox`;
-  const activeOptionId = visibleItems[activeIndex]
-    ? `${uid}-opt-${visibleItems[activeIndex].id}`
+  const activeOptionId = visibleItems[row]
+    ? `${uid}-opt-${visibleItems[row].id}`
     : undefined;
 
   if (compact) {
@@ -335,7 +341,7 @@ export function CommandPalette({
             <div className="px-2 py-3 text-center text-[10px] text-fg-muted">未找到匹配项</div>
           ) : (
             visibleItems.map((item, idx) => {
-              const active = idx === activeIndex;
+              const active = idx === row;
               return (
                 <button
                   key={item.id}
@@ -441,7 +447,7 @@ export function CommandPalette({
                     {group}
                   </div>
                   {entries.map(({ item, flatIndex }) => {
-                    const active = flatIndex === activeIndex;
+                    const active = flatIndex === row;
                     return (
                       <button
                         key={item.id}

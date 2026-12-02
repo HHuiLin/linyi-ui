@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, LayoutGroup, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT, SPRING_SMOOTH } from "@/lib/motion";
+import { EASE_EXIT, SPRING_MORPH } from "@/lib/motion";
 
 interface MorphingDialogContextValue {
   open: boolean;
@@ -54,7 +54,7 @@ export function MorphingDialog({ children, open: openProp, defaultOpen = false, 
 
   return (
     <MorphingDialogContext.Provider value={ctx}>
-      <MotionConfig transition={reduceMotion ? { duration: 0 } : SPRING_SMOOTH}>
+      <MotionConfig transition={reduceMotion ? { duration: 0 } : SPRING_MORPH}>
         <LayoutGroup id={uid}>{children}</LayoutGroup>
       </MotionConfig>
     </MorphingDialogContext.Provider>
@@ -113,6 +113,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), texta
 export function MorphingDialogContent({ className, children, closeOnBackdrop = true, style, ...props }: MorphingDialogContentProps) {
   const { open, setOpen, uid, triggerRef, titleId, descriptionId } = useMorphingDialog("MorphingDialogContent");
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const backdropRef = React.useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => setMounted(true), []);
@@ -155,36 +156,48 @@ export function MorphingDialogContent({ className, children, closeOnBackdrop = t
 
   if (!mounted) return null;
 
+  const markInertOnExit = (node: HTMLElement | null, definition: unknown) => {
+    if (!node || !definition || typeof definition !== "object") return;
+    if ("opacity" in definition && (definition as { opacity?: number }).opacity === 0) {
+      node.setAttribute("inert", "");
+    }
+  };
+
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div key={`${uid}-layer`} className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
+        <motion.div key={`${uid}-layer`} className="fixed inset-0 z-[var(--z-modal)]">
           <motion.div
+            ref={backdropRef}
             aria-hidden="true"
-            className="absolute inset-0 bg-[var(--scrim-backdrop)] backdrop-blur-[4px]"
+            className="fixed inset-0 bg-[var(--scrim-backdrop)] backdrop-blur-[4px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: EASE_EXIT }}
+            onAnimationStart={(definition) => markInertOnExit(backdropRef.current, definition)}
             onClick={() => closeOnBackdrop && setOpen(false)}
           />
-          <motion.div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descriptionId}
-            tabIndex={-1}
-            layoutId={`${uid}-surface`}
-            exit={{ opacity: 0, transition: EASE_EXIT }}
-            className={cn(
-              "relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto border border-line-strong bg-surface text-fg shadow-dialog outline-none",
-              className
-            )}
-            style={{ borderRadius: 18, ...style }}
-            {...props}
-          >
-            {children}
-          </motion.div>
+          <div className="pointer-events-none fixed inset-0 flex items-center justify-center p-4">
+            <motion.div
+              ref={panelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              aria-describedby={descriptionId}
+              tabIndex={-1}
+              layoutId={`${uid}-surface`}
+              exit={{ opacity: 0, transition: EASE_EXIT }}
+              onAnimationStart={(definition) => markInertOnExit(panelRef.current, definition)}
+              className={cn(
+                "pointer-events-auto relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto border border-line-strong bg-surface text-fg shadow-dialog outline-none",
+                className
+              )}
+              style={{ borderRadius: 18, ...style }}
+              {...props}
+            >
+              {children}
+            </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,

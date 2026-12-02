@@ -6,7 +6,10 @@ import { ExternalLink, Monitor, Moon, RotateCcw, Smartphone, Sun, Tablet } from 
 import { getCliCommand, type CatalogItem } from "@/data/catalog";
 import type { ThemeMode } from "@/components/app-provider";
 import { useApp } from "@/components/app-provider";
-import { BlockPreviewFrame, type BlockViewport } from "@/components/blocks/block-preview-frame";
+import { FrameSizer } from "@/components/blocks/frame-sizer";
+import type { BlockViewport } from "@/components/blocks/frame-width";
+import { MediaFrame } from "@/components/blocks/media-frame";
+import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { CodeViewer } from "@/components/ui/code-viewer";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -131,14 +134,21 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
         inert={mode === "preview" ? undefined : true}
         style={mode === "preview" && panelEnter ? { animation: "preview-in 180ms ease-out" } : undefined}
       >
-        <BlockPreviewFrame
-          slug={item.slug}
-          title={`${item.name} 预览`}
-          theme={theme}
-          preset="xuan"
-          replay={replay}
-          viewport={viewport}
-        />
+        <FrameSizer viewport={viewport}>
+          <div data-theme={theme} data-preset="xuan" className="min-w-0 bg-[var(--bg-canvas)]">
+            {viewport === "desktop" ? (
+              <div key={replay}>
+                <CatalogPreview section="blocks" slug={item.slug} forcedTheme={theme} />
+              </div>
+            ) : (
+              <MediaFrame title={`${item.name} 预览`} theme={theme}>
+                <div key={replay}>
+                  <CatalogPreview section="blocks" slug={item.slug} forcedTheme={theme} />
+                </div>
+              </MediaFrame>
+            )}
+          </div>
+        </FrameSizer>
       </div>
       {mode === "preview" ? null : (
         <div

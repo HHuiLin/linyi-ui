@@ -4,7 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { Copy } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT, EASE_OUT } from "@/lib/motion";
+import { EASE_EXIT, SPRING_SWAP } from "@/lib/motion";
 
 async function writeClipboard(text: string) {
   try {
@@ -117,7 +117,7 @@ export function CopyButton({
   };
 
   const label = copied ? copiedLabel : copyLabel;
-  const settle = reduce ? { duration: 0 } : EASE_OUT;
+  const settle = reduce ? { duration: 0 } : SPRING_SWAP;
   const leave = reduce ? { duration: 0 } : EASE_EXIT;
 
   return (

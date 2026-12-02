@@ -442,10 +442,7 @@ body::before {
   transform-origin: top center;
 }
 .preview-fit-canvas[data-ready="false"] {
-  visibility: hidden;
-}
-.preview-fit-canvas[data-ready="true"] {
-  animation: preview-in 180ms ease-out both;
+  transition: none;
 }
 .group:hover .preview-fit-canvas[data-zoom="true"] {
   transform: translate(-50%, -50%) scale(calc(var(--fit-scale, 1) * 1.05));

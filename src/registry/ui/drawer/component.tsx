@@ -12,7 +12,8 @@ import {
 } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { SPRING_PANEL } from "@/lib/motion";
+import { blockEndingPointer, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 const useIsoLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
@@ -174,6 +175,8 @@ export function DrawerContent({
   children,
   ...props
 }: DrawerContentProps) {
+  const backdropRef = useInertWhileEnding<HTMLDivElement>();
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   const { setOpen, snapPoints, activeIndex, setActiveIndex, dismissible } =
     useDrawerRoot("DrawerContent");
   const reduceMotion = useReducedMotion();
@@ -214,7 +217,7 @@ export function DrawerContent({
         y.set(target);
         return;
       }
-      animationRef.current = animate(y, target, SPRING_SMOOTH);
+      animationRef.current = animate(y, target, SPRING_PANEL);
     },
     [offsetOf, reduceMotion, y]
   );
@@ -321,9 +324,14 @@ export function DrawerContent({
 
   return (
     <BaseDialog.Portal>
-      <BaseDialog.Backdrop className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+      <BaseDialog.Backdrop
+        ref={backdropRef}
+        onPointerDownCapture={blockEndingPointer}
+        className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+      />
       <BaseDialog.Viewport className="pointer-events-none fixed inset-0 z-[var(--z-modal)]">
         <BaseDialog.Popup
+          onPointerDownCapture={blockEndingPointer}
           className={cn(
             "pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-0 outline-none sm:px-4",
             "transition-[translate] duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
@@ -332,6 +340,7 @@ export function DrawerContent({
           style={{ height: panelHeight, ...style }}
           data-snap-index={activeIndex}
           {...props}
+          ref={popupRef}
         >
           <motion.div
             className={cn(drawerContentVariants({ size }), className)}

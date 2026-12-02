@@ -4,6 +4,7 @@ import * as React from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const TooltipProvider = BaseTooltip.Provider;
 export const Tooltip = BaseTooltip.Root;
@@ -37,8 +38,10 @@ export function TooltipContent({
   side = "top",
   sideOffset = 8,
   children,
+  ref,
   ...props
 }: TooltipContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BaseTooltip.Portal>
       <BaseTooltip.Positioner
@@ -47,6 +50,8 @@ export function TooltipContent({
         className="z-[var(--z-tooltip)] outline-none"
       >
         <BaseTooltip.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(tooltipContentVariants({ tone }), className)}
           {...props}
         >

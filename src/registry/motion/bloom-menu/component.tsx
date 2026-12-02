@@ -65,12 +65,13 @@ export function BloomMenu({
     [onOpenChange, openProp]
   );
 
-  React.useEffect(() => {
+  const firstEnabled = items.findIndex((item) => !item.disabled);
+  React.useLayoutEffect(() => {
     if (open && focusOnOpen.current) {
       focusOnOpen.current = false;
-      itemRefs.current.find((el) => el && !el.disabled)?.focus();
+      if (firstEnabled >= 0) itemRefs.current[firstEnabled]?.focus();
     }
-  }, [open]);
+  }, [open, firstEnabled]);
 
   // 点击外部收起
   React.useEffect(() => {

@@ -4,7 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { Send } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT, EASE_OUT } from "@/lib/motion";
+import { EASE_EXIT, SPRING_SWAP } from "@/lib/motion";
 
 function wait(ms: number) {
   return new Promise<void>((resolve) => {
@@ -74,7 +74,7 @@ export function SendButton({
   }, []);
 
   const label = phase === "sending" ? sendingLabel : phase === "sent" ? sentLabel : sendLabel;
-  const settle = reduce ? { duration: 0 } : EASE_OUT;
+  const settle = reduce ? { duration: 0 } : SPRING_SWAP;
   const leave = reduce ? { duration: 0 } : EASE_EXIT;
 
   const handleClick = async () => {

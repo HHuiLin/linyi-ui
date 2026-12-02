@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { CATALOG_ITEMS, getCatalogItem } from "@/data/catalog";
 import { getRegistrySource } from "@/generated/registry-sources";
 import { getRegistryApi } from "@/generated/registry-api";
+import { highlightCodeHtml } from "@/lib/highlight-code";
+import { loadDetailDemo } from "@/components/previews/detail-demo";
+import type { DetailSource } from "@/components/previews/detail-source";
 import { ComponentDetailClient } from "./component-detail-client";
 
 export function generateStaticParams() {
@@ -35,7 +38,24 @@ export default async function ComponentDetailPage({
   const { section, slug } = await params;
   const registrySource = getRegistrySource(section, slug);
   const api = getRegistryApi(section, slug);
+  const demo = await loadDetailDemo(section, slug);
+  const detailSource: DetailSource | undefined = registrySource
+    ? {
+        targetPath: registrySource.targetPath,
+        registryUrl: registrySource.registryUrl,
+        dependencies: registrySource.dependencies,
+        previewSnippet: registrySource.previewSnippet,
+        componentHtml: highlightCodeHtml(registrySource.componentCode),
+        componentText: registrySource.componentCode,
+      }
+    : undefined;
   return (
-    <ComponentDetailClient section={section} slug={slug} registrySource={registrySource} api={api} />
+    <ComponentDetailClient
+      section={section}
+      slug={slug}
+      demo={demo}
+      detailSource={detailSource}
+      api={api}
+    />
   );
 }

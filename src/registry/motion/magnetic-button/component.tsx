@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, useReducedMotion, useSpring } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import { isFinePointer } from "@/lib/fine-pointer";
 
 const { stiffness, damping, mass } = SPRING_SNAPPY as { stiffness: number; damping: number; mass: number };
 
@@ -47,7 +48,7 @@ export function MagneticButton({
       style={{ padding, margin: -padding, ...style }}
       onPointerMove={(event) => {
         onPointerMove?.(event);
-        if (!active || event.pointerType === "touch") return;
+        if (!active || !isFinePointer() || event.pointerType !== "mouse") return;
         const rect = event.currentTarget.getBoundingClientRect();
         x.set(clamp((event.clientX - (rect.left + rect.width / 2)) * strength));
         y.set(clamp((event.clientY - (rect.top + rect.height / 2)) * strength));

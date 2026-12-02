@@ -1,183 +1,56 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { PreviewFallback } from "./preview-fallback";
+import { bindDemo } from "./bind-demo";
 import type { DynamicIslandMode } from "@/registry/blocks/dynamic-island/component";
 import type { DataTableDensity } from "@/registry/blocks/data-table/component";
 import type { CtaEffect, CtaSurface } from "@/registry/blocks/cta-ambient-banner/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
-const AIWorkspaceDemo = dynamic(
-  () => import("@/registry/blocks/ai-workspace/demo").then((m) => ({ default: m.AIWorkspaceDemo })),
-  { loading: PreviewFallback }
-);
-const DualPricingDemo = dynamic(
-  () => import("@/registry/blocks/dual-pricing/demo").then((m) => ({ default: m.DualPricingDemo })),
-  { loading: PreviewFallback }
-);
-const BentoMetricsDemo = dynamic(
-  () => import("@/registry/blocks/bento-metrics/demo").then((m) => ({ default: m.BentoMetricsDemo })),
-  { loading: PreviewFallback }
-);
-const DynamicIslandDemo = dynamic(
-  () => import("@/registry/blocks/dynamic-island/demo").then((m) => ({ default: m.DynamicIslandDemo })),
-  { loading: PreviewFallback }
-);
-const CommandPaletteBlockDemo = dynamic(
-  () => import("@/registry/blocks/command-palette-block/demo").then((m) => ({ default: m.CommandPaletteBlockDemo })),
-  { loading: PreviewFallback }
-);
-const NotificationStackDemo = dynamic(
-  () => import("@/registry/blocks/notification-stack/demo").then((m) => ({ default: m.NotificationStackDemo })),
-  { loading: PreviewFallback }
-);
-const ProjectFolderDemo = dynamic(
-  () => import("@/registry/blocks/project-folder/demo").then((m) => ({ default: m.ProjectFolderDemo })),
-  { loading: PreviewFallback }
-);
-const FloatingActionBarDemo = dynamic(
-  () => import("@/registry/blocks/floating-action-bar/demo").then((m) => ({ default: m.FloatingActionBarDemo })),
-  { loading: PreviewFallback }
-);
-const FileUploadDemo = dynamic(
-  () => import("@/registry/blocks/file-upload/demo").then((m) => ({ default: m.FileUploadDemo })),
-  { loading: PreviewFallback }
-);
-const OtpInputDemo = dynamic(
-  () => import("@/registry/blocks/otp-input/demo").then((m) => ({ default: m.OtpInputDemo })),
-  { loading: PreviewFallback }
-);
-const PricingMatrixDemo = dynamic(
-  () => import("@/registry/blocks/pricing-matrix/demo").then((m) => ({ default: m.PricingMatrixDemo })),
-  { loading: PreviewFallback }
-);
-const RoiCalculatorDemo = dynamic(
-  () => import("@/registry/blocks/roi-calculator/demo").then((m) => ({ default: m.RoiCalculatorDemo })),
-  { loading: PreviewFallback }
-);
-const HeroSplitDemo = dynamic(
-  () => import("@/registry/blocks/hero-split/demo").then((m) => ({ default: m.HeroSplitDemo })),
-  { loading: PreviewFallback }
-);
-const FeatureBentoDemo = dynamic(
-  () => import("@/registry/blocks/feature-bento/demo").then((m) => ({ default: m.FeatureBentoDemo })),
-  { loading: PreviewFallback }
-);
-const AuthCardDemo = dynamic(
-  () => import("@/registry/blocks/auth-card/demo").then((m) => ({ default: m.AuthCardDemo })),
-  { loading: PreviewFallback }
-);
-const SettingsPanelDemo = dynamic(
-  () => import("@/registry/blocks/settings-panel/demo").then((m) => ({ default: m.SettingsPanelDemo })),
-  { loading: PreviewFallback }
-);
-const TestimonialsWallDemo = dynamic(
-  () => import("@/registry/blocks/testimonials-wall/demo").then((m) => ({ default: m.TestimonialsWallDemo })),
-  { loading: PreviewFallback }
-);
-const ChangelogFeedDemo = dynamic(
-  () => import("@/registry/blocks/changelog-feed/demo").then((m) => ({ default: m.ChangelogFeedDemo })),
-  { loading: PreviewFallback }
-);
-const BeamFlowDemo = dynamic(
-  () => import("@/registry/blocks/beam-flow/demo").then((m) => ({ default: m.BeamFlowDemo })),
-  { loading: PreviewFallback }
-);
-const DataTableDemo = dynamic(
-  () => import("@/registry/blocks/data-table/demo").then((m) => ({ default: m.DataTableDemo })),
-  { loading: PreviewFallback }
-);
+const AIWorkspaceDemo = bindDemo(() => import("@/registry/blocks/ai-workspace/demo").then((m) => ({ default: m.AIWorkspaceDemo })));
+const DualPricingDemo = bindDemo(() => import("@/registry/blocks/dual-pricing/demo").then((m) => ({ default: m.DualPricingDemo })));
+const BentoMetricsDemo = bindDemo(() => import("@/registry/blocks/bento-metrics/demo").then((m) => ({ default: m.BentoMetricsDemo })));
+const DynamicIslandDemo = bindDemo(() => import("@/registry/blocks/dynamic-island/demo").then((m) => ({ default: m.DynamicIslandDemo })));
+const CommandPaletteBlockDemo = bindDemo(() => import("@/registry/blocks/command-palette-block/demo").then((m) => ({ default: m.CommandPaletteBlockDemo })));
+const NotificationStackDemo = bindDemo(() => import("@/registry/blocks/notification-stack/demo").then((m) => ({ default: m.NotificationStackDemo })));
+const ProjectFolderDemo = bindDemo(() => import("@/registry/blocks/project-folder/demo").then((m) => ({ default: m.ProjectFolderDemo })));
+const FloatingActionBarDemo = bindDemo(() => import("@/registry/blocks/floating-action-bar/demo").then((m) => ({ default: m.FloatingActionBarDemo })));
+const FileUploadDemo = bindDemo(() => import("@/registry/blocks/file-upload/demo").then((m) => ({ default: m.FileUploadDemo })));
+const OtpInputDemo = bindDemo(() => import("@/registry/blocks/otp-input/demo").then((m) => ({ default: m.OtpInputDemo })));
+const PricingMatrixDemo = bindDemo(() => import("@/registry/blocks/pricing-matrix/demo").then((m) => ({ default: m.PricingMatrixDemo })));
+const RoiCalculatorDemo = bindDemo(() => import("@/registry/blocks/roi-calculator/demo").then((m) => ({ default: m.RoiCalculatorDemo })));
+const HeroSplitDemo = bindDemo(() => import("@/registry/blocks/hero-split/demo").then((m) => ({ default: m.HeroSplitDemo })));
+const FeatureBentoDemo = bindDemo(() => import("@/registry/blocks/feature-bento/demo").then((m) => ({ default: m.FeatureBentoDemo })));
+const AuthCardDemo = bindDemo(() => import("@/registry/blocks/auth-card/demo").then((m) => ({ default: m.AuthCardDemo })));
+const SettingsPanelDemo = bindDemo(() => import("@/registry/blocks/settings-panel/demo").then((m) => ({ default: m.SettingsPanelDemo })));
+const TestimonialsWallDemo = bindDemo(() => import("@/registry/blocks/testimonials-wall/demo").then((m) => ({ default: m.TestimonialsWallDemo })));
+const ChangelogFeedDemo = bindDemo(() => import("@/registry/blocks/changelog-feed/demo").then((m) => ({ default: m.ChangelogFeedDemo })));
+const BeamFlowDemo = bindDemo(() => import("@/registry/blocks/beam-flow/demo").then((m) => ({ default: m.BeamFlowDemo })));
+const DataTableDemo = bindDemo(() => import("@/registry/blocks/data-table/demo").then((m) => ({ default: m.DataTableDemo })));
 
-const HeroShowcaseScrollDemo = dynamic(
-  () => import("@/registry/blocks/hero-showcase-scroll/demo").then((m) => ({ default: m.HeroShowcaseScrollDemo })),
-  { loading: PreviewFallback }
-);
-const HeroInteractiveTerminalDemo = dynamic(
-  () => import("@/registry/blocks/hero-interactive-terminal/demo").then((m) => ({ default: m.HeroInteractiveTerminalDemo })),
-  { loading: PreviewFallback }
-);
-const LogoMarqueeWallDemo = dynamic(
-  () => import("@/registry/blocks/logo-marquee-wall/demo").then((m) => ({ default: m.LogoMarqueeWallDemo })),
-  { loading: PreviewFallback }
-);
-const FeatureScrollStoryDemo = dynamic(
-  () => import("@/registry/blocks/feature-scroll-story/demo").then((m) => ({ default: m.FeatureScrollStoryDemo })),
-  { loading: PreviewFallback }
-);
-const ComparisonTableBlockDemo = dynamic(
-  () => import("@/registry/blocks/comparison-table-block/demo").then((m) => ({ default: m.ComparisonTableBlockDemo })),
-  { loading: PreviewFallback }
-);
-const CtaAmbientBannerDemo = dynamic(
-  () => import("@/registry/blocks/cta-ambient-banner/demo").then((m) => ({ default: m.CtaAmbientBannerDemo })),
-  { loading: PreviewFallback }
-);
-const SiteFooterMatrixDemo = dynamic(
-  () => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })),
-  { loading: PreviewFallback }
-);
+const HeroShowcaseScrollDemo = bindDemo(() => import("@/registry/blocks/hero-showcase-scroll/demo").then((m) => ({ default: m.HeroShowcaseScrollDemo })));
+const HeroInteractiveTerminalDemo = bindDemo(() => import("@/registry/blocks/hero-interactive-terminal/demo").then((m) => ({ default: m.HeroInteractiveTerminalDemo })));
+const LogoMarqueeWallDemo = bindDemo(() => import("@/registry/blocks/logo-marquee-wall/demo").then((m) => ({ default: m.LogoMarqueeWallDemo })));
+const FeatureScrollStoryDemo = bindDemo(() => import("@/registry/blocks/feature-scroll-story/demo").then((m) => ({ default: m.FeatureScrollStoryDemo })));
+const ComparisonTableBlockDemo = bindDemo(() => import("@/registry/blocks/comparison-table-block/demo").then((m) => ({ default: m.ComparisonTableBlockDemo })));
+const CtaAmbientBannerDemo = bindDemo(() => import("@/registry/blocks/cta-ambient-banner/demo").then((m) => ({ default: m.CtaAmbientBannerDemo })));
+const SiteFooterMatrixDemo = bindDemo(() => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })));
 
-const AppShellSidebarDemo = dynamic(
-  () => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })),
-  { loading: PreviewFallback }
-);
-const AnalyticsDashboardBlockDemo = dynamic(
-  () => import("@/registry/blocks/analytics-dashboard-block/demo").then((m) => ({ default: m.AnalyticsDashboardBlockDemo })),
-  { loading: PreviewFallback }
-);
-const BillingSubscriptionBlockDemo = dynamic(
-  () => import("@/registry/blocks/billing-subscription-block/demo").then((m) => ({ default: m.BillingSubscriptionBlockDemo })),
-  { loading: PreviewFallback }
-);
-const OnboardingWizardDemo = dynamic(
-  () => import("@/registry/blocks/onboarding-wizard/demo").then((m) => ({ default: m.OnboardingWizardDemo })),
-  { loading: PreviewFallback }
-);
-const TeamRbacPanelDemo = dynamic(
-  () => import("@/registry/blocks/team-rbac-panel/demo").then((m) => ({ default: m.TeamRbacPanelDemo })),
-  { loading: PreviewFallback }
-);
-const AuditLogTimelineDemo = dynamic(
-  () => import("@/registry/blocks/audit-log-timeline/demo").then((m) => ({ default: m.AuditLogTimelineDemo })),
-  { loading: PreviewFallback }
-);
+const AppShellSidebarDemo = bindDemo(() => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })));
+const AnalyticsDashboardBlockDemo = bindDemo(() => import("@/registry/blocks/analytics-dashboard-block/demo").then((m) => ({ default: m.AnalyticsDashboardBlockDemo })));
+const BillingSubscriptionBlockDemo = bindDemo(() => import("@/registry/blocks/billing-subscription-block/demo").then((m) => ({ default: m.BillingSubscriptionBlockDemo })));
+const OnboardingWizardDemo = bindDemo(() => import("@/registry/blocks/onboarding-wizard/demo").then((m) => ({ default: m.OnboardingWizardDemo })));
+const TeamRbacPanelDemo = bindDemo(() => import("@/registry/blocks/team-rbac-panel/demo").then((m) => ({ default: m.TeamRbacPanelDemo })));
+const AuditLogTimelineDemo = bindDemo(() => import("@/registry/blocks/audit-log-timeline/demo").then((m) => ({ default: m.AuditLogTimelineDemo })));
 
-const AgentChatShellDemo = dynamic(
-  () => import("@/registry/blocks/agent-chat-shell/demo").then((m) => ({ default: m.AgentChatShellDemo })),
-  { loading: PreviewFallback }
-);
-const WorkflowNodeCanvasDemo = dynamic(
-  () => import("@/registry/blocks/workflow-node-canvas/demo").then((m) => ({ default: m.WorkflowNodeCanvasDemo })),
-  { loading: PreviewFallback }
-);
-const EvalBenchmarkMatrixDemo = dynamic(
-  () => import("@/registry/blocks/eval-benchmark-matrix/demo").then((m) => ({ default: m.EvalBenchmarkMatrixDemo })),
-  { loading: PreviewFallback }
-);
-const KnowledgeBaseManagerDemo = dynamic(
-  () => import("@/registry/blocks/knowledge-base-manager/demo").then((m) => ({ default: m.KnowledgeBaseManagerDemo })),
-  { loading: PreviewFallback }
-);
-const VoiceAssistantStageDemo = dynamic(
-  () => import("@/registry/blocks/voice-assistant-stage/demo").then((m) => ({ default: m.VoiceAssistantStageDemo })),
-  { loading: PreviewFallback }
-);
-const OrientalExhibitionHeroDemo = dynamic(
-  () => import("@/registry/blocks/oriental-exhibition-hero/demo").then((m) => ({ default: m.OrientalExhibitionHeroDemo })),
-  { loading: PreviewFallback }
-);
-const ArtifactCollectionWallDemo = dynamic(
-  () => import("@/registry/blocks/artifact-collection-wall/demo").then((m) => ({ default: m.ArtifactCollectionWallDemo })),
-  { loading: PreviewFallback }
-);
-const CraftProcessTimelineDemo = dynamic(
-  () => import("@/registry/blocks/craft-process-timeline/demo").then((m) => ({ default: m.CraftProcessTimelineDemo })),
-  { loading: PreviewFallback }
-);
-const AtelierEditorialSplitDemo = dynamic(
-  () => import("@/registry/blocks/atelier-editorial-split/demo").then((m) => ({ default: m.AtelierEditorialSplitDemo })),
-  { loading: PreviewFallback }
-);
+const AgentChatShellDemo = bindDemo(() => import("@/registry/blocks/agent-chat-shell/demo").then((m) => ({ default: m.AgentChatShellDemo })));
+const WorkflowNodeCanvasDemo = bindDemo(() => import("@/registry/blocks/workflow-node-canvas/demo").then((m) => ({ default: m.WorkflowNodeCanvasDemo })));
+const EvalBenchmarkMatrixDemo = bindDemo(() => import("@/registry/blocks/eval-benchmark-matrix/demo").then((m) => ({ default: m.EvalBenchmarkMatrixDemo })));
+const KnowledgeBaseManagerDemo = bindDemo(() => import("@/registry/blocks/knowledge-base-manager/demo").then((m) => ({ default: m.KnowledgeBaseManagerDemo })));
+const VoiceAssistantStageDemo = bindDemo(() => import("@/registry/blocks/voice-assistant-stage/demo").then((m) => ({ default: m.VoiceAssistantStageDemo })));
+const OrientalExhibitionHeroDemo = bindDemo(() => import("@/registry/blocks/oriental-exhibition-hero/demo").then((m) => ({ default: m.OrientalExhibitionHeroDemo })));
+const ArtifactCollectionWallDemo = bindDemo(() => import("@/registry/blocks/artifact-collection-wall/demo").then((m) => ({ default: m.ArtifactCollectionWallDemo })));
+const CraftProcessTimelineDemo = bindDemo(() => import("@/registry/blocks/craft-process-timeline/demo").then((m) => ({ default: m.CraftProcessTimelineDemo })));
+const AtelierEditorialSplitDemo = bindDemo(() => import("@/registry/blocks/atelier-editorial-split/demo").then((m) => ({ default: m.AtelierEditorialSplitDemo })));
 
 export function BlockPreview({
   slug,

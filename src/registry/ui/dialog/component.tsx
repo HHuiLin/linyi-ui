@@ -5,6 +5,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const Dialog = BaseDialog.Root;
 export const DialogTrigger = BaseDialog.Trigger;
@@ -37,13 +38,22 @@ export function DialogContent({
   size = "md",
   children,
   showClose = true,
+  ref,
   ...props
 }: DialogContentProps) {
+  const backdropRef = useInertWhileEnding<HTMLDivElement>();
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BaseDialog.Portal>
-      <BaseDialog.Backdrop className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+      <BaseDialog.Backdrop
+        ref={backdropRef}
+        onPointerDownCapture={blockEndingPointer}
+        className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+      />
       <BaseDialog.Viewport className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
         <BaseDialog.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(dialogContentVariants({ size }), className)}
           {...props}
         >

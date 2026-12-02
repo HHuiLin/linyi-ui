@@ -4,6 +4,7 @@ import * as React from "react";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const AlertDialog = BaseAlertDialog.Root;
 export const AlertDialogTrigger = BaseAlertDialog.Trigger;
@@ -57,13 +58,22 @@ export function AlertDialogContent({
   className,
   size = "sm",
   children,
+  ref,
   ...props
 }: AlertDialogContentProps) {
+  const backdropRef = useInertWhileEnding<HTMLDivElement>();
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BaseAlertDialog.Portal>
-      <BaseAlertDialog.Backdrop className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+      <BaseAlertDialog.Backdrop
+        ref={backdropRef}
+        onPointerDownCapture={blockEndingPointer}
+        className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+      />
       <BaseAlertDialog.Viewport className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
         <BaseAlertDialog.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(alertDialogContentVariants({ size }), className)}
           {...props}
         >

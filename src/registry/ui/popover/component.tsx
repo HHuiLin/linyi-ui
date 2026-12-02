@@ -4,6 +4,7 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const Popover = BasePopover.Root;
 export const PopoverTrigger = BasePopover.Trigger;
@@ -68,8 +69,10 @@ export function PopoverContent({
   sideOffset = 8,
   showArrow = true,
   children,
+  ref,
   ...props
 }: PopoverContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner
@@ -79,6 +82,8 @@ export function PopoverContent({
         className="z-[var(--z-popover)] outline-none"
       >
         <BasePopover.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(popoverContentVariants({ size }), className)}
           {...props}
         >

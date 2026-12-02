@@ -8,6 +8,7 @@ import { BlockStage } from "@/components/blocks/block-stage";
 import { PageStage } from "@/components/blocks/page-stage";
 import type { BlockStageSource } from "@/components/blocks/block-source";
 import { LazyStage } from "@/components/ui/lazy-stage";
+import { preloadPreview, preloadPage } from "@/components/previews/preload-preview";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { SPRING_SNAPPY } from "@/lib/motion";
 
@@ -195,7 +196,12 @@ export function BlocksShowcaseClient({
           {showPages
             ? visiblePages.map((page, index) => (
                 <div key={page.slug} id={`page-${page.slug}`} className="scroll-mt-24">
-                  <LazyStage eager={index < 1} fallback={<div aria-hidden="true" className="min-h-[20rem]" />}>
+                  <LazyStage
+                    eager={index < 1}
+                    onApproach={() => preloadPage(page.slug)}
+                    fallback={<div aria-hidden="true" className="min-h-[24rem]" />}
+                    className="min-h-[24rem]"
+                  >
                     <PageStage page={page} />
                   </LazyStage>
                 </div>
@@ -212,8 +218,10 @@ export function BlocksShowcaseClient({
                 className={shown ? "scroll-mt-24" : undefined}
               >
                 <LazyStage
-                  eager={index < 2}
-                  fallback={<div aria-hidden="true" className="min-h-[20rem]" />}
+                  eager={index === 0}
+                  onApproach={() => preloadPreview(item.section, item.slug)}
+                  fallback={<div aria-hidden="true" className="min-h-[24rem]" />}
+                  className="min-h-[24rem]"
                 >
                   <BlockStage
                     item={item}

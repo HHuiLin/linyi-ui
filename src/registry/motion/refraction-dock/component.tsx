@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import { isFinePointer } from "@/lib/fine-pointer";
 
 export interface RefractionDockItem {
   id: string;
@@ -134,7 +135,7 @@ function DockSlot({
         onClick={onSelect}
         onKeyDown={onKeyDown}
         onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setHovered(true);
+          if (isFinePointer() && e.pointerType === "mouse") setHovered(true);
         }}
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") setHovered(false);
@@ -235,7 +236,7 @@ export function RefractionDock({
       // 放大跟随仅响应鼠标；触屏轻点产生的模拟指针不会触发离开事件，
       // 若不区分会让图标停留在放大态。
       onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
+        if (!isFinePointer() || e.pointerType !== "mouse") return;
         const rect = navRef.current?.getBoundingClientRect();
         if (!rect) return;
         mouseRelX.set(e.clientX - (rect.left + rect.width / 2));

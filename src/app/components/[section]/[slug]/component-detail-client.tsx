@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import {
   SECTION_META,
-  generateItemCode,
   generateItemPrompt,
   generateParameterizedExample,
   getCatalogItem,
@@ -30,7 +29,10 @@ import {
   getItemsBySection,
   type CatalogSection,
 } from "@/data/catalog";
-import type { GeneratedRegistrySource } from "@/generated/registry-sources";
+import type { DetailSource } from "@/components/previews/detail-source";
+import { ResolvedDemoContext } from "@/components/previews/bind-demo";
+import { highlightCodeHtml } from "@/lib/highlight-code";
+import { HighlightedCode } from "@/components/ui/code-viewer";
 import type { ComponentApi } from "@/registry/api-types";
 import { ApiReference } from "@/components/api-reference";
 import { EASE_OUT } from "@/lib/motion";
@@ -39,7 +41,6 @@ import { FrameSizer } from "@/components/blocks/frame-sizer";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { LiquidSwitch } from "@/components/ui/liquid-switch";
 import { CopyButton } from "@/components/ui/copy-button";
-import { CodeViewer } from "@/components/ui/code-viewer";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { preloadPreview, preloadSectionPreviews } from "@/components/previews/preload-preview";
 import { StudioOverlay } from "@/components/studio-overlay";
@@ -85,12 +86,14 @@ const PM_OPTIONS = [
 export function ComponentDetailClient({
   section,
   slug,
-  registrySource,
+  demo,
+  detailSource,
   api,
 }: {
   section: string;
   slug: string;
-  registrySource?: GeneratedRegistrySource;
+  demo: ComponentType<Record<string, unknown>> | null;
+  detailSource?: DetailSource;
   api?: ComponentApi;
 }) {
   const item = getCatalogItem(section, slug);
@@ -109,6 +112,7 @@ export function ComponentDetailClient({
   const [cliMode, setCliMode] = useState<CliMode>("url");
   const [licenseInput, setLicenseInput] = useState("");
   const [licenseError, setLicenseError] = useState<string | null>(null);
+  const [demoSource, setDemoSource] = useState<{ text: string; html: string } | null>(null);
 
   useEffect(() => {
     if (item) {
@@ -134,11 +138,30 @@ export function ComponentDetailClient({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [cmdOpen]);
 
+  useEffect(() => {
+    if (codeView !== "demo") return;
+    let cancel = false;
+    setDemoSource(null);
+    fetch(`/sources/${section}/${slug}/demo.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { text?: string; html?: string } | null) => {
+        if (cancel || !data?.html) return;
+        setDemoSource({ text: data.text ?? "", html: data.html });
+      })
+      .catch(() => {
+        if (!cancel) setDemoSource(null);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [codeView, section, slug]);
+
   const generatedCode = useMemo(() => {
     if (!item) return "";
     if (codeView === "params") return generateParameterizedExample(item, values, api);
-    return generateItemCode(item, values, codeView, registrySource);
-  }, [item, values, codeView, registrySource, api]);
+    if (codeView === "demo") return demoSource?.text ?? "";
+    return detailSource?.componentText ?? "";
+  }, [item, values, codeView, detailSource, demoSource, api]);
   const generatedPrompt = useMemo(
     () => (item ? generateItemPrompt(item, values) : ""),
     [item, values]
@@ -221,7 +244,7 @@ export function ComponentDetailClient({
               免费
             </span>
           )}
-          {registrySource && (
+          {detailSource && (
             <span
               className="font-mono-num text-[10px] px-1.5 py-[3px] rounded-[5px]"
               style={{
@@ -326,13 +349,15 @@ export function ComponentDetailClient({
                     viewport !== "desktop" ? "min-h-[220px] p-3" : item.section === "blocks" ? "min-h-[280px]" : ""
                   }`}
                 >
-                  <CatalogPreview
-                    section={item.section}
-                    slug={item.slug}
-                    values={values}
-                    forcedTheme={theme}
-                    onValuesChange={(patch) => setValues((prev) => ({ ...prev, ...patch }))}
-                  />
+                  <ResolvedDemoContext.Provider value={demo}>
+                    <CatalogPreview
+                      section={item.section}
+                      slug={item.slug}
+                      values={values}
+                      forcedTheme={theme}
+                      onValuesChange={(patch) => setValues((prev) => ({ ...prev, ...patch }))}
+                    />
+                  </ResolvedDemoContext.Provider>
                 </div>
               </FrameSizer>
             </div>
@@ -445,7 +470,7 @@ export function ComponentDetailClient({
 
           {tab === "code" && !isPro && (
             <div className="flex items-center gap-2">
-              {registrySource && (
+              {detailSource && (
                 <SpringTabs
                   layoutId={`code-view-${item.slug}`}
                   ariaLabel="源码视图"
@@ -474,7 +499,7 @@ export function ComponentDetailClient({
                 color: "var(--code-surface-fg, #E6E4DC)",
               }}
             >
-              {registrySource && !isCodeLocked && (
+              {detailSource && !isCodeLocked && (
                 <div
                   className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num"
                   style={{
@@ -489,14 +514,14 @@ export function ComponentDetailClient({
                     <FileCode2 className="w-3.5 h-3.5 opacity-70" />
                     <span>
                       {codeView === "component"
-                        ? registrySource.targetPath
+                        ? detailSource.targetPath
                         : codeView === "params"
                           ? `examples/${item.slug}-current.tsx`
                           : `examples/${item.slug}-demo.tsx`}
                     </span>
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {registrySource.dependencies.map((dep) => (
+                    {detailSource.dependencies.map((dep) => (
                       <span
                         key={dep}
                         className="px-2 py-0.5 rounded-[5px] text-[10px]"
@@ -518,7 +543,7 @@ export function ComponentDetailClient({
                     下面是导出签名，不含实现。
                   </p>
                   <pre className="font-mono-num text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                    {registrySource?.previewSnippet || "签名随私有源一并提供。"}
+                    {detailSource?.previewSnippet || "签名随私有源一并提供。"}
                   </pre>
 
                   <div
@@ -567,11 +592,19 @@ export function ComponentDetailClient({
                     已核验授权。这一页只保留签名，完整实现从私有源安装。
                   </p>
                   <pre className="font-mono-num text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                    {registrySource?.previewSnippet || "签名随私有源一并提供。"}
+                    {detailSource?.previewSnippet || "签名随私有源一并提供。"}
                   </pre>
                 </div>
               ) : (
-                <CodeViewer code={generatedCode} />
+                <HighlightedCode
+                  html={
+                    codeView === "demo"
+                      ? (demoSource?.html ?? "")
+                      : codeView === "params"
+                        ? highlightCodeHtml(generatedCode)
+                        : (detailSource?.componentHtml ?? "")
+                  }
+                />
               )}
             </div>
           )}
@@ -685,13 +718,13 @@ export function ComponentDetailClient({
                   />
                 </div>
               </div>
-              {registrySource && (
+              {detailSource && (
                 <div className="inset-well p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-mono-num text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-                    Registry JSON：{registrySource.registryUrl}
+                    Registry JSON：{detailSource.registryUrl}
                   </span>
                   <a
-                    href={registrySource.registryUrl}
+                    href={detailSource.registryUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 font-mono-num text-[11px] hover:underline"

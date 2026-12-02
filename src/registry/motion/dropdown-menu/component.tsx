@@ -94,13 +94,18 @@ export function MotionDropdownMenu({
     return -1;
   };
 
+  const pendingFocus = React.useRef<number | null>(null);
   const focusItem = (idx: number) => {
     if (idx < 0) return;
     setActiveIndex(idx);
-    requestAnimationFrame(() => {
-      itemRefs.current[idx]?.focus();
-    });
+    pendingFocus.current = idx;
   };
+  React.useLayoutEffect(() => {
+    const idx = pendingFocus.current;
+    if (idx == null) return;
+    pendingFocus.current = null;
+    itemRefs.current[idx]?.focus();
+  });
 
   const openAndFocus = (direction: "first" | "last") => {
     setOpenState(true);

@@ -5,6 +5,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 export const dropdownMenuItemVariants = cva(
   "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
@@ -38,8 +39,10 @@ export function DropdownMenuContent({
   align = "start",
   sideOffset = 6,
   children,
+  ref,
   ...props
 }: DropdownMenuContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
@@ -49,6 +52,8 @@ export function DropdownMenuContent({
         className="z-[var(--z-popover)] outline-none"
       >
         <BaseMenu.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          onPointerDownCapture={blockEndingPointer}
           className={cn(
             "ui-overlay-grow min-w-[196px] rounded-[14px] p-1.5 bg-surface/95 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none",
             className

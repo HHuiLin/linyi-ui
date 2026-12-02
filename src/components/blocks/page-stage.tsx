@@ -6,7 +6,10 @@ import { ExternalLink, Monitor, Moon, RotateCcw, Smartphone, Sun, Tablet } from 
 import type { PageItem } from "@/data/pages";
 import type { ThemeMode } from "@/components/app-provider";
 import { useApp } from "@/components/app-provider";
-import { BlockPreviewFrame, type BlockViewport } from "@/components/blocks/block-preview-frame";
+import { FrameSizer } from "@/components/blocks/frame-sizer";
+import type { BlockViewport } from "@/components/blocks/frame-width";
+import { MediaFrame } from "@/components/blocks/media-frame";
+import { PageRenderer } from "@/components/pages/page-renderer";
 import { preloadPage } from "@/components/previews/preload-preview";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { SpringTabs } from "@/components/ui/spring-tabs";
@@ -90,16 +93,21 @@ export function PageStage({ page }: { page: PageItem }) {
         </div>
       </div>
 
-      <BlockPreviewFrame
-        slug={page.slug}
-        title={`${page.name} 预览`}
-        theme={theme}
-        preset="xuan"
-        replay={replay}
-        viewport={viewport}
-        previewBase="/preview/pages"
-        maxHeight={20000}
-      />
+      <FrameSizer viewport={viewport}>
+        <div data-theme={theme} data-preset="xuan" className="min-h-[24rem] min-w-0 bg-[var(--bg-canvas)]">
+          {viewport === "desktop" ? (
+            <div key={replay}>
+              <PageRenderer slug={page.slug} />
+            </div>
+          ) : (
+            <MediaFrame title={`${page.name} 预览`} theme={theme}>
+              <div key={replay}>
+                <PageRenderer slug={page.slug} />
+              </div>
+            </MediaFrame>
+          )}
+        </div>
+      </FrameSizer>
     </article>
   );
 }

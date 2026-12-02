@@ -19,6 +19,29 @@ export const SPRING_SMOOTH: Transition = {
   mass: 0.6,
 };
 
+/** 弹层：更紧，不过冲。抽屉、对话框和菜单用这一组。 */
+export const SPRING_PANEL: Transition = {
+  type: "spring",
+  stiffness: 420,
+  damping: 40,
+  mass: 0.5,
+};
+
+/** 图标和文字对调。 */
+export const SPRING_SWAP: Transition = {
+  type: "spring",
+  stiffness: 460,
+  damping: 30,
+  mass: 0.55,
+};
+
+/** 按钮长成面板。打开和关上走同一条弹簧。 */
+export const SPRING_MORPH: Transition = {
+  type: "spring",
+  duration: 0.5,
+  bounce: 0.22,
+};
+
 export const SPRING_BOUNCY: Transition = {
   type: "spring",
   stiffness: 420,

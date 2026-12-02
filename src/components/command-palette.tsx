@@ -192,17 +192,29 @@ export function CommandPalette() {
   }, [query, theme]);
 
   const hasItemMatches = actions.some((a) => a.kind === "item" || a.kind === "page");
-
-  useEffect(() => {
-    if (!cmdOpen) return;
-    const action = actions[activeIdx];
-    if (action && "href" in action) preloadRoutePreviews(action.href);
-  }, [actions, activeIdx, cmdOpen]);
-
-  useEffect(() => {
-    if (!cmdOpen) return;
-    setQuery("");
+  const [seenOpen, setSeenOpen] = useState(cmdOpen);
+  const [seenQuery, setSeenQuery] = useState(query);
+  if (seenOpen !== cmdOpen) {
+    setSeenOpen(cmdOpen);
+    if (cmdOpen) {
+      setSeenQuery("");
+      setQuery("");
+      setActiveIdx(0);
+    }
+  } else if (seenQuery !== query) {
+    setSeenQuery(query);
     setActiveIdx(0);
+  }
+  const row = actions.length === 0 ? 0 : Math.min(activeIdx, actions.length - 1);
+
+  useEffect(() => {
+    if (!cmdOpen) return;
+    const action = actions[row];
+    if (action && "href" in action) preloadRoutePreviews(action.href);
+  }, [actions, row, cmdOpen]);
+
+  useEffect(() => {
+    if (!cmdOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const canHover =
@@ -219,13 +231,9 @@ export function CommandPalette() {
   }, [cmdOpen]);
 
   useEffect(() => {
-    setActiveIdx(0);
-  }, [query]);
-
-  useEffect(() => {
     if (!cmdOpen) return;
-    rowRefs.current[activeIdx]?.scrollIntoView({ block: "nearest" });
-  }, [activeIdx, cmdOpen]);
+    rowRefs.current[row]?.scrollIntoView({ block: "nearest" });
+  }, [row, cmdOpen]);
 
   const execute = useCallback(
     (action: PaletteAction) => {
@@ -247,18 +255,24 @@ export function CommandPalette() {
         setCmdOpen(false);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        setActiveIdx((i) => (actions.length ? (i + 1) % actions.length : 0));
+        setActiveIdx((i) => {
+          const base = actions.length ? Math.min(i, actions.length - 1) : 0;
+          return actions.length ? (base + 1) % actions.length : 0;
+        });
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setActiveIdx((i) => (actions.length ? (i - 1 + actions.length) % actions.length : 0));
-      } else if (e.key === "Enter" && actions[activeIdx]) {
+        setActiveIdx((i) => {
+          const base = actions.length ? Math.min(i, actions.length - 1) : 0;
+          return actions.length ? (base - 1 + actions.length) % actions.length : 0;
+        });
+      } else if (e.key === "Enter" && actions[row]) {
         e.preventDefault();
-        execute(actions[activeIdx]);
+        execute(actions[row]);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cmdOpen, actions, activeIdx, execute, setCmdOpen]);
+  }, [cmdOpen, actions, row, execute, setCmdOpen]);
 
   return (
     <AnimatePresence>
@@ -316,7 +330,7 @@ export function CommandPalette() {
                 </div>
               )}
               {actions.map((action, idx) => {
-                const selected = idx === activeIdx;
+                const selected = idx === row;
                 return (
                   <button
                     key={action.id}

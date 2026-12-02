@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import { ArrowDownToLine, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
+import { SPRING_PROGRESS, SPRING_SNAPPY, SPRING_SWAP } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export type DownloadState = "idle" | "downloading" | "done";
@@ -127,7 +127,7 @@ export function DownloadButton({
               initial={{ opacity: 0, scale: 0.75, y: -3 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.75, y: 3 }}
-              transition={SPRING_SNAPPY}
+              transition={SPRING_SWAP}
               className="inline-flex"
             >
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ export function DownloadButton({
               initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.75 }}
-              transition={SPRING_SNAPPY}
+              transition={SPRING_SWAP}
               className="inline-flex"
             >
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -151,7 +151,7 @@ export function DownloadButton({
               initial={{ opacity: 0, scale: 0.65 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.75 }}
-              transition={SPRING_SNAPPY}
+              transition={SPRING_SWAP}
               className="inline-flex text-white"
             >
               <Check className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ export function DownloadButton({
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
-            transition={SPRING_SNAPPY}
+            transition={SPRING_SWAP}
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap",
               state === "done" && "text-white"
