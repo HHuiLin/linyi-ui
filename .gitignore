@@ -7,3 +7,5 @@ linyiui-static-out.zip
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+.next-stale-*/
+.cursor/
