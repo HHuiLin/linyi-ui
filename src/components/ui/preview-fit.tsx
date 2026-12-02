@@ -13,7 +13,8 @@ import { cn } from "@/lib/cn";
 
 const SAFE = 0.94;
 const MIN_SCALE = 0.22;
-const DEFAULT_MAX_SCALE = 2;
+/** 预览只缩不放：小控件保持真实大小，不为了填满画框而放大。 */
+const DEFAULT_MAX_SCALE = 1;
 
 /** 小按钮、开关、印章一类，虚拟桌面宽度用 240；其余用 460。 */
 const NARROW_STAGE_SLUGS = new Set([
@@ -124,14 +125,13 @@ export function PreviewFit({
       const ink = measureInk(inner);
       if (stageW < 8 || stageH < 8 || !ink) return;
 
-      const fitW = (stageW * SAFE) / ink.w;
+      // 宽度按虚拟桌面宽算，不按组件自身宽：组件再窄，也和同档的其它组件同一比例。
+      const fitW = (stageW * SAFE) / Math.max(stageWidth, ink.w);
       const fitH = (stageH * SAFE) / ink.h;
       const widthScale = Math.min(maxScale, Math.max(MIN_SCALE, fitW));
       const portrait = ink.h > ink.w * 1.05;
       const overflows = ink.h * widthScale > stageH * 1.04;
-      // 按宽度放大后会裁掉高度时，改为整块放进画框，避免按钮被切掉
-      const enlargingCrop = widthScale > 1 && overflows;
-      const useFade = fade === true ? true : fade === false ? false : portrait && overflows && !enlargingCrop;
+      const useFade = fade === true ? true : fade === false ? false : portrait && overflows;
       const raw = useFade ? fitW : Math.min(fitW, fitH);
       const scale = Math.min(maxScale, Math.max(MIN_SCALE, raw));
 
