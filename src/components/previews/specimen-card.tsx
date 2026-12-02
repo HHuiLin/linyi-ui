@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import type { CatalogSection, ItemTier } from "@/data/catalog";
 import type { ThemeMode } from "@/components/app-provider";
 import { cn } from "@/lib/cn";
@@ -43,21 +45,30 @@ export function SpecimenCard({
   caption = "summary",
 }: SpecimenCardProps) {
   const TitleTag = titleAs;
+  const router = useRouter();
+  const href = `/components/${section}/${slug}`;
+
+  // 演示里本身有链接和按钮，卡片不能再是 <a>，否则会嵌套 <a> 导致水合报错。
+  // 标题是真正的链接；点卡片其余空白处时，用脚本跳到同一个详情页。
+  const handleCardClick = (event: MouseEvent<HTMLElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    // 弹层走 Portal，React 事件仍会冒泡到这里，只处理卡片 DOM 内部的点击。
+    if (!event.currentTarget.contains(target)) return;
+    if (target.closest(INTERACTIVE_SELECTOR)) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey) {
+      window.open(href, "_blank", "noopener");
+      return;
+    }
+    router.push(href);
+  };
 
   return (
-    <Link
-      href={`/components/${section}/${slug}`}
+    <article
       onMouseEnter={() => preloadPreview(section, slug)}
-      onFocus={() => preloadPreview(section, slug)}
-      onClick={(event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        if (target.closest("button, input, textarea, select, canvas, [role='tab'], [role='slider'], [role='button']")) {
-          event.preventDefault();
-        }
-      }}
+      onClick={handleCardClick}
       className={cn(
-        "specimen-panel group flex h-full min-h-0 flex-col text-inherit no-underline",
+        "specimen-panel group flex h-full min-h-0 cursor-pointer flex-col text-inherit",
         className,
       )}
     >
@@ -75,7 +86,15 @@ export function SpecimenCard({
       <div className="mt-1.5 flex min-h-[length:var(--site-list-row)] items-center px-2.5 py-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <TitleTag className="truncate text-xs font-semibold">{name}</TitleTag>
+            <TitleTag className="truncate text-xs font-semibold">
+              <Link
+                href={href}
+                onFocus={() => preloadPreview(section, slug)}
+                className="rounded-sm text-inherit no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {name}
+              </Link>
+            </TitleTag>
             {tier === "pro" ? (
               <ProBadge />
             ) : caption === "summary" ? (
@@ -106,6 +125,9 @@ export function SpecimenCard({
           ) : null}
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
+
+const INTERACTIVE_SELECTOR =
+  "a, button, input, textarea, select, label, canvas, [role='tab'], [role='slider'], [role='button'], [role='menuitem'], [role='option'], [contenteditable='true']";
