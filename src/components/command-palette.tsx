@@ -12,6 +12,7 @@ import { SPRING_SNAPPY } from "@/lib/motion";
 import { ProBadge } from "./ui/pro-badge";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { useApp } from "./app-provider";
+import { useInstantNav } from "@/components/site-path";
 
 type PaletteAction =
   | { kind: "item"; id: string; href: string; code: string; name: string; section: string; pro: boolean }
@@ -143,6 +144,7 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const router = useRouter();
+  const { open } = useInstantNav();
 
   const actions = useMemo<PaletteAction[]>(() => {
     const q = query.trim().toLowerCase();
@@ -239,12 +241,12 @@ export function CommandPalette() {
     (action: PaletteAction) => {
       setCmdOpen(false);
       if (action.kind === "item" || action.kind === "page") {
-        router.push(action.href);
+        if (!open(action.href)) router.push(action.href);
       } else {
         toggleTheme();
       }
     },
-    [router, setCmdOpen, toggleTheme]
+    [open, router, setCmdOpen, toggleTheme]
   );
 
   useEffect(() => {

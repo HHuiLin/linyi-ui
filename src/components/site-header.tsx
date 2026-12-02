@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
@@ -26,7 +25,8 @@ import {
 import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, getItemsBySection } from "@/data/catalog";
 import { SOUND_EFFECT_NAMES } from "@/lib/sound";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
-import { isPathActive, normalizePathname } from "@/lib/pathname";
+import { isPathActive } from "@/lib/pathname";
+import { useSitePath } from "@/components/site-path";
 import { preloadRoutePreviews } from "@/components/previews/preload-preview";
 import { SpringTabs } from "./ui/spring-tabs";
 import { SidebarNav } from "./sidebar-nav";
@@ -58,8 +58,7 @@ const THEME_OPTIONS = [
 ] as const;
 
 export function SiteHeader() {
-  const rawPathname = usePathname();
-  const pathname = normalizePathname(rawPathname);
+  const pathname = useSitePath();
   const {
     themePref,
     setThemePref,

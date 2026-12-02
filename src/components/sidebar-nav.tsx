@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { AudioLines, LayoutGrid, LineChart } from "lucide-react";
 import {
@@ -16,6 +15,7 @@ import {
 import { SOUND_EFFECT_NAMES } from "@/lib/sound";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { normalizePathname } from "@/lib/pathname";
+import { useSitePath } from "@/components/site-path";
 import {
   preloadPreview,
   preloadRoutePreviews,
@@ -55,8 +55,7 @@ interface SidebarNavProps {
  * - AX: Semantic <nav>, <ul role="list">, aria-current="page", explicit text badges instead of ambiguous dots.
  */
 export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
-  const rawPathname = usePathname();
-  const pathname = normalizePathname(rawPathname);
+  const pathname = useSitePath();
   const [filter, setFilter] = useState<SidebarFilter>("all");
   const navRef = useRef<HTMLElement>(null);
 

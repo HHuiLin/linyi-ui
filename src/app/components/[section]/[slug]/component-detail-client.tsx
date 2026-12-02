@@ -87,8 +87,8 @@ export function ComponentDetailClient({
   section,
   slug,
   demo,
-  detailSource,
-  api,
+  detailSource: providedSource,
+  api: providedApi,
 }: {
   section: string;
   slug: string;
@@ -97,6 +97,10 @@ export function ComponentDetailClient({
   api?: ComponentApi;
 }) {
   const item = getCatalogItem(section, slug);
+  const [loadedSource, setLoadedSource] = useState<DetailSource | undefined>();
+  const [loadedApi, setLoadedApi] = useState<ComponentApi | undefined>();
+  const detailSource = providedSource ?? loadedSource;
+  const api = providedApi ?? loadedApi;
   const { theme, proUnlocked, proTier, unlockPro, cmdOpen } = useApp();
 
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() =>
@@ -155,6 +159,54 @@ export function ComponentDetailClient({
       cancel = true;
     };
   }, [codeView, section, slug]);
+
+  useEffect(() => {
+    if (providedSource || !item) return;
+    let cancel = false;
+    const name = item.registryName ?? item.slug;
+    fetch(`/r/${name}.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { files?: { target?: string; content?: string }[]; dependencies?: unknown[] } | null) => {
+        if (cancel || !data) return;
+        const files = Array.isArray(data.files) ? data.files : [];
+        const file =
+          files.find(
+            (entry) =>
+              typeof entry?.target === "string" &&
+              entry.target.includes("components/linyi") &&
+              typeof entry.content === "string"
+          ) ?? files.find((entry) => typeof entry?.content === "string");
+        const text = typeof file?.content === "string" ? file.content : "";
+        if (!text) return;
+        setLoadedSource({
+          targetPath: typeof file?.target === "string" ? file.target : "",
+          registryUrl: `/r/${name}.json`,
+          dependencies: Array.isArray(data.dependencies)
+            ? data.dependencies.filter((dep): dep is string => typeof dep === "string")
+            : [],
+          previewSnippet: "",
+          componentText: text,
+          componentHtml: highlightCodeHtml(text),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [providedSource, item]);
+
+  useEffect(() => {
+    if (providedApi || !item) return;
+    let cancel = false;
+    import("@/generated/registry-api")
+      .then((mod) => {
+        if (!cancel) setLoadedApi(mod.getRegistryApi(section, slug));
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [providedApi, item, section, slug]);
 
   const generatedCode = useMemo(() => {
     if (!item) return "";
