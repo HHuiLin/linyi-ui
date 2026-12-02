@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { getItemBySlug } from "@/data/catalog";
@@ -69,7 +69,8 @@ describe("完整单页交互", () => {
     render(<WorkspaceSettingsPage />);
     expect(screen.getByDisplayValue("青简")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "账单" }));
-    expect(screen.getByText("构建分钟数")).toBeVisible();
+    // 切换分区时面板从透明淡入，等动画把透明度拉回来再判断。
+    await waitFor(() => expect(screen.getByText("构建分钟数")).toBeVisible());
     await user.click(screen.getByRole("button", { name: "审计" }));
     expect(screen.getAllByText("删除项目").length).toBeGreaterThan(0);
   });
@@ -102,7 +103,8 @@ describe("区块页的完整单页分类", () => {
       </AppProvider>
     );
     await user.click(screen.getByRole("tab", { name: "完整单页" }));
-    expect(screen.getByText("6 套完整单页")).toBeVisible();
+    // 只认页头的计数；单页预览懒加载后，定价卡里也会出现同样的文字。
+    expect(screen.getByText("6 套完整单页", { selector: "div" })).toBeVisible();
     expect(screen.getByRole("link", { name: "SaaS 产品着陆页" })).toBeVisible();
     expect(screen.getByRole("link", { name: "东方器物品牌专题页" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "视差舞台首屏" })).not.toBeInTheDocument();
