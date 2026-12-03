@@ -1,0 +1,150 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "depth-heatmap",
+  "type": "registry:ui",
+  "title": "深度热力图",
+  "description": "价位 × 时间的挂单量热力图，叠一条成交价轨迹；推进一列时整体左移一格，方向键在格子间游走读数。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/depth-heatmap/component.tsx",
+      "target": "components/linyi/depth-heatmap.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useAnimationControls, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_SMOOTH } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nexport interface DepthHeatmapProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  /** 时间列，按先后排列；值要稳定，推进一列时靠它判断左移 */\n  times: string[];\n  /** 价位行，从高到低 */\n  prices: number[];\n  /** 挂单量：values[时间序号][价位序号] */\n  values: number[][];\n  /** 每个时间点的成交价，画成轨迹线；null 为缺失 */\n  trail?: (number | null)[];\n  title?: string;\n  /** 固定色阶上限；不填取当前最大值 */\n  maxValue?: number;\n  cellHeight?: number;\n  priceFormatter?: (v: number) => string;\n  sizeFormatter?: (v: number) => string;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\nconst LEVELS = 6;\n\n/** 六档色阶：凹槽底色 → 靛青 → 赭黄，全部由令牌混出 */\nexport function depthColor(level: number) {\n  if (level <= 0) return \"var(--bg-well)\";\n  if (level <= 3) return `color-mix(in oklab, var(--chart-3) ${20 + level * 22}%, var(--bg-well))`;\n  return `color-mix(in oklab, var(--chart-4) ${(level - 3) * 33}%, var(--chart-3))`;\n}\n\n/**\n * 深度热力图：价位 × 时间的挂单量格子，叠一条成交价轨迹；推进一列时整体左移一格，方向键在格子间游走。\n */\nexport function DepthHeatmap({\n  times,\n  prices,\n  values,\n  trail,\n  title,\n  maxValue,\n  cellHeight = 14,\n  priceFormatter = (v) => v.toFixed(2),\n  sizeFormatter = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} 千` : `${Math.round(v)}`),\n  sound = true,\n  className,\n  ...props\n}: DepthHeatmapProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const gridRef = React.useRef<HTMLDivElement | null>(null);\n  const [gridW, setGridW] = React.useState(420);\n  const [active, setActive] = React.useState<{ t: number; p: number } | null>(null);\n  const [focus, setFocus] = React.useState<{ t: number; p: number }>({ t: Math.max(0, times.length - 1), p: 0 });\n  const cellRefs = React.useRef(new Map<string, HTMLButtonElement>());\n  const shift = useAnimationControls();\n  const firstTime = React.useRef(times[0]);\n\n  React.useEffect(() => {\n    const el = gridRef.current;\n    if (!el || typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver((entries) => {\n      const w = Math.round(entries[0]?.contentRect.width ?? 0);\n      if (w > 0) setGridW(w);\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  const nT = times.length;\n  const nP = prices.length;\n  const cellW = gridW / Math.max(1, nT);\n\n  // 最早一列变了：先把整块放回推进前的位置，再滑到 0\n  React.useEffect(() => {\n    const prevIdx = times.indexOf(firstTime.current);\n    firstTime.current = times[0];\n    if (reduce || prevIdx <= 0) return;\n    shift.set({ x: prevIdx * cellW });\n    shift.start({ x: 0, transition: SPRING_SMOOTH });\n  }, [times, cellW, reduce, shift]);\n\n  const ceiling = React.useMemo(() => {\n    if (maxValue) return maxValue;\n    let m = 0;\n    for (const col of values) for (const v of col) m = Math.max(m, v ?? 0);\n    return m || 1;\n  }, [values, maxValue]);\n\n  const level = (v: number) => (v <= 0 ? 0 : Math.min(LEVELS - 1, Math.ceil((v / ceiling) * (LEVELS - 1))));\n  const lastTrail = trail ? [...trail].reverse().find((v): v is number => typeof v === \"number\") : undefined;\n  const currentRow =\n    lastTrail !== undefined\n      ? prices.reduce((best, p, i) => (Math.abs(p - lastTrail) < Math.abs(prices[best] - lastTrail) ? i : best), 0)\n      : -1;\n\n  const priceY = (price: number) => {\n    // 价位行从高到低，行中心对应价位\n    if (nP < 2) return cellHeight / 2;\n    const step = (prices[0] - prices[nP - 1]) / (nP - 1);\n    return ((prices[0] - price) / step) * cellHeight + cellHeight / 2;\n  };\n  const trailPath = trail\n    ? trail\n        .map((v, i) => (typeof v === \"number\" ? `${i === 0 || typeof trail[i - 1] !== \"number\" ? \"M\" : \"L\"} ${((i + 0.5) * cellW).toFixed(1)} ${priceY(v).toFixed(1)}` : \"\"))\n        .join(\" \")\n    : \"\";\n\n  const moveFocus = (t: number, p: number) => {\n    const ct = Math.max(0, Math.min(nT - 1, t));\n    const cp = Math.max(0, Math.min(nP - 1, p));\n    setFocus({ t: ct, p: cp });\n    cellRefs.current.get(`${ct}-${cp}`)?.focus();\n  };\n\n  const onKeyDown = (e: React.KeyboardEvent, t: number, p: number) => {\n    if (e.key === \"ArrowRight\") moveFocus(t + 1, p);\n    else if (e.key === \"ArrowLeft\") moveFocus(t - 1, p);\n    else if (e.key === \"ArrowDown\") moveFocus(t, p + 1);\n    else if (e.key === \"ArrowUp\") moveFocus(t, p - 1);\n    else if (e.key === \"Home\") moveFocus(0, p);\n    else if (e.key === \"End\") moveFocus(nT - 1, p);\n    else if (e.key === \"Escape\") setActive(null);\n    else return;\n    e.preventDefault();\n  };\n\n  const activate = (t: number, p: number) => {\n    setActive((a) => (a && a.t === t && a.p === p ? a : { t, p }));\n  };\n\n  const tip = active ? { time: times[active.t], price: prices[active.p], size: values[active.t]?.[active.p] ?? 0 } : null;\n  const labelEvery = Math.ceil(nT / Math.max(2, Math.floor(gridW / 70)));\n  const priceEvery = Math.max(1, Math.ceil(18 / cellHeight));\n\n  return (\n    <div\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-2 flex flex-wrap items-baseline justify-between gap-2\">\n        {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n        <div className=\"min-h-[16px] font-mono-num text-[11px] text-fg-muted\" aria-hidden=\"true\">\n          {tip ? (\n            <>\n              {tip.time} · {priceFormatter(tip.price)} · 挂单 <span className=\"font-medium text-fg\">{sizeFormatter(tip.size)}</span>\n            </>\n          ) : lastTrail !== undefined ? (\n            <>\n              最新成交 <span className=\"font-medium text-fg\">{priceFormatter(lastTrail)}</span>\n            </>\n          ) : null}\n        </div>\n      </div>\n\n      <div className=\"flex gap-2\">\n        <div ref={gridRef} className=\"relative min-w-0 flex-1 overflow-hidden rounded-[6px]\" {...tapGuard.handlers} onPointerLeave={() => setActive(null)}>\n          <motion.div animate={shift} initial={false}>\n            <div role=\"grid\" aria-label={title ? `${title}深度热力图` : \"深度热力图\"} aria-rowcount={nP} aria-colcount={nT}>\n              {prices.map((price, p) => (\n                <div key={price} role=\"row\" className=\"flex\" style={{ height: cellHeight }}>\n                  {times.map((time, t) => {\n                    const v = values[t]?.[p] ?? 0;\n                    const lv = level(v);\n                    const isActive = active?.t === t && active?.p === p;\n                    return (\n                      <span key={time} role=\"gridcell\" className=\"h-full\" style={{ width: cellW }}>\n                        <button\n                          ref={(el) => {\n                            if (el) cellRefs.current.set(`${t}-${p}`, el);\n                            else cellRefs.current.delete(`${t}-${p}`);\n                          }}\n                          type=\"button\"\n                          tabIndex={focus.t === t && focus.p === p ? 0 : -1}\n                          aria-label={`${time}，价位 ${priceFormatter(price)}，挂单 ${sizeFormatter(v)}`}\n                          onPointerEnter={(e) => {\n                            if (e.pointerType === \"mouse\") activate(t, p);\n                          }}\n                          onFocus={() => {\n                            setFocus({ t, p });\n                            activate(t, p);\n                          }}\n                          onClick={() => {\n                            activate(t, p);\n                            if (sound) playSound(\"tap\", { pitch: 0.9 + (1 - p / Math.max(1, nP - 1)) * 0.3, volume: 0.14 });\n                          }}\n                          onKeyDown={(e) => onKeyDown(e, t, p)}\n                          className={cn(\n                            \"block h-full w-full outline-none touch-manipulation focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent\",\n                            isActive && \"relative z-10 ring-1 ring-fg\"\n                          )}\n                          style={{\n                            backgroundColor: depthColor(lv),\n                            transition: reduce ? undefined : \"background-color 280ms cubic-bezier(0.16, 1, 0.3, 1)\",\n                          }}\n                        />\n                      </span>\n                    );\n                  })}\n                </div>\n              ))}\n            </div>\n            {trail && (\n              <svg className=\"pointer-events-none absolute left-0 top-0\" width={gridW} height={nP * cellHeight} aria-hidden=\"true\">\n                <motion.path\n                  d={trailPath}\n                  fill=\"none\"\n                  stroke=\"var(--fg-primary)\"\n                  strokeWidth={1.5}\n                  strokeLinejoin=\"round\"\n                  initial={reduce ? false : { pathLength: 0 }}\n                  animate={{ pathLength: 1 }}\n                  transition={reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.8 }}\n                />\n              </svg>\n            )}\n          </motion.div>\n        </div>\n\n        <div className=\"relative w-12 shrink-0 font-mono-num text-[9px]\" aria-hidden=\"true\" style={{ height: nP * cellHeight }}>\n          {prices.map((price, p) =>\n            p % priceEvery === 0 || p === currentRow ? (\n              <span\n                key={price}\n                className={cn(\n                  \"absolute left-0 -translate-y-1/2 rounded-[3px] px-1\",\n                  p === currentRow ? \"z-10 bg-inverse text-fg-inverse\" : \"text-fg-muted\"\n                )}\n                style={{ top: p * cellHeight + cellHeight / 2 }}\n              >\n                {priceFormatter(price)}\n              </span>\n            ) : null\n          )}\n        </div>\n      </div>\n\n      <div className=\"relative mt-1 h-3 mr-14 font-mono-num text-[9px] text-fg-muted\" aria-hidden=\"true\">\n        {times.map((time, t) =>\n          t % labelEvery === 0 ? (\n            <span key={time} className=\"absolute top-0 whitespace-nowrap\" style={{ left: t * cellW }}>\n              {time}\n            </span>\n          ) : null\n        )}\n      </div>\n\n      <div className=\"mt-2 flex items-center justify-end gap-1 text-[10px] text-fg-muted\" aria-hidden=\"true\">\n        <span className=\"mr-1\">挂单少</span>\n        {Array.from({ length: LEVELS }, (_, lv) => (\n          <span key={lv} className=\"h-2.5 w-4 rounded-[2px]\" style={{ backgroundColor: depthColor(lv) }} />\n        ))}\n        <span className=\"ml-1\">多</span>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "depth-heatmap",
+    "section": "motion",
+    "code": "M.97",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/depth-heatmap",
+    "specs": [
+      {
+        "label": "令牌混出的六档色阶",
+        "content": "从凹槽底色过渡到靛青再到赭黄，全部用 color-mix 由图表色混出，浅色和深色主题都可读；可固定色阶上限，避免推进时整张图忽明忽暗。"
+      },
+      {
+        "label": "推进左移",
+        "content": "最早一列被挤掉时，整块先回到推进前的位置再滑到原处，格子颜色变化走 0.28 秒减速曲线；右侧价位轴用反色标出最新成交价所在行。"
+      },
+      {
+        "label": "网格游走",
+        "content": "整张图只占一个 Tab 停靠点，方向键逐格移动，Home 和 End 到行首尾，Escape 收起读数。触屏滑过不弹读数，轻点才显示。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "depthColor",
+          "kind": "function"
+        },
+        {
+          "name": "DepthHeatmap",
+          "kind": "component"
+        },
+        {
+          "name": "DepthHeatmapProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DepthHeatmap",
+          "props": [
+            {
+              "name": "times",
+              "type": "string[]",
+              "required": true,
+              "source": "own",
+              "description": "时间列，按先后排列；值要稳定，推进一列时靠它判断左移"
+            },
+            {
+              "name": "prices",
+              "type": "number[]",
+              "required": true,
+              "source": "own",
+              "description": "价位行，从高到低"
+            },
+            {
+              "name": "values",
+              "type": "number[][]",
+              "required": true,
+              "source": "own",
+              "description": "挂单量：values[时间序号][价位序号]"
+            },
+            {
+              "name": "trail",
+              "type": "(number | null)[]",
+              "required": false,
+              "source": "own",
+              "description": "每个时间点的成交价，画成轨迹线；null 为缺失"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "maxValue",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "固定色阶上限；不填取当前最大值"
+            },
+            {
+              "name": "cellHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "14"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "sizeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} 千` : `${Math.round(v)}`)"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "深度热力图：价位 × 时间的挂单量格子，叠一条成交价轨迹；推进一列时整体左移一格，方向键在格子间游走。"
+        }
+      ],
+      "primary": "DepthHeatmap",
+      "example": "import { DepthHeatmap } from \"@/components/linyi/depth-heatmap\";\n\nexport function Example() {\n  return (\n    <DepthHeatmap times={[]} prices={[]} values={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

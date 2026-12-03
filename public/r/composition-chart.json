@@ -1,0 +1,163 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "composition-chart",
+  "type": "registry:ui",
+  "title": "构成占比图",
+  "description": "每期归一到百分之百的构成图，柱形和面积两种视图，拖动或方向键换期，读数按占比排序并同时给出原值。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/composition-chart/component.tsx",
+      "target": "components/linyi/composition-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_LEAVE, EASE_OUT, SPRING_PROGRESS, SPRING_SMOOTH, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useDragGate } from \"@/lib/touch\";\n\nexport interface CompositionSeries {\n  key: string;\n  label: string;\n  /** 取第几号图表色，1 到 8 */\n  colorIndex?: number;\n  /** 与 periods 等长的非负原值；null 为缺失 */\n  values: (number | null)[];\n}\n\nexport type CompositionView = \"bar\" | \"area\";\n\nexport interface CompositionChartProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  periods: string[];\n  series: CompositionSeries[];\n  title?: string;\n  /** 视图：百分之百堆叠柱或堆叠面积 */\n  view?: CompositionView;\n  defaultView?: CompositionView;\n  onViewChange?: (view: CompositionView) => void;\n  /** 受控：当前期序号，默认最后一期 */\n  period?: number;\n  defaultPeriod?: number;\n  onPeriodChange?: (period: number) => void;\n  height?: number;\n  valueFormatter?: (value: number) => string;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\nconst chartColor = (index: number) => `var(--chart-${(((index - 1) % 8) + 8) % 8 + 1})`;\n\n/**\n * 构成占比图：每期归一到百分之百，柱形和面积两种视图，读数按占比排序并给出原值。\n */\nexport function CompositionChart({\n  periods,\n  series,\n  title,\n  view: viewProp,\n  defaultView = \"bar\",\n  onViewChange,\n  period: periodProp,\n  defaultPeriod,\n  onPeriodChange,\n  height = 220,\n  valueFormatter = (v) => v.toLocaleString(\"zh-CN\"),\n  sound = true,\n  className,\n  ...props\n}: CompositionChartProps) {\n  const uid = React.useId();\n  const reduce = useReducedMotionConfig() ?? false;\n  const wrapRef = React.useRef<HTMLDivElement | null>(null);\n  const plotRef = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(wrapRef, { once: true, amount: 0.3 });\n  const gate = useDragGate(plotRef, \"x\");\n  const [width, setWidth] = React.useState(480);\n  const n = periods.length;\n  const [innerView, setInnerView] = React.useState<CompositionView>(defaultView);\n  const view = viewProp ?? innerView;\n  const [innerPeriod, setInnerPeriod] = React.useState(defaultPeriod ?? Math.max(0, n - 1));\n  const period = Math.min(Math.max(0, periodProp ?? innerPeriod), Math.max(0, n - 1));\n  const [focusKey, setFocusKey] = React.useState<string | null>(null);\n  const [pinned, setPinned] = React.useState<string | null>(null);\n  const highlight = focusKey ?? pinned;\n\n  React.useEffect(() => {\n    const el = wrapRef.current;\n    if (!el || typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver((entries) => {\n      const w = Math.round(entries[0]?.contentRect.width ?? 0);\n      if (w > 0) setWidth(w);\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  const padL = 34;\n  const padR = 6;\n  const padT = 6;\n  const padB = 22;\n  const plotW = Math.max(120, width - padL - padR);\n  const plotH = Math.max(80, height - padT - padB);\n  const slot = plotW / Math.max(1, n);\n  const barW = Math.min(36, slot * 0.62);\n  const cx = (i: number) => padL + slot * (i + 0.5);\n  const yOf = (share: number) => padT + (1 - share) * plotH;\n\n  const totals = periods.map((_, i) => series.reduce((s, x) => s + Math.max(0, x.values[i] ?? 0), 0));\n  // 每期各系列的累计起止（0 到 1）\n  const stacks = periods.map((_, i) => {\n    let acc = 0;\n    return series.map((s) => {\n      const v = Math.max(0, s.values[i] ?? 0);\n      const share = totals[i] > 0 ? v / totals[i] : 0;\n      const seg = { from: acc, to: acc + share, share, raw: s.values[i] };\n      acc += share;\n      return seg;\n    });\n  });\n\n  const setPeriod = (i: number) => {\n    const next = Math.max(0, Math.min(n - 1, i));\n    if (next === period) return;\n    if (periodProp === undefined) setInnerPeriod(next);\n    onPeriodChange?.(next);\n    if (sound) playSound(\"tap\", { pitch: 0.9 + (next / Math.max(1, n - 1)) * 0.3, volume: 0.16 });\n  };\n\n  const setView = (v: CompositionView) => {\n    if (v === view) return;\n    if (viewProp === undefined) setInnerView(v);\n    onViewChange?.(v);\n    if (sound) playSound(\"toggle\", { on: v === \"area\", volume: 0.2 });\n  };\n\n  const indexFromPointer = (clientX: number) => {\n    const rect = plotRef.current?.getBoundingClientRect();\n    if (!rect || !n) return period;\n    const rel = ((clientX - rect.left) / rect.width) * width - padL;\n    return Math.max(0, Math.min(n - 1, Math.floor(rel / slot)));\n  };\n\n  const readout = series\n    .map((s, i) => ({ s, i, ...stacks[period]?.[i] }))\n    .filter((r) => r.raw !== null && r.raw !== undefined)\n    .sort((a, b) => (b.share ?? 0) - (a.share ?? 0));\n\n  const valueText =\n    totals[period] > 0\n      ? `${periods[period]}：${readout.map((r) => `${r.s.label} ${((r.share ?? 0) * 100).toFixed(1)}%`).join(\"，\")}`\n      : `${periods[period]}：无数据`;\n\n  const onKeyDown = (e: React.KeyboardEvent) => {\n    if (e.key === \"ArrowRight\" || e.key === \"ArrowUp\") setPeriod(period + 1);\n    else if (e.key === \"ArrowLeft\" || e.key === \"ArrowDown\") setPeriod(period - 1);\n    else if (e.key === \"Home\") setPeriod(0);\n    else if (e.key === \"End\") setPeriod(n - 1);\n    else if (e.key === \"Escape\") setPinned(null);\n    else return;\n    e.preventDefault();\n  };\n\n  const areaPaths = series.map((s, si) => {\n    const tops: string[] = [];\n    const bottoms: string[] = [];\n    periods.forEach((_, i) => {\n      if (totals[i] <= 0) return;\n      const seg = stacks[i][si];\n      tops.push(`${cx(i).toFixed(1)} ${yOf(seg.to).toFixed(1)}`);\n      bottoms.unshift(`${cx(i).toFixed(1)} ${yOf(seg.from).toFixed(1)}`);\n    });\n    return tops.length ? `M ${tops.join(\" L \")} L ${bottoms.join(\" L \")} Z` : \"\";\n  });\n\n  const grown = reduce || inView;\n  const spring = reduce ? { duration: 0 } : SPRING_SMOOTH;\n\n  return (\n    <div\n      ref={wrapRef}\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-3 flex flex-wrap items-center justify-between gap-2\">\n        {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n        <div role=\"group\" aria-label=\"视图\" className=\"inline-flex rounded-pill border border-line bg-well/60 p-0.5 text-[11px]\">\n          {([\"bar\", \"area\"] as const).map((v) => (\n            <button\n              key={v}\n              type=\"button\"\n              aria-pressed={view === v}\n              onClick={() => setView(v)}\n              className={cn(\n                \"relative rounded-pill px-2.5 py-0.5 touch-manipulation\",\n                view === v ? \"text-fg\" : \"text-fg-muted hover:text-fg\"\n              )}\n            >\n              {view === v && (\n                <motion.span\n                  layoutId={reduce ? undefined : `${uid}-view`}\n                  className=\"absolute inset-0 rounded-pill bg-surface shadow-panel\"\n                  transition={SPRING_SMOOTH}\n                />\n              )}\n              <span className=\"relative\">{v === \"bar\" ? \"柱形\" : \"面积\"}</span>\n            </button>\n          ))}\n        </div>\n      </div>\n\n      <div className=\"grid gap-4 sm:grid-cols-[minmax(0,1fr)_10.5rem]\">\n        <div\n          ref={plotRef}\n          role=\"slider\"\n          tabIndex={0}\n          aria-label={title ? `${title}构成占比` : \"构成占比图\"}\n          aria-valuemin={0}\n          aria-valuemax={Math.max(0, n - 1)}\n          aria-valuenow={period}\n          aria-valuetext={valueText}\n          onKeyDown={onKeyDown}\n          onPointerMove={(e) => {\n            if (e.pointerType === \"mouse\" || gate.move(e)) setPeriod(indexFromPointer(e.clientX));\n          }}\n          onPointerDown={(e) => gate.down(e, () => setPeriod(indexFromPointer(e.clientX)))}\n          onPointerUp={(e) => {\n            if (gate.up(e).tap) setPeriod(indexFromPointer(e.clientX));\n          }}\n          onPointerCancel={() => gate.cancel()}\n          className=\"relative min-w-0 touch-pan-y rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-accent/50\"\n        >\n          <svg width=\"100%\" height={height} viewBox={`0 0 ${width} ${height}`} className=\"block\" aria-hidden=\"true\">\n            {[0, 0.25, 0.5, 0.75, 1].map((t) => (\n              <g key={t}>\n                <line x1={padL} x2={width - padR} y1={yOf(t)} y2={yOf(t)} stroke=\"var(--line-subtle)\" strokeDasharray={t === 0 ? undefined : \"2 3\"} />\n                <text x={padL - 5} y={yOf(t) + 3} textAnchor=\"end\" fill=\"var(--fg-muted)\" className=\"font-mono-num text-[9px]\">\n                  {t * 100}%\n                </text>\n              </g>\n            ))}\n\n            <motion.rect\n              initial={false}\n              animate={{ x: cx(period) - Math.min(slot, barW + 14) / 2 }}\n              transition={reduce ? { duration: 0 } : SPRING_PROGRESS}\n              y={padT - 3}\n              width={Math.min(slot, barW + 14)}\n              height={plotH + 6}\n              rx={8}\n              fill=\"var(--surface-hover)\"\n            />\n\n            <AnimatePresence initial={false}>\n              {view === \"bar\" ? (\n                <motion.g key=\"bar\" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: EASE_LEAVE }} transition={EASE_OUT}>\n                  {periods.map((p, i) =>\n                    totals[i] <= 0 ? (\n                      <rect key={`${p}-${i}`} x={cx(i) - barW / 2} y={padT} width={barW} height={plotH} rx={4} fill=\"none\" stroke=\"var(--line-strong)\" strokeDasharray=\"3 3\" />\n                    ) : (\n                      series.map((s, si) => {\n                        const seg = stacks[i][si];\n                        const dim = highlight !== null && highlight !== s.key;\n                        return (\n                          <motion.rect\n                            key={`${s.key}-${i}`}\n                            x={cx(i) - barW / 2}\n                            width={barW}\n                            initial={reduce ? false : { y: yOf(0), height: 0 }}\n                            animate={{\n                              y: grown ? yOf(seg.to) : yOf(0),\n                              height: grown ? Math.max(0, (seg.to - seg.from) * plotH - 1.5) : 0,\n                              opacity: dim ? 0.25 : 1,\n                            }}\n                            transition={{ ...spring, delay: reduce ? 0 : staggerDelay(i * series.length + si, n * series.length, 0.012, 0.5) }}\n                            rx={2}\n                            fill={chartColor(s.colorIndex ?? si + 1)}\n                          />\n                        );\n                      })\n                    )\n                  )}\n                </motion.g>\n              ) : (\n                <motion.g key=\"area\" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: EASE_LEAVE }} transition={EASE_OUT}>\n                  {series.map((s, si) => (\n                    <motion.path\n                      key={s.key}\n                      initial={false}\n                      animate={{ d: areaPaths[si], opacity: highlight !== null && highlight !== s.key ? 0.25 : 0.88 }}\n                      transition={reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.45 }}\n                      fill={chartColor(s.colorIndex ?? si + 1)}\n                      stroke=\"var(--bg-surface)\"\n                      strokeWidth={1}\n                    />\n                  ))}\n                </motion.g>\n              )}\n            </AnimatePresence>\n\n            {periods.map((p, i) => {\n              const every = Math.ceil(n / Math.max(2, Math.floor(plotW / 40)));\n              if (i % every !== 0 && i !== n - 1) return null;\n              return (\n                <text key={`${p}-${i}`} x={cx(i)} y={height - 6} textAnchor=\"middle\" fill={i === period ? \"var(--fg-primary)\" : \"var(--fg-muted)\"} className=\"text-[10px]\">\n                  {p}\n                </text>\n              );\n            })}\n          </svg>\n        </div>\n\n        <div className=\"min-w-0\">\n          <div className=\"mb-1.5 flex items-baseline justify-between text-[11px]\">\n            <span className=\"font-medium text-fg\">{periods[period]}</span>\n            <span className=\"font-mono-num text-fg-muted\">合计 {valueFormatter(totals[period] ?? 0)}</span>\n          </div>\n          {totals[period] > 0 ? (\n            <LayoutGroup>\n              <ul className=\"space-y-0.5\">\n                {readout.map((r) => (\n                  <motion.li key={r.s.key} layout={!reduce} transition={SPRING_SMOOTH}>\n                    <button\n                      type=\"button\"\n                      aria-pressed={pinned === r.s.key}\n                      onClick={() => setPinned(pinned === r.s.key ? null : r.s.key)}\n                      onPointerEnter={(e) => e.pointerType === \"mouse\" && setFocusKey(r.s.key)}\n                      onPointerLeave={() => setFocusKey(null)}\n                      onFocus={() => setFocusKey(r.s.key)}\n                      onBlur={() => setFocusKey(null)}\n                      className={cn(\n                        \"flex w-full items-center justify-between gap-2 rounded-[6px] px-1.5 py-1 text-[11px] outline-none touch-manipulation focus-visible:ring-2 focus-visible:ring-accent/60\",\n                        pinned === r.s.key ? \"bg-surface-active\" : \"hover:bg-surface-hover\"\n                      )}\n                    >\n                      <span className=\"flex min-w-0 items-center gap-1.5 text-fg-secondary\">\n                        <span className=\"h-2 w-2 shrink-0 rounded-full\" style={{ backgroundColor: chartColor(r.s.colorIndex ?? r.i + 1) }} aria-hidden=\"true\" />\n                        <span className=\"truncate\">{r.s.label}</span>\n                      </span>\n                      <span className=\"flex items-baseline gap-1.5 font-mono-num\">\n                        <span className=\"text-[10px] text-fg-muted\">{valueFormatter(r.raw as number)}</span>\n                        <span className=\"w-11 text-right font-medium text-fg\">{((r.share ?? 0) * 100).toFixed(1)}%</span>\n                      </span>\n                    </button>\n                  </motion.li>\n                ))}\n              </ul>\n            </LayoutGroup>\n          ) : (\n            <div className=\"rounded-[8px] border border-dashed border-line-strong px-2 py-3 text-center text-[11px] text-fg-muted\">这一期没有数据</div>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "composition-chart",
+    "section": "motion",
+    "code": "M.93",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/composition-chart",
+    "specs": [
+      {
+        "label": "逐期归一",
+        "content": "每期各部分按合计换算成百分比堆叠，缺失值按零算，合计为零的期画成虚线缺口；柱段首次出现时依次从底部长起。"
+      },
+      {
+        "label": "排序读数",
+        "content": "右侧读数按当期占比从大到小排列，换期后排序变化的行平滑换位；每行给出原值和占比，点击钉住、悬停高亮对应部分。"
+      },
+      {
+        "label": "滑块式换期",
+        "content": "绘图区是一个滑块，左右键换期，当前期的底框滑过去；触屏横向拖动换期，竖滑交给页面。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CompositionChart",
+          "kind": "component"
+        },
+        {
+          "name": "CompositionSeries",
+          "kind": "type"
+        },
+        {
+          "name": "CompositionView",
+          "kind": "type"
+        },
+        {
+          "name": "CompositionChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CompositionChart",
+          "props": [
+            {
+              "name": "periods",
+              "type": "string[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "series",
+              "type": "CompositionSeries[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "view",
+              "type": "CompositionView",
+              "required": false,
+              "source": "own",
+              "description": "视图：百分之百堆叠柱或堆叠面积"
+            },
+            {
+              "name": "defaultView",
+              "type": "CompositionView",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bar\""
+            },
+            {
+              "name": "onViewChange",
+              "type": "((view: CompositionView) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "period",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前期序号，默认最后一期"
+            },
+            {
+              "name": "defaultPeriod",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPeriodChange",
+              "type": "((period: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "220"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\")"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "构成占比图：每期归一到百分之百，柱形和面积两种视图，读数按占比排序并给出原值。"
+        }
+      ],
+      "primary": "CompositionChart",
+      "example": "import { CompositionChart } from \"@/components/linyi/composition-chart\";\n\nexport function Example() {\n  return (\n    <CompositionChart periods={[]} series={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

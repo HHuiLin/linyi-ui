@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "order-book",
+  "type": "registry:ui",
+  "title": "买卖盘",
+  "description": "卖盘在上、买盘在下的盘口，累计深度条随推送伸缩，数量变化的档位闪一下；悬停一档汇总成交到这一档的数量和均价。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/order-book/component.tsx",
+      "target": "components/linyi/order-book.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_PANEL } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nexport interface OrderBookLevel {\n  price: number;\n  size: number;\n}\n\nexport type OrderSide = \"bid\" | \"ask\";\nexport type TrendColors = \"red-up\" | \"green-up\";\n\nexport interface OrderBookProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  /** 买盘，顺序不限 */\n  bids: OrderBookLevel[];\n  /** 卖盘，顺序不限 */\n  asks: OrderBookLevel[];\n  title?: string;\n  /** 每侧显示多少档 */\n  levels?: number;\n  /** 买卖配色：默认买红卖绿 */\n  trend?: TrendColors;\n  priceFormatter?: (v: number) => string;\n  sizeFormatter?: (v: number) => string;\n  /** 点击某一档，比如把价格填进下单框 */\n  onLevelSelect?: (side: OrderSide, level: OrderBookLevel) => void;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\ninterface Row extends OrderBookLevel {\n  side: OrderSide;\n  cum: number;\n  /** 从最优价到这一档的金额合计，用来算均价 */\n  notional: number;\n}\n\nfunction accumulate(levels: OrderBookLevel[], side: OrderSide, count: number): Row[] {\n  const sorted = [...levels]\n    .filter((l) => l.size > 0 && Number.isFinite(l.price))\n    .sort((a, b) => (side === \"bid\" ? b.price - a.price : a.price - b.price))\n    .slice(0, count);\n  let cum = 0;\n  let notional = 0;\n  return sorted.map((l) => {\n    cum += l.size;\n    notional += l.size * l.price;\n    return { ...l, side, cum, notional };\n  });\n}\n\n/**\n * 买卖盘：卖盘在上、买盘在下，最优价靠中间；累计深度条随推送伸缩，悬停一档汇总成交到这一档的数量和均价。\n */\nexport function OrderBook({\n  bids,\n  asks,\n  title,\n  levels = 8,\n  trend = \"red-up\",\n  priceFormatter = (v) => v.toFixed(2),\n  sizeFormatter = (v) => v.toLocaleString(\"zh-CN\", { maximumFractionDigits: 3 }),\n  onLevelSelect,\n  sound = true,\n  className,\n  ...props\n}: OrderBookProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const bidColor = trend === \"red-up\" ? \"var(--chart-1)\" : \"var(--chart-2)\";\n  const askColor = trend === \"red-up\" ? \"var(--chart-2)\" : \"var(--chart-1)\";\n\n  const bidRows = React.useMemo(() => accumulate(bids, \"bid\", levels), [bids, levels]);\n  const askRowsNear = React.useMemo(() => accumulate(asks, \"ask\", levels), [asks, levels]);\n  // 卖盘显示时最优价在最下面\n  const askRows = React.useMemo(() => [...askRowsNear].reverse(), [askRowsNear]);\n  const rows = React.useMemo(() => [...askRows, ...bidRows], [askRows, bidRows]);\n  const maxCum = Math.max(bidRows[bidRows.length - 1]?.cum ?? 0, askRowsNear[askRowsNear.length - 1]?.cum ?? 0, 1);\n\n  const bestBid = bidRows[0]?.price;\n  const bestAsk = askRowsNear[0]?.price;\n  const mid = bestBid !== undefined && bestAsk !== undefined ? (bestBid + bestAsk) / 2 : undefined;\n  const spread = bestBid !== undefined && bestAsk !== undefined ? bestAsk - bestBid : undefined;\n  const bidTotal = bidRows[bidRows.length - 1]?.cum ?? 0;\n  const askTotal = askRowsNear[askRowsNear.length - 1]?.cum ?? 0;\n  const bidShare = bidTotal + askTotal > 0 ? bidTotal / (bidTotal + askTotal) : 0.5;\n\n  const [hover, setHover] = React.useState<{ side: OrderSide; price: number } | null>(null);\n  const [focusIndex, setFocusIndex] = React.useState(askRows.length);\n  const rowRefs = React.useRef<(HTMLButtonElement | null)[]>([]);\n\n  // 记下每一档上一次的数量，变了就闪一下\n  const prevSizes = React.useRef(new Map<string, number>());\n  const [flashes, setFlashes] = React.useState<Record<string, { dir: 1 | -1; n: number }>>({});\n  React.useEffect(() => {\n    const next: Record<string, { dir: 1 | -1; n: number }> = {};\n    const prev = prevSizes.current;\n    const seen = new Map<string, number>();\n    for (const r of rows) {\n      const key = `${r.side}-${r.price}`;\n      seen.set(key, r.size);\n      const old = prev.get(key);\n      if (old !== undefined && old !== r.size) next[key] = { dir: r.size > old ? 1 : -1, n: Date.now() };\n    }\n    prevSizes.current = seen;\n    if (Object.keys(next).length) setFlashes((f) => ({ ...f, ...next }));\n  }, [rows]);\n\n  const hoverRow = hover ? rows.find((r) => r.side === hover.side && r.price === hover.price) : undefined;\n  const summary = hoverRow\n    ? `${hoverRow.side === \"ask\" ? \"买入至\" : \"卖出至\"} ${priceFormatter(hoverRow.price)}，累计 ${sizeFormatter(hoverRow.cum)}，均价 ${priceFormatter(hoverRow.notional / hoverRow.cum)}`\n    : \"\";\n\n  const inHoverRange = (r: Row) => {\n    if (!hoverRow || hoverRow.side !== r.side) return false;\n    return r.side === \"bid\" ? r.price >= hoverRow.price : r.price <= hoverRow.price;\n  };\n\n  const moveFocus = (i: number) => {\n    const c = Math.max(0, Math.min(rows.length - 1, i));\n    setFocusIndex(c);\n    rowRefs.current[c]?.focus();\n  };\n\n  const renderRow = (r: Row, i: number) => {\n    const key = `${r.side}-${r.price}`;\n    const color = r.side === \"bid\" ? bidColor : askColor;\n    const flash = flashes[key];\n    const lit = inHoverRange(r);\n    return (\n      <li key={key} className=\"relative\">\n        <button\n          ref={(el) => {\n            rowRefs.current[i] = el;\n          }}\n          type=\"button\"\n          tabIndex={i === Math.min(focusIndex, rows.length - 1) ? 0 : -1}\n          aria-label={`${r.side === \"bid\" ? \"买\" : \"卖\"} ${priceFormatter(r.price)}，数量 ${sizeFormatter(r.size)}，累计 ${sizeFormatter(r.cum)}`}\n          onPointerEnter={(e) => e.pointerType === \"mouse\" && setHover({ side: r.side, price: r.price })}\n          onFocus={() => {\n            setFocusIndex(i);\n            setHover({ side: r.side, price: r.price });\n          }}\n          onKeyDown={(e) => {\n            if (e.key === \"ArrowDown\") moveFocus(i + 1);\n            else if (e.key === \"ArrowUp\") moveFocus(i - 1);\n            else if (e.key === \"Home\") moveFocus(0);\n            else if (e.key === \"End\") moveFocus(rows.length - 1);\n            else if (e.key === \"Escape\") setHover(null);\n            else return;\n            e.preventDefault();\n          }}\n          onClick={() => {\n            onLevelSelect?.(r.side, { price: r.price, size: r.size });\n            if (sound) playSound(\"tap\", { pitch: r.side === \"bid\" ? 0.95 : 1.08, volume: 0.18 });\n          }}\n          className={cn(\n            \"relative grid h-[22px] w-full grid-cols-3 items-center overflow-hidden rounded-[4px] px-2 font-mono-num text-[11px] outline-none touch-manipulation\",\n            \"focus-visible:ring-2 focus-visible:ring-accent/60\",\n            lit ? \"bg-surface-hover\" : \"\"\n          )}\n        >\n          <motion.span\n            aria-hidden=\"true\"\n            className=\"absolute inset-y-[2px] left-0 right-0 rounded-[3px]\"\n            style={{ backgroundColor: color, originX: 1, opacity: lit ? 0.28 : 0.16 }}\n            initial={false}\n            animate={{ scaleX: r.cum / maxCum }}\n            transition={reduce ? { duration: 0 } : SPRING_PANEL}\n          />\n          {flash && !reduce && (\n            <motion.span\n              key={flash.n}\n              aria-hidden=\"true\"\n              className=\"absolute inset-0\"\n              style={{ backgroundColor: flash.dir > 0 ? bidColor : askColor }}\n              initial={{ opacity: 0.3 }}\n              animate={{ opacity: 0 }}\n              transition={{ duration: 0.4, ease: \"easeOut\" }}\n            />\n          )}\n          <span className=\"relative text-left font-medium\" style={{ color }}>\n            {priceFormatter(r.price)}\n          </span>\n          <span className=\"relative text-right text-fg\">{sizeFormatter(r.size)}</span>\n          <span className=\"relative text-right text-fg-muted\">{sizeFormatter(r.cum)}</span>\n        </button>\n      </li>\n    );\n  };\n\n  return (\n    <div\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-3 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      {title && <div className=\"mb-2 px-1 text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n      <div className=\"grid grid-cols-3 px-2 pb-1 text-[10px] text-fg-muted\" aria-hidden=\"true\">\n        <span>价格</span>\n        <span className=\"text-right\">数量</span>\n        <span className=\"text-right\">累计</span>\n      </div>\n\n      <div {...tapGuard.handlers} onPointerLeave={() => setHover(null)}>\n        <ul aria-label=\"卖盘\" className=\"space-y-px\">\n          {askRows.map((r, i) => renderRow(r, i))}\n        </ul>\n\n        <div className=\"my-1 flex items-center justify-between rounded-[6px] bg-well/60 px-2 py-1.5 font-mono-num text-[11px]\">\n          <span className=\"text-sm font-semibold text-fg\">{mid !== undefined ? priceFormatter(mid) : \"—\"}</span>\n          <span className=\"text-fg-muted\">\n            价差 <span className=\"text-fg-secondary\">{spread !== undefined ? priceFormatter(spread) : \"—\"}</span>\n            {spread !== undefined && mid ? <span className=\"ml-1\">({((spread / mid) * 100).toFixed(3)}%)</span> : null}\n          </span>\n        </div>\n\n        <ul aria-label=\"买盘\" className=\"space-y-px\">\n          {bidRows.map((r, i) => renderRow(r, askRows.length + i))}\n        </ul>\n      </div>\n\n      <div className=\"mt-2.5 px-1\">\n        <div className=\"mb-1 flex justify-between font-mono-num text-[10px]\">\n          <span style={{ color: bidColor }}>买 {(bidShare * 100).toFixed(0)}%</span>\n          <span className=\"min-w-0 truncate px-2 text-fg-muted\">{hoverRow ? summary : \"悬停一档看累计和均价\"}</span>\n          <span style={{ color: askColor }}>{((1 - bidShare) * 100).toFixed(0)}% 卖</span>\n        </div>\n        <div className=\"relative h-1.5 overflow-hidden rounded-pill\" style={{ backgroundColor: askColor, opacity: 0.85 }}>\n          <motion.div\n            className=\"absolute inset-y-0 left-0 w-full\"\n            style={{ backgroundColor: bidColor, originX: 0 }}\n            initial={false}\n            animate={{ scaleX: bidShare }}\n            transition={reduce ? { duration: 0 } : SPRING_PANEL}\n          />\n        </div>\n      </div>\n\n      <div role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {summary}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "order-book",
+    "section": "motion",
+    "code": "M.96",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/order-book",
+    "specs": [
+      {
+        "label": "深度条只缩放",
+        "content": "累计深度条按 scaleX 伸缩，不改布局；推送后数量变大闪买色、变小闪卖色，约 0.4 秒淡出。买卖力量对比条一起推到新比例。"
+      },
+      {
+        "label": "累计与均价",
+        "content": "悬停或聚焦一档时，从最优价到这一档整段高亮，底部给出累计数量和均价；中间行显示中间价、价差和价差比例。"
+      },
+      {
+        "label": "键盘游走",
+        "content": "全部档位只占一个 Tab 停靠点，上下键逐档移动，回车触发回调；汇总写进礼貌播报区。演示标的和数字全部虚构。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "OrderBook",
+          "kind": "component"
+        },
+        {
+          "name": "OrderBookLevel",
+          "kind": "type"
+        },
+        {
+          "name": "OrderSide",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "OrderBookProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "OrderBook",
+          "props": [
+            {
+              "name": "bids",
+              "type": "OrderBookLevel[]",
+              "required": true,
+              "source": "own",
+              "description": "买盘，顺序不限"
+            },
+            {
+              "name": "asks",
+              "type": "OrderBookLevel[]",
+              "required": true,
+              "source": "own",
+              "description": "卖盘，顺序不限"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "levels",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8",
+              "description": "每侧显示多少档"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "买卖配色：默认买红卖绿"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "sizeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\", { maximumFractionDigits: 3 })"
+            },
+            {
+              "name": "onLevelSelect",
+              "type": "((side: OrderSide, level: OrderBookLevel) => void)",
+              "required": false,
+              "source": "own",
+              "description": "点击某一档，比如把价格填进下单框"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "买卖盘：卖盘在上、买盘在下，最优价靠中间；累计深度条随推送伸缩，悬停一档汇总成交到这一档的数量和均价。"
+        }
+      ],
+      "primary": "OrderBook",
+      "example": "import { OrderBook } from \"@/components/linyi/order-book\";\n\nexport function Example() {\n  return (\n    <OrderBook bids={[]} asks={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

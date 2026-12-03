@@ -4580,6 +4580,429 @@
       }
     },
     {
+      "name": "line-chart",
+      "type": "registry:ui",
+      "title": "折线图",
+      "description": "多条指标对比的折线图，直线、平滑、阶梯三种走线，空值断线，悬停或方向键读数，换数据时整条线形变过去。",
+      "dependencies": [
+        "motion",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/line-chart/component.tsx",
+          "target": "components/linyi/line-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "line-chart",
+        "section": "motion",
+        "code": "M.87",
+        "tier": "free",
+        "exports": [
+          "LineChart",
+          "lineChartVariants"
+        ]
+      }
+    },
+    {
+      "name": "sankey-chart",
+      "type": "registry:ui",
+      "title": "桑基流向图",
+      "description": "节点按离源头的步数分列、流带粗细按流量的桑基图，悬停或聚焦一个节点高亮它的所有流入流出。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/sankey-chart/component.tsx",
+          "target": "components/linyi/sankey-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "sankey-chart",
+        "section": "motion",
+        "code": "M.88",
+        "tier": "free",
+        "exports": [
+          "SankeyChart"
+        ]
+      }
+    },
+    {
+      "name": "treemap-chart",
+      "type": "registry:ui",
+      "title": "矩形树图",
+      "description": "按值成比例铺满的矩形树图，点击分组从原位置撑开下钻，面包屑返回，方向键在瓦片间游走。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/treemap-chart/component.tsx",
+          "target": "components/linyi/treemap-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "treemap-chart",
+        "section": "motion",
+        "code": "M.89",
+        "tier": "free",
+        "exports": [
+          "TreemapChart"
+        ]
+      }
+    },
+    {
+      "name": "heat-calendar",
+      "type": "registry:ui",
+      "title": "热力日历",
+      "description": "按天看活跃度的热力日历，格子沿对角线波浪出现，两次点击选出区间并给合计，图例可按强度筛选。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/heat-calendar/component.tsx",
+          "target": "components/linyi/heat-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "heat-calendar",
+        "section": "motion",
+        "code": "M.90",
+        "tier": "free",
+        "exports": [
+          "HeatCalendar"
+        ]
+      }
+    },
+    {
+      "name": "returns-calendar",
+      "type": "registry:ui",
+      "title": "月度收益日历",
+      "description": "年份行 × 月份列的收益热力表，最后一列是全年复利；先后点两个月按复利求区间收益，点年份选整年并重播这一行。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/returns-calendar/component.tsx",
+          "target": "components/linyi/returns-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "returns-calendar",
+        "section": "motion",
+        "code": "M.91",
+        "tier": "free",
+        "exports": [
+          "ReturnsCalendar",
+          "compound"
+        ]
+      }
+    },
+    {
+      "name": "bump-chart",
+      "type": "registry:ui",
+      "title": "排名变化图",
+      "description": "曲线连起各期名次的排名图，悬停孤立一条、点击钉住，逐期读出名次和升降，换榜单时线和名次圆点一起移过去。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bump-chart/component.tsx",
+          "target": "components/linyi/bump-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "bump-chart",
+        "section": "motion",
+        "code": "M.92",
+        "tier": "free",
+        "exports": [
+          "BumpChart"
+        ]
+      }
+    },
+    {
+      "name": "composition-chart",
+      "type": "registry:ui",
+      "title": "构成占比图",
+      "description": "每期归一到百分之百的构成图，柱形和面积两种视图，拖动或方向键换期，读数按占比排序并同时给出原值。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/composition-chart/component.tsx",
+          "target": "components/linyi/composition-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "composition-chart",
+        "section": "motion",
+        "code": "M.93",
+        "tier": "free",
+        "exports": [
+          "CompositionChart"
+        ]
+      }
+    },
+    {
+      "name": "uptime-bar",
+      "type": "registry:ui",
+      "title": "可用率条",
+      "description": "状态页用的每日可用率条，竖条依次升起，悬停或方向键看当天状态和说明；某天状态变化只换颜色，不重播入场。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/uptime-bar/component.tsx",
+          "target": "components/linyi/uptime-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "uptime-bar",
+        "section": "motion",
+        "code": "M.94",
+        "tier": "free",
+        "exports": [
+          "UptimeBar",
+          "DEFAULT_UPTIME_STATUSES"
+        ]
+      }
+    },
+    {
+      "name": "candlestick-chart",
+      "type": "registry:ui",
+      "title": "K 线图",
+      "description": "带成交量和最新价虚线的 K 线图，最新一根实时变化时实体和影线弹到新值；十字线按 id 锚定，新数据进来不跳。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/candlestick-chart/component.tsx",
+          "target": "components/linyi/candlestick-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "candlestick-chart",
+        "section": "motion",
+        "code": "M.95",
+        "tier": "free",
+        "exports": [
+          "CandlestickChart"
+        ]
+      }
+    },
+    {
+      "name": "order-book",
+      "type": "registry:ui",
+      "title": "买卖盘",
+      "description": "卖盘在上、买盘在下的盘口，累计深度条随推送伸缩，数量变化的档位闪一下；悬停一档汇总成交到这一档的数量和均价。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/order-book/component.tsx",
+          "target": "components/linyi/order-book.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "order-book",
+        "section": "motion",
+        "code": "M.96",
+        "tier": "free",
+        "exports": [
+          "OrderBook"
+        ]
+      }
+    },
+    {
+      "name": "depth-heatmap",
+      "type": "registry:ui",
+      "title": "深度热力图",
+      "description": "价位 × 时间的挂单量热力图，叠一条成交价轨迹；推进一列时整体左移一格，方向键在格子间游走读数。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/depth-heatmap/component.tsx",
+          "target": "components/linyi/depth-heatmap.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "depth-heatmap",
+        "section": "motion",
+        "code": "M.97",
+        "tier": "free",
+        "exports": [
+          "depthColor",
+          "DepthHeatmap"
+        ]
+      }
+    },
+    {
+      "name": "volume-profile",
+      "type": "registry:ui",
+      "title": "成交量分布",
+      "description": "按价位区间画量条的成交量分布，标出最大成交价位和价值区间；悬停、长按竖拖或上下键逐档读数，换数据时量条弹到新长度。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/volume-profile/component.tsx",
+          "target": "components/linyi/volume-profile.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "volume-profile",
+        "section": "motion",
+        "code": "M.98",
+        "tier": "free",
+        "exports": [
+          "computeValueArea",
+          "VolumeProfile"
+        ]
+      }
+    },
+    {
+      "name": "target-fan-chart",
+      "type": "registry:ui",
+      "title": "目标价扇形图",
+      "description": "历史价格之后接上最高、平均、最低三个目标价，从当前点展开成扇形区间；点目标价签选中，投射线由虚变实。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/target-fan-chart/component.tsx",
+          "target": "components/linyi/target-fan-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "target-fan-chart",
+        "section": "motion",
+        "code": "M.99",
+        "tier": "free",
+        "exports": [
+          "TargetFanChart"
+        ]
+      }
+    },
+    {
       "name": "ru-kiln-surface",
       "type": "registry:ui",
       "title": "宋窑釉面容器",

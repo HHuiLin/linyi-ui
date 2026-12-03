@@ -1,0 +1,176 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "target-fan-chart",
+  "type": "registry:ui",
+  "title": "目标价扇形图",
+  "description": "历史价格之后接上最高、平均、最低三个目标价，从当前点展开成扇形区间；点目标价签选中，投射线由虚变实。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/target-fan-chart/component.tsx",
+      "target": "components/linyi/target-fan-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_MORPH, SPRING_PROGRESS, SPRING_SNAPPY, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useDragGate } from \"@/lib/touch\";\n\nexport interface PricePoint {\n  /** 日期，升序 */\n  date: string;\n  price: number;\n}\n\nexport type TargetKey = \"high\" | \"mean\" | \"low\";\n\nexport interface PriceTarget {\n  key: TargetKey;\n  price: number;\n  /** 给出这一目标的分析师人数 */\n  analysts?: number;\n}\n\nexport type TrendColors = \"red-up\" | \"green-up\";\n\nexport interface TargetFanChartProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  history: PricePoint[];\n  /** 最高、平均、最低三个目标 */\n  targets: PriceTarget[];\n  /** 当前价；不填取历史最后一个价格 */\n  current?: number;\n  title?: string;\n  /** 目标价对应的时间，比如「12 个月」 */\n  horizonLabel?: string;\n  trend?: TrendColors;\n  height?: number;\n  priceFormatter?: (v: number) => string;\n  /** 受控：选中的目标 */\n  selected?: TargetKey | null;\n  defaultSelected?: TargetKey | null;\n  onSelectedChange?: (key: TargetKey | null) => void;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\nconst TARGET_LABEL: Record<TargetKey, string> = { high: \"最高目标\", mean: \"平均目标\", low: \"最低目标\" };\n\n/**\n * 目标价扇形图：历史价格之后接上最高、平均、最低三个目标价，画成从当前点展开的扇形区间。\n */\nexport function TargetFanChart({\n  history,\n  targets,\n  current,\n  title,\n  horizonLabel = \"12 个月\",\n  trend = \"red-up\",\n  height = 240,\n  priceFormatter = (v) => v.toFixed(2),\n  selected: selectedProp,\n  defaultSelected = null,\n  onSelectedChange,\n  sound = true,\n  className,\n  ...props\n}: TargetFanChartProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const wrapRef = React.useRef<HTMLDivElement | null>(null);\n  const plotRef = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(wrapRef, { once: true, amount: 0.3 });\n  const visible = useInView(wrapRef, { amount: 0 });\n  const gate = useDragGate(plotRef, \"x\");\n  const [width, setWidth] = React.useState(520);\n  const [innerSel, setInnerSel] = React.useState<TargetKey | null>(defaultSelected);\n  const selected = selectedProp !== undefined ? selectedProp : innerSel;\n  const [cursor, setCursor] = React.useState<number | null>(null);\n\n  React.useEffect(() => {\n    const el = wrapRef.current;\n    if (!el || typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver((entries) => {\n      const w = Math.round(entries[0]?.contentRect.width ?? 0);\n      if (w > 0) setWidth(w);\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  const byKey = React.useMemo(() => {\n    const m: Partial<Record<TargetKey, PriceTarget>> = {};\n    for (const t of targets) m[t.key] = t;\n    return m;\n  }, [targets]);\n  const valid = history.length > 0 && byKey.high && byKey.mean && byKey.low;\n\n  React.useEffect(() => {\n    if (!valid && process.env.NODE_ENV !== \"production\") {\n      console.warn(\"[TargetFanChart] 需要非空的 history，以及 high、mean、low 三个目标。\");\n    }\n  }, [valid]);\n\n  const up = trend === \"red-up\" ? \"var(--chart-1)\" : \"var(--chart-2)\";\n  const down = trend === \"red-up\" ? \"var(--chart-2)\" : \"var(--chart-1)\";\n  const now = current ?? history[history.length - 1]?.price ?? 0;\n  const n = history.length;\n\n  const padT = 14;\n  const padB = 22;\n  const padL = 8;\n  const labelW = width < 420 ? 74 : 104;\n  const plotRight = width - labelW;\n  const splitX = padL + (plotRight - padL) * 0.62;\n\n  const { lo, hi } = React.useMemo(() => {\n    const all = [...history.map((p) => p.price), ...targets.map((t) => t.price), now];\n    const l = Math.min(...all);\n    const h = Math.max(...all);\n    const pad = (h - l || 1) * 0.1;\n    return { lo: l - pad, hi: h + pad };\n  }, [history, targets, now]);\n\n  const yOf = (p: number) => padT + (1 - (p - lo) / (hi - lo || 1)) * (height - padT - padB);\n  const xOf = (i: number) => padL + (n <= 1 ? 0 : (i / (n - 1)) * (splitX - padL));\n  const histPath = history.map((p, i) => `${i ? \"L\" : \"M\"} ${xOf(i).toFixed(1)} ${yOf(p.price).toFixed(1)}`).join(\" \");\n  const nowY = yOf(now);\n\n  const colorOf = (k: TargetKey) => (k === \"high\" ? up : k === \"low\" ? down : \"var(--chart-3)\");\n  const changeOf = (p: number) => ((p - now) / (now || 1)) * 100;\n\n  const setSelected = (k: TargetKey | null) => {\n    if (selectedProp === undefined) setInnerSel(k);\n    onSelectedChange?.(k);\n    if (sound) playSound(\"toggle\", { on: k !== null, volume: 0.2 });\n  };\n\n  const indexFromPointer = (clientX: number) => {\n    const rect = plotRef.current?.getBoundingClientRect();\n    if (!rect || !n) return null;\n    const rel = ((clientX - rect.left) / rect.width) * width;\n    if (rel > splitX + 12) return null;\n    return Math.max(0, Math.min(n - 1, Math.round(((rel - padL) / (splitX - padL)) * (n - 1))));\n  };\n  const pointTo = (clientX: number) => {\n    const i = indexFromPointer(clientX);\n    if (i !== cursor) {\n      setCursor(i);\n      if (i !== null && sound) playSound(\"tap\", { pitch: 0.9 + (i / Math.max(1, n - 1)) * 0.3, volume: 0.12 });\n    }\n  };\n\n  const onKeyDown = (e: React.KeyboardEvent) => {\n    if (!n) return;\n    const cur = cursor ?? n - 1;\n    let next: number | null = cur;\n    if (e.key === \"ArrowRight\") next = cursor === null ? n - 1 : Math.min(n - 1, cur + 1);\n    else if (e.key === \"ArrowLeft\") next = cursor === null ? n - 1 : Math.max(0, cur - 1);\n    else if (e.key === \"Home\") next = 0;\n    else if (e.key === \"End\") next = n - 1;\n    else if (e.key === \"Escape\") next = null;\n    else return;\n    e.preventDefault();\n    setCursor(next);\n  };\n\n  if (!valid) {\n    return (\n      <div className={cn(\"w-full rounded-[16px] border border-dashed border-line-strong bg-surface p-6 text-center text-xs text-fg-muted\", className)} {...props}>\n        缺少历史价格或目标价，暂时无法绘制。\n      </div>\n    );\n  }\n\n  const order: TargetKey[] = [\"high\", \"mean\", \"low\"];\n  // 投射线：从当前点水平出发，再弯向目标，越往后越分开\n  const cx1 = splitX + (plotRight - splitX) * 0.5;\n  const curveTo = (price: number) => `C ${cx1.toFixed(1)} ${nowY.toFixed(1)}, ${cx1.toFixed(1)} ${yOf(price).toFixed(1)}, ${plotRight} ${yOf(price).toFixed(1)}`;\n  const projection = (price: number) => `M ${splitX} ${nowY} ${curveTo(price)}`;\n  const lowY = yOf(byKey.low!.price);\n  const fan = `M ${splitX} ${nowY} ${curveTo(byKey.high!.price)} L ${plotRight} ${lowY.toFixed(1)} C ${cx1.toFixed(1)} ${lowY.toFixed(1)}, ${cx1.toFixed(1)} ${nowY.toFixed(1)}, ${splitX} ${nowY} Z`;\n  const drawn = reduce || inView;\n  const point = cursor !== null ? history[cursor] : null;\n  const meanUp = changeOf(byKey.mean!.price);\n\n  return (\n    <div\n      ref={wrapRef}\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-2 flex flex-wrap items-end justify-between gap-2\">\n        <div>\n          {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n          <div className=\"mt-1 flex items-baseline gap-2 font-mono-num\">\n            <span className=\"text-xl font-semibold text-fg\">{priceFormatter(point?.price ?? now)}</span>\n            <span className=\"text-[11px] text-fg-muted\">{point ? point.date : \"当前价\"}</span>\n          </div>\n        </div>\n        <div className=\"text-right text-[11px] text-fg-muted\">\n          较平均目标\n          <span className=\"ml-1 font-mono-num font-semibold\" style={{ color: meanUp >= 0 ? up : down }}>\n            {meanUp >= 0 ? \"+\" : \"\"}\n            {meanUp.toFixed(1)}%\n          </span>\n          <div className=\"text-[10px]\">{horizonLabel}目标</div>\n        </div>\n      </div>\n\n      <div className=\"relative\">\n        <div\n          ref={plotRef}\n          role=\"slider\"\n          tabIndex={0}\n          aria-label={title ? `${title}历史价格` : \"历史价格\"}\n          aria-valuemin={0}\n          aria-valuemax={Math.max(0, n - 1)}\n          aria-valuenow={cursor ?? n - 1}\n          aria-valuetext={point ? `${point.date}，${priceFormatter(point.price)}` : `当前价 ${priceFormatter(now)}`}\n          onKeyDown={onKeyDown}\n          onBlur={() => setCursor(null)}\n          onPointerMove={(e) => {\n            if (e.pointerType === \"mouse\" || gate.move(e)) pointTo(e.clientX);\n          }}\n          onPointerDown={(e) => gate.down(e, () => pointTo(e.clientX))}\n          onPointerUp={(e) => {\n            if (gate.up(e).tap) pointTo(e.clientX);\n          }}\n          onPointerCancel={() => gate.cancel()}\n          onPointerLeave={(e) => {\n            if (e.pointerType === \"mouse\") setCursor(null);\n          }}\n          className=\"relative w-full cursor-crosshair touch-pan-y rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-accent/50\"\n        >\n          <svg width=\"100%\" height={height} viewBox={`0 0 ${width} ${height}`} className=\"block overflow-visible\" aria-hidden=\"true\">\n            <line x1={splitX} x2={splitX} y1={padT - 6} y2={height - padB} stroke=\"var(--line-strong)\" strokeDasharray=\"2 3\" />\n            <text x={splitX - 4} y={height - 6} textAnchor=\"end\" fill=\"var(--fg-muted)\" className=\"text-[10px]\">\n              {history[0]?.date} — 今天\n            </text>\n            <text x={plotRight} y={height - 6} textAnchor=\"end\" fill=\"var(--fg-muted)\" className=\"text-[10px]\">\n              {horizonLabel}后\n            </text>\n\n            <motion.path\n              d={fan}\n              fill=\"var(--chart-3)\"\n              fillOpacity={0.12}\n              initial={reduce ? false : { clipPath: `inset(0 100% 0 0)` }}\n              animate={{ clipPath: drawn ? \"inset(0 0% 0 0)\" : \"inset(0 100% 0 0)\" }}\n              transition={reduce ? { duration: 0 } : { ...SPRING_MORPH, delay: 0.7 }}\n              style={{ transformBox: \"fill-box\" }}\n            />\n            {order.map((k, i) => {\n              const t = byKey[k]!;\n              const on = selected === k;\n              const dim = selected !== null && !on;\n              return (\n                <motion.path\n                  key={k}\n                  d={projection(t.price)}\n                  fill=\"none\"\n                  stroke={colorOf(k)}\n                  strokeWidth={on ? 2.2 : 1.4}\n                  strokeDasharray={on ? undefined : \"4 4\"}\n                  initial={reduce ? false : { pathLength: 0, opacity: 0 }}\n                  animate={{ pathLength: drawn ? 1 : 0, opacity: drawn ? (dim ? 0.3 : 1) : 0 }}\n                  transition={reduce ? { duration: 0 } : { pathLength: { ...EASE_OUT, duration: 0.5, delay: 0.75 + staggerDelay(i, 3, 0.08) }, opacity: EASE_OUT }}\n                />\n              );\n            })}\n\n            <motion.path\n              d={histPath}\n              fill=\"none\"\n              stroke=\"var(--fg-primary)\"\n              strokeWidth={1.8}\n              strokeLinejoin=\"round\"\n              initial={reduce ? false : { pathLength: 0 }}\n              animate={{ pathLength: drawn ? 1 : 0 }}\n              transition={reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.7 }}\n            />\n\n            {!reduce && visible && (\n              <motion.circle\n                cx={splitX}\n                cy={nowY}\n                fill=\"var(--accent)\"\n                initial={{ r: 5, opacity: 0.45 }}\n                animate={{ r: 14, opacity: 0 }}\n                transition={{ duration: 1.8, repeat: Infinity, ease: \"easeOut\" }}\n              />\n            )}\n            <circle cx={splitX} cy={nowY} r={4.5} fill=\"var(--accent)\" stroke=\"var(--bg-surface)\" strokeWidth={2} />\n\n            {point && cursor !== null && (\n              <motion.g initial={false} animate={{ x: xOf(cursor) }} transition={reduce ? { duration: 0 } : SPRING_PROGRESS}>\n                <line x1={0} x2={0} y1={padT} y2={height - padB} stroke=\"var(--fg-muted)\" strokeDasharray=\"2 2\" />\n                <circle cx={0} cy={yOf(point.price)} r={4} fill=\"var(--bg-surface)\" stroke=\"var(--fg-primary)\" strokeWidth={2} />\n              </motion.g>\n            )}\n          </svg>\n        </div>\n\n        <div className=\"pointer-events-none absolute inset-y-0 right-0\" style={{ width: labelW }}>\n          {order.map((k, i) => {\n            const t = byKey[k]!;\n            const ch = changeOf(t.price);\n            const on = selected === k;\n            return (\n              <motion.button\n                key={k}\n                type=\"button\"\n                aria-pressed={on}\n                aria-label={`${TARGET_LABEL[k]} ${priceFormatter(t.price)}，较当前${ch >= 0 ? \"上涨\" : \"下跌\"} ${Math.abs(ch).toFixed(1)}%${t.analysts ? `，${t.analysts} 位分析师` : \"\"}`}\n                onClick={() => setSelected(on ? null : k)}\n                initial={reduce ? false : { opacity: 0, x: -6 }}\n                animate={{ opacity: drawn ? (selected && !on ? 0.5 : 1) : 0, x: 0, scale: on ? 1.04 : 1 }}\n                transition={reduce ? { duration: 0 } : { ...SPRING_SNAPPY, delay: drawn ? 0.9 + staggerDelay(i, 3, 0.08) : 0 }}\n                className={cn(\n                  \"pointer-events-auto absolute left-1.5 -translate-y-1/2 rounded-[8px] border px-1.5 py-0.5 text-left outline-none touch-manipulation focus-visible:ring-2 focus-visible:ring-accent\",\n                  on ? \"border-line-strong bg-surface-active shadow-panel\" : \"border-transparent bg-surface/80 hover:border-line\"\n                )}\n                style={{ top: yOf(t.price) }}\n              >\n                <span className=\"block text-[9px] text-fg-muted\">{TARGET_LABEL[k]}</span>\n                <span className=\"block font-mono-num text-[11px] font-semibold\" style={{ color: colorOf(k) }}>\n                  {priceFormatter(t.price)}\n                  <span className=\"ml-1 text-[9px] font-normal text-fg-muted\">\n                    {ch >= 0 ? \"+\" : \"\"}\n                    {ch.toFixed(0)}%\n                  </span>\n                </span>\n              </motion.button>\n            );\n          })}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "target-fan-chart",
+    "section": "motion",
+    "code": "M.99",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/target-fan-chart",
+    "specs": [
+      {
+        "label": "先画历史再展开扇形",
+        "content": "历史线先从左往右画出，画完后扇形从当前点向右展开，三条投射线和价签依次出现；当前价圆点外圈呼吸，离开视口即停。"
+      },
+      {
+        "label": "目标可选中",
+        "content": "三个目标价签是按钮，名称里写明较当前的涨跌幅和分析师人数；选中后投射线由虚变实，其余变淡，再点取消。"
+      },
+      {
+        "label": "不合法时不崩页面",
+        "content": "缺历史或缺目标时在开发环境给出警告并显示空状态。历史线是滑块，左右键逐点读价，Home、End 到两端，Escape 收起。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TargetFanChart",
+          "kind": "component"
+        },
+        {
+          "name": "PricePoint",
+          "kind": "type"
+        },
+        {
+          "name": "TargetKey",
+          "kind": "type"
+        },
+        {
+          "name": "PriceTarget",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "TargetFanChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TargetFanChart",
+          "props": [
+            {
+              "name": "history",
+              "type": "PricePoint[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "targets",
+              "type": "PriceTarget[]",
+              "required": true,
+              "source": "own",
+              "description": "最高、平均、最低三个目标"
+            },
+            {
+              "name": "current",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "当前价；不填取历史最后一个价格"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "horizonLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"12 个月\"",
+              "description": "目标价对应的时间，比如「12 个月」"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "涨跌配色"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "240"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "selected",
+              "type": "TargetKey | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的目标"
+            },
+            {
+              "name": "defaultSelected",
+              "type": "TargetKey | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectedChange",
+              "type": "((key: TargetKey | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "目标价扇形图：历史价格之后接上最高、平均、最低三个目标价，画成从当前点展开的扇形区间。"
+        }
+      ],
+      "primary": "TargetFanChart",
+      "example": "import { TargetFanChart } from \"@/components/linyi/target-fan-chart\";\n\nexport function Example() {\n  return (\n    <TargetFanChart history={[]} targets={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

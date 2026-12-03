@@ -1,0 +1,143 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "treemap-chart",
+  "type": "registry:ui",
+  "title": "矩形树图",
+  "description": "按值成比例铺满的矩形树图，点击分组从原位置撑开下钻，面包屑返回，方向键在瓦片间游走。",
+  "dependencies": [
+    "motion",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/treemap-chart/component.tsx",
+      "target": "components/linyi/treemap-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { ChevronRight } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_LEAVE_PANEL, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_MORPH, SPRING_SMOOTH, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nexport interface TreemapNode {\n  /** 节点唯一标识 */\n  id: string;\n  label: string;\n  /** 叶子节点的值；分组节点自动汇总子节点 */\n  value?: number;\n  /** 子节点；有子节点的瓦片可以点击下钻 */\n  children?: TreemapNode[];\n  /** 取第几号图表色，1 到 8；只对第一层生效，下层沿用所属分组的颜色 */\n  colorIndex?: number;\n}\n\nexport interface TreemapChartProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  data: TreemapNode[];\n  title?: string;\n  /** 根层在面包屑里的名字 */\n  rootLabel?: string;\n  height?: number;\n  valueFormatter?: (value: number) => string;\n  /** 受控：当前下钻路径，从第一层分组 id 开始 */\n  path?: string[];\n  defaultPath?: string[];\n  onPathChange?: (path: string[]) => void;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\ninterface Tile {\n  node: TreemapNode;\n  value: number;\n  x: number;\n  y: number;\n  w: number;\n  h: number;\n  index: number;\n}\n\nconst sumOf = (n: TreemapNode): number =>\n  n.children?.length ? n.children.reduce((s, c) => s + sumOf(c), 0) : Math.max(0, n.value ?? 0);\n\n/** 保序二分：按值把列表切成两半，沿长边切开，递归铺满 */\nfunction binaryLayout(items: { node: TreemapNode; value: number; index: number }[], x: number, y: number, w: number, h: number, out: Tile[]) {\n  if (!items.length) return;\n  if (items.length === 1) {\n    out.push({ ...items[0], x, y, w, h });\n    return;\n  }\n  const total = items.reduce((s, i) => s + i.value, 0);\n  let acc = 0;\n  let split = 1;\n  let best = Infinity;\n  for (let i = 1; i < items.length; i++) {\n    acc += items[i - 1].value;\n    const diff = Math.abs(acc - total / 2);\n    if (diff < best) {\n      best = diff;\n      split = i;\n    }\n  }\n  const a = items.slice(0, split);\n  const b = items.slice(split);\n  const ra = total > 0 ? a.reduce((s, i) => s + i.value, 0) / total : 0.5;\n  if (w >= h) {\n    binaryLayout(a, x, y, w * ra, h, out);\n    binaryLayout(b, x + w * ra, y, w * (1 - ra), h, out);\n  } else {\n    binaryLayout(a, x, y, w, h * ra, out);\n    binaryLayout(b, x, y + h * ra, w, h * (1 - ra), out);\n  }\n}\n\nconst chartColor = (index: number) => `var(--chart-${(((index - 1) % 8) + 8) % 8 + 1})`;\n\nfunction findPath(data: TreemapNode[], path: string[]) {\n  const chain: TreemapNode[] = [];\n  let level = data;\n  for (const id of path) {\n    const next = level.find((n) => n.id === id && n.children?.length);\n    if (!next) break;\n    chain.push(next);\n    level = next.children!;\n  }\n  return { chain, level };\n}\n\n/**\n * 矩形树图：按值成比例铺满，点击分组下钻、面包屑返回；方向键在瓦片间游走。\n */\nexport function TreemapChart({\n  data,\n  title,\n  rootLabel = \"全部\",\n  height = 300,\n  valueFormatter = (v) => v.toLocaleString(\"zh-CN\"),\n  path: pathProp,\n  defaultPath = [],\n  onPathChange,\n  sound = true,\n  className,\n  ...props\n}: TreemapChartProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const wrapRef = React.useRef<HTMLDivElement | null>(null);\n  const tapGuard = useTapGuard();\n  const [width, setWidth] = React.useState(520);\n  const [innerPath, setInnerPath] = React.useState<string[]>(defaultPath);\n  const rawPath = pathProp ?? innerPath;\n  const { chain, level } = React.useMemo(() => findPath(data, rawPath), [data, rawPath]);\n  const path = chain.map((n) => n.id);\n  const [activeIndex, setActiveIndex] = React.useState<number | null>(null);\n  const [focusIndex, setFocusIndex] = React.useState(0);\n  const [origin, setOrigin] = React.useState<{ x: number; y: number; w: number; h: number } | null>(null);\n  const [announce, setAnnounce] = React.useState(\"\");\n  const tileRefs = React.useRef<(HTMLButtonElement | null)[]>([]);\n  const firstRender = React.useRef(true);\n\n  React.useEffect(() => {\n    firstRender.current = false;\n  }, []);\n\n  React.useEffect(() => {\n    const el = wrapRef.current;\n    if (!el || typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver((entries) => {\n      const w = Math.round(entries[0]?.contentRect.width ?? 0);\n      if (w > 0) setWidth(w);\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  const rootIndex = chain.length ? data.findIndex((n) => n.id === chain[0].id) : -1;\n  const baseColorIndex = chain.length ? chain[0].colorIndex ?? rootIndex + 1 : null;\n  const levelTotal = level.reduce((s, n) => s + sumOf(n), 0);\n  const grandTotal = data.reduce((s, n) => s + sumOf(n), 0);\n\n  const tiles = React.useMemo(() => {\n    const out: Tile[] = [];\n    const items = level.map((node, index) => ({ node, value: sumOf(node), index })).filter((i) => i.value > 0);\n    binaryLayout(items, 0, 0, width, height, out);\n    return out;\n  }, [level, width, height]);\n\n  const colorFor = (t: Tile) => {\n    if (baseColorIndex === null) return { bg: chartColor(t.node.colorIndex ?? t.index + 1), strong: true };\n    const pct = Math.max(42, 100 - t.index * 12);\n    return { bg: `color-mix(in oklab, ${chartColor(baseColorIndex)} ${pct}%, var(--bg-surface))`, strong: pct >= 70 };\n  };\n\n  const go = (next: string[], from?: Tile) => {\n    if (pathProp === undefined) setInnerPath(next);\n    onPathChange?.(next);\n    setOrigin(from ? { x: from.x, y: from.y, w: from.w, h: from.h } : null);\n    setActiveIndex(null);\n    setFocusIndex(0);\n    const target = findPath(data, next);\n    setAnnounce(\n      next.length ? `已进入${target.chain[target.chain.length - 1]?.label}，共 ${target.level.length} 项` : `已返回${rootLabel}`\n    );\n    if (sound) playSound(\"tap\", { pitch: next.length > path.length ? 1.15 : 0.88, volume: 0.2 });\n    requestAnimationFrame(() => tileRefs.current[0]?.focus({ preventScroll: true }));\n  };\n\n  const goUp = () => {\n    if (path.length) go(path.slice(0, -1));\n  };\n\n  const moveTo = (i: number) => {\n    setFocusIndex(i);\n    tileRefs.current[i]?.focus();\n  };\n\n  const onKeyDown = (e: React.KeyboardEvent, i: number) => {\n    const cur = tiles[i];\n    if (!cur) return;\n    const cx = cur.x + cur.w / 2;\n    const cy = cur.y + cur.h / 2;\n    const pick = (ok: (t: Tile) => boolean) => {\n      let best = -1;\n      let dist = Infinity;\n      tiles.forEach((t, j) => {\n        if (j === i || !ok(t)) return;\n        const d = Math.hypot(t.x + t.w / 2 - cx, t.y + t.h / 2 - cy);\n        if (d < dist) {\n          dist = d;\n          best = j;\n        }\n      });\n      return best;\n    };\n    let next = -1;\n    if (e.key === \"ArrowRight\") next = pick((t) => t.x >= cur.x + cur.w - 1);\n    else if (e.key === \"ArrowLeft\") next = pick((t) => t.x + t.w <= cur.x + 1);\n    else if (e.key === \"ArrowDown\") next = pick((t) => t.y >= cur.y + cur.h - 1);\n    else if (e.key === \"ArrowUp\") next = pick((t) => t.y + t.h <= cur.y + 1);\n    else if (e.key === \"Home\") next = 0;\n    else if (e.key === \"End\") next = tiles.length - 1;\n    else if (e.key === \"Escape\" || e.key === \"Backspace\") {\n      if (!path.length) return;\n      e.preventDefault();\n      goUp();\n      return;\n    } else return;\n    e.preventDefault();\n    if (next >= 0) moveTo(next);\n  };\n\n  const active = activeIndex !== null ? tiles[activeIndex] : null;\n  const levelKey = path.join(\"/\") || \"root\";\n  const enter = reduce || !origin\n    ? undefined\n    : {\n        scaleX: origin.w / width,\n        scaleY: origin.h / height,\n        x: origin.x + origin.w / 2 - width / 2,\n        y: origin.y + origin.h / 2 - height / 2,\n      };\n\n  return (\n    <div\n      ref={wrapRef}\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-3 flex flex-wrap items-center justify-between gap-2\">\n        {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n        <nav aria-label=\"下钻路径\" className=\"flex flex-wrap items-center gap-0.5 text-[11px]\">\n          {[{ id: \"\", label: rootLabel }, ...chain].map((n, i, arr) => {\n            const last = i === arr.length - 1;\n            return (\n              <React.Fragment key={n.id || \"root\"}>\n                {i > 0 && <ChevronRight className=\"h-3 w-3 text-fg-muted\" aria-hidden=\"true\" />}\n                <button\n                  type=\"button\"\n                  disabled={last}\n                  aria-current={last ? \"location\" : undefined}\n                  onClick={() => go(path.slice(0, i))}\n                  className={cn(\n                    \"rounded-[6px] px-1.5 py-0.5 touch-manipulation\",\n                    last ? \"font-medium text-fg\" : \"text-fg-muted hover:bg-surface-hover hover:text-fg\"\n                  )}\n                >\n                  {n.label}\n                </button>\n              </React.Fragment>\n            );\n          })}\n        </nav>\n      </div>\n\n      <div className=\"relative w-full overflow-hidden rounded-[10px]\" style={{ height }} {...tapGuard.handlers}>\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          <motion.div\n            key={levelKey}\n            className=\"absolute inset-0\"\n            initial={enter ? { ...enter, opacity: 0.6 } : { opacity: 0 }}\n            animate={{ scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1 }}\n            exit={{ opacity: 0, transition: reduce ? FADE_REDUCED_OUT : EASE_LEAVE_PANEL }}\n            transition={reduce ? FADE_REDUCED_IN : SPRING_MORPH}\n            style={{ transformOrigin: \"50% 50%\" }}\n          >\n            {tiles.map((t, i) => {\n              const { bg, strong } = colorFor(t);\n              const drill = Boolean(t.node.children?.length);\n              const showText = t.w >= 40 && t.h >= 24;\n              const share = levelTotal > 0 ? (t.value / levelTotal) * 100 : 0;\n              const crumb = [...chain.map((c) => c.label), t.node.label].join(\" / \");\n              return (\n                <motion.button\n                  key={t.node.id}\n                  ref={(el) => {\n                    tileRefs.current[i] = el;\n                  }}\n                  type=\"button\"\n                  tabIndex={i === focusIndex ? 0 : -1}\n                  aria-label={`${crumb}，${valueFormatter(t.value)}，占 ${share.toFixed(1)}%${drill ? \"，回车下钻\" : \"\"}`}\n                  initial={firstRender.current && !reduce ? { opacity: 0, scale: 0.85 } : false}\n                  animate={{ left: t.x, top: t.y, width: t.w, height: t.h, opacity: 1, scale: 1 }}\n                  transition={\n                    reduce\n                      ? { duration: 0 }\n                      : { ...SPRING_SMOOTH, delay: firstRender.current ? staggerDelay(i, tiles.length, 0.04, 0.4) : 0 }\n                  }\n                  onFocus={() => {\n                    setFocusIndex(i);\n                    setActiveIndex(i);\n                  }}\n                  onBlur={() => setActiveIndex(null)}\n                  onPointerEnter={(e) => e.pointerType === \"mouse\" && setActiveIndex(i)}\n                  onPointerLeave={(e) => e.pointerType === \"mouse\" && setActiveIndex(null)}\n                  onKeyDown={(e) => onKeyDown(e, i)}\n                  onClick={() => {\n                    if (drill) go([...path, t.node.id], t);\n                    else setActiveIndex(activeIndex === i ? null : i);\n                  }}\n                  className={cn(\n                    \"absolute overflow-hidden border-2 border-surface p-2 text-left outline-none touch-manipulation\",\n                    \"focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset\",\n                    drill ? \"cursor-zoom-in\" : \"cursor-default\",\n                    activeIndex !== null && activeIndex !== i ? \"brightness-[0.92]\" : \"\"\n                  )}\n                  style={{ backgroundColor: bg, borderRadius: 8, color: strong ? \"var(--fg-inverse)\" : \"var(--fg-primary)\" }}\n                >\n                  {showText && (\n                    <span className=\"block\">\n                      <span className=\"block truncate text-[11px] font-medium leading-tight\">{t.node.label}</span>\n                      {t.h >= 40 && (\n                        <span className=\"mt-0.5 block font-mono-num text-[10px] leading-tight opacity-80\">{share.toFixed(1)}%</span>\n                      )}\n                    </span>\n                  )}\n                </motion.button>\n              );\n            })}\n          </motion.div>\n        </AnimatePresence>\n\n        {active && (\n          <div\n            aria-hidden=\"true\"\n            className=\"pointer-events-none absolute z-20 min-w-[132px] -translate-x-1/2 rounded-[10px] border border-line-strong bg-surface/95 px-2.5 py-1.5 text-[11px] shadow-popover backdrop-blur-md\"\n            style={{\n              left: Math.min(Math.max(active.x + active.w / 2, 72), width - 72),\n              top: active.h > 110 ? active.y + active.h / 2 - 28 : active.y > 64 ? active.y - 58 : Math.min(active.y + active.h + 6, height - 56),\n            }}\n          >\n            <div className=\"mb-0.5 font-medium text-fg\">{active.node.label}</div>\n            <div className=\"flex justify-between gap-3 text-fg-secondary\">\n              <span>数值</span>\n              <span className=\"font-mono-num text-fg\">{valueFormatter(active.value)}</span>\n            </div>\n            <div className=\"flex justify-between gap-3 text-fg-secondary\">\n              <span>{chain.length ? \"占本层\" : \"占总量\"}</span>\n              <span className=\"font-mono-num text-fg\">{((active.value / (levelTotal || 1)) * 100).toFixed(1)}%</span>\n            </div>\n            {chain.length > 0 && (\n              <div className=\"flex justify-between gap-3 text-fg-secondary\">\n                <span>占总量</span>\n                <span className=\"font-mono-num text-fg\">{((active.value / (grandTotal || 1)) * 100).toFixed(1)}%</span>\n              </div>\n            )}\n          </div>\n        )}\n      </div>\n\n      <div role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announce}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "treemap-chart",
+    "section": "motion",
+    "code": "M.89",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/treemap-chart",
+    "specs": [
+      {
+        "label": "保序切分",
+        "content": "按输入顺序二分切开，沿长边分配面积，相邻数据在画面上也相邻；分组自动汇总子节点，太小的瓦片只留色块不写字。"
+      },
+      {
+        "label": "原位撑开下钻",
+        "content": "点击分组时下一层从被点瓦片的位置撑满画布，面包屑记录路径，Escape 或退格返回上一层；下层沿用分组颜色并按顺序变浅。"
+      },
+      {
+        "label": "方向键游走",
+        "content": "整张图只占一个 Tab 停靠点，方向键移到该方向上最近的瓦片，回车下钻。下钻后读屏播报所在分组和项数。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TreemapChart",
+          "kind": "component"
+        },
+        {
+          "name": "TreemapNode",
+          "kind": "type"
+        },
+        {
+          "name": "TreemapChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TreemapChart",
+          "props": [
+            {
+              "name": "data",
+              "type": "TreemapNode[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rootLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"全部\"",
+              "description": "根层在面包屑里的名字"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "300"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\")"
+            },
+            {
+              "name": "path",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前下钻路径，从第一层分组 id 开始"
+            },
+            {
+              "name": "defaultPath",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onPathChange",
+              "type": "((path: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "矩形树图：按值成比例铺满，点击分组下钻、面包屑返回；方向键在瓦片间游走。"
+        }
+      ],
+      "primary": "TreemapChart",
+      "example": "import { TreemapChart } from \"@/components/linyi/treemap-chart\";\n\nexport function Example() {\n  return (\n    <TreemapChart data={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

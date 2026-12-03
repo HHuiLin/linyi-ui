@@ -1,0 +1,135 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "volume-profile",
+  "type": "registry:ui",
+  "title": "成交量分布",
+  "description": "按价位区间画量条的成交量分布，标出最大成交价位和价值区间；悬停、长按竖拖或上下键逐档读数，换数据时量条弹到新长度。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/volume-profile/component.tsx",
+      "target": "components/linyi/volume-profile.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_PROGRESS, SPRING_SMOOTH, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useDragGate } from \"@/lib/touch\";\n\nexport interface VolumeBin {\n  /** 稳定的标识 */\n  id: string;\n  /** 价位区间下沿 */\n  low: number;\n  /** 价位区间上沿 */\n  high: number;\n  volume: number;\n}\n\nexport interface VolumeProfileProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  /** 调用方自己分好的价位区间，互不重叠，顺序不限 */\n  bins: VolumeBin[];\n  title?: string;\n  /** 价值区间覆盖的成交量比例，默认 0.7 */\n  valueArea?: number;\n  /** 每档高度 */\n  rowHeight?: number;\n  priceFormatter?: (v: number) => string;\n  volumeFormatter?: (v: number) => string;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\n/** 从最大成交档出发，每次往量更大的一侧扩一档，直到覆盖指定比例 */\nexport function computeValueArea(volumes: number[], ratio: number) {\n  const total = volumes.reduce((s, v) => s + Math.max(0, v), 0);\n  if (!volumes.length || total <= 0) return { poc: -1, from: -1, to: -1 };\n  const poc = volumes.reduce((best, v, i) => (v > volumes[best] ? i : best), 0);\n  let from = poc;\n  let to = poc;\n  let acc = volumes[poc];\n  while (acc < total * ratio && (from > 0 || to < volumes.length - 1)) {\n    const up = from > 0 ? volumes[from - 1] : -1;\n    const down = to < volumes.length - 1 ? volumes[to + 1] : -1;\n    if (up >= down) {\n      from -= 1;\n      acc += up;\n    } else {\n      to += 1;\n      acc += down;\n    }\n  }\n  return { poc, from, to };\n}\n\n/**\n * 成交量分布：按价位区间画量条，标出最大成交价位和价值区间；悬停、竖向拖动或上下键逐档读数。\n */\nexport function VolumeProfile({\n  bins,\n  title,\n  valueArea = 0.7,\n  rowHeight = 18,\n  priceFormatter = (v) => v.toFixed(2),\n  volumeFormatter = (v) => (v >= 10_000 ? `${(v / 10_000).toFixed(1)} 万` : v.toLocaleString(\"zh-CN\")),\n  sound = true,\n  className,\n  ...props\n}: VolumeProfileProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const wrapRef = React.useRef<HTMLDivElement | null>(null);\n  const plotRef = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(wrapRef, { once: true, amount: 0.3 });\n  const gate = useDragGate(plotRef, \"hold\");\n  const [active, setActive] = React.useState<number | null>(null);\n\n  // 高价在上\n  const rows = React.useMemo(() => [...bins].sort((a, b) => b.low - a.low), [bins]);\n  const n = rows.length;\n  const max = Math.max(1, ...rows.map((r) => r.volume));\n  const area = React.useMemo(() => computeValueArea(rows.map((r) => r.volume), valueArea), [rows, valueArea]);\n  const inArea = (i: number) => i >= area.from && i <= area.to;\n\n  const choose = (i: number | null) => {\n    if (i === active) return;\n    setActive(i);\n    if (i !== null && sound) playSound(\"tap\", { pitch: 0.9 + (1 - i / Math.max(1, n - 1)) * 0.3, volume: 0.14 });\n  };\n\n  const indexFromPointer = (clientY: number) => {\n    const rect = plotRef.current?.getBoundingClientRect();\n    if (!rect || !n) return null;\n    return Math.max(0, Math.min(n - 1, Math.floor((clientY - rect.top) / rowHeight)));\n  };\n\n  const onKeyDown = (e: React.KeyboardEvent) => {\n    if (!n) return;\n    const cur = active ?? area.poc;\n    let next: number | null = cur;\n    if (e.key === \"ArrowDown\") next = active === null ? area.poc : Math.min(n - 1, cur + 1);\n    else if (e.key === \"ArrowUp\") next = active === null ? area.poc : Math.max(0, cur - 1);\n    else if (e.key === \"Home\") next = 0;\n    else if (e.key === \"End\") next = n - 1;\n    else if (e.key === \"Escape\") next = null;\n    else return;\n    e.preventDefault();\n    choose(next);\n  };\n\n  const describe = (i: number) => {\n    const r = rows[i];\n    if (!r) return \"无数据\";\n    const tag = i === area.poc ? \"，最大成交价位\" : inArea(i) ? \"，价值区间内\" : \"，价值区间外\";\n    return `${priceFormatter(r.low)} 至 ${priceFormatter(r.high)}，成交 ${volumeFormatter(r.volume)}${tag}`;\n  };\n\n  const grown = reduce || inView;\n  const poc = rows[area.poc];\n  const vah = rows[area.from]?.high;\n  const val = rows[area.to]?.low;\n\n  return (\n    <div\n      ref={wrapRef}\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      {title && <div className=\"mb-2 text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n      <dl className=\"mb-3 grid grid-cols-3 gap-2 font-mono-num text-[11px]\">\n        <div className=\"rounded-[8px] bg-well/60 px-2 py-1.5\">\n          <dt className=\"text-[10px] text-fg-muted\">最大成交价位</dt>\n          <dd className=\"font-semibold text-accent\">{poc ? `${priceFormatter((poc.low + poc.high) / 2)}` : \"—\"}</dd>\n        </div>\n        <div className=\"rounded-[8px] bg-well/60 px-2 py-1.5\">\n          <dt className=\"text-[10px] text-fg-muted\">价值区间上沿</dt>\n          <dd className=\"font-semibold text-fg\">{vah !== undefined ? priceFormatter(vah) : \"—\"}</dd>\n        </div>\n        <div className=\"rounded-[8px] bg-well/60 px-2 py-1.5\">\n          <dt className=\"text-[10px] text-fg-muted\">价值区间下沿</dt>\n          <dd className=\"font-semibold text-fg\">{val !== undefined ? priceFormatter(val) : \"—\"}</dd>\n        </div>\n      </dl>\n\n      <div className=\"flex gap-2\">\n        <div className=\"w-14 shrink-0 font-mono-num text-[9px] text-fg-muted\" aria-hidden=\"true\">\n          {rows.map((r, i) => (\n            <div key={r.id} className={cn(\"flex items-center justify-end pr-1\", i === active && \"text-fg\")} style={{ height: rowHeight }}>\n              {i % 2 === 0 || i === area.poc ? priceFormatter(r.low) : \"\"}\n            </div>\n          ))}\n        </div>\n        <div\n          ref={plotRef}\n          role=\"slider\"\n          tabIndex={0}\n          aria-orientation=\"vertical\"\n          aria-label={title ? `${title}成交量分布` : \"成交量分布\"}\n          aria-valuemin={0}\n          aria-valuemax={Math.max(0, n - 1)}\n          aria-valuenow={active ?? Math.max(0, area.poc)}\n          aria-valuetext={describe(active ?? area.poc)}\n          onKeyDown={onKeyDown}\n          onBlur={() => choose(null)}\n          onPointerMove={(e) => {\n            if (e.pointerType === \"mouse\" || gate.move(e)) choose(indexFromPointer(e.clientY));\n          }}\n          onPointerDown={(e) => gate.down(e, () => choose(indexFromPointer(e.clientY)))}\n          onPointerUp={(e) => {\n            if (gate.up(e).tap) choose(indexFromPointer(e.clientY));\n          }}\n          onPointerCancel={() => gate.cancel()}\n          onPointerLeave={(e) => {\n            if (e.pointerType === \"mouse\") choose(null);\n          }}\n          className=\"relative min-w-0 flex-1 touch-manipulation rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-accent/50\"\n          style={{ height: n * rowHeight }}\n        >\n          {area.from >= 0 && (\n            <motion.div\n              aria-hidden=\"true\"\n              className=\"absolute inset-x-0 rounded-[6px] border border-dashed border-line-strong bg-surface-hover/60\"\n              initial={false}\n              animate={{ top: area.from * rowHeight, height: (area.to - area.from + 1) * rowHeight }}\n              transition={reduce ? { duration: 0 } : SPRING_PROGRESS}\n            />\n          )}\n          {rows.map((r, i) => {\n            const isPoc = i === area.poc;\n            return (\n              <div key={r.id} className=\"relative flex items-center\" style={{ height: rowHeight }}>\n                <motion.span\n                  aria-hidden=\"true\"\n                  className=\"block h-[70%] rounded-r-[4px]\"\n                  style={{\n                    width: \"100%\",\n                    originX: 0,\n                    backgroundColor: isPoc ? \"var(--accent)\" : \"var(--chart-3)\",\n                    opacity: isPoc ? 1 : inArea(i) ? 0.78 : 0.32,\n                  }}\n                  initial={reduce ? false : { scaleX: 0 }}\n                  animate={{ scaleX: grown ? r.volume / max : 0, filter: active !== null && active !== i ? \"saturate(0.5)\" : \"saturate(1)\" }}\n                  transition={reduce ? { duration: 0 } : { ...SPRING_SMOOTH, delay: staggerDelay(i, n, 0.025, 0.45) }}\n                />\n                {i === active && (\n                  <span className=\"pointer-events-none absolute right-1 rounded-[4px] bg-surface/90 px-1 font-mono-num text-[10px] text-fg shadow-panel\">\n                    {volumeFormatter(r.volume)}\n                  </span>\n                )}\n              </div>\n            );\n          })}\n        </div>\n      </div>\n\n      <table className=\"sr-only\">\n        <caption>{title ?? \"成交量分布\"}</caption>\n        <thead>\n          <tr>\n            <th scope=\"col\">价位区间</th>\n            <th scope=\"col\">成交量</th>\n            <th scope=\"col\">标记</th>\n          </tr>\n        </thead>\n        <tbody>\n          {rows.map((r, i) => (\n            <tr key={r.id}>\n              <td>\n                {priceFormatter(r.low)} 至 {priceFormatter(r.high)}\n              </td>\n              <td>{volumeFormatter(r.volume)}</td>\n              <td>{i === area.poc ? \"最大成交价位\" : inArea(i) ? \"价值区间内\" : \"价值区间外\"}</td>\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "volume-profile",
+    "section": "motion",
+    "code": "M.98",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/volume-profile",
+    "specs": [
+      {
+        "label": "价值区间算法",
+        "content": "从最大成交价位出发，每次往量更大的一侧扩一档，直到覆盖指定比例的成交量；区间外的量条降低透明度，区间框上下沿弹到新位置。"
+      },
+      {
+        "label": "只缩放的量条",
+        "content": "量条用 scaleX 从左侧长出，按档错开；最大成交价位读朱砂强调色，其余读靛青，零裸色值。顶部三格给出最大成交价位和区间上下沿。"
+      },
+      {
+        "label": "竖向读数不抢滚动",
+        "content": "绘图区是竖向滑块，上下键逐档；触屏长按才开始竖向拖动，平时竖滑照常滚动页面。另有视觉隐藏表格标明每档在区间内外。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "computeValueArea",
+          "kind": "function"
+        },
+        {
+          "name": "VolumeProfile",
+          "kind": "component"
+        },
+        {
+          "name": "VolumeBin",
+          "kind": "type"
+        },
+        {
+          "name": "VolumeProfileProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "VolumeProfile",
+          "props": [
+            {
+              "name": "bins",
+              "type": "VolumeBin[]",
+              "required": true,
+              "source": "own",
+              "description": "调用方自己分好的价位区间，互不重叠，顺序不限"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "valueArea",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.7",
+              "description": "价值区间覆盖的成交量比例，默认 0.7"
+            },
+            {
+              "name": "rowHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "18",
+              "description": "每档高度"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "volumeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => (v >= 10_000 ? `${(v / 10_000).toFixed(1)} 万` : v.toLocaleString(\"zh-CN\"…"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "成交量分布：按价位区间画量条，标出最大成交价位和价值区间；悬停、竖向拖动或上下键逐档读数。"
+        }
+      ],
+      "primary": "VolumeProfile",
+      "example": "import { VolumeProfile } from \"@/components/linyi/volume-profile\";\n\nexport function Example() {\n  return (\n    <VolumeProfile bins={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

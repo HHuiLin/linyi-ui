@@ -6738,6 +6738,621 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "line-chart",
+    "section": "motion",
+    "code": "M.87",
+    "name": "折线图",
+    "summary": "多条指标对比的折线图，直线、平滑、阶梯三种走线，空值断线，悬停或方向键读数，换数据时整条线形变过去。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "curve",
+        "label": "走线",
+        "type": "select",
+        "options": [
+          {
+            "value": "smooth",
+            "label": "平滑"
+          },
+          {
+            "value": "linear",
+            "label": "直线"
+          },
+          {
+            "value": "step",
+            "label": "阶梯"
+          }
+        ],
+        "defaultValue": "smooth"
+      },
+      {
+        "key": "area",
+        "label": "面积填充",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "画线入场与换批形变",
+        "content": "进入视口时折线从左往右画出；数据换批时每个点从旧位置走到新位置，纵轴刻度一起重算。平滑走线用单调插值，不会冲出数据范围。"
+      },
+      {
+        "label": "单个停靠点读数",
+        "content": "绘图区是一个滑块，左右键逐个类目、Home 和 End 到两端、Escape 收起；读屏读出该类目各系列的值，另有视觉隐藏的数据表。"
+      },
+      {
+        "label": "触屏与图例",
+        "content": "触屏横向起手才追踪读数，竖着滑过交给页面滚动。图例按钮切换显隐后纵轴按剩下的线重新缩放，悬停图例时其余线变淡。"
+      }
+    ]
+  },
+  {
+    "slug": "sankey-chart",
+    "section": "motion",
+    "code": "M.88",
+    "name": "桑基流向图",
+    "summary": "节点按离源头的步数分列、流带粗细按流量的桑基图，悬停或聚焦一个节点高亮它的所有流入流出。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showValues",
+        "label": "显示数值",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "自动分列与剔除",
+        "content": "按最长路径给节点分列，同列按流量成比例堆叠；自环、闭环、零值和负值的流自动剔除，重复的流合并。"
+      },
+      {
+        "label": "高亮与读数",
+        "content": "悬停节点或流带时无关流带淡下去，读数列出最大的三条流入流出和占来源比例。细流带有 8 像素的透明命中区。"
+      },
+      {
+        "label": "游走焦点",
+        "content": "节点是按钮，只占一个 Tab 停靠点；上下键在列内移动，左右键跳到相邻列最近的节点，Escape 取消高亮。另有视觉隐藏的流向表。"
+      }
+    ]
+  },
+  {
+    "slug": "treemap-chart",
+    "section": "motion",
+    "code": "M.89",
+    "name": "矩形树图",
+    "summary": "按值成比例铺满的矩形树图，点击分组从原位置撑开下钻，面包屑返回，方向键在瓦片间游走。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "保序切分",
+        "content": "按输入顺序二分切开，沿长边分配面积，相邻数据在画面上也相邻；分组自动汇总子节点，太小的瓦片只留色块不写字。"
+      },
+      {
+        "label": "原位撑开下钻",
+        "content": "点击分组时下一层从被点瓦片的位置撑满画布，面包屑记录路径，Escape 或退格返回上一层；下层沿用分组颜色并按顺序变浅。"
+      },
+      {
+        "label": "方向键游走",
+        "content": "整张图只占一个 Tab 停靠点，方向键移到该方向上最近的瓦片，回车下钻。下钻后读屏播报所在分组和项数。"
+      }
+    ]
+  },
+  {
+    "slug": "heat-calendar",
+    "section": "motion",
+    "code": "M.90",
+    "name": "热力日历",
+    "summary": "按天看活跃度的热力日历，格子沿对角线波浪出现，两次点击选出区间并给合计，图例可按强度筛选。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "colorIndex",
+        "label": "主色",
+        "type": "select",
+        "options": [
+          {
+            "value": "2",
+            "label": "松绿"
+          },
+          {
+            "value": "1",
+            "label": "朱砂"
+          },
+          {
+            "value": "3",
+            "label": "靛青"
+          },
+          {
+            "value": "4",
+            "label": "赭黄"
+          }
+        ],
+        "defaultValue": "2"
+      }
+    ],
+    "specs": [
+      {
+        "label": "直接收记录",
+        "content": "传入「日期 → 次数」的列表即可，组件自己按周排好，周一在最上；不传结束日时取记录里最晚的一天，服务端和客户端结果一致。"
+      },
+      {
+        "label": "波浪入场与悬停涟漪",
+        "content": "进入视口时格子沿对角线依次弹出；精确指针悬停时该格上浮放大，四邻跟一圈小涟漪。五档深浅由图表色和凹槽底色混出，零裸色值。"
+      },
+      {
+        "label": "网格键盘",
+        "content": "整张日历是一个网格，只占一个 Tab 停靠点；方向键逐格移动，回车选端点，Escape 清除，区间合计由读屏播报。"
+      }
+    ]
+  },
+  {
+    "slug": "returns-calendar",
+    "section": "motion",
+    "code": "M.91",
+    "name": "月度收益日历",
+    "summary": "年份行 × 月份列的收益热力表，最后一列是全年复利；先后点两个月按复利求区间收益，点年份选整年并重播这一行。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "trend",
+        "label": "涨跌配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "red-up",
+            "label": "红涨绿跌"
+          },
+          {
+            "value": "green-up",
+            "label": "绿涨红跌"
+          }
+        ],
+        "defaultValue": "red-up"
+      }
+    ],
+    "specs": [
+      {
+        "label": "复利区间",
+        "content": "先后点两个月即按复利连乘求区间收益，可以跨年；点年份标签选中整年，并让这一行重新波浪出现一次。"
+      },
+      {
+        "label": "发散色五档",
+        "content": "按涨跌幅度在两种图表色之间分五档混色，零附近用凹槽底色；默认红涨绿跌，一个属性切成绿涨红跌。读屏读「上涨」「下跌」，不靠颜色区分。"
+      },
+      {
+        "label": "随容器收缩",
+        "content": "宽度跟着容器走，窄时月份表头缩成数字、格子里只留颜色，读数移到顶部信息行，不出现横向滚动。"
+      }
+    ]
+  },
+  {
+    "slug": "bump-chart",
+    "section": "motion",
+    "code": "M.92",
+    "name": "排名变化图",
+    "summary": "曲线连起各期名次的排名图，悬停孤立一条、点击钉住，逐期读出名次和升降，换榜单时线和名次圆点一起移过去。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "同一组坐标移动",
+        "content": "曲线、名次圆点和两端名称跟着同一组坐标走，换数据时一起移到新名次；首次出现时各条线依次画出，圆点随后弹出。"
+      },
+      {
+        "label": "孤立与钉住",
+        "content": "悬停一条线或图例时其余淡下去；点击圆点、线或图例钉住，再点取消，Escape 清除。缺失名次断线，不插值。"
+      },
+      {
+        "label": "升降读数",
+        "content": "方向键逐期移动，读屏按名次读出每个对象和比上一期上升或下降几名，画面上在圆点旁标出升降箭头。"
+      }
+    ]
+  },
+  {
+    "slug": "composition-chart",
+    "section": "motion",
+    "code": "M.93",
+    "name": "构成占比图",
+    "summary": "每期归一到百分之百的构成图，柱形和面积两种视图，拖动或方向键换期，读数按占比排序并同时给出原值。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "view",
+        "label": "视图",
+        "type": "select",
+        "options": [
+          {
+            "value": "bar",
+            "label": "柱形"
+          },
+          {
+            "value": "area",
+            "label": "面积"
+          }
+        ],
+        "defaultValue": "bar"
+      }
+    ],
+    "specs": [
+      {
+        "label": "逐期归一",
+        "content": "每期各部分按合计换算成百分比堆叠，缺失值按零算，合计为零的期画成虚线缺口；柱段首次出现时依次从底部长起。"
+      },
+      {
+        "label": "排序读数",
+        "content": "右侧读数按当期占比从大到小排列，换期后排序变化的行平滑换位；每行给出原值和占比，点击钉住、悬停高亮对应部分。"
+      },
+      {
+        "label": "滑块式换期",
+        "content": "绘图区是一个滑块，左右键换期，当前期的底框滑过去；触屏横向拖动换期，竖滑交给页面。"
+      }
+    ]
+  },
+  {
+    "slug": "uptime-bar",
+    "section": "motion",
+    "code": "M.94",
+    "name": "可用率条",
+    "summary": "状态页用的每日可用率条，竖条依次升起，悬停或方向键看当天状态和说明；某天状态变化只换颜色，不重播入场。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showCounts",
+        "label": "图例计数",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "语义状态色",
+        "content": "正常、降级、故障、维护分别读本库成功、警告、危险、信息色，无数据读凹槽底色；状态表可以扩展，每种状态声明是否计入可用。"
+      },
+      {
+        "label": "按宽度取最近",
+        "content": "竖条最窄 6 像素，容器放不下时只显示最近的若干天，不出现横向滚动；可用率按显示的天数自动算，也可以传入覆盖。"
+      },
+      {
+        "label": "滑块读数",
+        "content": "整条是一个滑块，命中区不低于 44 像素；左右键、Home、End 换天，读屏读出日期、状态和说明。触屏横向拖动连续换格，竖滑交给页面。"
+      }
+    ]
+  },
+  {
+    "slug": "candlestick-chart",
+    "section": "motion",
+    "code": "M.95",
+    "name": "K 线图",
+    "summary": "带成交量和最新价虚线的 K 线图，最新一根实时变化时实体和影线弹到新值；十字线按 id 锚定，新数据进来不跳。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "trend",
+        "label": "涨跌配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "red-up",
+            "label": "红涨绿跌"
+          },
+          {
+            "value": "green-up",
+            "label": "绿涨红跌"
+          }
+        ],
+        "defaultValue": "red-up"
+      }
+    ],
+    "specs": [
+      {
+        "label": "实时改写与追加",
+        "content": "改写最后一根时实体、影线和量柱弹到新值，最新价虚线和右侧价签跟着走；追加新一根时它从中线展开，旧的整体左移。"
+      },
+      {
+        "label": "按 id 锚定十字线",
+        "content": "十字线记的是 K 线 id，不是位置；数据推进时仍停在同一根上。顶部读数条显示开高低收、涨跌幅和成交量，没有十字线时显示最新一根。"
+      },
+      {
+        "label": "滑块读数",
+        "content": "绘图区是一个滑块，左右键逐根、Home 和 End 到两端、Escape 收起；读屏读出日期和开高低收。演示标的和价格全部虚构。"
+      }
+    ]
+  },
+  {
+    "slug": "order-book",
+    "section": "motion",
+    "code": "M.96",
+    "name": "买卖盘",
+    "summary": "卖盘在上、买盘在下的盘口，累计深度条随推送伸缩，数量变化的档位闪一下；悬停一档汇总成交到这一档的数量和均价。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "trend",
+        "label": "买卖配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "red-up",
+            "label": "买红卖绿"
+          },
+          {
+            "value": "green-up",
+            "label": "买绿卖红"
+          }
+        ],
+        "defaultValue": "red-up"
+      }
+    ],
+    "specs": [
+      {
+        "label": "深度条只缩放",
+        "content": "累计深度条按 scaleX 伸缩，不改布局；推送后数量变大闪买色、变小闪卖色，约 0.4 秒淡出。买卖力量对比条一起推到新比例。"
+      },
+      {
+        "label": "累计与均价",
+        "content": "悬停或聚焦一档时，从最优价到这一档整段高亮，底部给出累计数量和均价；中间行显示中间价、价差和价差比例。"
+      },
+      {
+        "label": "键盘游走",
+        "content": "全部档位只占一个 Tab 停靠点，上下键逐档移动，回车触发回调；汇总写进礼貌播报区。演示标的和数字全部虚构。"
+      }
+    ]
+  },
+  {
+    "slug": "depth-heatmap",
+    "section": "motion",
+    "code": "M.97",
+    "name": "深度热力图",
+    "summary": "价位 × 时间的挂单量热力图，叠一条成交价轨迹；推进一列时整体左移一格，方向键在格子间游走读数。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "令牌混出的六档色阶",
+        "content": "从凹槽底色过渡到靛青再到赭黄，全部用 color-mix 由图表色混出，浅色和深色主题都可读；可固定色阶上限，避免推进时整张图忽明忽暗。"
+      },
+      {
+        "label": "推进左移",
+        "content": "最早一列被挤掉时，整块先回到推进前的位置再滑到原处，格子颜色变化走 0.28 秒减速曲线；右侧价位轴用反色标出最新成交价所在行。"
+      },
+      {
+        "label": "网格游走",
+        "content": "整张图只占一个 Tab 停靠点，方向键逐格移动，Home 和 End 到行首尾，Escape 收起读数。触屏滑过不弹读数，轻点才显示。"
+      }
+    ]
+  },
+  {
+    "slug": "volume-profile",
+    "section": "motion",
+    "code": "M.98",
+    "name": "成交量分布",
+    "summary": "按价位区间画量条的成交量分布，标出最大成交价位和价值区间；悬停、长按竖拖或上下键逐档读数，换数据时量条弹到新长度。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "valueArea",
+        "label": "价值区间比例",
+        "type": "range",
+        "min": 0.5,
+        "max": 0.9,
+        "step": 0.05,
+        "defaultValue": 0.7
+      }
+    ],
+    "specs": [
+      {
+        "label": "价值区间算法",
+        "content": "从最大成交价位出发，每次往量更大的一侧扩一档，直到覆盖指定比例的成交量；区间外的量条降低透明度，区间框上下沿弹到新位置。"
+      },
+      {
+        "label": "只缩放的量条",
+        "content": "量条用 scaleX 从左侧长出，按档错开；最大成交价位读朱砂强调色，其余读靛青，零裸色值。顶部三格给出最大成交价位和区间上下沿。"
+      },
+      {
+        "label": "竖向读数不抢滚动",
+        "content": "绘图区是竖向滑块，上下键逐档；触屏长按才开始竖向拖动，平时竖滑照常滚动页面。另有视觉隐藏表格标明每档在区间内外。"
+      }
+    ]
+  },
+  {
+    "slug": "target-fan-chart",
+    "section": "motion",
+    "code": "M.99",
+    "name": "目标价扇形图",
+    "summary": "历史价格之后接上最高、平均、最低三个目标价，从当前点展开成扇形区间；点目标价签选中，投射线由虚变实。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "trend",
+        "label": "涨跌配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "red-up",
+            "label": "红涨绿跌"
+          },
+          {
+            "value": "green-up",
+            "label": "绿涨红跌"
+          }
+        ],
+        "defaultValue": "red-up"
+      }
+    ],
+    "specs": [
+      {
+        "label": "先画历史再展开扇形",
+        "content": "历史线先从左往右画出，画完后扇形从当前点向右展开，三条投射线和价签依次出现；当前价圆点外圈呼吸，离开视口即停。"
+      },
+      {
+        "label": "目标可选中",
+        "content": "三个目标价签是按钮，名称里写明较当前的涨跌幅和分析师人数；选中后投射线由虚变实，其余变淡，再点取消。"
+      },
+      {
+        "label": "不合法时不崩页面",
+        "content": "缺历史或缺目标时在开发环境给出警告并显示空状态。历史线是滑块，左右键逐点读价，Home、End 到两端，Escape 收起。"
+      }
+    ]
+  },
+  {
     "slug": "ru-kiln-surface",
     "section": "oriental",
     "code": "E.01",
