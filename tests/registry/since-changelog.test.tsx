@@ -112,6 +112,17 @@ describe("首页展示墙", () => {
       }
     }
   });
+
+  it("任意筛选下带「新」标的组件都连续排在最前，不会落到旧组件后面", () => {
+    for (const filter of ["all", "hover", "press", "drag", "type", "loading", "sound"] as const) {
+      const tiles = getHomeWallTiles(filter);
+      let seenRegular = false;
+      for (const t of tiles) {
+        if (!t.isNew) seenRegular = true;
+        else expect(seenRegular, `${filter}: ${t.slug}`).toBe(false);
+      }
+    }
+  });
 });
 
 describe("更新记录", () => {

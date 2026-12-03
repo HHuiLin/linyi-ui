@@ -52,7 +52,6 @@ const CLASSIC_REFS: readonly TileRef[] = [
   ["motion", "sparkline-chart"],
   ["motion", "liquid-glass-lens"],
   ["agents", "prompt-input"],
-  ["motion", "qr-code"],
   ["motion", "sound-pad"],
   ["agents", "dot-matrix-loader"],
   ["oriental", "ink-paper"],
@@ -60,6 +59,7 @@ const CLASSIC_REFS: readonly TileRef[] = [
   ["motion", "bookshelf"],
   ["motion", "refraction-dock"],
   ["motion", "anodized-metal-card"],
+  ["agents", "voice-orb"],
 ];
 
 /** 按交互方式分组的可玩组件（各组按 since 新到旧排序） */
@@ -164,19 +164,24 @@ export function getHomeWallTiles(
   if (filter === "all") {
     const latest = getLatestTiles(items, today);
     const seen = new Set(latest.map((t) => `${t.section}/${t.slug}`));
-    const result = [...latest];
+    const extras: CatalogItem[] = [];
 
     for (const [section, slug] of CLASSIC_REFS) {
-      if (result.length >= WALL_TILE_COUNT) break;
+      if (latest.length + extras.length >= WALL_TILE_COUNT) break;
       const key = `${section}/${slug}`;
       if (seen.has(key)) continue;
       const item = byKey.get(key);
       if (!item || !fitsTile(item)) continue;
       seen.add(key);
-      result.push(toTileSpec(item, items, today));
+      extras.push(item);
     }
 
-    return result;
+    // 保证所有带「新」标的组件始终连续排在最前，绝不会出现在旧组件下面
+    const extraSpecs = extras.map((item) => toTileSpec(item, items, today));
+    const combined = [...latest, ...extraSpecs];
+    const newTiles = combined.filter((t) => t.isNew);
+    const regularTiles = combined.filter((t) => !t.isNew);
+    return [...newTiles, ...regularTiles];
   }
 
   const matched: CatalogItem[] = [];
