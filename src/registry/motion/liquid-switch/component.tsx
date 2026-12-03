@@ -69,7 +69,7 @@ export function LiquidSwitch({
       onPointerCancel={() => stretch.set(1)}
       onPointerLeave={() => stretch.set(1)}
       className={cn(
-        "relative flex-shrink-0 rounded-pill border cursor-pointer transition-[background-color,border-color,opacity] duration-300 ease-out shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] disabled:opacity-45 disabled:cursor-not-allowed",
+        "relative flex-shrink-0 touch-manipulation rounded-pill border cursor-pointer transition-[background-color,border-color,opacity] duration-300 ease-out shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] disabled:opacity-45 disabled:cursor-not-allowed",
         isSmall ? "h-[22px] w-[38px]" : "h-[26px] w-[46px]",
         isOn
           ? "border-accent bg-accent"

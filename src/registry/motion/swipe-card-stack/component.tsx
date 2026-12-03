@@ -92,7 +92,7 @@ function DraggableTopCard({
       transition={SPRING_SMOOTH}
       whileTap={{ cursor: "grabbing" }}
       className={cn(
-        "absolute inset-0 flex cursor-grab flex-col justify-between rounded-[16px] border p-4 select-none touch-none outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+        "absolute inset-0 flex cursor-grab flex-col justify-between rounded-[16px] border p-4 select-none touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
         compact ? "p-3.5" : "p-4"
       )}
       data-card-id={card.id}

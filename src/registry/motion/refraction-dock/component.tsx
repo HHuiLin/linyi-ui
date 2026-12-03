@@ -140,7 +140,8 @@ function DockSlot({
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") setHovered(false);
         }}
-        onPointerDown={(e) => {
+        // 触屏松手才露出标签：滑过去时浏览器会取消指针，不会走到这里
+        onPointerUp={(e) => {
           if (e.pointerType !== "mouse") peekLabel();
         }}
         onFocus={() => setFocused(true)}
@@ -246,7 +247,7 @@ export function RefractionDock({
       }}
       style={{ gap }}
       className={cn(
-        "lg-bar rounded-pill px-3 py-2 inline-flex items-end select-none",
+        "lg-bar rounded-pill px-3 py-2 inline-flex items-end select-none touch-manipulation",
         className
       )}
     >

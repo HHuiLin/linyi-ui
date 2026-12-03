@@ -5,6 +5,7 @@ import { GripVertical, Undo2 } from "lucide-react";
 import { Reorder, useDragControls, useReducedMotionConfig, type HTMLMotionProps } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import { useDragGate } from "@/lib/touch";
 
 type MoveDirection = -1 | 1 | "first" | "last";
 
@@ -352,11 +353,26 @@ export function SortableStackHandle({
   className,
   disabled,
   onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   onKeyDown,
+  ref,
   ...props
 }: React.ComponentPropsWithRef<"button">) {
   const context = useStack("SortableStackHandle");
   const item = React.useContext(ItemContext);
+  const handleRef = React.useRef<HTMLButtonElement>(null);
+  // 触屏上按住手柄 300 毫秒才拖，竖着滑过去交给页面滚动
+  const gate = useDragGate(handleRef, "hold");
+  const setRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      handleRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref]
+  );
   if (!item) throw new Error("SortableStackHandle 需要放在 SortableStackItem 里");
   const unavailable = Boolean(disabled || context.disabled);
 
@@ -368,11 +384,28 @@ export function SortableStackHandle({
       aria-describedby={context.instructionsId}
       aria-keyshortcuts="ArrowUp ArrowDown Home End"
       disabled={unavailable}
+      ref={setRef}
       onPointerDown={(event) => {
         onPointerDown?.(event);
         if (event.defaultPrevented || unavailable || event.button !== 0) return;
-        event.currentTarget.focus({ preventScroll: true });
-        item.controls.start(event);
+        const native = event.nativeEvent;
+        const target = event.currentTarget;
+        gate.down(event, () => {
+          target.focus({ preventScroll: true });
+          item.controls.start(native);
+        });
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event);
+        gate.move(event);
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event);
+        gate.up(event);
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event);
+        gate.cancel();
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
@@ -392,7 +425,7 @@ export function SortableStackHandle({
         context.move(item.id, direction);
       }}
       className={cn(
-        "flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-fg-muted outline-none select-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40",
+        "flex size-8 shrink-0 cursor-grab touch-manipulation items-center justify-center rounded-full text-fg-muted outline-none select-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotionConfig, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SMOOTH } from "@/lib/motion";
+import { useDragGate } from "@/lib/touch";
 
 export type PullToRefreshStatus = "idle" | "pulling" | "ready" | "refreshing";
 
@@ -46,6 +47,11 @@ export interface PullToRefreshProps {
   contentClassName?: string;
   /** 加在顶部指示上的类名 */
   indicatorClassName?: string;
+  /**
+   * 触屏上先按住 300 毫秒再下拉。默认开启：放在页面中间时，往下滑页面不会误拉。
+   * 组件本身就是整页的滚动容器时可以关掉。
+   */
+  holdToPull?: boolean;
 }
 
 function resistedDistance(distance: number, maxPull: number) {
@@ -72,11 +78,13 @@ export function PullToRefresh({
   className,
   contentClassName,
   indicatorClassName,
+  holdToPull = true,
 }: PullToRefreshProps) {
   const copy = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReducedMotionConfig() ?? false;
   const rootRef = React.useRef<HTMLElement>(null);
   const gestureRef = React.useRef({ active: false, startX: 0, startY: 0, pointerId: -1 });
+  const gate = useDragGate(rootRef, "hold");
   const animationRef = React.useRef<{ stop: () => void } | null>(null);
   const statusRef = React.useRef<PullToRefreshStatus>("idle");
   const [status, setStatusState] = React.useState<PullToRefreshStatus>("idle");
@@ -168,20 +176,37 @@ export function PullToRefresh({
   React.useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const point = (touch: Touch) => ({
+      pointerId: touch.identifier,
+      pointerType: "touch",
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
+    const release = () => {
+      gestureRef.current = { active: false, startX: 0, startY: 0, pointerId: -1 };
+      gate.cancel();
+    };
     const onTouchStart = (event: TouchEvent) => {
+      gate.cancel();
       if (event.touches.length !== 1 || root.scrollTop > 0 || disabledRef.current || refreshingRef.current) return;
       const touch = event.touches[0];
       if (!touch || isControlTarget(event.target)) return;
-      gestureRef.current = { active: true, startX: touch.clientX, startY: touch.clientY, pointerId: -1 };
+      const begin = () => {
+        gestureRef.current = { active: true, startX: touch.clientX, startY: touch.clientY, pointerId: -1 };
+      };
+      // 长按没到就滑动，闸门放手，页面照常滚动
+      if (holdToPull) gate.down(point(touch), begin);
+      else begin();
     };
     const onTouchMove = (event: TouchEvent) => {
-      const gesture = gestureRef.current;
       const touch = event.touches[0];
+      if (holdToPull && touch) gate.move(point(touch));
+      const gesture = gestureRef.current;
       if (!gesture.active || !touch) return;
       const deltaX = touch.clientX - gesture.startX;
       const deltaY = touch.clientY - gesture.startY;
       if (root.scrollTop > 0 || deltaY < 0) {
-        gestureRef.current = { active: false, startX: 0, startY: 0, pointerId: -1 };
+        release();
         return;
       }
       if (Math.abs(deltaX) > deltaY) return;
@@ -189,7 +214,9 @@ export function PullToRefresh({
       updatePull(deltaY);
     };
     const onTouchEnd = () => {
-      if (gestureRef.current.active) finishPull();
+      const pulling = gestureRef.current.active;
+      gate.cancel();
+      if (pulling) finishPull();
     };
     root.addEventListener("touchstart", onTouchStart, { passive: true });
     root.addEventListener("touchmove", onTouchMove, { passive: false });
@@ -201,7 +228,7 @@ export function PullToRefresh({
       root.removeEventListener("touchend", onTouchEnd);
       root.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [finishPull, updatePull]);
+  }, [finishPull, gate, holdToPull, updatePull]);
 
   React.useEffect(() => () => animationRef.current?.stop(), []);
 
@@ -256,7 +283,7 @@ export function PullToRefresh({
         if (gestureRef.current.pointerId === event.pointerId) finishPull();
       }}
       className={cn(
-        "relative w-full overflow-y-auto overscroll-contain bg-canvas",
+        "relative w-full touch-manipulation overflow-y-auto overscroll-contain bg-canvas",
         status === "pulling" || status === "ready" ? "cursor-grabbing select-none" : "cursor-grab",
         (disabled || isRefreshing) && "cursor-default",
         className

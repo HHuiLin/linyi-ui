@@ -9,6 +9,7 @@
   ],
   "registryDependencies": [
     "cn",
+    "touch",
     "linyi-theme"
   ],
   "files": [

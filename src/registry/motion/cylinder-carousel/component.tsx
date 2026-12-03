@@ -13,6 +13,7 @@ import {
 } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { capturePointer, lockAxis } from "@/lib/touch";
 import { SPRING_SMOOTH } from "@/lib/motion";
 
 export interface CylinderCarouselItem {
@@ -248,7 +249,6 @@ export function CylinderCarousel({
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || count < 2) return;
-    glide.current?.stop();
     movedByDrag.current = false;
     drag.current = {
       id: event.pointerId,
@@ -266,15 +266,18 @@ export function CylinderCarousel({
     const dx = event.clientX - state.x;
     const dy = event.clientY - state.y;
     if (!state.captured) {
-      // 先判断方向：纵向拖动交给页面滚动
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dy) > Math.abs(dx)) {
+      // 先判断方向：纵向拖动交给页面滚动。起手前不停惯性，免得竖着滑过时转盘停在半路
+      const axis = lockAxis(dx, dy);
+      if (!axis) return;
+      if (axis === "y") {
         drag.current = null;
         return;
       }
+      glide.current?.stop();
+      state.start = position.get();
       state.captured = true;
       movedByDrag.current = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId, true);
     }
     const p = state.start - dx / unit;
     position.set(p);

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { GitBranch, Sparkles, Wrench, Zap } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { capturePointer as capture, useDragGate } from "@/lib/touch";
 
 export type WorkflowNodeKind = "trigger" | "model" | "tool" | "branch";
 export type WorkflowNodeRun = "idle" | "running" | "done" | "error";
@@ -200,6 +201,9 @@ export function WorkflowNodeCanvas({
   const viewLive = React.useRef(view);
   const drag = React.useRef<{ id: string; cx: number; cy: number; x: number; y: number } | null>(null);
   const pan = React.useRef<{ cx: number; cy: number; x: number; y: number } | null>(null);
+  const paneRef = React.useRef<HTMLDivElement>(null);
+  // 触屏上按住 300 毫秒才拖节点或平移画布，滑过去交给页面滚动；轻点节点只选中
+  const gate = useDragGate(paneRef, "hold");
   const nodesRef = React.useRef(nodes);
   const edgesRef = React.useRef(edges);
   const timers = React.useRef<number[]>([]);
@@ -322,15 +326,19 @@ export function WorkflowNodeCanvas({
       </div>
 
       <div
-        className="relative h-[440px] min-w-0 overflow-hidden rounded-panel border border-line bg-well"
+        className="relative h-[440px] min-w-0 touch-manipulation overflow-hidden rounded-panel border border-line bg-well"
+        ref={paneRef}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           if ((event.target as HTMLElement).closest("[data-workflow-node]")) return;
-          pan.current = { cx: event.clientX, cy: event.clientY, x: viewLive.current.x, y: viewLive.current.y };
-          event.currentTarget.setPointerCapture?.(event.pointerId);
+          const pane = event.currentTarget;
+          gate.down(event, (origin) => {
+            pan.current = { cx: origin.clientX, cy: origin.clientY, x: viewLive.current.x, y: viewLive.current.y };
+            capture(pane, origin.pointerId, true);
+          });
         }}
         onPointerMove={(event) => {
-          if (!pan.current) return;
+          if (!gate.move(event) || !pan.current) return;
           const next = {
             ...viewLive.current,
             x: pan.current.x + (event.clientX - pan.current.cx),
@@ -339,7 +347,14 @@ export function WorkflowNodeCanvas({
           viewLive.current = next;
           applyWorld(next);
         }}
-        onPointerUp={() => {
+        onPointerUp={(event) => {
+          gate.up(event);
+          if (!pan.current) return;
+          pan.current = null;
+          commitView(viewLive.current);
+        }}
+        onPointerCancel={() => {
+          gate.cancel();
           if (!pan.current) return;
           pan.current = null;
           commitView(viewLive.current);
@@ -392,7 +407,7 @@ export function WorkflowNodeCanvas({
                 data-flow={flow}
                 aria-pressed={node.id === selectedId}
                 className={cn(
-                  "absolute top-0 left-0 flex w-[176px] cursor-grab touch-none flex-col gap-1 rounded-well border border-line bg-surface px-3 py-2 text-left outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-accent",
+                  "absolute top-0 left-0 flex w-[176px] cursor-grab touch-manipulation flex-col gap-1 rounded-well border border-line bg-surface px-3 py-2 text-left outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-accent",
                   flow === "selected" && "border-accent",
                   flow === "dim" && "opacity-40"
                 )}
@@ -400,13 +415,16 @@ export function WorkflowNodeCanvas({
                 onPointerDown={(event) => {
                   if (event.button !== 0) return;
                   event.stopPropagation();
-                  const point = positionsLive.current[node.id] ?? { x: node.x, y: node.y };
-                  drag.current = { id: node.id, cx: event.clientX, cy: event.clientY, x: point.x, y: point.y };
-                  event.currentTarget.setPointerCapture?.(event.pointerId);
-                  select(node.id);
+                  const button = event.currentTarget;
+                  gate.down(event, (origin) => {
+                    const point = positionsLive.current[node.id] ?? { x: node.x, y: node.y };
+                    drag.current = { id: node.id, cx: origin.clientX, cy: origin.clientY, x: point.x, y: point.y };
+                    capture(button, origin.pointerId, true);
+                    select(node.id);
+                  });
                 }}
                 onPointerMove={(event) => {
-                  if (!drag.current || drag.current.id !== node.id) return;
+                  if (!gate.move(event) || !drag.current || drag.current.id !== node.id) return;
                   const scale = viewLive.current.scale || 1;
                   const x = drag.current.x + (event.clientX - drag.current.cx) / scale;
                   const y = drag.current.y + (event.clientY - drag.current.cy) / scale;
@@ -415,10 +433,19 @@ export function WorkflowNodeCanvas({
                   writeEdges();
                 }}
                 onPointerUp={(event) => {
+                  const { tap } = gate.up(event);
+                  if (tap) select(node.id);
                   if (!drag.current || drag.current.id !== node.id) return;
                   const point = positionsLive.current[node.id] ?? { x: node.x, y: node.y };
                   drag.current = null;
-                  event.currentTarget.releasePointerCapture?.(event.pointerId);
+                  capture(event.currentTarget, event.pointerId, false);
+                  moveNode(node.id, point.x, point.y);
+                }}
+                onPointerCancel={() => {
+                  gate.cancel();
+                  if (!drag.current || drag.current.id !== node.id) return;
+                  const point = positionsLive.current[node.id] ?? { x: node.x, y: node.y };
+                  drag.current = null;
                   moveNode(node.id, point.x, point.y);
                 }}
                 onKeyDown={(event) => {

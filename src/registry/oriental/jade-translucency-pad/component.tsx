@@ -3,6 +3,7 @@
 import * as React from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
+import { capturePointer, useDragGate } from "@/lib/touch";
 import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 
 export type JadeVariety = "mutton" | "spinach" | "inkjade";
@@ -89,6 +90,9 @@ export function JadeTranslucencyPad({
     onValueChange?.(next);
   };
 
+  const padRef = React.useRef<HTMLDivElement>(null);
+  const gate = useDragGate(padRef, "x");
+
   const updateFromPointer = (e: React.PointerEvent<HTMLDivElement>, isPressed: boolean) => {
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
@@ -124,15 +128,27 @@ export function JadeTranslucencyPad({
             commitValue(Math.max(0, currentVal - 5));
           }
         }}
+        ref={padRef}
+        // 触屏横着拖才调透光，竖着滑过去交给页面滚动；轻点一下跳到那一点
         onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setPressed(true);
-          updateFromPointer(e, true);
+          if (e.button !== 0) return;
+          const pad = e.currentTarget;
+          gate.down(e, () => {
+            capturePointer(pad, e.pointerId, true);
+            setPressed(true);
+            updateFromPointer(e, true);
+          });
         }}
-        onPointerMove={(e) => updateFromPointer(e, pressed)}
-        onPointerUp={() => setPressed(false)}
-        // 触屏纵向滑动交给页面滚动时浏览器会派发 pointercancel，需同步结束按压态
+        onPointerMove={(e) => {
+          if (e.pointerType !== "touch") updateFromPointer(e, pressed);
+          else if (gate.move(e)) updateFromPointer(e, true);
+        }}
+        onPointerUp={(e) => {
+          if (gate.up(e).tap) updateFromPointer(e, true);
+          setPressed(false);
+        }}
         onPointerCancel={() => {
+          gate.cancel();
           setPressed(false);
           setHovered(false);
         }}

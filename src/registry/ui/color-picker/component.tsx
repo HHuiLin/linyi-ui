@@ -6,6 +6,7 @@ import { motion, useMotionValue, useTransform, type MotionValue } from "motion/r
 import { cva, type VariantProps } from "class-variance-authority";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { capturePointer, useDragGate, type DragGateMode } from "@/lib/touch";
 
 /* ---------------------------------- 色彩换算 ---------------------------------- */
 
@@ -99,26 +100,43 @@ const FALLBACK: Hsva = { h: 8, s: 0.8, v: 0.76, a: 1 };
 
 /* ---------------------------------- 拖拽区域 ---------------------------------- */
 
-function useDragArea(onMove: (x: number, y: number) => void, onEnd: () => void) {
+/**
+ * 取色区和滑轨的拖动。鼠标按下就取色；触屏上取色区按住 300 毫秒才跟手，
+ * 滑轨横着拖才跟手，竖着滑过去交给页面滚动；轻点一下直接取那一点。
+ */
+function useDragArea(onMove: (x: number, y: number) => void, onEnd: () => void, mode: DragGateMode) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const gate = useDragGate(ref, mode);
+  const at = (el: HTMLElement, e: { clientX: number; clientY: number }) => {
+    const rect = el.getBoundingClientRect();
+    onMove(clamp01((e.clientX - rect.left) / rect.width), clamp01((e.clientY - rect.top) / rect.height));
+  };
   return {
+    ref,
     onPointerDown(event: React.PointerEvent<HTMLElement>) {
       if (event.button !== 0) return;
       const el = event.currentTarget;
-      el.setPointerCapture?.(event.pointerId);
-      el.focus();
-      const rect = el.getBoundingClientRect();
-      const move = (e: { clientX: number; clientY: number }) =>
-        onMove(clamp01((e.clientX - rect.left) / rect.width), clamp01((e.clientY - rect.top) / rect.height));
-      move(event);
-      const up = () => {
-        el.removeEventListener("pointermove", move);
-        el.removeEventListener("pointerup", up);
-        el.removeEventListener("pointercancel", up);
-        onEnd();
-      };
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerup", up);
-      el.addEventListener("pointercancel", up);
+      gate.down(event, (origin) => {
+        capturePointer(el, origin.pointerId, true);
+        el.focus({ preventScroll: true });
+        at(el, origin);
+      });
+    },
+    onPointerMove(event: React.PointerEvent<HTMLElement>) {
+      if (gate.move(event)) at(event.currentTarget, event);
+    },
+    onPointerUp(event: React.PointerEvent<HTMLElement>) {
+      const { tap, dragged } = gate.up(event);
+      if (tap) {
+        event.currentTarget.focus({ preventScroll: true });
+        at(event.currentTarget, event);
+      }
+      if (tap || dragged) onEnd();
+    },
+    onPointerCancel() {
+      const dragged = gate.isActive();
+      gate.cancel();
+      if (dragged) onEnd();
     },
   };
 }
@@ -228,9 +246,9 @@ export function ColorPickerPanel({
     onValueChange?.(hsvaToHex(next), { hsva: next, rgb: hsvaToRgbString(next), oklch: hsvaToOklchString(next) });
   };
 
-  const padDrag = useDragArea((x, y) => paint({ ...live.current, s: x, v: 1 - y }), () => commit());
-  const hueDrag = useDragArea((x) => paint({ ...live.current, h: x * 360 }), () => commit());
-  const alphaDrag = useDragArea((x) => paint({ ...live.current, a: Math.round(x * 100) / 100 }), () => commit());
+  const padDrag = useDragArea((x, y) => paint({ ...live.current, s: x, v: 1 - y }), () => commit(), "hold");
+  const hueDrag = useDragArea((x) => paint({ ...live.current, h: x * 360 }), () => commit(), "x");
+  const alphaDrag = useDragArea((x) => paint({ ...live.current, a: Math.round(x * 100) / 100 }), () => commit(), "x");
 
   const keyStep = (event: React.KeyboardEvent, apply: (delta: number, edge?: "min" | "max") => Hsva | null) => {
     const big = event.shiftKey ? 10 : 1;
@@ -267,7 +285,7 @@ export function ColorPickerPanel({
   };
 
   const trackCls =
-    "relative h-3 w-full cursor-pointer touch-none rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+    "relative h-3 w-full cursor-pointer touch-pan-y rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
   const checker =
     "repeating-conic-gradient(rgb(0 0 0 / 0.12) 0% 25%, transparent 0% 50%) 0 0 / 8px 8px";
 
@@ -281,7 +299,7 @@ export function ColorPickerPanel({
         aria-valuemax={100}
         aria-valuenow={Math.round(cur.s * 100)}
         aria-valuetext={`饱和度 ${Math.round(cur.s * 100)}%，明度 ${Math.round(cur.v * 100)}%`}
-        className="relative aspect-[4/3] w-full cursor-crosshair touch-none rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="relative aspect-[4/3] w-full cursor-crosshair touch-manipulation rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
         style={{
           background:
             "linear-gradient(to top, rgb(0 0 0), transparent), linear-gradient(to right, rgb(255 255 255), transparent), var(--cp-hue)",

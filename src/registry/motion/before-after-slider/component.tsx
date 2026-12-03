@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { MoveHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
+import { capturePointer, useDragGate } from "@/lib/touch";
 
 export interface BeforeAfterSliderProps {
   before: React.ReactNode;
@@ -45,6 +46,8 @@ export function BeforeAfterSlider({
   const afterLabelOpacity = useTransform(smoothPos, (v) => (v < 86 ? 1 : 0));
 
   const draggingRef = React.useRef(false);
+  // 触屏上横着拖才动分割线，竖着滑过去交给页面；轻点一下跳到那一点
+  const gate = useDragGate(frameRef, "x");
   const [dragging, setDragging] = React.useState(false);
   const [ariaPos, setAriaPos] = React.useState(() => Math.round(initialPos));
 
@@ -82,11 +85,15 @@ export function BeforeAfterSlider({
     onPositionChange?.(clamped);
   };
 
-  const updateFromClientX = (clientX: number, instant = false, commitState = false) => {
+  const posFromClientX = (clientX: number) => {
     const rect = frameRef.current?.getBoundingClientRect();
-    if (!rect || rect.width <= 0) return;
-    const pct = ((clientX - rect.left) / rect.width) * 100;
-    setPos(pct, instant, commitState);
+    if (!rect || rect.width <= 0) return null;
+    return ((clientX - rect.left) / rect.width) * 100;
+  };
+
+  const updateFromClientX = (clientX: number, instant = false, commitState = false) => {
+    const pct = posFromClientX(clientX);
+    if (pct !== null) setPos(pct, instant, commitState);
   };
 
   const endDrag = () => {
@@ -122,17 +129,27 @@ export function BeforeAfterSlider({
     <div
       ref={frameRef}
       onPointerDown={(e) => {
-        draggingRef.current = true;
-        setDragging(true);
-        e.currentTarget.setPointerCapture(e.pointerId);
-        updateFromClientX(e.clientX, false, false);
+        if (e.button !== 0) return;
+        const frame = e.currentTarget;
+        gate.down(e, (origin) => {
+          draggingRef.current = true;
+          setDragging(true);
+          capturePointer(frame, origin.pointerId, true);
+          updateFromClientX(origin.clientX, false, false);
+        });
       }}
       onPointerMove={(e) => {
-        if (!draggingRef.current) return;
+        if (!gate.move(e) || !draggingRef.current) return;
         updateFromClientX(e.clientX, true, false);
       }}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
+      onPointerUp={(e) => {
+        if (gate.up(e).tap) setPos(posFromClientX(e.clientX) ?? posMV.get());
+        endDrag();
+      }}
+      onPointerCancel={() => {
+        gate.cancel();
+        endDrag();
+      }}
       className={cn(
         "relative w-full overflow-hidden rounded-well border border-line-strong select-none touch-pan-y",
         dragging ? "cursor-ew-resize" : "cursor-col-resize",
@@ -182,10 +199,13 @@ export function BeforeAfterSlider({
         aria-valuetext={`${ariaPos}%`}
         onKeyDown={handleKeyDown}
         onPointerDown={(e) => {
+          if (e.button !== 0) return;
           e.stopPropagation();
-          draggingRef.current = true;
-          setDragging(true);
-          frameRef.current?.setPointerCapture(e.pointerId);
+          gate.down(e, (origin) => {
+            draggingRef.current = true;
+            setDragging(true);
+            if (frameRef.current) capturePointer(frameRef.current, origin.pointerId, true);
+          });
         }}
         animate={{ scale: dragging ? 1.04 : 1 }}
         transition={SPRING_SNAPPY}

@@ -27281,6 +27281,14 @@
               "required": false,
               "source": "own",
               "description": "加在顶部指示上的类名"
+            },
+            {
+              "name": "holdToPull",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "触屏上先按住 300 毫秒再下拉。默认开启：放在页面中间时，往下滑页面不会误拉。"
             }
           ],
           "inherited": [],

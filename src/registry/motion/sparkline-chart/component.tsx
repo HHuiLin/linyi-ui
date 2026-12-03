@@ -3,6 +3,7 @@
 import * as React from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { cn } from "@/lib/cn";
+import { useDragGate } from "@/lib/touch";
 import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
@@ -93,6 +94,7 @@ export function SparklineChart({
   const [period, setPeriod] = React.useState<ChartPeriod>(defaultPeriod);
   const [activeIdx, setActiveIdx] = React.useState<number | null>(null);
   const svgRef = React.useRef<SVGSVGElement>(null);
+  const gate = useDragGate(svgRef, "x");
 
   React.useEffect(() => {
     setPeriod(defaultPeriod);
@@ -216,10 +218,18 @@ export function SparklineChart({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
-          onPointerMove={handlePointerMove}
-          // 触屏：轻点即定位到最近数据点，抬起手指后保留读数（点击空白处清除）；
-          // 采用 touch-pan-y 让纵向滚动页面不被图表拦截，横向滑动用于连续追踪。
-          onPointerDown={handlePointerMove}
+          // 鼠标悬停就跟读数。触屏轻点定位到最近数据点，横着拖连续追踪；
+          // 竖着滑过去交给页面滚动，不弹读数。
+          onPointerMove={(e) => {
+            if (e.pointerType !== "touch" || gate.move(e)) handlePointerMove(e);
+          }}
+          onPointerDown={(e) => {
+            gate.down(e, () => handlePointerMove(e));
+          }}
+          onPointerUp={(e) => {
+            if (gate.up(e).tap) handlePointerMove(e);
+          }}
+          onPointerCancel={() => gate.cancel()}
           onPointerLeave={(e) => {
             if (e.pointerType === "mouse") setActiveIdx(null);
           }}

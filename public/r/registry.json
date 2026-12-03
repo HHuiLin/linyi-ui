@@ -1596,6 +1596,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -1994,6 +1995,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -2694,6 +2696,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "sound",
         "linyi-theme"
       ],
@@ -2821,6 +2824,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "sound",
         "linyi-theme"
       ],
@@ -3406,6 +3410,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "touch",
         "sound",
         "linyi-theme",
         "motion"
@@ -3439,6 +3444,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -3476,6 +3482,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -3632,6 +3639,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -3724,6 +3732,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -4184,6 +4193,7 @@
       "dependencies": [],
       "registryDependencies": [
         "cn",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -4301,6 +4311,7 @@
       "dependencies": [],
       "registryDependencies": [
         "cn",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -4391,6 +4402,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -6686,6 +6698,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "touch",
         "linyi-theme"
       ],
       "files": [

@@ -47,6 +47,7 @@ export function SoundPad({
 }: SoundPadProps) {
   const [pulseMap, setPulseMap] = React.useState<Record<string, number>>({});
   const [pressedId, setPressedId] = React.useState<string | null>(null);
+  const lastPointer = React.useRef("mouse");
   // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
   const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   React.useEffect(
@@ -89,7 +90,16 @@ export function SoundPad({
           >
             <motion.button
               type="button"
-              onPointerDown={() => trigger(pad)}
+              // 鼠标按下就响；触屏等松手的点击，滑过去不发声
+              onPointerDown={(e) => {
+                if (e.pointerType !== "touch" && e.button === 0) trigger(pad);
+              }}
+              onClick={(e) => {
+                if (e.detail !== 0 && lastPointer.current === "touch") trigger(pad);
+              }}
+              onPointerUp={(e) => {
+                lastPointer.current = e.pointerType;
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -99,7 +109,7 @@ export function SoundPad({
               animate={{ y: pressed ? 2.5 : 0, scale: pressed ? 0.975 : 1 }}
               transition={SPRING_KEYCAP}
               className={cn(
-                "relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] select-none outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "relative flex w-full cursor-pointer touch-manipulation flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] select-none outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 stage ? "h-[92px] px-3" : compact ? "h-[68px] px-2" : "h-[86px] px-3"
               )}
               style={{

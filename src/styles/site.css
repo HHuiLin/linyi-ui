@@ -450,6 +450,18 @@ body::before {
 .group:hover .preview-fit-canvas[data-zoom="true"][data-fade="true"] {
   transform: translate(-50%, -6px) scale(calc(var(--fit-scale, 1) * 1.05));
 }
+/* 触屏预览：点过之后画框描一圈强调色，表示手势已经交给组件 */
+[data-touch-armed] {
+  border-radius: inherit;
+}
+[data-touch-armed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--accent-border);
+  pointer-events: none;
+}
 .preview-fade {
   -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent);
   mask-image: linear-gradient(to bottom, black 82%, transparent);

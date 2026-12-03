@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import { useDragGate } from "@/lib/touch";
 
 export type RubbingMethod = "wujin" | "chanyi" | "zhuta";
 
@@ -171,7 +172,7 @@ export function RubbingReveal({
     seedPreview(activeMethod);
   }, [setupSurfaces, seedPreview, activeMethod]);
 
-  const toLogicalPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const toLogicalPoint = (e: { clientX: number; clientY: number }) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const r = canvas.getBoundingClientRect();
@@ -181,26 +182,49 @@ export function RubbingReveal({
     };
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    rubbingRef.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const p = toLogicalPoint(e);
+  // 触屏上按住宣纸 300 毫秒才开始拓，滑过去交给页面滚动；轻点一下拓一笔
+  const gate = useDragGate(canvasRef, "hold");
+
+  const dabPoint = (point: { clientX: number; clientY: number }) => {
+    const p = toLogicalPoint(point);
     dabAt(p.x, p.y, activeMethod, brushSize);
     strokesRef.current += 1;
-    setProgress((prev) => Math.min(100, prev + 3));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    const canvas = e.currentTarget;
+    gate.down(e, (origin) => {
+      rubbingRef.current = true;
+      try {
+        canvas.setPointerCapture(origin.pointerId);
+      } catch {
+        // 指针已结束时不处理
+      }
+      dabPoint(origin);
+      setProgress((prev) => Math.min(100, prev + 3));
+    });
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!rubbingRef.current) return;
-    const p = toLogicalPoint(e);
-    dabAt(p.x, p.y, activeMethod, brushSize);
-    strokesRef.current += 1;
+    if (!gate.move(e) || !rubbingRef.current) return;
+    dabPoint(e);
     if (strokesRef.current % 3 === 0) {
       setProgress((prev) => Math.min(100, prev + 2));
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const { tap } = gate.up(e);
+    rubbingRef.current = false;
+    if (tap) {
+      dabPoint(e);
+      setProgress((prev) => Math.min(100, prev + 3));
+    }
+  };
+
+  const handlePointerCancel = () => {
+    gate.cancel();
     rubbingRef.current = false;
   };
 
@@ -275,8 +299,8 @@ export function RubbingReveal({
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="relative z-10 h-full w-full touch-none cursor-crosshair"
+          onPointerCancel={handlePointerCancel}
+          className="relative z-10 h-full w-full touch-manipulation cursor-crosshair"
         />
       </div>
 

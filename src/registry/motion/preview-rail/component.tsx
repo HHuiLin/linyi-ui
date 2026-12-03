@@ -144,7 +144,7 @@ export function PreviewRail({
     <nav
       ref={navRef}
       aria-label={ariaLabel}
-      className={cn("relative inline-flex", vertical ? "flex-col" : "flex-row", className)}
+      className={cn("relative inline-flex touch-manipulation", vertical ? "flex-col" : "flex-row", className)}
       onPointerLeave={() => setPointed(null)}
       {...props}
     >

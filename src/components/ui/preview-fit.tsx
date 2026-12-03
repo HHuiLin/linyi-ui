@@ -1,15 +1,19 @@
 "use client";
 
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { getItemBySlug } from "@/data/catalog";
 import type { PreviewStageWidth } from "@/registry/types";
 import { cn } from "@/lib/cn";
+import { useHoverCapable } from "@/lib/touch";
 
 const SAFE = 0.94;
 const MIN_SCALE = 0.22;
@@ -97,6 +101,84 @@ function measureInk(inner: HTMLElement) {
   return { w, h };
 }
 
+/** 点一下就该有反应的控件：首次点按时直接替用户点下去 */
+const PRESSABLE =
+  "button, a[href], summary, label, [role='button'], [role='switch'], [role='tab'], [role='checkbox'], [role='radio'], [role='option'], [role='menuitem'], input[type='checkbox'], input[type='radio']";
+/** 要聚焦才能用的输入 */
+const TYPABLE = "input, textarea, select, [contenteditable='true']";
+/** 其余可操作的面：拖动区、滑块、画布，以及声明了 touch-action 的元素 */
+const OPERABLE = "canvas, [role='slider'], [role='spinbutton'], [role='listbox'], [tabindex]";
+
+function operableTarget(hit: Element, root: Element) {
+  for (let el: Element | null = hit; el && el !== root; el = el.parentElement) {
+    if (el.matches(PRESSABLE) || el.matches(TYPABLE) || el.matches(OPERABLE)) return el;
+    const touch = getComputedStyle(el).touchAction;
+    if (touch && touch !== "auto") return el;
+  }
+  return null;
+}
+
+/**
+ * 触屏上的预览闸门：没点过之前，手指落在演示上只滑页面；
+ * 点在可操作的地方，才把手势交给组件，同时替这一下点击生效。
+ * 点到画框外面或画框滚出视口，就收回。
+ */
+function useTouchArm(
+  enabled: boolean,
+  stageRef: RefObject<HTMLDivElement | null>,
+  canvasRef: RefObject<HTMLDivElement | null>,
+  shieldRef: RefObject<HTMLDivElement | null>,
+) {
+  const [armed, setArmed] = useState(false);
+  const forwarding = useRef(false);
+
+  useEffect(() => {
+    if (!enabled || !armed) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !stage.contains(event.target)) setArmed(false);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry && !entry.isIntersecting) setArmed(false);
+    });
+    document.addEventListener("pointerdown", onDown, true);
+    io.observe(stage);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      io.disconnect();
+    };
+  }, [armed, enabled, stageRef]);
+
+  const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    if (!enabled || armed || forwarding.current) return;
+    const canvas = canvasRef.current;
+    const shield = shieldRef.current;
+    if (!canvas || !shield) return;
+    // 平时演示上面盖着一层透明挡板，临时让开，找出手指下面是什么
+    shield.style.pointerEvents = "none";
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    shield.style.pointerEvents = "";
+    if (!hit || !canvas.contains(hit)) return;
+    const target = operableTarget(hit, canvas);
+    // 点在空白处：照常冒泡，目录卡会进详情页
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setArmed(true);
+    const pressable = hit.closest(PRESSABLE);
+    forwarding.current = true;
+    try {
+      if (pressable && canvas.contains(pressable)) (pressable as HTMLElement).click();
+      else if (target.matches(TYPABLE)) (target as HTMLElement).focus();
+    } finally {
+      forwarding.current = false;
+    }
+  };
+
+  return { armed, onClickCapture };
+}
+
 /**
  * 把演示放进固定桌面宽度里排版，再按画框等比缩小并居中。
  * 字号、圆角、间距保持桌面比例，四周留出约 6% 的空白。
@@ -111,8 +193,13 @@ export function PreviewFit({
   className,
 }: PreviewFitProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const shieldRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<FitState | null>(null);
+  const hoverCapable = useHoverCapable();
+  const guarded = interactive && !hoverCapable;
+  const touch = useTouchArm(guarded, stageRef, canvasRef, shieldRef);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -174,6 +261,8 @@ export function PreviewFit({
   return (
     <div
       ref={stageRef}
+      data-touch-armed={guarded ? String(touch.armed) : undefined}
+      onClickCapture={guarded ? touch.onClickCapture : undefined}
       className={cn(
         "absolute inset-0 overflow-hidden",
         useFade && "preview-fade",
@@ -182,6 +271,7 @@ export function PreviewFit({
       )}
     >
       <div
+        ref={canvasRef}
         className="preview-fit-canvas"
         data-ready={ready ? "true" : "false"}
         data-zoom={zoom && !useFade && scale <= 1 ? "true" : "false"}
@@ -192,6 +282,9 @@ export function PreviewFit({
           {children}
         </div>
       </div>
+      {guarded && !touch.armed ? (
+        <div ref={shieldRef} aria-hidden="true" className="preview-touch-shield absolute inset-0" />
+      ) : null}
     </div>
   );
 }

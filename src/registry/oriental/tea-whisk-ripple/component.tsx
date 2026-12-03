@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import { useDragGate } from "@/lib/touch";
 
 export type TeaBrewState = "foam" | "clear" | "ink";
 
@@ -194,7 +195,10 @@ export function TeaWhiskRipple({
     };
   }, [activeBrew, viscosity, spawnRipple, ensureLoop]);
 
-  const handlePointer = (e: React.PointerEvent<HTMLCanvasElement>, force = false) => {
+  // 触屏上轻点击拂一下；按住 300 毫秒才跟着手指搅，滑过去交给页面滚动
+  const gate = useDragGate(canvasRef, "hold");
+
+  const handlePointer = (e: { clientX: number; clientY: number }, force = false) => {
     const now = performance.now();
     if (!force && now - lastSpawnRef.current < 85) return;
     lastSpawnRef.current = now;
@@ -237,15 +241,24 @@ export function TeaWhiskRipple({
             role="button"
             tabIndex={0}
             aria-label={`${spec.label}茶汤涟漪，点击或按空格击拂茶面`}
-            onPointerDown={(e) => handlePointer(e, true)}
-            onPointerMove={(e) => handlePointer(e, false)}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              gate.down(e, (origin) => handlePointer(origin, true));
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType === "touch" ? gate.move(e) : true) handlePointer(e, false);
+            }}
+            onPointerUp={(e) => {
+              if (gate.up(e).tap) handlePointer(e, true);
+            }}
+            onPointerCancel={() => gate.cancel()}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 spawnRipple(120, 120, 1.15);
               }
             }}
-            className="h-full w-full cursor-pointer touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent rounded-full"
+            className="h-full w-full cursor-pointer touch-manipulation outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent rounded-full"
           />
           <div
             className="pointer-events-none absolute inset-0 flex items-center justify-center font-serif text-xs tracking-[0.26em] pl-[0.26em] opacity-75"

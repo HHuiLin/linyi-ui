@@ -5,6 +5,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Transition } from "motion/react";
 import { ChevronLeft, ChevronRight, ImageOff, X, ZoomIn } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { lockAxis } from "@/lib/touch";
 import { EASE_EXIT, EASE_OUT, SPRING_SMOOTH } from "@/lib/motion";
 
 export interface ImageViewerItem {
@@ -394,13 +395,25 @@ export function ImageViewer({
     if (!start || start.id !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    if (Math.abs(dx) > Math.abs(dy)) swipeX.set(dx * 0.35);
+    // 移够 5px 再定方向：竖着滑交给页面，这次不再翻页
+    const axis = lockAxis(dx, dy);
+    if (!axis) return;
+    if (axis === "y") {
+      swipeRef.current = null;
+      swipeX.set(0);
+      return;
+    }
+    swipeX.set(dx * 0.35);
   };
 
   const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
     const start = swipeRef.current;
     swipeRef.current = null;
     if (!start || start.id !== event.pointerId) return;
+    if (event.type === "pointercancel") {
+      swipeX.set(0);
+      return;
+    }
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     const velocity = Math.abs(dx) / Math.max(1, event.timeStamp - start.t);

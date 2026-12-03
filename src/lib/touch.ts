@@ -130,3 +130,129 @@ export function useTapGuard(slop = TAP_SLOP) {
 
   return { markDragged, handlers: { onPointerDownCapture, onPointerMoveCapture, onClickCapture } };
 }
+
+export type DragGateMode = "hold" | "x" | "y";
+
+/** 手势闸门接收的指针信息，React 指针事件、原生指针事件和手动拼出的触点都行 */
+export interface GatePoint {
+  pointerId: number;
+  pointerType: string;
+  clientX: number;
+  clientY: number;
+}
+
+export interface DragGateResult {
+  /** 没起手、位移不超过 TAP_SLOP，算一次点按 */
+  tap: boolean;
+  /** 这次真的拖过 */
+  dragged: boolean;
+}
+
+/**
+ * 嵌在页面流里的可拖组件用的手势闸门。鼠标和笔按下就起手；触屏按模式判断：
+ * - `hold`：按住 LONG_PRESS_MS 不动才起手，没到时间先动了超过 DRAG_SLOP，就当在滑页面。
+ *   用于纵向拖和二维拖，元素的 `touch-action` 用 `manipulation`。
+ * - `x` / `y`：移动超过 DRAG_SLOP 后看方向，和模式一致才起手，否则交给页面。
+ *   横向拖的元素用 `pan-y`。
+ * 起手后，闸门在 `ref` 元素上拦住这次触摸的页面滚动。
+ */
+export function useDragGate(
+  ref: React.RefObject<HTMLElement | SVGElement | null>,
+  mode: DragGateMode = "hold",
+  delay = LONG_PRESS_MS
+) {
+  const session = React.useRef<{
+    id: number;
+    origin: GatePoint;
+    state: "pending" | "active" | "dead";
+    timer: number | null;
+    onStart: (origin: GatePoint) => void;
+  } | null>(null);
+
+  const stop = React.useCallback(() => {
+    const s = session.current;
+    if (s?.timer != null) window.clearTimeout(s.timer);
+    session.current = null;
+  }, []);
+
+  React.useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const block = (event: Event) => {
+      if (session.current?.state === "active" && event.cancelable) event.preventDefault();
+    };
+    element.addEventListener("touchmove", block, { passive: false });
+    return () => element.removeEventListener("touchmove", block);
+  });
+
+  React.useEffect(() => stop, [stop]);
+
+  return React.useMemo(
+    () => ({
+      /** 按下。鼠标和笔立刻调用 onStart 并返回 true；触屏先等，起手时再调用 onStart */
+      down(point: GatePoint, onStart: (origin: GatePoint) => void) {
+        stop();
+        const origin = { pointerId: point.pointerId, pointerType: point.pointerType, clientX: point.clientX, clientY: point.clientY };
+        const s = { id: point.pointerId, origin, state: "pending" as "pending" | "active" | "dead", timer: null as number | null, onStart };
+        session.current = s;
+        if (point.pointerType !== "touch") {
+          s.state = "active";
+          onStart(origin);
+          return true;
+        }
+        if (mode === "hold") {
+          s.timer = window.setTimeout(() => {
+            s.timer = null;
+            if (session.current !== s || s.state !== "pending") return;
+            s.state = "active";
+            onStart(origin);
+          }, delay);
+        }
+        return false;
+      },
+      /** 移动。返回 true 表示已经起手，组件照常拖 */
+      move(point: GatePoint) {
+        const s = session.current;
+        if (!s || s.id !== point.pointerId || s.state === "dead") return false;
+        if (s.state === "active") return true;
+        const dx = point.clientX - s.origin.clientX;
+        const dy = point.clientY - s.origin.clientY;
+        if (mode === "hold") {
+          if (!isTapMove(dx, dy, DRAG_SLOP)) {
+            if (s.timer != null) window.clearTimeout(s.timer);
+            s.timer = null;
+            s.state = "dead";
+          }
+          return false;
+        }
+        const axis = lockAxis(dx, dy);
+        if (!axis) return false;
+        if (axis !== mode) {
+          s.state = "dead";
+          return false;
+        }
+        s.state = "active";
+        s.onStart(s.origin);
+        return true;
+      },
+      /** 松开 */
+      up(point: GatePoint): DragGateResult {
+        const s = session.current;
+        if (!s || s.id !== point.pointerId) return { tap: false, dragged: false };
+        const result = {
+          tap: s.state === "pending" && isTapMove(point.clientX - s.origin.clientX, point.clientY - s.origin.clientY),
+          dragged: s.state === "active",
+        };
+        stop();
+        return result;
+      },
+      /** 指针被浏览器取消或组件放弃 */
+      cancel: stop,
+      /** 当前是否在拖 */
+      isActive() {
+        return session.current?.state === "active";
+      },
+    }),
+    [delay, mode, stop]
+  );
+}

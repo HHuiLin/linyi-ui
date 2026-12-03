@@ -4,6 +4,7 @@ import * as React from "react";
 import { useReducedMotionConfig } from "motion/react";
 import { cn } from "@/lib/cn";
 import { playSound } from "@/lib/sound";
+import { useDragGate } from "@/lib/touch";
 
 export type WheelPickerOption = string | { label: string; value: string };
 
@@ -98,6 +99,8 @@ export function WheelPicker({
   }, [visibleCount, itemHeight]);
 
   const containerRef = React.useRef<HTMLDivElement>(null);
+  // 触屏上长按才转动，竖着滑过去交给页面滚动
+  const gate = useDragGate(containerRef, "hold");
   const drumRef = React.useRef<HTMLUListElement>(null);
   const scroll = React.useRef(indexOf(currentValue));
   const rafRef = React.useRef(0);
@@ -297,29 +300,45 @@ export function WheelPicker({
   React.useEffect(() => {
     const element = containerRef.current;
     if (!element || reduce || disabled) return;
+    const point = (touch: Touch) => ({
+      pointerId: touch.identifier,
+      pointerType: "touch",
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
     const onStart = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (touch) beginDrag(touch.clientY);
+      if (!touch || event.touches.length > 1) {
+        gate.cancel();
+        return;
+      }
+      gate.down(point(touch), (origin) => beginDrag(origin.clientY));
     };
     const onMove = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (!touch || !drag.current) return;
+      if (!touch || !gate.move(point(touch)) || !drag.current) return;
       event.preventDefault();
       moveDrag(touch.clientY);
     };
+    const onEnd = (event: TouchEvent) => {
+      const touch = event.changedTouches[0];
+      const result = touch ? gate.up(point(touch)) : { dragged: false };
+      if (!touch) gate.cancel();
+      if (result.dragged || drag.current) endDrag();
+    };
     element.addEventListener("touchstart", onStart, { passive: true });
     element.addEventListener("touchmove", onMove, { passive: false });
-    element.addEventListener("touchend", endDrag);
-    element.addEventListener("touchcancel", endDrag);
+    element.addEventListener("touchend", onEnd);
+    element.addEventListener("touchcancel", onEnd);
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       element.removeEventListener("touchstart", onStart);
       element.removeEventListener("touchmove", onMove);
-      element.removeEventListener("touchend", endDrag);
-      element.removeEventListener("touchcancel", endDrag);
+      element.removeEventListener("touchend", onEnd);
+      element.removeEventListener("touchcancel", onEnd);
       element.removeEventListener("wheel", onWheel);
     };
-  }, [beginDrag, disabled, endDrag, moveDrag, onWheel, reduce]);
+  }, [beginDrag, disabled, endDrag, gate, moveDrag, onWheel, reduce]);
 
   const selectedIndex = indexOf(currentValue);
   const selected = options[selectedIndex];
@@ -425,7 +444,7 @@ export function WheelPicker({
         step(map[event.key]);
       }}
       className={cn(
-        "relative cursor-grab touch-none overflow-hidden rounded-control border border-line bg-surface outline-none select-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[grabbing=true]:cursor-grabbing",
+        "relative cursor-grab touch-manipulation overflow-hidden rounded-control border border-line bg-surface outline-none select-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas data-[grabbing=true]:cursor-grabbing",
         disabled && "cursor-default opacity-45",
         className
       )}
