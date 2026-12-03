@@ -141,7 +141,7 @@
           "props": [
             {
               "name": "variant",
-              "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+              "type": "\"surface\" | \"dark\" | \"accent\" | \"ghost\" | \"danger\" | \"clear\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"ghost\""

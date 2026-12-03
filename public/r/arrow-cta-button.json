@@ -1,0 +1,115 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "arrow-cta-button",
+  "type": "registry:ui",
+  "title": "箭头引导按钮",
+  "description": "落地页主按钮：悬停或聚焦时左端小块伸成一串由浓到淡的点阵箭头，文字让位，可渲染成链接。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/arrow-cta-button/component.tsx",
+      "target": "components/linyi/arrow-cta-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\n/** 五个箭头由浓到淡 */\nconst TRAIL = [1, 0.78, 0.54, 0.32, 0.16] as const;\n\nfunction DottedChevron({ className }: { className?: string }) {\n  return (\n    <svg viewBox=\"0 0 20 28\" fill=\"none\" aria-hidden=\"true\" className={cn(\"h-[calc(var(--tile)*0.46)] w-[calc(var(--tile)*0.33)]\", className)}>\n      {[\n        [4, 4],\n        [10, 9],\n        [16, 14],\n        [10, 19],\n        [4, 24],\n      ].map(([cx, cy]) => (\n        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={2.2} fill=\"currentColor\" />\n      ))}\n    </svg>\n  );\n}\n\nexport const arrowCtaButtonVariants = cva(\n  \"group relative inline-flex select-none items-center overflow-hidden rounded-pill bg-inverse font-medium text-fg-inverse outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas aria-disabled:pointer-events-none aria-disabled:opacity-45 motion-reduce:active:scale-100\",\n  {\n    variants: {\n      size: {\n        md: \"h-12 min-w-52 text-sm [--pad:6px] [--tile:36px]\",\n        lg: \"h-16 min-w-72 text-lg tracking-tight [--pad:6px] [--tile:52px]\",\n      },\n      tone: {\n        ink: \"[--tile-bg:var(--color-canvas)] [--tile-fg:var(--color-fg)]\",\n        seal: \"[--tile-bg:var(--color-seal)] [--tile-fg:var(--color-accent-fg)]\",\n      },\n    },\n    defaultVariants: { size: \"lg\", tone: \"ink\" },\n  }\n);\n\nexport interface ArrowCtaButtonProps\n  extends useRender.ComponentProps<\"button\">,\n    VariantProps<typeof arrowCtaButtonVariants> {\n  /** 合并到左端伸出的小块 */\n  tileClassName?: string;\n  /** 合并到文字 */\n  labelClassName?: string;\n}\n\n/**\n * 箭头引导按钮：悬停或键盘聚焦时，左端小块伸长成一串由浓到淡的点阵箭头，文字让位。\n * 只在能悬停的设备上响应悬停；可以经 render 渲染成链接。\n */\nexport function ArrowCtaButton({\n  size,\n  tone,\n  className,\n  tileClassName,\n  labelClassName,\n  disabled,\n  type,\n  render,\n  ref,\n  children,\n  ...props\n}: ArrowCtaButtonProps) {\n  const content = (\n    <>\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          \"pointer-events-none absolute inset-[var(--pad)] z-10 overflow-hidden rounded-pill bg-[var(--tile-bg)] text-[var(--tile-fg)]\",\n          \"[clip-path:inset(0_calc(100%_-_var(--tile))_0_0_round_9999px)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)]\",\n          \"transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none\",\n          tileClassName\n        )}\n      >\n        <span className=\"absolute inset-y-0 left-0 grid w-[var(--tile)] place-items-center transition-opacity duration-100 group-hover:opacity-0 group-focus-visible:opacity-0\">\n          <DottedChevron />\n        </span>\n        <span className=\"absolute inset-0 flex items-center justify-around px-3\">\n          {TRAIL.map((strength, index) => (\n            <span\n              key={strength}\n              style={{ \"--strength\": strength, \"--delay\": `${40 + index * 25}ms` } as React.CSSProperties}\n              className={cn(\n                \"inline-grid -translate-x-1.5 place-items-center opacity-0 transition-[opacity,translate] delay-0 duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]\",\n                \"group-hover:translate-x-0 group-hover:opacity-[var(--strength)] group-hover:delay-[var(--delay)]\",\n                \"group-focus-visible:translate-x-0 group-focus-visible:opacity-[var(--strength)] group-focus-visible:delay-[var(--delay)]\",\n                \"motion-reduce:translate-x-0 motion-reduce:transition-[opacity] motion-reduce:group-hover:delay-0 motion-reduce:group-focus-visible:delay-0\"\n              )}\n            >\n              <DottedChevron />\n            </span>\n          ))}\n        </span>\n      </span>\n      <span\n        className={cn(\n          \"relative ml-[calc(var(--tile)+var(--pad)+1rem)] mr-6 whitespace-nowrap transition-[opacity,translate] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]\",\n          \"group-hover:translate-x-1.5 group-hover:opacity-0 group-focus-visible:translate-x-1.5 group-focus-visible:opacity-0 motion-reduce:translate-x-0\",\n          labelClassName\n        )}\n      >\n        {children}\n      </span>\n    </>\n  );\n\n  const defaultProps: useRender.ElementProps<\"button\"> = {\n    type: render ? type : (type ?? \"button\"),\n    disabled: render ? undefined : disabled,\n    \"aria-disabled\": disabled || undefined,\n    className: cn(arrowCtaButtonVariants({ size, tone }), className),\n    children: content,\n  };\n\n  return useRender({\n    defaultTagName: \"button\",\n    render,\n    ref,\n    props: mergeProps<\"button\">(defaultProps, props),\n  });\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "arrow-cta-button",
+    "section": "motion",
+    "code": "M.65",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/arrow-cta-button",
+    "specs": [
+      {
+        "label": "纯样式驱动",
+        "content": "伸长用裁切过渡，五个箭头用各自的延迟依次出现、收回时一起消失。不经过 React 状态，服务端直接输出，渲染成链接也一样。"
+      },
+      {
+        "label": "悬停与聚焦",
+        "content": "只在能悬停的设备上响应悬停，触屏不会卡在激活态；键盘聚焦和悬停效果相同。箭头对读屏隐藏，读屏名称就是按钮文字。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "小块直接伸到位，箭头只换透明度，不位移、不错峰，按下不缩放。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ArrowCtaButton",
+          "kind": "component"
+        },
+        {
+          "name": "arrowCtaButtonVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ArrowCtaButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ArrowCtaButton",
+          "props": [
+            {
+              "name": "tileClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合并到左端伸出的小块"
+            },
+            {
+              "name": "labelClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合并到文字"
+            },
+            {
+              "name": "size",
+              "type": "\"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"lg\"",
+              "description": "尺寸"
+            },
+            {
+              "name": "tone",
+              "type": "\"ink\" | \"seal\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ink\"",
+              "description": "小块颜色"
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 288
+            }
+          ],
+          "acceptsRef": true,
+          "description": "箭头引导按钮：悬停或键盘聚焦时，左端小块伸长成一串由浓到淡的点阵箭头，文字让位。"
+        }
+      ],
+      "primary": "ArrowCtaButton",
+      "example": "import { ArrowCtaButton } from \"@/components/linyi/arrow-cta-button\";\n\nexport function Example() {\n  return (\n    <ArrowCtaButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

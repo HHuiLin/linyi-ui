@@ -1,0 +1,173 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "overflow-actions",
+  "type": "registry:ui",
+  "title": "更多操作栏",
+  "description": "常用操作一直在，其余的点「更多」在同一条轨道里展开；容器变窄时常驻操作从末尾挪进更多。",
+  "dependencies": [
+    "@base-ui/react",
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme",
+    "tooltip"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/overflow-actions/component.tsx",
+      "target": "components/linyi/overflow-actions.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Ellipsis, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_MORPH, SPRING_SWAP } from \"@/lib/motion\";\nimport { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from \"@/components/linyi/tooltip\";\n\nexport interface OverflowActionItem {\n  /** 唯一标识 */\n  id: string;\n  /** 按钮上的文字 */\n  label: React.ReactNode;\n  /** 文字前的图标 */\n  icon?: React.ReactNode;\n  /** 只显示图标，文字改作提示和读屏名称 */\n  iconOnly?: boolean;\n  /** 按下时调用，先于整条的 onAction */\n  onClick?: () => void;\n  /** 变灰且不能按 */\n  disabled?: boolean;\n  /** 文字不是字符串时的读屏名称 */\n  ariaLabel?: string;\n}\n\nexport interface OverflowActionsProps {\n  /** 一直显示的操作 */\n  primaryActions: OverflowActionItem[];\n  /** 点「更多」才展开的操作 */\n  overflowActions: OverflowActionItem[];\n  /** 是否展开，受控时传入 */\n  expanded?: boolean;\n  /** 非受控时一开始是否展开。默认 false */\n  defaultExpanded?: boolean;\n  /** 展开或收起时调用 */\n  onExpandedChange?: (expanded: boolean) => void;\n  /** 任一操作按下后调用 */\n  onAction?: (item: OverflowActionItem) => void;\n  /** 按下任一操作后收起。默认 false */\n  collapseOnAction?: boolean;\n  /** 按容器宽度把放不下的常驻操作从末尾挪进「更多」。默认 false */\n  autoCollapse?: boolean;\n  /** 尺寸。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 收起时开关的名字。默认「显示更多操作」 */\n  openLabel?: string;\n  /** 展开时开关的名字。默认「收起更多操作」 */\n  closeLabel?: string;\n  /** 整组操作的读屏名称。默认「操作」 */\n  \"aria-label\"?: string;\n  /** 合并到根元素 */\n  className?: string;\n}\n\nconst SIZE = {\n  sm: { track: \"gap-0.5 p-0.5\", action: \"h-control-sm gap-1.5 px-3 text-xs\", icon: \"size-control-sm\", svg: \"[&_svg]:size-3.5\" },\n  md: { track: \"gap-1 p-1\", action: \"h-control-md gap-2 px-3.5 text-xs\", icon: \"size-control-md\", svg: \"[&_svg]:size-4\" },\n} as const;\n\nfunction nameOf(item: OverflowActionItem) {\n  return item.ariaLabel ?? (typeof item.label === \"string\" ? item.label : undefined);\n}\n\n/**\n * 更多操作栏：常用操作一直在，其余的点「更多」在同一条轨道里展开。\n * 开了 autoCollapse 后，容器变窄时常驻操作从末尾挪进「更多」。\n */\nexport function OverflowActions({\n  primaryActions,\n  overflowActions,\n  expanded,\n  defaultExpanded = false,\n  onExpandedChange,\n  onAction,\n  collapseOnAction = false,\n  autoCollapse = false,\n  size = \"md\",\n  openLabel = \"显示更多操作\",\n  closeLabel = \"收起更多操作\",\n  \"aria-label\": ariaLabel = \"操作\",\n  className,\n}: OverflowActionsProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [inner, setInner] = React.useState(defaultExpanded);\n  const open = expanded ?? inner;\n  const setOpen = (next: boolean) => {\n    if (expanded === undefined) setInner(next);\n    onExpandedChange?.(next);\n  };\n  const groupId = React.useId();\n  const toggleRef = React.useRef<HTMLButtonElement>(null);\n  const sizes = SIZE[size];\n\n  // 按宽度决定有几个常驻操作留在外面\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const measureRef = React.useRef<HTMLDivElement>(null);\n  const [visibleCount, setVisibleCount] = React.useState(primaryActions.length);\n  React.useLayoutEffect(() => {\n    if (!autoCollapse) {\n      setVisibleCount(primaryActions.length);\n      return;\n    }\n    const root = rootRef.current;\n    const ruler = measureRef.current;\n    if (!root || !ruler) return;\n    const fit = () => {\n      const widths = Array.from(ruler.children, (child) => (child as HTMLElement).offsetWidth);\n      const toggle = widths.pop() ?? 0;\n      const gap = size === \"sm\" ? 2 : 4;\n      const padding = size === \"sm\" ? 4 : 8;\n      const available = root.clientWidth - padding - 2;\n      let used = toggle;\n      let count = 0;\n      for (const width of widths) {\n        if (used + gap + width > available) break;\n        used += gap + width;\n        count += 1;\n      }\n      setVisibleCount(count);\n    };\n    fit();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(fit);\n    observer.observe(root);\n    return () => observer.disconnect();\n  }, [autoCollapse, primaryActions, size]);\n\n  const shown = primaryActions.slice(0, visibleCount);\n  const extra = [...primaryActions.slice(visibleCount), ...overflowActions];\n  const press = (item: OverflowActionItem) => {\n    item.onClick?.();\n    onAction?.(item);\n    if (collapseOnAction && open) {\n      setOpen(false);\n      toggleRef.current?.focus();\n    }\n  };\n\n  const glide = reduce ? { duration: 0 } : SPRING_MORPH;\n  const renderAction = (item: OverflowActionItem, kind: \"primary\" | \"overflow\") => {\n    const name = nameOf(item);\n    const button = (\n      <button\n        type=\"button\"\n        disabled={item.disabled}\n        aria-label={item.iconOnly ? name : item.ariaLabel}\n        onClick={() => press(item)}\n        data-kind={kind}\n        className={cn(\n          \"inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-pill font-medium text-fg outline-none transition-[background-color,transform] hover:bg-surface-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-45 motion-reduce:active:scale-100\",\n          item.iconOnly ? cn(sizes.icon, \"p-0\") : sizes.action,\n          sizes.svg\n        )}\n      >\n        {item.icon ? <span aria-hidden=\"true\" className=\"inline-flex shrink-0\">{item.icon}</span> : null}\n        {item.iconOnly ? null : <span>{item.label}</span>}\n      </button>\n    );\n    if (!item.iconOnly) return button;\n    return (\n      <Tooltip>\n        <TooltipTrigger render={button} />\n        <TooltipContent side=\"top\">{item.label}</TooltipContent>\n      </Tooltip>\n    );\n  };\n\n  return (\n    <TooltipProvider delay={250}>\n      <div ref={rootRef} className={cn(\"relative min-w-0\", autoCollapse && \"w-full\", className)}>\n        <div\n          role=\"group\"\n          aria-label={ariaLabel}\n          onKeyDown={(event) => {\n            if (event.key === \"Escape\" && open) {\n              event.stopPropagation();\n              setOpen(false);\n              toggleRef.current?.focus();\n            }\n          }}\n          className={cn(\"inline-flex max-w-full items-center rounded-pill border border-line bg-surface shadow-panel\", sizes.track)}\n        >\n          {shown.map((item) => (\n            <React.Fragment key={item.id}>{renderAction(item, \"primary\")}</React.Fragment>\n          ))}\n          <motion.div\n            id={groupId}\n            initial={false}\n            animate={{ width: open ? \"auto\" : 0 }}\n            transition={glide}\n            className={cn(\"flex items-center overflow-hidden\", sizes.track, \"p-0\")}\n            aria-hidden={!open}\n            inert={!open}\n          >\n            <AnimatePresence initial={false}>\n              {open\n                ? extra.map((item, index) => (\n                    <motion.div\n                      key={item.id}\n                      className=\"shrink-0\"\n                      initial={reduce ? { opacity: 0 } : { opacity: 0, x: 10, scale: 0.94 }}\n                      animate={reduce ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1, transition: { ...SPRING_SWAP, delay: index * 0.03 } }}\n                      exit={reduce ? { opacity: 0 } : { opacity: 0, x: 8, scale: 0.96, transition: { duration: 0.12 } }}\n                    >\n                      {renderAction(item, \"overflow\")}\n                    </motion.div>\n                  ))\n                : null}\n            </AnimatePresence>\n          </motion.div>\n          {extra.length ? (\n            <button\n              ref={toggleRef}\n              type=\"button\"\n              aria-expanded={open}\n              aria-controls={groupId}\n              aria-label={open ? closeLabel : openLabel}\n              onClick={() => setOpen(!open)}\n              className={cn(\n                \"relative grid shrink-0 place-items-center rounded-pill text-fg-secondary outline-none transition-[background-color,transform] hover:bg-surface-hover hover:text-fg active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-accent motion-reduce:active:scale-100\",\n                sizes.icon,\n                sizes.svg\n              )}\n            >\n              <AnimatePresence initial={false} mode=\"popLayout\">\n                <motion.span\n                  key={open ? \"close\" : \"more\"}\n                  aria-hidden=\"true\"\n                  className=\"inline-flex\"\n                  initial={reduce ? { opacity: 0 } : { opacity: 0, rotate: -45, scale: 0.6 }}\n                  animate={reduce ? { opacity: 1 } : { opacity: 1, rotate: 0, scale: 1, transition: SPRING_SWAP }}\n                  exit={reduce ? { opacity: 0 } : { opacity: 0, rotate: 45, scale: 0.6, transition: { duration: 0.12 } }}\n                >\n                  {open ? <X /> : <Ellipsis />}\n                </motion.span>\n              </AnimatePresence>\n            </button>\n          ) : null}\n        </div>\n        {autoCollapse ? (\n          <div ref={measureRef} aria-hidden=\"true\" inert className=\"pointer-events-none invisible absolute left-0 top-0 flex whitespace-nowrap\">\n            {primaryActions.map((item) => (\n              <span\n                key={item.id}\n                className={cn(\n                  \"inline-flex items-center justify-center font-medium\",\n                  item.iconOnly ? sizes.icon : sizes.action,\n                  sizes.svg\n                )}\n              >\n                {item.icon ? <span className=\"inline-flex\">{item.icon}</span> : null}\n                {item.iconOnly ? null : <span>{item.label}</span>}\n              </span>\n            ))}\n            <span className={sizes.icon} />\n          </div>\n        ) : null}\n      </div>\n    </TooltipProvider>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "overflow-actions",
+    "section": "motion",
+    "code": "M.69",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/overflow-actions",
+    "specs": [
+      {
+        "label": "同一条轨道",
+        "content": "额外操作在轨道里展开，不弹浮层。展开区宽度用弹簧推到自然宽度，轨道跟着变宽；额外操作依次滑入，开关的「更多」和「关闭」对调。"
+      },
+      {
+        "label": "按宽度收起",
+        "content": "开启后用一份隐形副本量出每个操作的宽度，容器尺寸变化时由 ResizeObserver 重算，放不下的常驻操作从末尾挪进更多，变宽再挪回来。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "开关带 aria-expanded 和 aria-controls，名字在显示与收起之间切换；收起时展开区 inert。Escape 收起并把焦点还给开关。纯图标操作悬停和聚焦时有提示。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "OverflowActions",
+          "kind": "component"
+        },
+        {
+          "name": "OverflowActionItem",
+          "kind": "type"
+        },
+        {
+          "name": "OverflowActionsProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "OverflowActions",
+          "props": [
+            {
+              "name": "primaryActions",
+              "type": "OverflowActionItem[]",
+              "required": true,
+              "source": "own",
+              "description": "一直显示的操作"
+            },
+            {
+              "name": "overflowActions",
+              "type": "OverflowActionItem[]",
+              "required": true,
+              "source": "own",
+              "description": "点「更多」才展开的操作"
+            },
+            {
+              "name": "expanded",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "是否展开，受控时传入"
+            },
+            {
+              "name": "defaultExpanded",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "非受控时一开始是否展开。默认 false"
+            },
+            {
+              "name": "onExpandedChange",
+              "type": "((expanded: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开或收起时调用"
+            },
+            {
+              "name": "onAction",
+              "type": "((item: OverflowActionItem) => void)",
+              "required": false,
+              "source": "own",
+              "description": "任一操作按下后调用"
+            },
+            {
+              "name": "collapseOnAction",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "按下任一操作后收起。默认 false"
+            },
+            {
+              "name": "autoCollapse",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "按容器宽度把放不下的常驻操作从末尾挪进「更多」。默认 false"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸。默认 md"
+            },
+            {
+              "name": "openLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"显示更多操作\"",
+              "description": "收起时开关的名字。默认「显示更多操作」"
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"收起更多操作\"",
+              "description": "展开时开关的名字。默认「收起更多操作」"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "整组操作的读屏名称。默认「操作」"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合并到根元素"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "更多操作栏：常用操作一直在，其余的点「更多」在同一条轨道里展开。"
+        }
+      ],
+      "primary": "OverflowActions",
+      "example": "import { OverflowActions } from \"@/components/linyi/overflow-actions\";\n\nexport function Example() {\n  return (\n    <OverflowActions primaryActions={[]} overflowActions={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

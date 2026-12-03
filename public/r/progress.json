@@ -260,7 +260,7 @@
             },
             {
               "name": "tone",
-              "type": "\"success\" | \"warning\" | \"danger\" | \"solid\" | \"accent\" | null",
+              "type": "\"success\" | \"accent\" | \"warning\" | \"danger\" | \"solid\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"accent\"",

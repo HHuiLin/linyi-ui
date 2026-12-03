@@ -470,8 +470,8 @@ export function ImageViewer({
             )}
           />
           <BaseDialog.Popup
-            // 焦点由 onOpenChangeComplete 还给当前这张的缩略图，Base UI 自己不再移动焦点
-            finalFocus={false}
+            // 关闭时把焦点交给当前这张的缩略图；翻过页时不是打开时那张
+            finalFocus={() => thumbRefs.current[indexRef.current] ?? true}
             onKeyDown={onKeyDown}
             className={cn(
               "group/viewer fixed inset-0 z-[var(--z-modal)] flex flex-col text-fg outline-none",

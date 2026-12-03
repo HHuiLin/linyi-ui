@@ -199,7 +199,7 @@
             },
             {
               "name": "contentEditable",
-              "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+              "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
               "required": false,
               "source": "own"
             },
@@ -1764,6 +1764,12 @@
               "source": "own"
             },
             {
+              "name": "value",
+              "type": "string | number | readonly string[]",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "disabled",
               "type": "boolean",
               "required": false,
@@ -1808,12 +1814,6 @@
             {
               "name": "type",
               "type": "\"button\" | \"submit\" | \"reset\"",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "value",
-              "type": "string | number | readonly string[]",
               "required": false,
               "source": "own"
             }
@@ -1904,7 +1904,7 @@
             },
             {
               "name": "contentEditable",
-              "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+              "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
               "required": false,
               "source": "own"
             },
@@ -3551,7 +3551,7 @@
             },
             {
               "name": "contentEditable",
-              "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+              "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
               "required": false,
               "source": "own"
             },

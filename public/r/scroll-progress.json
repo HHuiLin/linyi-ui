@@ -89,19 +89,19 @@
               "source": "own"
             },
             {
-              "name": "position",
-              "type": "\"fixed\" | \"sticky\" | \"absolute\" | null",
-              "required": false,
-              "source": "own",
-              "defaultValue": "\"fixed\""
-            },
-            {
               "name": "tone",
               "type": "\"accent\" | \"ink\" | \"gradient\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"accent\"",
               "description": "颜色"
+            },
+            {
+              "name": "position",
+              "type": "\"fixed\" | \"sticky\" | \"absolute\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"fixed\""
             },
             {
               "name": "thickness",

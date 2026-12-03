@@ -3785,6 +3785,257 @@
       }
     },
     {
+      "name": "action-swap",
+      "type": "registry:ui",
+      "title": "换态按钮",
+      "description": "一个按钮位里换几种状态，宽度跟着文字平滑变化，文字和图标虚化、上卷或逐字换上。",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/action-swap/component.tsx",
+          "target": "components/linyi/action-swap.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "action-swap",
+        "section": "motion",
+        "code": "M.63",
+        "tier": "free",
+        "exports": [
+          "splitGraphemes",
+          "ActionSwapText",
+          "ActionSwapIcon",
+          "ActionSwap",
+          "actionSwapVariants"
+        ]
+      }
+    },
+    {
+      "name": "expandable-control",
+      "type": "registry:ui",
+      "title": "展开控件",
+      "description": "圆形图标按钮点开伸出文字说明，或标签点开露出移除之类的尾部操作，外框始终是同一块。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/expandable-control/component.tsx",
+          "target": "components/linyi/expandable-control.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "expandable-control",
+        "section": "motion",
+        "code": "M.64",
+        "tier": "free",
+        "exports": [
+          "ExpandableControl"
+        ]
+      }
+    },
+    {
+      "name": "arrow-cta-button",
+      "type": "registry:ui",
+      "title": "箭头引导按钮",
+      "description": "落地页主按钮：悬停或聚焦时左端小块伸成一串由浓到淡的点阵箭头，文字让位，可渲染成链接。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/arrow-cta-button/component.tsx",
+          "target": "components/linyi/arrow-cta-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "arrow-cta-button",
+        "section": "motion",
+        "code": "M.65",
+        "tier": "free",
+        "exports": [
+          "ArrowCtaButton",
+          "arrowCtaButtonVariants"
+        ]
+      }
+    },
+    {
+      "name": "morphing-tabs",
+      "type": "registry:ui",
+      "title": "连体标签页",
+      "description": "浏览器式标签，选中的那个和下面的面板长成一块；能拖动或用键盘排序，能关闭，宽度不够时横向滚动。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/morphing-tabs/component.tsx",
+          "target": "components/linyi/morphing-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "morphing-tabs",
+        "section": "motion",
+        "code": "M.66",
+        "tier": "free",
+        "exports": [
+          "MorphingTabs"
+        ]
+      }
+    },
+    {
+      "name": "bounce-sidebar",
+      "type": "registry:ui",
+      "title": "弹跳导航",
+      "description": "一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地轻弹；窄屏可改横排。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bounce-sidebar/component.tsx",
+          "target": "components/linyi/bounce-sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "bounce-sidebar",
+        "section": "motion",
+        "code": "M.67",
+        "tier": "free",
+        "exports": [
+          "BounceSidebar"
+        ]
+      }
+    },
+    {
+      "name": "swipeable-list",
+      "type": "registry:ui",
+      "title": "滑动操作列表",
+      "description": "列表行往左或往右滑开露出操作，按距离或速度判断开合，同一时间只开一行；可拉到底直接执行。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/swipeable-list/component.tsx",
+          "target": "components/linyi/swipeable-list.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "swipeable-list",
+        "section": "motion",
+        "code": "M.68",
+        "tier": "free",
+        "exports": [
+          "SwipeableList"
+        ]
+      }
+    },
+    {
+      "name": "overflow-actions",
+      "type": "registry:ui",
+      "title": "更多操作栏",
+      "description": "常用操作一直在，其余的点「更多」在同一条轨道里展开；容器变窄时常驻操作从末尾挪进更多。",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/overflow-actions/component.tsx",
+          "target": "components/linyi/overflow-actions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "overflow-actions",
+        "section": "motion",
+        "code": "M.69",
+        "tier": "free",
+        "exports": [
+          "OverflowActions"
+        ]
+      }
+    },
+    {
+      "name": "card-dealer",
+      "type": "registry:ui",
+      "title": "发牌桌",
+      "description": "牌堆、扇形手牌和弃牌堆，改卡片所在的区就是发牌；卡片沿弧线飞过去并翻面，悬停时抬起、邻居让位。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/card-dealer/component.tsx",
+          "target": "components/linyi/card-dealer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "card-dealer",
+        "section": "motion",
+        "code": "M.70",
+        "tier": "free",
+        "exports": [
+          "CardDealer"
+        ]
+      }
+    },
+    {
       "name": "ru-kiln-surface",
       "type": "registry:ui",
       "title": "宋窑釉面容器",

@@ -95,7 +95,7 @@
             },
             {
               "name": "variant",
-              "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+              "type": "\"surface\" | \"ghost\" | \"outline\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"surface\"",
@@ -181,7 +181,7 @@
             },
             {
               "name": "variant",
-              "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+              "type": "\"surface\" | \"ghost\" | \"outline\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"surface\"",
@@ -274,7 +274,7 @@
             },
             {
               "name": "variant",
-              "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+              "type": "\"surface\" | \"ghost\" | \"outline\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"surface\"",

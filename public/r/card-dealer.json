@@ -1,0 +1,163 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card-dealer",
+  "type": "registry:ui",
+  "title": "发牌桌",
+  "description": "牌堆、扇形手牌和弃牌堆，改卡片所在的区就是发牌；卡片沿弧线飞过去并翻面，悬停时抬起、邻居让位。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/card-dealer/component.tsx",
+      "target": "components/linyi/card-dealer.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  animate,\n  motion,\n  useMotionValue,\n  useReducedMotionConfig,\n  type AnimationPlaybackControls,\n} from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SNAPPY } from \"@/lib/motion\";\n\nexport type CardZone = \"deck\" | \"hand\" | \"pile\";\n\nexport interface DealerCard {\n  /** 唯一标识 */\n  id: string;\n  /** 所在的区：牌堆、手牌或弃牌堆 */\n  zone: CardZone;\n  /** 卡片名字，手牌按钮的读屏名称 */\n  label: string;\n}\n\nexport interface CardDealerChange {\n  /** 从牌堆发到手牌的张数 */\n  dealt: number;\n  /** 从手牌出到弃牌堆的张数 */\n  played: number;\n  /** 收回牌堆的张数 */\n  returned: number;\n  /** 现在的手牌张数 */\n  hand: number;\n}\n\nexport interface CardDealerProps<T extends DealerCard> {\n  /** 桌上所有卡片；同一个区里的先后就是叠放和扇形的顺序 */\n  cards: T[];\n  /** 画卡片正面 */\n  renderFace: (card: T) => React.ReactNode;\n  /** 画卡片背面，牌堆里朝上的一面。默认是本库的格纹牌背 */\n  renderBack?: (card: T) => React.ReactNode;\n  /** 传入后手牌每张是按钮，按下时调用 */\n  onCardSelect?: (id: string) => void;\n  /** 卡片宽度，单位像素。默认 84 */\n  cardWidth?: number;\n  /** 卡片高度，单位像素。默认 120 */\n  cardHeight?: number;\n  /** 手牌相邻两张最多隔多远，单位像素。默认 46；窄桌会自动收紧 */\n  spread?: number;\n  /** 手牌相邻两张的角度差，单位度。默认 5 */\n  angle?: number;\n  /** 发牌、出牌后的播报；返回空字符串就不播报 */\n  announce?: (change: CardDealerChange) => string;\n  /** 牌桌的读屏名称。默认「牌桌」 */\n  \"aria-label\"?: string;\n  /** 合并到牌桌 */\n  className?: string;\n}\n\nconst EDGE = 16;\nconst STAGGER = 0.045;\nconst STAGGER_WINDOW = 0.6;\nconst LIFT = 18;\nconst PUSH = 14;\nconst MAX_FAN = 40;\nconst FAN_DROP = 2.2;\nconst MAX_DROP = 26;\nconst FLIGHT = { type: \"spring\" as const, visualDuration: 0.55, bounce: 0.18 };\nconst HOP = { type: \"spring\" as const, visualDuration: 0.4, bounce: 0.2 };\n\nfunction defaultAnnounce({ dealt, played, returned, hand }: CardDealerChange) {\n  const parts: string[] = [];\n  if (dealt) parts.push(`已发 ${dealt} 张`);\n  if (played) parts.push(`已出 ${played} 张`);\n  if (returned) parts.push(`已收回 ${returned} 张`);\n  if (!parts.length) return \"\";\n  return `${parts.join(\"，\")}，手牌 ${hand} 张`;\n}\n\n/** 按标识算一个稳定的小角度，弃牌堆看起来随手扔的 */\nfunction tiltOf(id: string) {\n  let hash = 0;\n  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;\n  return ((Math.abs(hash) % 21) - 10) * 0.9;\n}\n\ninterface Placement {\n  x: number;\n  y: number;\n  rotate: number;\n  z: number;\n  faceUp: boolean;\n}\n\nfunction DefaultBack() {\n  return (\n    <div className=\"relative size-full overflow-hidden rounded-[10px] border border-line-strong bg-inverse text-fg-inverse\">\n      <div\n        className=\"absolute inset-1.5 rounded-[7px] border border-current opacity-25\"\n        style={{\n          backgroundImage:\n            \"repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 7px)\",\n        }}\n      />\n      <div className=\"absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-[4px] bg-seal shadow-[0_0_0_3px_var(--color-inverse)]\" />\n    </div>\n  );\n}\n\ninterface FlyingCardProps {\n  placement: Placement;\n  delay: number;\n  hop: boolean;\n  instant: boolean;\n  reduce: boolean;\n  offset: { x: number; y: number };\n  width: number;\n  height: number;\n  front: React.ReactNode;\n  back: React.ReactNode;\n  hidden: boolean;\n  children?: (face: React.ReactNode) => React.ReactNode;\n}\n\n/** 一张卡：位置、角度和翻面都是运动值，换位置时沿上鼓的弧线飞过去 */\nfunction FlyingCard({ placement, delay, hop, instant, reduce, offset, width, height, front, back, hidden, children }: FlyingCardProps) {\n  const x = useMotionValue(placement.x);\n  const y = useMotionValue(placement.y);\n  const rotate = useMotionValue(placement.rotate);\n  const flip = useMotionValue(placement.faceUp ? 0 : 180);\n  const zIndex = useMotionValue(placement.z);\n  const flight = React.useRef<AnimationPlaybackControls[]>([]);\n\n  React.useLayoutEffect(() => {\n    const from = { x: x.get(), y: y.get(), rotate: rotate.get() };\n    const to = placement;\n    const facing = to.faceUp ? 0 : 180;\n    const moved = Math.abs(from.x - to.x) > 0.5 || Math.abs(from.y - to.y) > 0.5 || Math.abs(from.rotate - to.rotate) > 0.5;\n    const turning = Math.abs(flip.get() - facing) > 0.5;\n    flight.current.forEach((control) => control.stop());\n    flight.current = [];\n    if (instant || reduce) {\n      x.set(to.x);\n      y.set(to.y);\n      rotate.set(to.rotate);\n      flip.set(facing);\n      zIndex.set(to.z);\n      return;\n    }\n    const spring = hop ? HOP : FLIGHT;\n    // 翻面按当前角度和目标比较；飞到一半效果重跑时也能接着翻完\n    if (turning) flight.current.push(animate(flip, facing, { ...spring, delay }));\n    if (!moved) {\n      zIndex.set(to.z);\n      return;\n    }\n    const distance = Math.hypot(to.x - from.x, to.y - from.y);\n    const rise = hop ? 26 + distance * 0.15 : 30 + distance * 0.35;\n    const control = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - rise };\n    zIndex.set(500 + to.z);\n    flight.current.push(\n      animate(0, 1, {\n        ...spring,\n        delay,\n        onUpdate: (t) => {\n          const u = 1 - t;\n          x.set(u * u * from.x + 2 * u * t * control.x + t * t * to.x);\n          y.set(u * u * from.y + 2 * u * t * control.y + t * t * to.y);\n          rotate.set(from.rotate + (to.rotate - from.rotate) * t);\n        },\n        onComplete: () => zIndex.set(to.z),\n      })\n    );\n  }, [delay, flip, hop, instant, placement, reduce, rotate, x, y, zIndex]);\n\n  React.useEffect(() => () => flight.current.forEach((control) => control.stop()), []);\n\n  const face = (\n    <motion.div style={{ rotateY: flip, transformStyle: \"preserve-3d\" }} className=\"relative size-full\">\n      <div className=\"absolute inset-0 [backface-visibility:hidden]\">{front}</div>\n      <div className=\"absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]\">{back}</div>\n    </motion.div>\n  );\n\n  return (\n    <motion.div\n      aria-hidden={hidden || undefined}\n      style={{ x, y, rotate, zIndex, width, height, transformPerspective: 900 }}\n      className=\"absolute left-0 top-0\"\n    >\n      <motion.div\n        className=\"size-full\"\n        initial={false}\n        animate={{ x: offset.x, y: offset.y }}\n        transition={reduce ? { duration: 0 } : SPRING_SNAPPY}\n      >\n        {children ? children(face) : face}\n      </motion.div>\n    </motion.div>\n  );\n}\n\n/**\n * 发牌桌：牌堆、扇形手牌和弃牌堆。改卡片的区就是发牌，卡片沿弧线飞过去并翻面，几张一起动时依次起飞。\n */\nexport function CardDealer<T extends DealerCard>({\n  cards,\n  renderFace,\n  renderBack,\n  onCardSelect,\n  cardWidth = 84,\n  cardHeight = 120,\n  spread = 46,\n  angle = 5,\n  announce = defaultAnnounce,\n  \"aria-label\": ariaLabel = \"牌桌\",\n  className,\n}: CardDealerProps<T>) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tableRef = React.useRef<HTMLDivElement>(null);\n  const [width, setWidth] = React.useState(0);\n  const [resized, setResized] = React.useState(false);\n  const height = cardHeight * 2 + EDGE * 3 + 12;\n\n  React.useLayoutEffect(() => {\n    const table = tableRef.current;\n    if (!table) return;\n    setWidth(table.clientWidth);\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(() => {\n      setResized(true);\n      setWidth(table.clientWidth);\n    });\n    observer.observe(table);\n    return () => observer.disconnect();\n  }, []);\n\n  // 尺寸变化引起的重排直接到位，下一次换区再飞\n  React.useEffect(() => {\n    if (resized) setResized(false);\n  }, [resized]);\n\n  const zones = React.useMemo(() => {\n    const result: Record<CardZone, T[]> = { deck: [], hand: [], pile: [] };\n    for (const card of cards) result[card.zone].push(card);\n    return result;\n  }, [cards]);\n\n  const [hovered, setHovered] = React.useState<string | null>(null);\n  const tableWidth = width || cardWidth * 4 + EDGE * 2;\n\n  const placements = React.useMemo(() => {\n    const map = new Map<string, Placement>();\n    zones.deck.forEach((card, index) => {\n      map.set(card.id, { x: EDGE - index * 0.4, y: EDGE - index * 0.6, rotate: 0, z: index, faceUp: false });\n    });\n    zones.pile.forEach((card, index) => {\n      map.set(card.id, { x: tableWidth - EDGE - cardWidth, y: EDGE, rotate: tiltOf(card.id), z: 100 + index, faceUp: true });\n    });\n    const count = zones.hand.length;\n    const room = tableWidth - EDGE * 2 - cardWidth;\n    const step = count > 1 ? Math.min(spread, room / (count - 1)) : 0;\n    const turn = count > 1 ? Math.min(angle * (step / spread), MAX_FAN / (count - 1)) : 0;\n    const baseY = height - cardHeight - EDGE;\n    zones.hand.forEach((card, index) => {\n      const o = index - (count - 1) / 2;\n      map.set(card.id, {\n        x: tableWidth / 2 - cardWidth / 2 + o * step,\n        y: baseY + Math.min(MAX_DROP, o * o * FAN_DROP),\n        rotate: o * turn,\n        z: 200 + index,\n        faceUp: true,\n      });\n    });\n    return map;\n  }, [angle, cardHeight, cardWidth, height, spread, tableWidth, zones]);\n\n  // 这一次换区的卡依次起飞；手牌内部换顺序算小跳\n  const previous = React.useRef<{ zone: Map<string, CardZone>; handIndex: Map<string, number> } | null>(null);\n  const { delays, hops, change } = React.useMemo(() => {\n    const prev = previous.current;\n    const delayMap = new Map<string, number>();\n    const hopSet = new Set<string>();\n    const summary: CardDealerChange = { dealt: 0, played: 0, returned: 0, hand: zones.hand.length };\n    if (prev) {\n      const movers: string[] = [];\n      for (const card of cards) {\n        const before = prev.zone.get(card.id);\n        if (before !== undefined && before !== card.zone) {\n          movers.push(card.id);\n          if (before === \"deck\" && card.zone === \"hand\") summary.dealt += 1;\n          else if (card.zone === \"pile\") summary.played += 1;\n          else if (card.zone === \"deck\") summary.returned += 1;\n        } else if (card.zone === \"hand\" && prev.handIndex.has(card.id) && prev.handIndex.get(card.id) !== zones.hand.indexOf(card)) {\n          hopSet.add(card.id);\n        }\n      }\n      const gap = movers.length > 1 ? Math.min(STAGGER, STAGGER_WINDOW / (movers.length - 1)) : 0;\n      movers.forEach((id, index) => delayMap.set(id, index * gap));\n    }\n    return { delays: delayMap, hops: hopSet, change: prev ? summary : null };\n  }, [cards, zones]);\n\n  React.useEffect(() => {\n    previous.current = {\n      zone: new Map(cards.map((card) => [card.id, card.zone])),\n      handIndex: new Map(zones.hand.map((card, index) => [card.id, index])),\n    };\n  }, [cards, zones]);\n\n  const [message, setMessage] = React.useState(\"\");\n  React.useEffect(() => {\n    if (!change) return;\n    const text = announce(change);\n    if (text) setMessage(text);\n  }, [announce, change]);\n\n  const handButtons = React.useRef(new Map<string, HTMLButtonElement>());\n  const hoverIndex = hovered ? zones.hand.findIndex((card) => card.id === hovered) : -1;\n\n  const offsetFor = (card: T): { x: number; y: number } => {\n    if (reduce || card.zone !== \"hand\" || hoverIndex < 0) return { x: 0, y: 0 };\n    const index = zones.hand.indexOf(card);\n    const distance = index - hoverIndex;\n    if (distance === 0) return { x: 0, y: -LIFT };\n    if (Math.abs(distance) === 1) return { x: Math.sign(distance) * PUSH, y: 0 };\n    if (Math.abs(distance) === 2) return { x: Math.sign(distance) * PUSH * 0.4, y: 0 };\n    return { x: 0, y: 0 };\n  };\n\n  const ordered = [...zones.deck, ...zones.hand, ...zones.pile];\n\n  return (\n    <div\n      ref={tableRef}\n      role=\"region\"\n      aria-label={ariaLabel}\n      className={cn(\"relative w-full overflow-hidden rounded-panel border border-line bg-well\", className)}\n      style={{ height }}\n    >\n      {ordered.map((card) => {\n        const placement = placements.get(card.id);\n        if (!placement) return null;\n        const inHand = card.zone === \"hand\";\n        const front = renderFace(card);\n        const back = renderBack ? renderBack(card) : <DefaultBack />;\n        return (\n          <FlyingCard\n            key={card.id}\n            placement={placement}\n            delay={delays.get(card.id) ?? 0}\n            hop={hops.has(card.id)}\n            instant={resized || width === 0}\n            reduce={reduce}\n            offset={offsetFor(card)}\n            width={cardWidth}\n            height={cardHeight}\n            front={front}\n            back={back}\n            hidden={!inHand}\n          >\n            {inHand\n              ? (face) =>\n                  onCardSelect ? (\n                    <button\n                      ref={(node) => {\n                        if (node) handButtons.current.set(card.id, node);\n                        else handButtons.current.delete(card.id);\n                      }}\n                      type=\"button\"\n                      aria-label={card.label}\n                      onClick={() => onCardSelect(card.id)}\n                      onPointerEnter={(event) => {\n                        if (event.pointerType === \"mouse\") setHovered(card.id);\n                      }}\n                      onPointerLeave={() => setHovered((current) => (current === card.id ? null : current))}\n                      onFocus={() => setHovered(card.id)}\n                      onBlur={() => setHovered((current) => (current === card.id ? null : current))}\n                      onKeyDown={(event) => {\n                        if (event.key !== \"ArrowLeft\" && event.key !== \"ArrowRight\") return;\n                        event.preventDefault();\n                        const index = zones.hand.indexOf(card);\n                        const next = zones.hand[index + (event.key === \"ArrowLeft\" ? -1 : 1)];\n                        if (next) handButtons.current.get(next.id)?.focus();\n                      }}\n                      className=\"block size-full rounded-[10px] text-left outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-well\"\n                    >\n                      {face}\n                    </button>\n                  ) : (\n                    <div\n                      className=\"size-full\"\n                      onPointerEnter={(event) => {\n                        if (event.pointerType === \"mouse\") setHovered(card.id);\n                      }}\n                      onPointerLeave={() => setHovered((current) => (current === card.id ? null : current))}\n                    >\n                      {face}\n                    </div>\n                  )\n              : undefined}\n          </FlyingCard>\n        );\n      })}\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {message}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "card-dealer",
+    "section": "motion",
+    "code": "M.70",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/card-dealer",
+    "specs": [
+      {
+        "label": "数据驱动",
+        "content": "每张卡只有标识、所在区和名字，改区就是发牌或出牌。卡片始终挂着，换区变成一次沿上鼓弧线的飞行，途中三维翻面；手牌换顺序时做一次小跳。"
+      },
+      {
+        "label": "依次起飞",
+        "content": "几张一起动时按顺序起飞，间隔约 45 毫秒，总的错峰时间有上限。窄桌自动收紧扇形间距和角度，桌面尺寸变化时直接重排，不播飞行。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "传入选牌回调后手牌每张是按钮，按扇形顺序排，左右方向键在牌之间移动；发牌、出牌后播报张数。牌堆和弃牌堆对读屏隐藏。减弱动效时直接到位。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CardDealer",
+          "kind": "component"
+        },
+        {
+          "name": "CardZone",
+          "kind": "type"
+        },
+        {
+          "name": "DealerCard",
+          "kind": "type"
+        },
+        {
+          "name": "CardDealerChange",
+          "kind": "type"
+        },
+        {
+          "name": "CardDealerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CardDealer",
+          "props": [
+            {
+              "name": "cards",
+              "type": "T[]",
+              "required": true,
+              "source": "own",
+              "description": "桌上所有卡片；同一个区里的先后就是叠放和扇形的顺序"
+            },
+            {
+              "name": "renderFace",
+              "type": "(card: T) => ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "画卡片正面"
+            },
+            {
+              "name": "renderBack",
+              "type": "((card: T) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "description": "画卡片背面，牌堆里朝上的一面。默认是本库的格纹牌背"
+            },
+            {
+              "name": "onCardSelect",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "传入后手牌每张是按钮，按下时调用"
+            },
+            {
+              "name": "cardWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "84",
+              "description": "卡片宽度，单位像素。默认 84"
+            },
+            {
+              "name": "cardHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "120",
+              "description": "卡片高度，单位像素。默认 120"
+            },
+            {
+              "name": "spread",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "46",
+              "description": "手牌相邻两张最多隔多远，单位像素。默认 46；窄桌会自动收紧"
+            },
+            {
+              "name": "angle",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "5",
+              "description": "手牌相邻两张的角度差，单位度。默认 5"
+            },
+            {
+              "name": "announce",
+              "type": "((change: CardDealerChange) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "defaultAnnounce",
+              "description": "发牌、出牌后的播报；返回空字符串就不播报"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "牌桌的读屏名称。默认「牌桌」"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合并到牌桌"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "发牌桌：牌堆、扇形手牌和弃牌堆。改卡片的区就是发牌，卡片沿弧线飞过去并翻面，几张一起动时依次起飞。"
+        }
+      ],
+      "primary": "CardDealer",
+      "example": "import { CardDealer } from \"@/components/linyi/card-dealer\";\n\nexport function Example() {\n  return (\n    <CardDealer cards={[]} renderFace={() => null} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

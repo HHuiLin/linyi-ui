@@ -79,7 +79,7 @@
           "props": [
             {
               "name": "size",
-              "type": "NonNullable<\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null | undefined>",
+              "type": "NonNullable<\"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-sm\" | null | undefined>",
               "required": false,
               "source": "own",
               "defaultValue": "\"md\"",

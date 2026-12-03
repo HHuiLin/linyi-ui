@@ -1,0 +1,145 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bounce-sidebar",
+  "type": "registry:ui",
+  "title": "弹跳导航",
+  "description": "一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地轻弹；窄屏可改横排。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/bounce-sidebar/component.tsx",
+      "target": "components/linyi/bounce-sidebar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotionConfig, type AnimationPlaybackControls } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface BounceSidebarItem {\n  /** 唯一标识，也是导航的当前值 */\n  id: string;\n  /** 这一项的文字 */\n  label: React.ReactNode;\n  /** 链接地址；填了就渲染成链接，否则是按钮 */\n  href?: string;\n  /** 文字前的图标 */\n  icon?: React.ReactNode;\n  /** 变灰且不能选 */\n  disabled?: boolean;\n  /** 链接在哪里打开，只对链接生效 */\n  target?: \"_blank\" | \"_self\" | \"_parent\" | \"_top\";\n  /** 链接的 rel。target 为 _blank 时默认 noreferrer noopener */\n  rel?: string;\n}\n\nexport interface BounceSidebarProps {\n  /** 导航里的项目，按顺序排列 */\n  items: BounceSidebarItem[];\n  /** 当前项，受控时传入 */\n  value?: string;\n  /** 非受控时一开始的当前项。默认第一项 */\n  defaultValue?: string;\n  /** 选中某一项时调用 */\n  onValueChange?: (value: string) => void;\n  /** 竖排放在侧边，横排给窄屏放在顶部。默认 vertical */\n  orientation?: \"vertical\" | \"horizontal\";\n  /** 圆点颜色。默认 accent */\n  tone?: \"accent\" | \"seal\";\n  /** 导航地标的读屏名称。默认「分区导航」 */\n  \"aria-label\"?: string;\n  /** 自定义链接元素，例如接 next/link。拿到要透传的属性和这一项 */\n  renderLink?: (props: React.ComponentPropsWithRef<\"a\">, item: BounceSidebarItem) => React.ReactNode;\n  /** 合并到根元素 */\n  className?: string;\n  /** 合并到每一项 */\n  itemClassName?: string;\n}\n\nconst DOT = 6;\nconst MAX_BULGE = 34;\n\n/** 远跳更软更慢一点；进度弹簧允许越过 1，落地时沿曲线末端轻轻弹一下 */\nfunction jumpSpring(travel: number) {\n  const far = Math.min(1, Math.max(0, (travel - 48) / 140));\n  return { type: \"spring\" as const, stiffness: 300 - 80 * far, damping: 15 + 2 * far, mass: 0.4 + 0.15 * far };\n}\n\n/**\n * 弹跳导航：一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地时轻轻弹一下。\n */\nexport function BounceSidebar({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  orientation = \"vertical\",\n  tone = \"accent\",\n  \"aria-label\": ariaLabel = \"分区导航\",\n  renderLink,\n  className,\n  itemClassName,\n}: BounceSidebarProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const vertical = orientation === \"vertical\";\n  const [inner, setInner] = React.useState(defaultValue ?? items[0]?.id ?? \"\");\n  const requested = value ?? inner;\n  const current = items.some((item) => item.id === requested) ? requested : (items[0]?.id ?? \"\");\n\n  const listRef = React.useRef<HTMLUListElement>(null);\n  const rowRefs = React.useRef(new Map<string, HTMLLIElement>());\n  const focusRefs = React.useRef(new Map<string, HTMLElement>());\n  const x = useMotionValue(0);\n  const y = useMotionValue(0);\n  const placed = React.useRef(false);\n  const flight = React.useRef<AnimationPlaybackControls | null>(null);\n\n  const targetOf = React.useCallback(\n    (id: string) => {\n      const row = rowRefs.current.get(id);\n      if (!row) return null;\n      return vertical\n        ? { x: 0, y: row.offsetTop + (row.offsetHeight - DOT) / 2 }\n        : { x: row.offsetLeft + (row.offsetWidth - DOT) / 2, y: 0 };\n    },\n    [vertical]\n  );\n\n  const snap = React.useCallback(() => {\n    const target = targetOf(current);\n    if (!target) return;\n    flight.current?.stop();\n    x.set(target.x);\n    y.set(target.y);\n    placed.current = true;\n  }, [current, targetOf, x, y]);\n\n  React.useLayoutEffect(() => {\n    const target = targetOf(current);\n    if (!target) return;\n    if (!placed.current || reduce) {\n      snap();\n      return;\n    }\n    const from = { x: x.get(), y: y.get() };\n    const dx = target.x - from.x;\n    const dy = target.y - from.y;\n    const travel = Math.hypot(dx, dy);\n    if (travel < 1) return;\n    // 控制点：起终点连线的中点，朝远离文字的一侧推出去\n    const bulge = Math.min(MAX_BULGE, travel * 0.28);\n    const control = vertical\n      ? { x: from.x - bulge, y: (from.y + target.y) / 2 }\n      : { x: (from.x + target.x) / 2, y: from.y + bulge };\n    flight.current?.stop();\n    flight.current = animate(0, 1, {\n      ...jumpSpring(travel),\n      onUpdate: (t) => {\n        const u = 1 - t;\n        x.set(u * u * from.x + 2 * u * t * control.x + t * t * target.x);\n        y.set(u * u * from.y + 2 * u * t * control.y + t * t * target.y);\n      },\n    });\n  }, [current, reduce, snap, targetOf, vertical, x, y]);\n\n  React.useEffect(() => () => flight.current?.stop(), []);\n\n  React.useLayoutEffect(() => {\n    const list = listRef.current;\n    if (!list || typeof ResizeObserver === \"undefined\") return;\n    let first = true;\n    const observer = new ResizeObserver(() => {\n      if (first) {\n        first = false;\n        return;\n      }\n      snap();\n    });\n    observer.observe(list);\n    return () => observer.disconnect();\n  }, [snap]);\n\n  const choose = (item: BounceSidebarItem) => {\n    if (item.disabled) return;\n    if (value === undefined) setInner(item.id);\n    onValueChange?.(item.id);\n  };\n\n  const enabled = items.filter((item) => !item.disabled);\n  const moveFocus = (event: React.KeyboardEvent, item: BounceSidebarItem) => {\n    const back = vertical ? \"ArrowUp\" : \"ArrowLeft\";\n    const forward = vertical ? \"ArrowDown\" : \"ArrowRight\";\n    const index = enabled.findIndex((other) => other.id === item.id);\n    let next: BounceSidebarItem | undefined;\n    if (event.key === back) next = enabled[(index - 1 + enabled.length) % enabled.length];\n    else if (event.key === forward) next = enabled[(index + 1) % enabled.length];\n    else if (event.key === \"Home\") next = enabled[0];\n    else if (event.key === \"End\") next = enabled[enabled.length - 1];\n    if (!next) return;\n    event.preventDefault();\n    focusRefs.current.get(next.id)?.focus();\n  };\n\n  return (\n    <nav aria-label={ariaLabel} className={cn(\"relative\", className)}>\n      <ul\n        ref={listRef}\n        className={cn(\"relative m-0 flex list-none p-0\", vertical ? \"flex-col gap-1 pl-6\" : \"flex-row gap-1 overflow-x-auto pb-4\")}\n      >\n        <li aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0\">\n          <motion.span\n            style={{ x, y }}\n            className={cn(\n              \"absolute block size-1.5 rounded-full\",\n              vertical ? \"left-2.5 top-0\" : \"bottom-1.5 left-0\",\n              tone === \"seal\" ? \"bg-seal\" : \"bg-accent\"\n            )}\n          />\n        </li>\n        {items.map((item) => {\n          const active = item.id === current;\n          const setRef = (node: HTMLElement | null) => {\n            if (node) focusRefs.current.set(item.id, node);\n            else focusRefs.current.delete(item.id);\n          };\n          const shared = {\n            \"aria-current\": active ? (\"page\" as const) : undefined,\n            \"data-active\": active || undefined,\n            onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => moveFocus(event, item),\n            className: cn(\n              \"flex min-h-9 w-full items-center gap-2 whitespace-nowrap rounded-[8px] px-2 text-left text-sm font-medium outline-none transition-colors\",\n              \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n              active ? \"text-fg\" : \"text-fg-muted hover:text-fg\",\n              item.disabled && \"cursor-not-allowed opacity-45 hover:text-fg-muted\",\n              itemClassName\n            ),\n          };\n          const content = (\n            <>\n              {item.icon ? (\n                <span aria-hidden=\"true\" className=\"shrink-0 [&_svg]:size-4\">\n                  {item.icon}\n                </span>\n              ) : null}\n              <span>{item.label}</span>\n            </>\n          );\n          let control: React.ReactNode;\n          if (item.href) {\n            const linkProps: React.ComponentPropsWithRef<\"a\"> = {\n              ...shared,\n              ref: setRef,\n              href: item.disabled ? undefined : item.href,\n              target: item.target,\n              rel: item.rel ?? (item.target === \"_blank\" ? \"noreferrer noopener\" : undefined),\n              \"aria-disabled\": item.disabled || undefined,\n              tabIndex: item.disabled ? -1 : undefined,\n              role: item.disabled ? \"link\" : undefined,\n              onClick: (event) => {\n                if (item.disabled) {\n                  event.preventDefault();\n                  return;\n                }\n                choose(item);\n              },\n              children: content,\n            };\n            control = renderLink ? renderLink(linkProps, item) : <a {...linkProps} />;\n          } else {\n            control = (\n              <button ref={setRef} type=\"button\" disabled={item.disabled} onClick={() => choose(item)} {...shared}>\n                {content}\n              </button>\n            );\n          }\n          return (\n            <li\n              key={item.id}\n              ref={(node) => {\n                if (node) rowRefs.current.set(item.id, node);\n                else rowRefs.current.delete(item.id);\n              }}\n              className=\"relative\"\n            >\n              {control}\n            </li>\n          );\n        })}\n      </ul>\n    </nav>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "bounce-sidebar",
+    "section": "motion",
+    "code": "M.67",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/bounce-sidebar",
+    "specs": [
+      {
+        "label": "弧线跳跃",
+        "content": "圆点的位置是运动值，沿一条朝远离文字一侧鼓出的二次曲线移动。进度用欠阻尼弹簧，越过终点的那一点就是落地的轻弹；跳得越远弹簧越软。"
+      },
+      {
+        "label": "链接与按钮",
+        "content": "有地址的项渲染成链接，可经 renderLink 接 next/link，否则是按钮；当前项 aria-current。方向键、Home、End 在项目之间移动焦点，回车才切换。"
+      },
+      {
+        "label": "减弱动效与尺寸变化",
+        "content": "减弱动效时圆点直接移到新位置。列表尺寸变化时直接对齐当前项，不播动画。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BounceSidebar",
+          "kind": "component"
+        },
+        {
+          "name": "BounceSidebarItem",
+          "kind": "type"
+        },
+        {
+          "name": "BounceSidebarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BounceSidebar",
+          "props": [
+            {
+              "name": "items",
+              "type": "BounceSidebarItem[]",
+              "required": true,
+              "source": "own",
+              "description": "导航里的项目，按顺序排列"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "当前项，受控时传入"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "非受控时一开始的当前项。默认第一项"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "选中某一项时调用"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\"",
+              "description": "竖排放在侧边，横排给窄屏放在顶部。默认 vertical"
+            },
+            {
+              "name": "tone",
+              "type": "\"accent\" | \"seal\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"accent\"",
+              "description": "圆点颜色。默认 accent"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "导航地标的读屏名称。默认「分区导航」"
+            },
+            {
+              "name": "renderLink",
+              "type": "((props: DetailedHTMLProps<AnchorHTMLAttributes<HTMLAnchorElement>, HTMLAnchorElement>, item: BounceSidebarItem) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "description": "自定义链接元素，例如接 next/link。拿到要透传的属性和这一项"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合并到根元素"
+            },
+            {
+              "name": "itemClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合并到每一项"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "弹跳导航：一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地时轻轻弹一下。"
+        }
+      ],
+      "primary": "BounceSidebar",
+      "example": "import { BounceSidebar } from \"@/components/linyi/bounce-sidebar\";\n\nexport function Example() {\n  return (\n    <BounceSidebar items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

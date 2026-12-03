@@ -108,7 +108,7 @@
             },
             {
               "name": "side",
-              "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | null",
+              "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"right\"",

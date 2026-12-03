@@ -259,7 +259,7 @@
             },
             {
               "name": "intent",
-              "type": "\"danger\" | \"solid\" | \"accent\" | null",
+              "type": "\"accent\" | \"danger\" | \"solid\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"danger\"",

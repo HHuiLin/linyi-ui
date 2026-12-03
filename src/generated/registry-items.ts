@@ -6088,6 +6088,418 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "action-swap",
+    "section": "motion",
+    "code": "M.63",
+    "name": "换态按钮",
+    "summary": "一个按钮位里换几种状态，宽度跟着文字平滑变化，文字和图标虚化、上卷或逐字换上。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "class-variance-authority",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "animation",
+        "label": "换法",
+        "type": "select",
+        "options": [
+          {
+            "value": "blur",
+            "label": "虚化"
+          },
+          {
+            "value": "roll",
+            "label": "上卷"
+          },
+          {
+            "value": "cascade",
+            "label": "逐字"
+          }
+        ],
+        "defaultValue": "blur"
+      }
+    ],
+    "specs": [
+      {
+        "label": "外形连续",
+        "content": "按钮不重挂，只在状态变化时让宽度跟着弹簧走；图标和文字只跟位置，不随宽度拉伸。中途连按会弯向新目标，不从头播。"
+      },
+      {
+        "label": "三种换法",
+        "content": "虚化是缩放加轻度模糊，上卷是新内容从下方滚上来，逐字按用户看到的字逐个落定，表情不会被拆开。文字和图标也能单独拿出来用。"
+      },
+      {
+        "label": "播报与复位",
+        "content": "按下换态后礼貌播报新状态，自动复位不念。resetAfter 让复制、保存这类按钮停一会儿自己回到第一项。减弱动效时原地切换。"
+      }
+    ]
+  },
+  {
+    "slug": "expandable-control",
+    "section": "motion",
+    "code": "M.64",
+    "name": "展开控件",
+    "summary": "圆形图标按钮点开伸出文字说明，或标签点开露出移除之类的尾部操作，外框始终是同一块。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "collapseOnAction",
+        "label": "操作后收起",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "两种形态",
+        "content": "按钮形态是图标按钮伸出文字，读屏名称一直是这段文字；标签形态是文字伸出尾部操作。两种共用展开状态和弹簧，受控与非受控都支持。"
+      },
+      {
+        "label": "收起与焦点",
+        "content": "按钮形态点外面或按 Escape 收起。标签形态的尾部操作收起时不可聚焦、对读屏隐藏，按下后默认收起并把焦点还给标签，可播报一句结果。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "尺寸直接到位，伸出的内容只做淡入淡出，不做模糊和按下缩放。"
+      }
+    ]
+  },
+  {
+    "slug": "arrow-cta-button",
+    "section": "motion",
+    "code": "M.65",
+    "name": "箭头引导按钮",
+    "summary": "落地页主按钮：悬停或聚焦时左端小块伸成一串由浓到淡的点阵箭头，文字让位，可渲染成链接。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "lg",
+            "label": "大"
+          },
+          {
+            "value": "md",
+            "label": "中"
+          }
+        ],
+        "defaultValue": "lg"
+      },
+      {
+        "key": "tone",
+        "label": "小块颜色",
+        "type": "select",
+        "options": [
+          {
+            "value": "ink",
+            "label": "墨色"
+          },
+          {
+            "value": "seal",
+            "label": "朱砂"
+          }
+        ],
+        "defaultValue": "ink"
+      }
+    ],
+    "specs": [
+      {
+        "label": "纯样式驱动",
+        "content": "伸长用裁切过渡，五个箭头用各自的延迟依次出现、收回时一起消失。不经过 React 状态，服务端直接输出，渲染成链接也一样。"
+      },
+      {
+        "label": "悬停与聚焦",
+        "content": "只在能悬停的设备上响应悬停，触屏不会卡在激活态；键盘聚焦和悬停效果相同。箭头对读屏隐藏，读屏名称就是按钮文字。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "小块直接伸到位，箭头只换透明度，不位移、不错峰，按下不缩放。"
+      }
+    ]
+  },
+  {
+    "slug": "morphing-tabs",
+    "section": "motion",
+    "code": "M.66",
+    "name": "连体标签页",
+    "summary": "浏览器式标签，选中的那个和下面的面板长成一块；能拖动或用键盘排序，能关闭，宽度不够时横向滚动。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "closable",
+        "label": "可关闭",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "连成一块",
+        "content": "选中标签背后的形状每帧按位置算出路径，底部两侧用内凹圆角接到面板顶边，切换时整块滑过去。面板内容从切换方向轻移进来。"
+      },
+      {
+        "label": "拖动与键盘排序",
+        "content": "移动超过 5px 才算拖动，位置用运动值跟手，只在越过槽位时更新一次。触屏先按住一会儿再拖，不和横向滚动抢手势。Alt 加方向键也能挪，结束后报一次新顺序并播报位置。"
+      },
+      {
+        "label": "关闭与焦点",
+        "content": "Delete 或 Backspace 关闭聚焦的标签，选中顺延到邻近的一个，焦点跟过去。只有选中的标签在 Tab 顺序里，方向键、Home、End 切换。减弱动效时形状直接到位、内容只淡入淡出。"
+      }
+    ]
+  },
+  {
+    "slug": "bounce-sidebar",
+    "section": "motion",
+    "code": "M.67",
+    "name": "弹跳导航",
+    "summary": "一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地轻弹；窄屏可改横排。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "orientation",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "vertical",
+            "label": "竖排"
+          },
+          {
+            "value": "horizontal",
+            "label": "横排"
+          }
+        ],
+        "defaultValue": "vertical"
+      },
+      {
+        "key": "tone",
+        "label": "圆点颜色",
+        "type": "select",
+        "options": [
+          {
+            "value": "accent",
+            "label": "主色"
+          },
+          {
+            "value": "seal",
+            "label": "朱砂"
+          }
+        ],
+        "defaultValue": "accent"
+      }
+    ],
+    "specs": [
+      {
+        "label": "弧线跳跃",
+        "content": "圆点的位置是运动值，沿一条朝远离文字一侧鼓出的二次曲线移动。进度用欠阻尼弹簧，越过终点的那一点就是落地的轻弹；跳得越远弹簧越软。"
+      },
+      {
+        "label": "链接与按钮",
+        "content": "有地址的项渲染成链接，可经 renderLink 接 next/link，否则是按钮；当前项 aria-current。方向键、Home、End 在项目之间移动焦点，回车才切换。"
+      },
+      {
+        "label": "减弱动效与尺寸变化",
+        "content": "减弱动效时圆点直接移到新位置。列表尺寸变化时直接对齐当前项，不播动画。"
+      }
+    ]
+  },
+  {
+    "slug": "swipeable-list",
+    "section": "motion",
+    "code": "M.68",
+    "name": "滑动操作列表",
+    "summary": "列表行往左或往右滑开露出操作，按距离或速度判断开合，同一时间只开一行；可拉到底直接执行。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "fullSwipe",
+        "label": "拉到底执行",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "只接管横向",
+        "content": "先判断方向，横向明显大于纵向才接管，纵向滚动照常。卡面位置是运动值，不每帧更新状态；拉过头加阻尼，松手带着速度用弹簧落到开或合。"
+      },
+      {
+        "label": "距离或速度",
+        "content": "拉开超过轨道一半，或快速轻弹且已拉开一小段，就打开。开了拉到底执行后，拉过整行六成时最外侧的操作撑满整行，松手直接执行。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "聚焦到行时出现操作按钮，左右方向键打开对应一侧，回车或空格打开，Escape 收起并还回焦点；收起时操作轨道 inert，打开时播报操作数量。"
+      }
+    ]
+  },
+  {
+    "slug": "overflow-actions",
+    "section": "motion",
+    "code": "M.69",
+    "name": "更多操作栏",
+    "summary": "常用操作一直在，其余的点「更多」在同一条轨道里展开；容器变窄时常驻操作从末尾挪进更多。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme",
+      "tooltip"
+    ],
+    "params": [
+      {
+        "key": "autoCollapse",
+        "label": "按宽度收起",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "type": "select",
+        "options": [
+          {
+            "value": "md",
+            "label": "中"
+          },
+          {
+            "value": "sm",
+            "label": "小"
+          }
+        ],
+        "defaultValue": "md"
+      }
+    ],
+    "specs": [
+      {
+        "label": "同一条轨道",
+        "content": "额外操作在轨道里展开，不弹浮层。展开区宽度用弹簧推到自然宽度，轨道跟着变宽；额外操作依次滑入，开关的「更多」和「关闭」对调。"
+      },
+      {
+        "label": "按宽度收起",
+        "content": "开启后用一份隐形副本量出每个操作的宽度，容器尺寸变化时由 ResizeObserver 重算，放不下的常驻操作从末尾挪进更多，变宽再挪回来。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "开关带 aria-expanded 和 aria-controls，名字在显示与收起之间切换；收起时展开区 inert。Escape 收起并把焦点还给开关。纯图标操作悬停和聚焦时有提示。"
+      }
+    ]
+  },
+  {
+    "slug": "card-dealer",
+    "section": "motion",
+    "code": "M.70",
+    "name": "发牌桌",
+    "summary": "牌堆、扇形手牌和弃牌堆，改卡片所在的区就是发牌；卡片沿弧线飞过去并翻面，悬停时抬起、邻居让位。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "spread",
+        "label": "手牌间距",
+        "type": "range",
+        "min": 24,
+        "max": 64,
+        "step": 2,
+        "unit": "px",
+        "defaultValue": 46
+      }
+    ],
+    "specs": [
+      {
+        "label": "数据驱动",
+        "content": "每张卡只有标识、所在区和名字，改区就是发牌或出牌。卡片始终挂着，换区变成一次沿上鼓弧线的飞行，途中三维翻面；手牌换顺序时做一次小跳。"
+      },
+      {
+        "label": "依次起飞",
+        "content": "几张一起动时按顺序起飞，间隔约 45 毫秒，总的错峰时间有上限。窄桌自动收紧扇形间距和角度，桌面尺寸变化时直接重排，不播飞行。"
+      },
+      {
+        "label": "键盘与读屏",
+        "content": "传入选牌回调后手牌每张是按钮，按扇形顺序排，左右方向键在牌之间移动；发牌、出牌后播报张数。牌堆和弃牌堆对读屏隐藏。减弱动效时直接到位。"
+      }
+    ]
+  },
+  {
     "slug": "ru-kiln-surface",
     "section": "oriental",
     "code": "E.01",

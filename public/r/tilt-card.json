@@ -152,7 +152,7 @@
             },
             {
               "name": "contentEditable",
-              "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+              "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
               "required": false,
               "source": "own"
             },

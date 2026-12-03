@@ -7356,6 +7356,219 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { WorkflowNodeCanvas } from \"@/components/linyi/workflow-node-canvas\";\n\nexport function Example() {\n  return (\n    <WorkflowNodeCanvas />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/action-swap": {
+    "exports": [
+      {
+        "name": "splitGraphemes",
+        "kind": "function"
+      },
+      {
+        "name": "ActionSwapText",
+        "kind": "component"
+      },
+      {
+        "name": "ActionSwapIcon",
+        "kind": "component"
+      },
+      {
+        "name": "ActionSwap",
+        "kind": "component"
+      },
+      {
+        "name": "ActionSwapAnimation",
+        "kind": "type"
+      },
+      {
+        "name": "ActionSwapItem",
+        "kind": "type"
+      },
+      {
+        "name": "actionSwapVariants",
+        "kind": "variants"
+      },
+      {
+        "name": "ActionSwapTextProps",
+        "kind": "type"
+      },
+      {
+        "name": "ActionSwapIconProps",
+        "kind": "type"
+      },
+      {
+        "name": "ActionSwapProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ActionSwapText",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "当前文字的标识，变了就播放一次换态"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "animation",
+            "type": "ActionSwapAnimation",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"blur\"",
+            "description": "换法。默认 blur"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "换态文字：标识一变，旧文字离开、新文字进来。可以单独放在一行状态文字里用。"
+      },
+      {
+        "name": "ActionSwapIcon",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "当前图标的标识，变了就播放一次换态"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "animation",
+            "type": "ActionSwapAnimation",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"blur\"",
+            "description": "换法。cascade 对图标按 roll 处理。默认 blur"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "换态图标：标识一变，旧图标离开、新图标进来。图标对读屏隐藏。"
+      },
+      {
+        "name": "ActionSwap",
+        "props": [
+          {
+            "name": "items",
+            "type": "ActionSwapItem[]",
+            "required": true,
+            "source": "own",
+            "description": "按钮依次经过的状态，每项有文字和可选图标"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "当前显示哪一项，受控时传入"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "非受控时一开始显示哪一项。默认第一项"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string, item: ActionSwapItem) => void)",
+            "required": false,
+            "source": "own",
+            "description": "换到另一项时调用，参数是新项的标识和这一项"
+          },
+          {
+            "name": "animation",
+            "type": "ActionSwapAnimation",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"blur\"",
+            "description": "换法：虚化、上卷或逐字。默认 blur"
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "size === \"icon\"",
+            "description": "只显示图标，文字只作读屏名称。size 为 icon 时默认开启"
+          },
+          {
+            "name": "cycle",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "每按一次前进到下一项，到末尾回到第一项。默认 true"
+          },
+          {
+            "name": "resetAfter",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "停在第一项以外多少毫秒后自动回到第一项。不填就不回"
+          },
+          {
+            "name": "announce",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "按下换态后用礼貌播报区读出新状态。默认 true"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | \"icon\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\""
+          },
+          {
+            "name": "variant",
+            "type": "\"surface\" | \"dark\" | \"accent\" | \"ghost\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"surface\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 284
+          }
+        ],
+        "acceptsRef": true,
+        "description": "换态按钮：一个按钮位里换几种状态。外形连续，宽度跟着文字平滑变化，文字和图标晚一步到。"
+      }
+    ],
+    "primary": "ActionSwap",
+    "example": "// 组合部件：ActionSwapText、ActionSwapIcon，完整组合方式参见组件详情页演示源码。\nimport { ActionSwap } from \"@/components/linyi/action-swap\";\n\nexport function Example() {\n  return (\n    <ActionSwap items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/animated-alert": {
     "exports": [
       {
@@ -7816,6 +8029,77 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "AreaChart",
     "example": "import { AreaChart } from \"@/components/linyi/area-chart\";\n\nexport function Example() {\n  return (\n    <AreaChart data={[]} series={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/arrow-cta-button": {
+    "exports": [
+      {
+        "name": "ArrowCtaButton",
+        "kind": "component"
+      },
+      {
+        "name": "arrowCtaButtonVariants",
+        "kind": "variants"
+      },
+      {
+        "name": "ArrowCtaButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ArrowCtaButton",
+        "props": [
+          {
+            "name": "tileClassName",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到左端伸出的小块"
+          },
+          {
+            "name": "labelClassName",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到文字"
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"lg\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"lg\"",
+            "description": "尺寸"
+          },
+          {
+            "name": "tone",
+            "type": "\"ink\" | \"seal\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"ink\"",
+            "description": "小块颜色"
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "source": "base-ui",
+            "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 288
+          }
+        ],
+        "acceptsRef": true,
+        "description": "箭头引导按钮：悬停或键盘聚焦时，左端小块伸长成一串由浓到淡的点阵箭头，文字让位。"
+      }
+    ],
+    "primary": "ArrowCtaButton",
+    "example": "import { ArrowCtaButton } from \"@/components/linyi/arrow-cta-button\";\n\nexport function Example() {\n  return (\n    <ArrowCtaButton />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/avatar-group": {
@@ -8331,6 +8615,107 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { BorderBeam } from \"@/components/linyi/border-beam\";\n\nexport function Example() {\n  return (\n    <BorderBeam />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/bounce-sidebar": {
+    "exports": [
+      {
+        "name": "BounceSidebar",
+        "kind": "component"
+      },
+      {
+        "name": "BounceSidebarItem",
+        "kind": "type"
+      },
+      {
+        "name": "BounceSidebarProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "BounceSidebar",
+        "props": [
+          {
+            "name": "items",
+            "type": "BounceSidebarItem[]",
+            "required": true,
+            "source": "own",
+            "description": "导航里的项目，按顺序排列"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "当前项，受控时传入"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "非受控时一开始的当前项。默认第一项"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "选中某一项时调用"
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"vertical\"",
+            "description": "竖排放在侧边，横排给窄屏放在顶部。默认 vertical"
+          },
+          {
+            "name": "tone",
+            "type": "\"accent\" | \"seal\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"accent\"",
+            "description": "圆点颜色。默认 accent"
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "导航地标的读屏名称。默认「分区导航」"
+          },
+          {
+            "name": "renderLink",
+            "type": "((props: DetailedHTMLProps<AnchorHTMLAttributes<HTMLAnchorElement>, HTMLAnchorElement>, item: BounceSidebarItem) => ReactNode)",
+            "required": false,
+            "source": "own",
+            "description": "自定义链接元素，例如接 next/link。拿到要透传的属性和这一项"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到根元素"
+          },
+          {
+            "name": "itemClassName",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到每一项"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "弹跳导航：一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地时轻轻弹一下。"
+      }
+    ],
+    "primary": "BounceSidebar",
+    "example": "import { BounceSidebar } from \"@/components/linyi/bounce-sidebar\";\n\nexport function Example() {\n  return (\n    <BounceSidebar items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/bouncy-accordion": {
     "exports": [
       {
@@ -8464,6 +8849,125 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "Breadcrumb",
     "example": "import { Breadcrumb } from \"@/components/linyi/breadcrumb\";\n\nexport function Example() {\n  return (\n    <Breadcrumb items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/card-dealer": {
+    "exports": [
+      {
+        "name": "CardDealer",
+        "kind": "component"
+      },
+      {
+        "name": "CardZone",
+        "kind": "type"
+      },
+      {
+        "name": "DealerCard",
+        "kind": "type"
+      },
+      {
+        "name": "CardDealerChange",
+        "kind": "type"
+      },
+      {
+        "name": "CardDealerProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "CardDealer",
+        "props": [
+          {
+            "name": "cards",
+            "type": "T[]",
+            "required": true,
+            "source": "own",
+            "description": "桌上所有卡片；同一个区里的先后就是叠放和扇形的顺序"
+          },
+          {
+            "name": "renderFace",
+            "type": "(card: T) => ReactNode",
+            "required": true,
+            "source": "own",
+            "description": "画卡片正面"
+          },
+          {
+            "name": "renderBack",
+            "type": "((card: T) => ReactNode)",
+            "required": false,
+            "source": "own",
+            "description": "画卡片背面，牌堆里朝上的一面。默认是本库的格纹牌背"
+          },
+          {
+            "name": "onCardSelect",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "传入后手牌每张是按钮，按下时调用"
+          },
+          {
+            "name": "cardWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "84",
+            "description": "卡片宽度，单位像素。默认 84"
+          },
+          {
+            "name": "cardHeight",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "120",
+            "description": "卡片高度，单位像素。默认 120"
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "46",
+            "description": "手牌相邻两张最多隔多远，单位像素。默认 46；窄桌会自动收紧"
+          },
+          {
+            "name": "angle",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "5",
+            "description": "手牌相邻两张的角度差，单位度。默认 5"
+          },
+          {
+            "name": "announce",
+            "type": "((change: CardDealerChange) => string)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "defaultAnnounce",
+            "description": "发牌、出牌后的播报；返回空字符串就不播报"
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "牌桌的读屏名称。默认「牌桌」"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到牌桌"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "发牌桌：牌堆、扇形手牌和弃牌堆。改卡片的区就是发牌，卡片沿弧线飞过去并翻面，几张一起动时依次起飞。"
+      }
+    ],
+    "primary": "CardDealer",
+    "example": "import { CardDealer } from \"@/components/linyi/card-dealer\";\n\nexport function Example() {\n  return (\n    <CardDealer cards={[]} renderFace={() => null} />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/collapsible": {
@@ -9183,6 +9687,136 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "MotionDropdownMenu",
     "example": "import { MotionDropdownMenu } from \"@/components/linyi/motion-dropdown-menu\";\n\nexport function Example() {\n  return (\n    <MotionDropdownMenu options={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/expandable-control": {
+    "exports": [
+      {
+        "name": "ExpandableControl",
+        "kind": "component"
+      },
+      {
+        "name": "ExpandableControlProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ExpandableControl",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"button\" | \"chip\"",
+            "required": false,
+            "source": "own",
+            "description": "形态：button 是图标按钮伸出文字，chip 是标签伸出尾部操作。默认 button"
+          },
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own",
+            "description": "按钮形态伸出的文字说明，或标签形态的标签文字；是字符串时也作读屏名称"
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "按钮形态一直显示的图标"
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "文字不是字符串时，用它作按钮形态的读屏名称"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "按钮形态点外面或按 Escape 时收起。默认 true"
+          },
+          {
+            "name": "actionIcon",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "标签形态尾部操作的图标"
+          },
+          {
+            "name": "actionLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "标签形态尾部操作的读屏名称，如「移除动效」。标签形态必填"
+          },
+          {
+            "name": "onAction",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "按下尾部操作时调用"
+          },
+          {
+            "name": "collapseOnAction",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "尾部操作执行后收起，并把焦点还给标签。默认 true"
+          },
+          {
+            "name": "actionAnnouncement",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "尾部操作执行后播报的话。不填就不播报"
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否展开，受控时传入"
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "非受控时一开始是否展开。默认 false"
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "((expanded: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "展开或收起时调用"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "整个控件不可用"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到外框"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "展开控件：图标按钮点开伸出文字，或标签点开露出尾部操作。外框始终是同一块，宽度跟着弹簧走。"
+      }
+    ],
+    "primary": "ExpandableControl",
+    "example": "import { ExpandableControl } from \"@/components/linyi/expandable-control\";\n\nexport function Example() {\n  return (\n    <ExpandableControl label=\"示例\" />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/funnel-chart": {
@@ -10140,7 +10774,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "contentEditable",
-            "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+            "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
             "required": false,
             "source": "own"
           },
@@ -11705,6 +12339,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "disabled",
             "type": "boolean",
             "required": false,
@@ -11749,12 +12389,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "type",
             "type": "\"button\" | \"submit\" | \"reset\"",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
             "required": false,
             "source": "own"
           }
@@ -11845,7 +12479,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "contentEditable",
-            "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+            "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
             "required": false,
             "source": "own"
           },
@@ -13492,7 +14126,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "contentEditable",
-            "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+            "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
             "required": false,
             "source": "own"
           },
@@ -15103,6 +15737,102 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { MorphingDialog, MorphingDialogTrigger, MorphingDialogContent, MorphingDialogTitle, MorphingDialogDescription } from \"@/components/linyi/morphing-dialog\";\n\nexport function Example() {\n  return (\n    <MorphingDialog>\n      <MorphingDialogTrigger>打开</MorphingDialogTrigger>\n      <MorphingDialogContent>\n        <MorphingDialogTitle>标题</MorphingDialogTitle>\n        <MorphingDialogDescription>说明文字</MorphingDialogDescription>\n      </MorphingDialogContent>\n    </MorphingDialog>\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/morphing-tabs": {
+    "exports": [
+      {
+        "name": "MorphingTabs",
+        "kind": "component"
+      },
+      {
+        "name": "MorphingTabsItem",
+        "kind": "type"
+      },
+      {
+        "name": "MorphingTabsLabels",
+        "kind": "type"
+      },
+      {
+        "name": "MorphingTabsProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "MorphingTabs",
+        "props": [
+          {
+            "name": "items",
+            "type": "MorphingTabsItem[]",
+            "required": true,
+            "source": "own",
+            "description": "标签，每个有标识、文字和面板内容"
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "选中的标签，受控时传入；一个都不剩时是 null"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "非受控时一开始选中哪个。默认第一个可用的"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((id: string | null) => void)",
+            "required": false,
+            "source": "own",
+            "description": "选中变化时调用，一个都不剩时参数是 null"
+          },
+          {
+            "name": "onOrderChange",
+            "type": "((ids: string[]) => void)",
+            "required": false,
+            "source": "own",
+            "description": "拖动或键盘挪动结束后调用一次，参数是新的标识顺序"
+          },
+          {
+            "name": "onClose",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "传入后每个标签出现关闭按钮，Delete 与 Backspace 也能关闭"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<MorphingTabsLabels>",
+            "required": false,
+            "source": "own",
+            "description": "界面文字与播报"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到根元素"
+          },
+          {
+            "name": "panelClassName",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到面板"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "连体标签页：浏览器式标签，选中的那个和下面的面板长成一块。能拖动或用 Alt 加方向键排序，能关闭。"
+      }
+    ],
+    "primary": "MorphingTabs",
+    "example": "import { MorphingTabs } from \"@/components/linyi/morphing-tabs\";\n\nexport function Example() {\n  return (\n    <MorphingTabs items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/morphing-text": {
     "exports": [
       {
@@ -15284,6 +16014,132 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "NumberTicker",
     "example": "import { NumberTicker } from \"@/components/linyi/number-ticker\";\n\nexport function Example() {\n  return (\n    <NumberTicker value={0} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/overflow-actions": {
+    "exports": [
+      {
+        "name": "OverflowActions",
+        "kind": "component"
+      },
+      {
+        "name": "OverflowActionItem",
+        "kind": "type"
+      },
+      {
+        "name": "OverflowActionsProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "OverflowActions",
+        "props": [
+          {
+            "name": "primaryActions",
+            "type": "OverflowActionItem[]",
+            "required": true,
+            "source": "own",
+            "description": "一直显示的操作"
+          },
+          {
+            "name": "overflowActions",
+            "type": "OverflowActionItem[]",
+            "required": true,
+            "source": "own",
+            "description": "点「更多」才展开的操作"
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否展开，受控时传入"
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控时一开始是否展开。默认 false"
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "((expanded: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "展开或收起时调用"
+          },
+          {
+            "name": "onAction",
+            "type": "((item: OverflowActionItem) => void)",
+            "required": false,
+            "source": "own",
+            "description": "任一操作按下后调用"
+          },
+          {
+            "name": "collapseOnAction",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "按下任一操作后收起。默认 false"
+          },
+          {
+            "name": "autoCollapse",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "按容器宽度把放不下的常驻操作从末尾挪进「更多」。默认 false"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "openLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"显示更多操作\"",
+            "description": "收起时开关的名字。默认「显示更多操作」"
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"收起更多操作\"",
+            "description": "展开时开关的名字。默认「收起更多操作」"
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "整组操作的读屏名称。默认「操作」"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到根元素"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "更多操作栏：常用操作一直在，其余的点「更多」在同一条轨道里展开。"
+      }
+    ],
+    "primary": "OverflowActions",
+    "example": "import { OverflowActions } from \"@/components/linyi/overflow-actions\";\n\nexport function Example() {\n  return (\n    <OverflowActions primaryActions={[]} overflowActions={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/pagination": {
@@ -15950,19 +16806,19 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
-            "name": "position",
-            "type": "\"fixed\" | \"sticky\" | \"absolute\" | null",
-            "required": false,
-            "source": "own",
-            "defaultValue": "\"fixed\""
-          },
-          {
             "name": "tone",
             "type": "\"accent\" | \"ink\" | \"gradient\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"accent\"",
             "description": "颜色"
+          },
+          {
+            "name": "position",
+            "type": "\"fixed\" | \"sticky\" | \"absolute\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"fixed\""
           },
           {
             "name": "thickness",
@@ -16519,7 +17375,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "contentEditable",
-            "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+            "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
             "required": false,
             "source": "own"
           },
@@ -18176,7 +19032,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "contentEditable",
-            "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+            "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
             "required": false,
             "source": "own"
           },
@@ -20217,6 +21073,129 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { SwipeCardStack } from \"@/components/linyi/swipe-card-stack\";\n\nexport function Example() {\n  return (\n    <SwipeCardStack />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/swipeable-list": {
+    "exports": [
+      {
+        "name": "SwipeableList",
+        "kind": "component"
+      },
+      {
+        "name": "SwipeSide",
+        "kind": "type"
+      },
+      {
+        "name": "SwipeActionTone",
+        "kind": "type"
+      },
+      {
+        "name": "SwipeAction",
+        "kind": "type"
+      },
+      {
+        "name": "SwipeableListItem",
+        "kind": "type"
+      },
+      {
+        "name": "SwipeableListValue",
+        "kind": "type"
+      },
+      {
+        "name": "SwipeableListLabels",
+        "kind": "type"
+      },
+      {
+        "name": "SwipeableListProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "SwipeableList",
+        "props": [
+          {
+            "name": "items",
+            "type": "SwipeableListItem[]",
+            "required": true,
+            "source": "own",
+            "description": "行，每行可带左右两侧的操作"
+          },
+          {
+            "name": "value",
+            "type": "SwipeableListValue | null",
+            "required": false,
+            "source": "own",
+            "description": "打开的行和一侧，全部收起时是 null；受控时传入"
+          },
+          {
+            "name": "defaultValue",
+            "type": "SwipeableListValue | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "null",
+            "description": "非受控时一开始打开哪一行。默认 null"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: SwipeableListValue | null) => void)",
+            "required": false,
+            "source": "own",
+            "description": "行打开或收起时调用"
+          },
+          {
+            "name": "onAction",
+            "type": "((payload: { item: SwipeableListItem; action: SwipeAction; side: SwipeSide; }) => void)",
+            "required": false,
+            "source": "own",
+            "description": "任一操作按下时调用，带上行、操作和一侧"
+          },
+          {
+            "name": "actionWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "56",
+            "description": "每个操作按钮占的宽度，单位像素。默认 56"
+          },
+          {
+            "name": "closeOnAction",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "操作执行后收起这一行。默认 true"
+          },
+          {
+            "name": "fullSwipe",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "拉过头很多时，松手直接执行最外侧的操作。默认 false"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<SwipeableListLabels>",
+            "required": false,
+            "source": "own",
+            "description": "界面文字与播报"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合并到列表"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "滑动操作列表：一行往左或往右滑开露出操作，按距离或速度判断开合，同一时间只开一行。"
+      }
+    ],
+    "primary": "SwipeableList",
+    "example": "import { SwipeableList } from \"@/components/linyi/swipeable-list\";\n\nexport function Example() {\n  return (\n    <SwipeableList items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/text-scramble": {
     "exports": [
       {
@@ -20558,7 +21537,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "contentEditable",
-            "type": "\"inherit\" | Booleanish | \"plaintext-only\"",
+            "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
             "required": false,
             "source": "own"
           },
@@ -24985,7 +25964,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "intent",
-            "type": "\"danger\" | \"solid\" | \"accent\" | null",
+            "type": "\"accent\" | \"danger\" | \"solid\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"danger\"",
@@ -25488,7 +26467,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "variant",
-            "type": "\"success\" | \"info\" | \"warning\" | \"danger\" | \"accent\" | \"neutral\" | \"outline\" | null",
+            "type": "\"success\" | \"accent\" | \"info\" | \"warning\" | \"danger\" | \"neutral\" | \"outline\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"neutral\"",
@@ -25545,7 +26524,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
         "props": [
           {
             "name": "size",
-            "type": "NonNullable<\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null | undefined>",
+            "type": "NonNullable<\"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-sm\" | null | undefined>",
             "required": false,
             "source": "own",
             "defaultValue": "\"md\"",
@@ -25677,7 +26656,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "size",
-            "type": "\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null",
+            "type": "\"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-sm\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"md\"",
@@ -25685,7 +26664,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "variant",
-            "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+            "type": "\"surface\" | \"dark\" | \"accent\" | \"ghost\" | \"danger\" | \"clear\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"surface\"",
@@ -31209,7 +32188,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
         "props": [
           {
             "name": "variant",
-            "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+            "type": "\"surface\" | \"dark\" | \"accent\" | \"ghost\" | \"danger\" | \"clear\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"ghost\""
@@ -33448,7 +34427,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "tone",
-            "type": "\"success\" | \"warning\" | \"danger\" | \"solid\" | \"accent\" | null",
+            "type": "\"success\" | \"accent\" | \"warning\" | \"danger\" | \"solid\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"accent\"",
@@ -33943,7 +34922,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "tone",
-            "type": "\"warning\" | \"accent\" | \"ink\" | null",
+            "type": "\"accent\" | \"warning\" | \"ink\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"warning\"",
@@ -34892,7 +35871,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "side",
-            "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | null",
+            "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"right\"",
@@ -36059,7 +37038,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "resize",
-            "type": "\"none\" | \"vertical\" | \"auto\"",
+            "type": "\"none\" | \"auto\" | \"vertical\"",
             "required": false,
             "source": "own",
             "defaultValue": "\"vertical\""
@@ -36268,7 +37247,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "variant",
-            "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+            "type": "\"surface\" | \"ghost\" | \"outline\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"surface\"",
@@ -36354,7 +37333,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "variant",
-            "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+            "type": "\"surface\" | \"ghost\" | \"outline\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"surface\"",
@@ -36447,7 +37426,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "variant",
-            "type": "\"surface\" | \"outline\" | \"ghost\" | null",
+            "type": "\"surface\" | \"ghost\" | \"outline\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"surface\"",

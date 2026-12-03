@@ -74,7 +74,7 @@
             },
             {
               "name": "size",
-              "type": "\"sm\" | \"md\" | \"lg\" | \"icon-sm\" | \"icon\" | null",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-sm\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"md\"",
@@ -82,7 +82,7 @@
             },
             {
               "name": "variant",
-              "type": "\"surface\" | \"danger\" | \"clear\" | \"dark\" | \"accent\" | \"ghost\" | null",
+              "type": "\"surface\" | \"dark\" | \"accent\" | \"ghost\" | \"danger\" | \"clear\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"surface\"",

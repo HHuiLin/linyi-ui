@@ -102,6 +102,14 @@ const CylinderCarouselDemo = bindDemo(() => import("@/registry/motion/cylinder-c
 
 const ShaderBackgroundDemo = bindDemo(() => import("@/registry/motion/shader-background/demo").then((m) => ({ default: m.ShaderBackgroundDemo })));
 const WaveRevealDemo = bindDemo(() => import("@/registry/motion/wave-reveal/demo").then((m) => ({ default: m.WaveRevealDemo })));
+const ActionSwapDemo = bindDemo(() => import("@/registry/motion/action-swap/demo").then((m) => ({ default: m.ActionSwapDemo })));
+const ExpandableControlDemo = bindDemo(() => import("@/registry/motion/expandable-control/demo").then((m) => ({ default: m.ExpandableControlDemo })));
+const ArrowCtaButtonDemo = bindDemo(() => import("@/registry/motion/arrow-cta-button/demo").then((m) => ({ default: m.ArrowCtaButtonDemo })));
+const MorphingTabsDemo = bindDemo(() => import("@/registry/motion/morphing-tabs/demo").then((m) => ({ default: m.MorphingTabsDemo })));
+const BounceSidebarDemo = bindDemo(() => import("@/registry/motion/bounce-sidebar/demo").then((m) => ({ default: m.BounceSidebarDemo })));
+const SwipeableListDemo = bindDemo(() => import("@/registry/motion/swipeable-list/demo").then((m) => ({ default: m.SwipeableListDemo })));
+const OverflowActionsDemo = bindDemo(() => import("@/registry/motion/overflow-actions/demo").then((m) => ({ default: m.OverflowActionsDemo })));
+const CardDealerDemo = bindDemo(() => import("@/registry/motion/card-dealer/demo").then((m) => ({ default: m.CardDealerDemo })));
 
 const ImageViewerDemo = bindDemo(() => import("@/registry/motion/image-viewer/demo").then((m) => ({ default: m.ImageViewerDemo })));
 
@@ -339,6 +347,22 @@ export function MotionPreview({
       return <WaveRevealDemo duration={Number(values.duration ?? 900)} amplitude={Number(values.amplitude ?? 10)} compact={compact} />;
     case "image-viewer":
       return <ImageViewerDemo loop={Boolean(values.loop)} zoomScale={Number(values.zoomScale ?? 2)} compact={compact} />;
+    case "action-swap":
+      return <ActionSwapDemo animation={(values.animation as "blur" | "roll" | "cascade") ?? "blur"} compact={compact} />;
+    case "expandable-control":
+      return <ExpandableControlDemo collapseOnAction={values.collapseOnAction !== false} compact={compact} />;
+    case "arrow-cta-button":
+      return <ArrowCtaButtonDemo size={(values.size as "md" | "lg") ?? "lg"} tone={(values.tone as "ink" | "seal") ?? "ink"} compact={compact} />;
+    case "morphing-tabs":
+      return <MorphingTabsDemo closable={values.closable !== false} compact={compact} />;
+    case "bounce-sidebar":
+      return <BounceSidebarDemo orientation={(values.orientation as "vertical" | "horizontal") ?? "vertical"} tone={(values.tone as "accent" | "seal") ?? "accent"} compact={compact} />;
+    case "swipeable-list":
+      return <SwipeableListDemo fullSwipe={values.fullSwipe !== false} compact={compact} />;
+    case "overflow-actions":
+      return <OverflowActionsDemo autoCollapse={values.autoCollapse !== false} size={(values.size as "sm" | "md") ?? "md"} compact={compact} />;
+    case "card-dealer":
+      return <CardDealerDemo spread={Number(values.spread ?? 46)} compact={compact} />;
     default:
       return null;
   }

@@ -84,7 +84,7 @@
             },
             {
               "name": "variant",
-              "type": "\"success\" | \"info\" | \"warning\" | \"danger\" | \"accent\" | \"neutral\" | \"outline\" | null",
+              "type": "\"success\" | \"accent\" | \"info\" | \"warning\" | \"danger\" | \"neutral\" | \"outline\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"neutral\"",

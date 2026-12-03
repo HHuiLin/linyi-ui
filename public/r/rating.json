@@ -153,7 +153,7 @@
             },
             {
               "name": "tone",
-              "type": "\"warning\" | \"accent\" | \"ink\" | null",
+              "type": "\"accent\" | \"warning\" | \"ink\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"warning\"",

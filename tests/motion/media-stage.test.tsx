@@ -60,8 +60,11 @@ describe("ImageViewer 图片灯箱", () => {
       </MotionConfig>
     );
     await user.click(screen.getByRole("button", { name: /查看第 1 张/ }));
-    await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
+    // 焦点进了灯箱再按键，负载高时 Base UI 移焦点会晚一帧
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
     await user.keyboard("{ArrowRight}");
+    await waitFor(() => expect(dialog).toHaveTextContent("第 2 张，共 3 张"));
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(screen.getByRole("button", { name: /查看第 2 张/ })).toHaveFocus());
