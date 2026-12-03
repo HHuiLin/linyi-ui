@@ -162,6 +162,9 @@ function placeholderFor(ctx: PlaceholderContext, name: string, type: ts.Type): s
     const ret = checker.getNonNullableType(checker.getReturnTypeOfSignature(signatures[0]));
     if (ret.flags & ts.TypeFlags.Void) return "{() => {}}";
     if (ret.flags & ts.TypeFlags.StringLike) return `{() => "示例"}`;
+    const raw = checker.getReturnTypeOfSignature(signatures[0]);
+    if (raw.isUnion() && raw.types.some((t) => t.flags & ts.TypeFlags.Void)) return "{() => {}}";
+    if (ret.isUnion() && ret.types.some((t) => t.flags & ts.TypeFlags.StringLike)) return `{() => "示例"}`;
     if (ret.flags & ts.TypeFlags.NumberLike) return "{() => 0}";
     if (ret.flags & ts.TypeFlags.BooleanLike) return "{() => false}";
     return "{() => null}";

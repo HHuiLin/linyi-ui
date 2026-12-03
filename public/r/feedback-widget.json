@@ -1,0 +1,156 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feedback-widget",
+  "type": "registry:block",
+  "title": "反馈浮窗",
+  "description": "角落里的小按钮长成反馈表单，发出后给确认并自己收起，失败保留内容可以重试。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/feedback-widget/component.tsx",
+      "target": "components/linyi/feedback-widget.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, LayoutGroup, animate, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Frown, Loader2, Meh, MessageSquareText, RotateCcw, Smile, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE_PANEL,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE,\n  SPRING_MORPH,\n  SPRING_SNAPPY,\n  panelRecipe,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { useTapGuard } from \"@/lib/touch\";\nimport { playSound } from \"@/lib/sound\";\n\nexport type FeedbackMood = \"bad\" | \"okay\" | \"good\";\n\nexport interface FeedbackData {\n  /** 输入框里的文字，去掉首尾空白，不会为空 */\n  message: string;\n  /** 选了心情时才有 */\n  mood?: FeedbackMood;\n}\n\nexport interface FeedbackWidgetProps {\n  /** 发送时调用；可以是异步的，返回前按钮一直显示发送中，抛错进入失败态 */\n  onSubmit?: (data: FeedbackData) => void | Promise<void>;\n  /** 停在哪个角，也从这个角长出 */\n  position?: \"bottom-right\" | \"bottom-left\";\n  /** 相对最近的定位容器摆放（演示舞台用）；默认贴视口角落 */\n  contained?: boolean;\n  /** 面板标题，也是触发按钮的名称 */\n  title?: string;\n  /** 输入框占位文字 */\n  placeholder?: string;\n  /** 触发按钮上的文字；不传时只显示图标 */\n  triggerLabel?: string;\n  /** 字数上限 */\n  maxLength?: number;\n  /** 显示心情三档 */\n  showMood?: boolean;\n  /** 成功后放提示音 */\n  sound?: boolean;\n  className?: string;\n}\n\ntype Phase = \"closed\" | \"form\" | \"sending\" | \"success\" | \"error\";\n\nconst MOODS: { value: FeedbackMood; label: string; Icon: typeof Smile }[] = [\n  { value: \"bad\", label: \"不太好\", Icon: Frown },\n  { value: \"okay\", label: \"一般\", Icon: Meh },\n  { value: \"good\", label: \"挺好\", Icon: Smile },\n];\n\nconst AUTO_CLOSE_MS = 1600;\n\n/**\n * 反馈浮窗：角落里的小按钮长成反馈表单，发出后给确认并自己收起，失败保留内容可重试。\n */\nexport function FeedbackWidget({\n  onSubmit,\n  position = \"bottom-right\",\n  contained = false,\n  title = \"帮我们做得更好\",\n  placeholder = \"说说你的想法，或者遇到的问题\",\n  triggerLabel,\n  maxLength = 500,\n  showMood = true,\n  sound = true,\n  className,\n}: FeedbackWidgetProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [phase, setPhase] = React.useState<Phase>(\"closed\");\n  const [message, setMessage] = React.useState(\"\");\n  const [mood, setMood] = React.useState<FeedbackMood | undefined>();\n  const [shake, setShake] = React.useState(0);\n\n  const id = React.useId();\n  const titleId = `${id}-title`;\n  const hintId = `${id}-hint`;\n  const triggerRef = React.useRef<HTMLButtonElement>(null);\n  const panelRef = React.useRef<HTMLDivElement>(null);\n  const textRef = React.useRef<HTMLTextAreaElement>(null);\n  const shakeRef = React.useRef<HTMLDivElement>(null);\n  const tapGuard = useTapGuard();\n\n  const open = phase !== \"closed\";\n  const sending = phase === \"sending\";\n  const trimmed = message.trim();\n  const over = message.length > maxLength;\n  const canSend = trimmed.length > 0 && !over && !sending;\n  const near = message.length >= maxLength * 0.9;\n\n  const close = React.useCallback(() => {\n    setPhase((p) => (p === \"sending\" ? p : \"closed\"));\n  }, []);\n\n  // 打开后焦点进输入框，关上后回到按钮\n  const wasOpen = React.useRef(open);\n  React.useEffect(() => {\n    if (open === wasOpen.current) return;\n    wasOpen.current = open;\n    if (open) {\n      if (reduce) textRef.current?.focus({ preventScroll: true });\n      else {\n        const raf = requestAnimationFrame(() => textRef.current?.focus({ preventScroll: true }));\n        return () => cancelAnimationFrame(raf);\n      }\n    } else {\n      triggerRef.current?.focus({ preventScroll: true });\n    }\n  }, [open, reduce]);\n\n  // 点面板外关闭（发送中除外）\n  React.useEffect(() => {\n    if (!open) return;\n    const onDown = (event: PointerEvent) => {\n      const target = event.target as Node;\n      if (panelRef.current?.contains(target) || triggerRef.current?.contains(target)) return;\n      close();\n    };\n    document.addEventListener(\"pointerdown\", onDown);\n    return () => document.removeEventListener(\"pointerdown\", onDown);\n  }, [open, close]);\n\n  // 无效或失败时横向轻晃一次；减弱动效时只变色\n  React.useEffect(() => {\n    if (!shake || reduce || !shakeRef.current) return;\n    const controls = animate(shakeRef.current, { x: [0, -6, 5, -3, 0] }, { duration: 0.32 });\n    return () => controls.stop();\n  }, [shake, reduce]);\n\n  // 成功后自动收起并清空\n  React.useEffect(() => {\n    if (phase !== \"success\") return;\n    const timer = window.setTimeout(() => {\n      setPhase(\"closed\");\n      setMessage(\"\");\n      setMood(undefined);\n    }, AUTO_CLOSE_MS);\n    return () => window.clearTimeout(timer);\n  }, [phase]);\n\n  const submit = async () => {\n    if (!canSend) {\n      if (!trimmed || over) setShake((n) => n + 1);\n      return;\n    }\n    setPhase(\"sending\");\n    try {\n      await onSubmit?.({ message: trimmed, ...(mood ? { mood } : {}) });\n      setPhase(\"success\");\n      if (sound) playSound(\"success\");\n    } catch {\n      setPhase(\"error\");\n      setShake((n) => n + 1);\n    }\n  };\n\n  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (event.key === \"Escape\") {\n      event.preventDefault();\n      close();\n    } else if (event.key === \"Enter\" && (event.metaKey || event.ctrlKey)) {\n      event.preventDefault();\n      void submit();\n    }\n  };\n\n  const onMoodKey = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    const keys = [\"ArrowRight\", \"ArrowDown\", \"ArrowLeft\", \"ArrowUp\"];\n    if (!keys.includes(event.key)) return;\n    event.preventDefault();\n    const step = event.key === \"ArrowRight\" || event.key === \"ArrowDown\" ? 1 : -1;\n    const current = MOODS.findIndex((m) => m.value === mood);\n    const next = MOODS[(current + step + MOODS.length) % MOODS.length];\n    setMood(next.value);\n    const el = panelRef.current?.querySelector<HTMLElement>(`[data-mood=\"${next.value}\"]`);\n    el?.focus();\n  };\n\n  const morph = reduce ? FADE_REDUCED_IN : SPRING_MORPH;\n  const shellId = `${id}-shell`;\n  const right = position === \"bottom-right\";\n  const content = panelRecipe(reduce);\n  const label = swapTextRecipe(reduce);\n\n  return (\n    <div\n      data-slot=\"feedback-widget\"\n      data-state={phase}\n      className={cn(\n        contained ? \"absolute\" : \"fixed\",\n        \"bottom-4 z-40 flex\",\n        right ? \"right-4 justify-end\" : \"left-4 justify-start\",\n        className\n      )}\n    >\n      <LayoutGroup id={id}>\n        <AnimatePresence initial={false}>\n          {!open && (\n            <motion.button\n              key=\"trigger\"\n              ref={triggerRef}\n              type=\"button\"\n              layoutId={reduce ? undefined : shellId}\n              transition={morph}\n              initial={reduce ? { opacity: 0 } : undefined}\n              animate={reduce ? { opacity: 1 } : undefined}\n              exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : undefined}\n              aria-haspopup=\"dialog\"\n              aria-expanded={false}\n              aria-label={triggerLabel ? undefined : title}\n              onClick={() => setPhase(phase === \"closed\" ? \"form\" : phase)}\n              whileTap={reduce ? undefined : { scale: PRESS_SCALE }}\n              style={{ borderRadius: 999 }}\n              className=\"flex h-12 min-w-12 items-center justify-center gap-2 bg-fg px-3.5 text-sm font-medium text-fg-inverse shadow-popover outline-none focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-2\"\n            >\n              <motion.span layoutId={reduce ? undefined : `${shellId}-icon`} transition={morph} className=\"flex\">\n                <MessageSquareText className=\"size-5\" aria-hidden />\n              </motion.span>\n              {triggerLabel && <span>{triggerLabel}</span>}\n            </motion.button>\n          )}\n\n          {open && (\n            <motion.div\n              key=\"panel\"\n              ref={panelRef}\n              role=\"dialog\"\n              aria-modal=\"false\"\n              aria-labelledby={titleId}\n              layoutId={reduce ? undefined : shellId}\n              transition={morph}\n              initial={reduce ? { opacity: 0 } : undefined}\n              animate={reduce ? { opacity: 1 } : undefined}\n              exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : undefined}\n              onKeyDown={onKeyDown}\n              {...tapGuard.handlers}\n              style={{ borderRadius: 22 }}\n              className={cn(\n                \"w-[min(20rem,calc(100vw-2rem))] overflow-hidden border border-line bg-surface shadow-dialog\",\n                right ? \"origin-bottom-right\" : \"origin-bottom-left\"\n              )}\n            >\n              <div className=\"flex items-center gap-2 px-4 pt-3.5\">\n                <motion.span layoutId={reduce ? undefined : `${shellId}-icon`} transition={morph} className=\"flex text-fg-muted\">\n                  <MessageSquareText className=\"size-4\" aria-hidden />\n                </motion.span>\n                <h2 id={titleId} className=\"flex-1 text-sm font-medium text-fg\">\n                  {title}\n                </h2>\n                <button\n                  type=\"button\"\n                  aria-label=\"关闭\"\n                  onClick={close}\n                  disabled={sending}\n                  className=\"flex size-7 items-center justify-center rounded-full text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-40\"\n                >\n                  <X className=\"size-4\" aria-hidden />\n                </button>\n              </div>\n\n              <AnimatePresence mode=\"popLayout\" initial={false}>\n                {phase === \"success\" ? (\n                  <motion.div key=\"done\" {...content} role=\"status\" className=\"flex flex-col items-center gap-2 px-4 pb-6 pt-5 text-center\">\n                    <span className=\"flex size-11 items-center justify-center rounded-full bg-success-soft text-success\">\n                      <svg viewBox=\"0 0 24 24\" className=\"size-6\" fill=\"none\" aria-hidden>\n                        <motion.path\n                          d=\"M5 12.5l4.2 4.2L19 7\"\n                          stroke=\"currentColor\"\n                          strokeWidth={2.4}\n                          strokeLinecap=\"round\"\n                          strokeLinejoin=\"round\"\n                          initial={{ pathLength: reduce ? 1 : 0 }}\n                          animate={{ pathLength: 1 }}\n                          transition={reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.36, delay: 0.08 }}\n                        />\n                      </svg>\n                    </span>\n                    <p className=\"text-sm font-medium text-fg\">已收到，谢谢</p>\n                    <p className=\"text-xs text-fg-muted\">我们会认真看每一条</p>\n                  </motion.div>\n                ) : (\n                  <motion.div key=\"form\" {...content} className=\"px-4 pb-4 pt-3\">\n                    {showMood && (\n                      <div role=\"radiogroup\" aria-label=\"这次体验怎么样\" onKeyDown={onMoodKey} className=\"mb-3 flex gap-1.5\">\n                        {MOODS.map(({ value, label: moodLabel, Icon }, index) => {\n                          const checked = mood === value;\n                          const focusable = checked || (!mood && index === 0);\n                          return (\n                            <button\n                              key={value}\n                              type=\"button\"\n                              role=\"radio\"\n                              aria-checked={checked}\n                              aria-label={moodLabel}\n                              data-mood={value}\n                              tabIndex={focusable ? 0 : -1}\n                              disabled={sending}\n                              onClick={() => setMood(checked ? undefined : value)}\n                              className={cn(\n                                \"relative flex h-9 flex-1 items-center justify-center rounded-xl text-fg-muted outline-none transition-colors\",\n                                \"hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\",\n                                checked && \"text-accent\"\n                              )}\n                            >\n                              {checked && (\n                                <motion.span\n                                  aria-hidden\n                                  layoutId={reduce ? undefined : `${id}-mood`}\n                                  transition={SPRING_SNAPPY}\n                                  className=\"absolute inset-0 rounded-xl bg-accent-soft\"\n                                />\n                              )}\n                              <motion.span\n                                className=\"relative flex\"\n                                animate={{ scale: checked && !reduce ? 1.15 : 1 }}\n                                transition={SPRING_SNAPPY}\n                              >\n                                <Icon className=\"size-5\" aria-hidden />\n                              </motion.span>\n                            </button>\n                          );\n                        })}\n                      </div>\n                    )}\n\n                    <div ref={shakeRef}>\n                      <textarea\n                        ref={textRef}\n                        aria-labelledby={titleId}\n                        aria-describedby={hintId}\n                        aria-invalid={over || phase === \"error\" ? true : undefined}\n                        placeholder={placeholder}\n                        value={message}\n                        readOnly={sending}\n                        aria-readonly={sending || undefined}\n                        onChange={(e) => {\n                          setMessage(e.target.value);\n                          if (phase === \"error\") setPhase(\"form\");\n                        }}\n                        rows={4}\n                        className={cn(\n                          \"block w-full resize-none rounded-xl border bg-well px-3 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted\",\n                          \"focus-visible:border-accent-border focus-visible:ring-2 focus-visible:ring-accent/20 read-only:opacity-60\",\n                          over || phase === \"error\" ? \"border-danger-border\" : \"border-line\"\n                        )}\n                      />\n                    </div>\n\n                    <div className=\"mt-1.5 flex min-h-5 items-center justify-between gap-2 text-xs\">\n                      <span id={hintId} className=\"text-fg-muted\">\n                        {!trimmed ? \"写点什么才能发送\" : over ? `超出 ${message.length - maxLength} 字` : \"⌘ 回车发送\"}\n                      </span>\n                      <span aria-hidden className={cn(\"tabular-nums\", over ? \"text-danger\" : near ? \"text-warning\" : \"text-fg-muted\")}>\n                        {message.length}/{maxLength}\n                      </span>\n                    </div>\n\n                    <AnimatePresence initial={false}>\n                      {phase === \"error\" && (\n                        <motion.div\n                          role=\"alert\"\n                          initial={{ opacity: 0, y: reduce ? 0 : 6 }}\n                          animate={{ opacity: 1, y: 0, transition: reduce ? FADE_REDUCED_IN : EASE_OUT }}\n                          exit={{ opacity: 0, transition: EASE_LEAVE_PANEL }}\n                          className=\"mt-2 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs text-danger\"\n                        >\n                          没发出去，内容已保留，可以重试\n                        </motion.div>\n                      )}\n                    </AnimatePresence>\n\n                    <div className=\"mt-3 flex justify-end gap-2\">\n                      <button\n                        type=\"button\"\n                        onClick={close}\n                        disabled={sending}\n                        className=\"h-9 rounded-full px-3.5 text-sm text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-40\"\n                      >\n                        取消\n                      </button>\n                      <motion.button\n                        type=\"button\"\n                        layout={reduce ? false : \"size\"}\n                        transition={SPRING_SNAPPY}\n                        onClick={() => void submit()}\n                        aria-disabled={!canSend}\n                        aria-busy={sending || undefined}\n                        whileTap={reduce || !canSend ? undefined : { scale: PRESS_SCALE }}\n                        className={cn(\n                          \"flex h-9 items-center gap-1.5 overflow-hidden rounded-full bg-accent px-4 text-sm font-medium text-accent-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-2\",\n                          !canSend && !sending && \"opacity-50\"\n                        )}\n                      >\n                        <AnimatePresence mode=\"popLayout\" initial={false}>\n                          <motion.span key={phase} {...label} className=\"flex items-center gap-1.5 whitespace-nowrap\">\n                            {sending ? (\n                              <>\n                                <Loader2 className=\"size-4 animate-spin motion-reduce:animate-none\" aria-hidden />\n                                发送中\n                              </>\n                            ) : phase === \"error\" ? (\n                              <>\n                                <RotateCcw className=\"size-4\" aria-hidden />\n                                重试\n                              </>\n                            ) : (\n                              \"发送\"\n                            )}\n                          </motion.span>\n                        </AnimatePresence>\n                      </motion.button>\n                    </div>\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </motion.div>\n          )}\n        </AnimatePresence>\n      </LayoutGroup>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "feedback-widget",
+    "section": "blocks",
+    "code": "B.45",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/feedback-widget",
+    "specs": [
+      {
+        "label": "从角落长出",
+        "content": "按钮和面板共用一个外壳，从所在角落长成表单，图标跟着外壳移到标题前；收起时内容先离场，外壳再缩回。"
+      },
+      {
+        "label": "发送、成功、失败",
+        "content": "发送中按钮换成转圈、面板不能关；成功时对勾画出、放提示音并自动收起；失败保留内容，输入框轻晃一次并给重试。"
+      },
+      {
+        "label": "心情与字数",
+        "content": "可选三档心情，左右键切换；快写满时字数变色，超出上限不让发。⌘ 回车发送，Esc 关闭，焦点回到按钮。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "FeedbackWidget",
+          "kind": "component"
+        },
+        {
+          "name": "FeedbackMood",
+          "kind": "type"
+        },
+        {
+          "name": "FeedbackData",
+          "kind": "type"
+        },
+        {
+          "name": "FeedbackWidgetProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FeedbackWidget",
+          "props": [
+            {
+              "name": "onSubmit",
+              "type": "((data: FeedbackData) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "发送时调用；可以是异步的，返回前按钮一直显示发送中，抛错进入失败态"
+            },
+            {
+              "name": "position",
+              "type": "\"bottom-right\" | \"bottom-left\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bottom-right\"",
+              "description": "停在哪个角，也从这个角长出"
+            },
+            {
+              "name": "contained",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "相对最近的定位容器摆放（演示舞台用）；默认贴视口角落"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"帮我们做得更好\"",
+              "description": "面板标题，也是触发按钮的名称"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"说说你的想法，或者遇到的问题\"",
+              "description": "输入框占位文字"
+            },
+            {
+              "name": "triggerLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "触发按钮上的文字；不传时只显示图标"
+            },
+            {
+              "name": "maxLength",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "500",
+              "description": "字数上限"
+            },
+            {
+              "name": "showMood",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示心情三档"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "成功后放提示音"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "反馈浮窗：角落里的小按钮长成反馈表单，发出后给确认并自己收起，失败保留内容可重试。"
+        }
+      ],
+      "primary": "FeedbackWidget",
+      "example": "import { FeedbackWidget } from \"@/components/linyi/feedback-widget\";\n\nexport function Example() {\n  return (\n    <FeedbackWidget />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

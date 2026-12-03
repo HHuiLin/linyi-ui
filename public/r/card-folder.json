@@ -1,0 +1,178 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card-folder",
+  "type": "registry:block",
+  "title": "卡套",
+  "description": "一张支付卡插在缝线卡套里，按下或往上拖就抽出，再按一下看完整卡号。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/card-folder/component.tsx",
+      "target": "components/linyi/card-folder.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotionConfig, useTransform } from \"motion/react\";\nimport { Check, Copy, Eye, EyeOff, MoreHorizontal } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  PRESS_SCALE,\n  PRESS_SCALE_SMALL,\n  SPRING_SETTLE,\n  SPRING_SMOOTH,\n  rollRecipe,\n  staggerDelay,\n  swapIconRecipe,\n} from \"@/lib/motion\";\nimport { isFinePointer, useDragGate, useTapGuard } from \"@/lib/touch\";\n\nexport interface CardFolderProps {\n  /** 卡名，写在卡套正面，也用于读屏名称 */\n  title: string;\n  /** 完整卡号，非数字会被去掉；默认只显示尾号 */\n  cardNumber: string;\n  /** 有效期，例如「08/29」 */\n  expiry: string;\n  /** 安全码，显示卡号前一直遮住 */\n  cvv: string;\n  /** 自定义卡面；不传时用默认的渐变卡面 */\n  card?: React.ReactNode;\n  /** 卡片是否抽出；不传时由组件自己管 */\n  open?: boolean;\n  /** 初始是否抽出 */\n  defaultOpen?: boolean;\n  /** 抽出或收回时调用 */\n  onOpenChange?: (open: boolean) => void;\n  /** 卡号是否完整显示；不传时由组件自己管 */\n  detailsVisible?: boolean;\n  /** 初始是否显示卡号 */\n  defaultDetailsVisible?: boolean;\n  /** 显示或隐藏卡号时调用 */\n  onDetailsVisibleChange?: (visible: boolean) => void;\n  /** 更多按钮的回调；不传时不显示这个按钮 */\n  onAction?: () => void;\n  /** 更多按钮的名称 */\n  actionLabel?: string;\n  /** 禁用抽出、显示卡号和更多按钮 */\n  disabled?: boolean;\n  className?: string;\n}\n\n/* 抽出后卡片底边仍压在变扁的卡套上沿，读起来是从袋口抬出来 */\nconst LIFT = 40;\nconst DRAG_OPEN = 48;\n\nfunction useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {\n  const [inner, setInner] = React.useState(initial);\n  const controlled = value !== undefined;\n  const current = controlled ? value : inner;\n  const set = React.useCallback(\n    (next: T) => {\n      if (!controlled) setInner(next);\n      onChange?.(next);\n    },\n    [controlled, onChange]\n  );\n  return [current, set] as const;\n}\n\n/** 一串字符逐位上卷；内容变了的位才动 */\nfunction RollingText({ text, reduce, className }: { text: string; reduce: boolean; className?: string }) {\n  const chars = Array.from(text);\n  return (\n    <span aria-hidden className={cn(\"inline-flex whitespace-pre\", className)}>\n      {chars.map((char, index) => {\n        const recipe = rollRecipe(reduce);\n        const delay = reduce ? 0 : staggerDelay(index, chars.length, 0.02, 0.3);\n        return (\n          <span key={index} className=\"relative inline-flex overflow-hidden\">\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              <motion.span\n                key={char}\n                initial={recipe.initial}\n                animate={{ ...recipe.animate, transition: { ...(recipe.animate.transition as object), delay } }}\n                exit={recipe.exit}\n                className=\"inline-block\"\n              >\n                {char}\n              </motion.span>\n            </AnimatePresence>\n          </span>\n        );\n      })}\n    </span>\n  );\n}\n\nfunction groupDigits(digits: string) {\n  return digits.replace(/(.{4})(?=.)/g, \"$1 \");\n}\n\n/**\n * 卡套：一张支付卡插在缝线卡套里，按下或往上拖就抽出，再按眼睛看完整卡号。\n */\nexport function CardFolder({\n  title,\n  cardNumber,\n  expiry,\n  cvv,\n  card,\n  open: openProp,\n  defaultOpen = false,\n  onOpenChange,\n  detailsVisible: detailsProp,\n  defaultDetailsVisible = false,\n  onDetailsVisibleChange,\n  onAction,\n  actionLabel,\n  disabled = false,\n  className,\n}: CardFolderProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n  const [details, setDetails] = useControllable(detailsProp, defaultDetailsVisible, onDetailsVisibleChange);\n  const [copied, setCopied] = React.useState(false);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const [hoverPeek, setHoverPeek] = React.useState(false);\n\n  const digits = cardNumber.replace(/\\D/g, \"\");\n  const lastFour = digits.slice(-4);\n  const masked = groupDigits(\"•\".repeat(Math.max(0, digits.length - 4)) + lastFour);\n  const full = groupDigits(digits);\n\n  /* ---------- 抽出：卡片位移用运动值，拖动时直接跟手 ---------- */\n\n  const lift = useMotionValue(open ? -LIFT : 0);\n  const pocketScale = useTransform(lift, [0, -LIFT], [1, 0.58]);\n  const pocketText = useTransform(lift, [0, -LIFT * 0.5], [1, 0]);\n  const cardScale = useTransform(lift, [0, -LIFT], [1, 1.04]);\n  const dragging = React.useRef(false);\n\n  React.useEffect(() => {\n    if (dragging.current) return;\n    const target = open ? -LIFT : hoverPeek ? -14 : 0;\n    if (reduce) {\n      lift.set(open ? -LIFT : 0);\n      return;\n    }\n    const controls = animate(lift, target, SPRING_SMOOTH);\n    return () => controls.stop();\n  }, [open, hoverPeek, reduce, lift]);\n\n  // 收起时卡号一起收\n  React.useEffect(() => {\n    if (!open && details && detailsProp === undefined) setDetails(false);\n  }, [open, details, detailsProp, setDetails]);\n\n  const toggleOpen = () => {\n    if (disabled) return;\n    setHoverPeek(false);\n    setOpen(!open);\n  };\n\n  const pocketRef = React.useRef<HTMLButtonElement>(null);\n  // 触屏上按住再拖，竖滑照常滚动页面\n  const gate = useDragGate(pocketRef, \"hold\");\n  const tapGuard = useTapGuard();\n  const drag = React.useRef<{ y: number; base: number } | null>(null);\n\n  const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {\n    if (disabled || event.button !== 0) return;\n    gate.down(event, (origin) => {\n      drag.current = { y: origin.clientY, base: lift.get() };\n    });\n  };\n  const onPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {\n    if (!gate.move(event) || !drag.current) return;\n    const dy = event.clientY - drag.current.y;\n    if (Math.abs(dy) < 4) return;\n    dragging.current = true;\n    tapGuard.markDragged();\n    const next = Math.min(0, Math.max(-LIFT - 16, drag.current.base + dy));\n    if (!reduce) lift.set(next);\n  };\n  const onPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {\n    const result = gate.up(event);\n    const start = drag.current;\n    drag.current = null;\n    if (!dragging.current || !result.dragged || !start) {\n      dragging.current = false;\n      return;\n    }\n    dragging.current = false;\n    const moved = event.clientY - start.y;\n    const nextOpen = open ? moved < DRAG_OPEN : moved < -DRAG_OPEN;\n    if (nextOpen !== open) setOpen(nextOpen);\n    else animate(lift, nextOpen ? -LIFT : 0, SPRING_SETTLE);\n  };\n\n  const toggleDetails = () => {\n    if (disabled) return;\n    const next = !details;\n    if (next && !open) setOpen(true);\n    setDetails(next);\n    setAnnouncement(next ? \"卡号已显示\" : \"卡号已隐藏\");\n  };\n\n  const copy = async () => {\n    try {\n      await navigator.clipboard?.writeText(digits);\n    } catch {\n      /* 剪贴板不可用时只给视觉反馈 */\n    }\n    setCopied(true);\n    setAnnouncement(\"卡号已复制\");\n  };\n  React.useEffect(() => {\n    if (!copied) return;\n    const timer = window.setTimeout(() => setCopied(false), 1200);\n    return () => window.clearTimeout(timer);\n  }, [copied]);\n\n  const pocketLabel = `${open ? \"收回\" : \"抽出\"} ${title}，尾号 ${lastFour}，有效期至 ${expiry}`;\n  const iconRecipe = swapIconRecipe(reduce);\n\n  return (\n    <div data-slot=\"card-folder\" data-state={open ? \"open\" : \"closed\"} className={cn(\"flex flex-col items-center gap-4\", className)}>\n      <div className=\"relative h-[340px] w-[320px] max-w-full\">\n        {/* 卡套背面 */}\n        <motion.div\n          aria-hidden\n          style={reduce ? undefined : { scaleY: pocketScale }}\n          className=\"absolute inset-x-0 bottom-0 h-[150px] origin-bottom rounded-[22px] bg-well\"\n        />\n\n        {/* 卡片：收在袋里时对读屏隐藏 */}\n        <motion.div\n          aria-hidden={!open}\n          inert={!open}\n          style={reduce ? undefined : { y: lift, scale: cardScale }}\n          animate={reduce ? { opacity: open ? 1 : 0.85 } : undefined}\n          transition={FADE_REDUCED_IN}\n          className=\"absolute inset-x-3 bottom-[24px] h-[180px]\"\n        >\n          {card ?? (\n            <div className=\"relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] bg-[linear-gradient(135deg,var(--chart-1),var(--chart-3))] p-5 text-fg-inverse shadow-panel\">\n              <div aria-hidden className=\"absolute -right-10 -top-12 size-40 rounded-full bg-surface/15\" />\n              <div className=\"relative flex items-center justify-between text-sm font-medium\">\n                <span>{title}</span>\n                <span className=\"font-mono text-xs opacity-80\">虚拟卡</span>\n              </div>\n              <div className=\"relative\">\n                <span className=\"sr-only\">{details ? `卡号 ${full}` : `尾号 ${lastFour}`}</span>\n                <RollingText text={details ? full : masked} reduce={reduce} className=\"font-mono text-lg tracking-wider tabular-nums\" />\n                <div className=\"mt-2 flex gap-6 font-mono text-xs opacity-90\">\n                  <span>\n                    <span className=\"mr-1.5 opacity-70\">有效期</span>\n                    {expiry}\n                  </span>\n                  <span>\n                    <span className=\"mr-1.5 opacity-70\">安全码</span>\n                    <span className=\"sr-only\">{details ? cvv : \"已遮住\"}</span>\n                    <RollingText text={details ? cvv : \"•\".repeat(cvv.length)} reduce={reduce} />\n                  </span>\n                </div>\n              </div>\n            </div>\n          )}\n        </motion.div>\n\n        {/* 卡套正面：整个是按钮 */}\n        <motion.button\n          ref={pocketRef}\n          type=\"button\"\n          aria-expanded={open}\n          aria-label={pocketLabel}\n          disabled={disabled}\n          onClick={toggleOpen}\n          onPointerDown={onPointerDown}\n          onPointerMove={onPointerMove}\n          onPointerUp={onPointerUp}\n          onPointerCancel={onPointerUp}\n          onPointerEnter={() => !open && !reduce && isFinePointer() && setHoverPeek(true)}\n          onPointerLeave={() => setHoverPeek(false)}\n          {...tapGuard.handlers}\n          whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE }}\n          style={reduce ? undefined : { scaleY: pocketScale }}\n          animate={reduce ? { opacity: open ? 0 : 1 } : undefined}\n          transition={reduce ? FADE_REDUCED_IN : EASE_OUT}\n          className={cn(\n            \"absolute inset-x-0 bottom-0 flex h-[132px] origin-bottom touch-manipulation flex-col justify-end rounded-[22px] border border-line bg-surface p-[7px] text-left shadow-panel outline-none\",\n            \"focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-60\",\n            reduce && open && \"pointer-events-none\"\n          )}\n        >\n          <span className=\"flex h-full w-full flex-col justify-end rounded-[16px] border border-dashed border-line-strong px-4 pb-3\">\n            <motion.span style={reduce ? undefined : { opacity: pocketText }} className=\"flex items-end justify-between gap-3\">\n              <span className=\"min-w-0\">\n                <span className=\"block truncate text-sm font-medium text-fg\">{title}</span>\n                <span className=\"block font-mono text-xs tabular-nums text-fg-muted\">•••• {lastFour}</span>\n              </span>\n              <span className=\"font-mono text-xs tabular-nums text-fg-muted\">{expiry}</span>\n            </motion.span>\n          </span>\n        </motion.button>\n      </div>\n\n      {/* 操作 */}\n      <div className=\"flex items-center gap-2\">\n        <motion.button\n          type=\"button\"\n          aria-pressed={details}\n          aria-label={details ? \"隐藏卡号\" : \"显示卡号\"}\n          disabled={disabled}\n          onClick={toggleDetails}\n          whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n          className=\"flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-50\"\n        >\n          <span className=\"relative flex size-4\">\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              <motion.span key={details ? \"off\" : \"on\"} {...iconRecipe} className=\"flex\">\n                {details ? <EyeOff className=\"size-4\" aria-hidden /> : <Eye className=\"size-4\" aria-hidden />}\n              </motion.span>\n            </AnimatePresence>\n          </span>\n          <span aria-hidden>{details ? \"隐藏\" : \"卡号\"}</span>\n        </motion.button>\n\n        <AnimatePresence initial={false}>\n          {details && (\n            <motion.button\n              key=\"copy\"\n              type=\"button\"\n              aria-label={copied ? \"已复制卡号\" : \"复制卡号\"}\n              onClick={copy}\n              initial={{ opacity: 0, scale: reduce ? 1 : 0.8 }}\n              animate={{ opacity: 1, scale: 1, transition: reduce ? FADE_REDUCED_IN : SPRING_SMOOTH }}\n              exit={{ opacity: 0, scale: reduce ? 1 : 0.8, transition: EASE_LEAVE }}\n              whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n              className=\"flex size-9 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n            >\n              <AnimatePresence mode=\"popLayout\" initial={false}>\n                <motion.span key={copied ? \"done\" : \"copy\"} {...iconRecipe} className=\"flex\">\n                  {copied ? <Check className=\"size-4 text-success\" aria-hidden /> : <Copy className=\"size-4\" aria-hidden />}\n                </motion.span>\n              </AnimatePresence>\n            </motion.button>\n          )}\n        </AnimatePresence>\n\n        {onAction && (\n          <motion.button\n            type=\"button\"\n            aria-label={actionLabel ?? `${title}的更多操作`}\n            disabled={disabled}\n            onClick={onAction}\n            whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n            className=\"flex size-9 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-50\"\n          >\n            <MoreHorizontal className=\"size-4\" aria-hidden />\n          </motion.button>\n        )}\n      </div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "card-folder",
+    "section": "blocks",
+    "code": "B.44",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/card-folder",
+    "specs": [
+      {
+        "label": "压扁卡套、抽出卡片",
+        "content": "按下时卡套往底边压扁、正面文字淡出，卡片顺势抬出并略微放大；也可以往上拖，过阈值吸附，否则回落。"
+      },
+      {
+        "label": "卡号逐位上卷",
+        "content": "默认只显示尾号，安全码遮住。按眼睛按钮后圆点逐位上卷成数字，四位一组，复制按钮随之出现。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "卡套是带卡名、尾号和有效期的按钮，卡片收在袋里时对读屏隐藏。减弱动效时卡套淡出、卡面淡入，卡号直接换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CardFolder",
+          "kind": "component"
+        },
+        {
+          "name": "CardFolderProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CardFolder",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "卡名，写在卡套正面，也用于读屏名称"
+            },
+            {
+              "name": "cardNumber",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "完整卡号，非数字会被去掉；默认只显示尾号"
+            },
+            {
+              "name": "expiry",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "有效期，例如「08/29」"
+            },
+            {
+              "name": "cvv",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "安全码，显示卡号前一直遮住"
+            },
+            {
+              "name": "card",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "自定义卡面；不传时用默认的渐变卡面"
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "卡片是否抽出；不传时由组件自己管"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "初始是否抽出"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "抽出或收回时调用"
+            },
+            {
+              "name": "detailsVisible",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "卡号是否完整显示；不传时由组件自己管"
+            },
+            {
+              "name": "defaultDetailsVisible",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "初始是否显示卡号"
+            },
+            {
+              "name": "onDetailsVisibleChange",
+              "type": "((visible: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "显示或隐藏卡号时调用"
+            },
+            {
+              "name": "onAction",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "更多按钮的回调；不传时不显示这个按钮"
+            },
+            {
+              "name": "actionLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "更多按钮的名称"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "禁用抽出、显示卡号和更多按钮"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "卡套：一张支付卡插在缝线卡套里，按下或往上拖就抽出，再按眼睛看完整卡号。"
+        }
+      ],
+      "primary": "CardFolder",
+      "example": "import { CardFolder } from \"@/components/linyi/card-folder\";\n\nexport function Example() {\n  return (\n    <CardFolder title=\"示例\" cardNumber=\"示例\" expiry=\"示例\" cvv=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

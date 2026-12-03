@@ -15,6 +15,7 @@ const eslintConfig = [
       "public/**",
       "src/generated/**",
       "next-env.d.ts",
+      "my-linyi-video/**",
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),

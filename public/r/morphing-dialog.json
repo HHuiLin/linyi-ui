@@ -126,30 +126,6 @@
           "name": "MorphingDialogTrigger",
           "props": [
             {
-              "name": "form",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "slot",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "title",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "onChange",
-              "type": "ChangeEventHandler<HTMLButtonElement, Element>",
-              "required": false,
-              "source": "own"
-            },
-            {
               "name": "defaultChecked",
               "type": "boolean",
               "required": false,
@@ -252,6 +228,12 @@
               "source": "own"
             },
             {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "spellCheck",
               "type": "Booleanish",
               "required": false,
@@ -260,6 +242,12 @@
             {
               "name": "tabIndex",
               "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
               "required": false,
               "source": "own"
             },
@@ -535,7 +523,7 @@
             },
             {
               "name": "aria-current",
-              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
               "required": false,
               "source": "own"
             },
@@ -595,7 +583,7 @@
             },
             {
               "name": "aria-haspopup",
-              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
               "required": false,
               "source": "own"
             },
@@ -697,7 +685,7 @@
             },
             {
               "name": "aria-relevant",
-              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
               "required": false,
               "source": "own"
             },
@@ -878,6 +866,12 @@
             {
               "name": "onBlurCapture",
               "type": "FocusEventHandler<HTMLButtonElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLButtonElement, Element>",
               "required": false,
               "source": "own"
             },
@@ -1764,6 +1758,12 @@
               "source": "own"
             },
             {
+              "name": "form",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "value",
               "type": "string | number | readonly string[]",
               "required": false,
@@ -1835,24 +1835,6 @@
               "required": true,
               "source": "own",
               "description": "在触发卡片与浮层里各放一份相同 id 的元素，它们会互相变形"
-            },
-            {
-              "name": "slot",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "title",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "onChange",
-              "type": "ChangeEventHandler<HTMLDivElement, Element>",
-              "required": false,
-              "source": "own"
             },
             {
               "name": "defaultChecked",
@@ -1951,6 +1933,12 @@
               "source": "own"
             },
             {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "spellCheck",
               "type": "Booleanish",
               "required": false,
@@ -1959,6 +1947,12 @@
             {
               "name": "tabIndex",
               "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
               "required": false,
               "source": "own"
             },
@@ -2234,7 +2228,7 @@
             },
             {
               "name": "aria-current",
-              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
               "required": false,
               "source": "own"
             },
@@ -2294,7 +2288,7 @@
             },
             {
               "name": "aria-haspopup",
-              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
               "required": false,
               "source": "own"
             },
@@ -2396,7 +2390,7 @@
             },
             {
               "name": "aria-relevant",
-              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
               "required": false,
               "source": "own"
             },
@@ -2577,6 +2571,12 @@
             {
               "name": "onBlurCapture",
               "type": "FocusEventHandler<HTMLDivElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLDivElement, Element>",
               "required": false,
               "source": "own"
             },
@@ -3484,24 +3484,6 @@
               "description": "点击遮罩关闭，默认开启"
             },
             {
-              "name": "slot",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "title",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "onChange",
-              "type": "ChangeEventHandler<HTMLDivElement, Element>",
-              "required": false,
-              "source": "own"
-            },
-            {
               "name": "defaultChecked",
               "type": "boolean",
               "required": false,
@@ -3604,6 +3586,12 @@
               "source": "own"
             },
             {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "spellCheck",
               "type": "Booleanish",
               "required": false,
@@ -3612,6 +3600,12 @@
             {
               "name": "tabIndex",
               "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
               "required": false,
               "source": "own"
             },
@@ -3887,7 +3881,7 @@
             },
             {
               "name": "aria-current",
-              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
               "required": false,
               "source": "own"
             },
@@ -3947,7 +3941,7 @@
             },
             {
               "name": "aria-haspopup",
-              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
               "required": false,
               "source": "own"
             },
@@ -4049,7 +4043,7 @@
             },
             {
               "name": "aria-relevant",
-              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
               "required": false,
               "source": "own"
             },
@@ -4230,6 +4224,12 @@
             {
               "name": "onBlurCapture",
               "type": "FocusEventHandler<HTMLDivElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLDivElement, Element>",
               "required": false,
               "source": "own"
             },

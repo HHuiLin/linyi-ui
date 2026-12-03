@@ -4213,6 +4213,98 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { AuthCard } from \"@/components/linyi/auth-card\";\n\nexport function Example() {\n  return (\n    <AuthCard />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/availability-scheduler": {
+    "exports": [
+      {
+        "name": "defaultWeek",
+        "kind": "function"
+      },
+      {
+        "name": "AvailabilityScheduler",
+        "kind": "component"
+      },
+      {
+        "name": "DayKey",
+        "kind": "type"
+      },
+      {
+        "name": "TimeRange",
+        "kind": "type"
+      },
+      {
+        "name": "DayAvailability",
+        "kind": "type"
+      },
+      {
+        "name": "WeekAvailability",
+        "kind": "type"
+      },
+      {
+        "name": "AvailabilitySchedulerProps",
+        "kind": "type"
+      },
+      {
+        "name": "DAYS",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "AvailabilityScheduler",
+        "props": [
+          {
+            "name": "value",
+            "type": "WeekAvailability",
+            "required": false,
+            "source": "own",
+            "description": "一周的可约时段；不传时由组件自己管"
+          },
+          {
+            "name": "defaultValue",
+            "type": "WeekAvailability",
+            "required": false,
+            "source": "own",
+            "description": "初始值；不传时为周一到周五 9 点到 17 点"
+          },
+          {
+            "name": "onChange",
+            "type": "((value: WeekAvailability) => void)",
+            "required": false,
+            "source": "own",
+            "description": "任何一天变化后调用；有重叠时段时先不调用，等改好再调用"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "30",
+            "description": "时间选项的间隔，分钟"
+          },
+          {
+            "name": "showTimeline",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "显示每天右侧的 24 小时时间轴，可以拖动画出时间段"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "每周可约时段：每天一个开关，一天可以有多段时间，时间只给合法值，可以复制到其他天； 右侧时间轴上拖动直接画出一段，和已有时段重叠时自动合并。"
+      }
+    ],
+    "primary": "AvailabilityScheduler",
+    "example": "import { AvailabilityScheduler } from \"@/components/linyi/availability-scheduler\";\n\nexport function Example() {\n  return (\n    <AvailabilityScheduler />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/beam-flow": {
     "exports": [
       {
@@ -4465,6 +4557,138 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "BillingSubscriptionBlock",
     "example": "import { BillingSubscriptionBlock } from \"@/components/linyi/billing-subscription-block\";\n\nexport function Example() {\n  return (\n    <BillingSubscriptionBlock plan={{} as never} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/card-folder": {
+    "exports": [
+      {
+        "name": "CardFolder",
+        "kind": "component"
+      },
+      {
+        "name": "CardFolderProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "CardFolder",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "卡名，写在卡套正面，也用于读屏名称"
+          },
+          {
+            "name": "cardNumber",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "完整卡号，非数字会被去掉；默认只显示尾号"
+          },
+          {
+            "name": "expiry",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "有效期，例如「08/29」"
+          },
+          {
+            "name": "cvv",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "安全码，显示卡号前一直遮住"
+          },
+          {
+            "name": "card",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "自定义卡面；不传时用默认的渐变卡面"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "卡片是否抽出；不传时由组件自己管"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "初始是否抽出"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "抽出或收回时调用"
+          },
+          {
+            "name": "detailsVisible",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "卡号是否完整显示；不传时由组件自己管"
+          },
+          {
+            "name": "defaultDetailsVisible",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "初始是否显示卡号"
+          },
+          {
+            "name": "onDetailsVisibleChange",
+            "type": "((visible: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "显示或隐藏卡号时调用"
+          },
+          {
+            "name": "onAction",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "更多按钮的回调；不传时不显示这个按钮"
+          },
+          {
+            "name": "actionLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "更多按钮的名称"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "禁用抽出、显示卡号和更多按钮"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "卡套：一张支付卡插在缝线卡套里，按下或往上拖就抽出，再按眼睛看完整卡号。"
+      }
+    ],
+    "primary": "CardFolder",
+    "example": "import { CardFolder } from \"@/components/linyi/card-folder\";\n\nexport function Example() {\n  return (\n    <CardFolder title=\"示例\" cardNumber=\"示例\" expiry=\"示例\" cvv=\"示例\" />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/changelog-feed": {
@@ -5572,6 +5796,115 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { FeatureScrollStory } from \"@/components/linyi/feature-scroll-story\";\n\nexport function Example() {\n  return (\n    <FeatureScrollStory features={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/feedback-widget": {
+    "exports": [
+      {
+        "name": "FeedbackWidget",
+        "kind": "component"
+      },
+      {
+        "name": "FeedbackMood",
+        "kind": "type"
+      },
+      {
+        "name": "FeedbackData",
+        "kind": "type"
+      },
+      {
+        "name": "FeedbackWidgetProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "FeedbackWidget",
+        "props": [
+          {
+            "name": "onSubmit",
+            "type": "((data: FeedbackData) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "发送时调用；可以是异步的，返回前按钮一直显示发送中，抛错进入失败态"
+          },
+          {
+            "name": "position",
+            "type": "\"bottom-right\" | \"bottom-left\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"bottom-right\"",
+            "description": "停在哪个角，也从这个角长出"
+          },
+          {
+            "name": "contained",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "相对最近的定位容器摆放（演示舞台用）；默认贴视口角落"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"帮我们做得更好\"",
+            "description": "面板标题，也是触发按钮的名称"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"说说你的想法，或者遇到的问题\"",
+            "description": "输入框占位文字"
+          },
+          {
+            "name": "triggerLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "触发按钮上的文字；不传时只显示图标"
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "500",
+            "description": "字数上限"
+          },
+          {
+            "name": "showMood",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "显示心情三档"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "成功后放提示音"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "反馈浮窗：角落里的小按钮长成反馈表单，发出后给确认并自己收起，失败保留内容可重试。"
+      }
+    ],
+    "primary": "FeedbackWidget",
+    "example": "import { FeedbackWidget } from \"@/components/linyi/feedback-widget\";\n\nexport function Example() {\n  return (\n    <FeedbackWidget />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/file-upload": {
     "exports": [
       {
@@ -5680,6 +6013,90 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "FileUpload",
     "example": "import { FileUpload } from \"@/components/linyi/file-upload\";\n\nexport function Example() {\n  return (\n    <FileUpload />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/fixtures-board": {
+    "exports": [
+      {
+        "name": "FixturesBoard",
+        "kind": "component"
+      },
+      {
+        "name": "FixtureTeam",
+        "kind": "type"
+      },
+      {
+        "name": "FixtureSide",
+        "kind": "type"
+      },
+      {
+        "name": "FixtureMatch",
+        "kind": "type"
+      },
+      {
+        "name": "FixtureRound",
+        "kind": "type"
+      },
+      {
+        "name": "FixturesBoardProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "FixturesBoard",
+        "props": [
+          {
+            "name": "rounds",
+            "type": "FixtureRound[]",
+            "required": true,
+            "source": "own",
+            "description": "全部轮次，场次最多的在前"
+          },
+          {
+            "name": "initialRound",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0",
+            "description": "打开时最左一列是第几轮"
+          },
+          {
+            "name": "columns",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "同时显示几列；不传时按宽度自动：宽屏三列，窄屏一列"
+          },
+          {
+            "name": "thirdPlace",
+            "type": "FixtureMatch",
+            "required": false,
+            "source": "own",
+            "description": "季军赛，放在对阵图下方"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"淘汰赛对阵\"",
+            "description": "标题"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "淘汰赛对阵：按轮翻页，后面的轮次在两场来源比赛中间对齐，连线跟着卡片走； 悬停或聚焦一支队伍时高亮它整条晋级路线。"
+      }
+    ],
+    "primary": "FixturesBoard",
+    "example": "import { FixturesBoard } from \"@/components/linyi/fixtures-board\";\n\nexport function Example() {\n  return (\n    <FixturesBoard rounds={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/floating-action-bar": {
@@ -6140,6 +6557,184 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { HeroSplit } from \"@/components/linyi/hero-split\";\n\nexport function Example() {\n  return (\n    <HeroSplit />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/infinite-masonry": {
+    "exports": [
+      {
+        "name": "InfiniteMasonry",
+        "kind": "component"
+      },
+      {
+        "name": "InfiniteMasonryKey",
+        "kind": "type"
+      },
+      {
+        "name": "InfiniteMasonryProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "InfiniteMasonry",
+        "props": [
+          {
+            "name": "items",
+            "type": "readonly T[]",
+            "required": true,
+            "source": "own",
+            "description": "已经加载的条目，按流的顺序"
+          },
+          {
+            "name": "getItemKey",
+            "type": "(item: T, index: number) => InfiniteMasonryKey",
+            "required": true,
+            "source": "own",
+            "description": "每个条目稳定唯一的键"
+          },
+          {
+            "name": "renderItem",
+            "type": "(item: T, index: number) => ReactNode",
+            "required": true,
+            "source": "own",
+            "description": "渲染一张卡片"
+          },
+          {
+            "name": "onLoadMore",
+            "type": "() => void | Promise<void>",
+            "required": true,
+            "source": "own",
+            "description": "滚到离末尾还剩几张时调用，加载下一页"
+          },
+          {
+            "name": "hasMore",
+            "type": "boolean",
+            "required": true,
+            "source": "own",
+            "description": "还能不能继续加载；为 false 时在末尾显示结束态"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "正在加载下一页，末尾显示占位卡"
+          },
+          {
+            "name": "error",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "出错时的说明；有值时暂停自动加载"
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "出错卡上「重试」的回调；不传时不显示按钮"
+          },
+          {
+            "name": "estimateSize",
+            "type": "((item: T, index: number) => number)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "() => 240",
+            "description": "量出真实高度前的估计高度，像素"
+          },
+          {
+            "name": "minColumnWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "208",
+            "description": "最小列宽，像素；放不下就少一列"
+          },
+          {
+            "name": "maxColumns",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "4",
+            "description": "最多几列"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "12",
+            "description": "卡片间距，像素"
+          },
+          {
+            "name": "overscan",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "600",
+            "description": "视口上下额外渲染的距离，像素"
+          },
+          {
+            "name": "prefetch",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "3",
+            "description": "离末尾还剩几张进入视口时开始加载"
+          },
+          {
+            "name": "animateItems",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "后加载的卡片升起淡入；首屏已有的卡片不动画"
+          },
+          {
+            "name": "loadingCount",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "加载时显示几张占位卡"
+          },
+          {
+            "name": "emptyState",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "没有条目、也没有更多时显示"
+          },
+          {
+            "name": "endState",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "全部加载完后显示在末尾"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"无限瀑布流\"",
+            "description": "流的名称"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "合到滚动容器上，通常在这里给高度"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "无限瀑布流：按宽度排成几列，量出每张卡的真实高度，只渲染视口附近的卡片， 滚到离末尾还剩几张时自动加载下一页。卡片按数据顺序进入 Tab 顺序。"
+      }
+    ],
+    "primary": "InfiniteMasonry",
+    "example": "import { InfiniteMasonry } from \"@/components/linyi/infinite-masonry\";\n\nexport function Example() {\n  return (\n    <InfiniteMasonry items={[]} getItemKey={() => \"示例\"} renderItem={() => \"示例\"} onLoadMore={() => {}} hasMore={false} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/knowledge-base-manager": {
     "exports": [
       {
@@ -6366,6 +6961,266 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "LogoMarqueeWall",
     "example": "import { LogoMarqueeWall } from \"@/components/linyi/logo-marquee-wall\";\n\nexport function Example() {\n  return (\n    <LogoMarqueeWall logos={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/morphing-search": {
+    "exports": [
+      {
+        "name": "MorphingSearch",
+        "kind": "component"
+      },
+      {
+        "name": "MorphingSearchItem",
+        "kind": "type"
+      },
+      {
+        "name": "MorphingSearchProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "MorphingSearch",
+        "props": [
+          {
+            "name": "items",
+            "type": "MorphingSearchItem[]",
+            "required": true,
+            "source": "own",
+            "description": "可搜索的条目，按标题、说明和关键词匹配"
+          },
+          {
+            "name": "recent",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "空查询时列出的最近搜索词，点一下填进输入框"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"搜索\"",
+            "description": "占位文字，同时是输入框的名称"
+          },
+          {
+            "name": "shortcut",
+            "type": "string | false",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"/\"",
+            "description": "不在输入框里时按这个键打开；传 false 关掉"
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "收起时只显示一个放大镜图标"
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"end\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"start\"",
+            "description": "面板从触发器的哪一边长出"
+          },
+          {
+            "name": "panelWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "440",
+            "description": "展开后的面板宽度，像素"
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"没有找到相关结果\"",
+            "description": "没有结果时的说明"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否展开；不传时由组件自己管"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "初始是否展开"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "展开或收起时调用"
+          },
+          {
+            "name": "onQueryChange",
+            "type": "((query: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "查询文字变化时调用，可以用来换成服务端结果"
+          },
+          {
+            "name": "onSelect",
+            "type": "((item: MorphingSearchItem) => void)",
+            "required": false,
+            "source": "own",
+            "description": "选中一条后调用，随后面板收起"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "形变搜索：搜索框或放大镜图标原地长成带分组结果的面板，选中一条就收回去。"
+      }
+    ],
+    "primary": "MorphingSearch",
+    "example": "import { MorphingSearch } from \"@/components/linyi/morphing-search\";\n\nexport function Example() {\n  return (\n    <MorphingSearch items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/not-found-block": {
+    "exports": [
+      {
+        "name": "NotFoundBlock",
+        "kind": "component"
+      },
+      {
+        "name": "NotFoundVariant",
+        "kind": "type"
+      },
+      {
+        "name": "NotFoundLink",
+        "kind": "type"
+      },
+      {
+        "name": "NotFoundBlockProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "NotFoundBlock",
+        "props": [
+          {
+            "name": "variant",
+            "type": "NotFoundVariant",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"scramble\"",
+            "description": "风格：乱码落定、聚光灯、终端打字"
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"404\"",
+            "description": "大号状态码"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"页面不存在\"",
+            "description": "标题"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"这一页可能改了地址，或者已经下线。可以搜一搜，或者回到首页。\"",
+            "description": "一句说明"
+          },
+          {
+            "name": "homeHref",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"/\"",
+            "description": "主按钮链接"
+          },
+          {
+            "name": "homeLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"回到首页\"",
+            "description": "主按钮文字"
+          },
+          {
+            "name": "showBack",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "显示「返回上一页」；没有历史记录时自动隐藏"
+          },
+          {
+            "name": "onSearch",
+            "type": "((query: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "搜索提交；不传时不显示搜索框"
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"搜索本站\"",
+            "description": "搜索框占位文字"
+          },
+          {
+            "name": "links",
+            "type": "NotFoundLink[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "常用入口"
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"/docs/旧页面\"",
+            "description": "终端风格里打出的失败路径"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "404 页面：大号状态码，三种风格可选，并给搜索框、回到首页和返回上一页三个出口。"
+      }
+    ],
+    "primary": "NotFoundBlock",
+    "example": "import { NotFoundBlock } from \"@/components/linyi/not-found-block\";\n\nexport function Example() {\n  return (\n    <NotFoundBlock />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/notification-stack": {
@@ -6731,6 +7586,171 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "OtpInput",
     "example": "import { OtpInput } from \"@/components/linyi/otp-input\";\n\nexport function Example() {\n  return (\n    <OtpInput />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/prediction-market": {
+    "exports": [
+      {
+        "name": "PredictionMarket",
+        "kind": "component"
+      },
+      {
+        "name": "MarketSide",
+        "kind": "type"
+      },
+      {
+        "name": "MarketMode",
+        "kind": "type"
+      },
+      {
+        "name": "MarketRange",
+        "kind": "type"
+      },
+      {
+        "name": "MarketPoint",
+        "kind": "type"
+      },
+      {
+        "name": "MarketOrder",
+        "kind": "type"
+      },
+      {
+        "name": "MarketQuote",
+        "kind": "type"
+      },
+      {
+        "name": "PredictionMarketProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "PredictionMarket",
+        "props": [
+          {
+            "name": "question",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "市场问题"
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "分类"
+          },
+          {
+            "name": "closesAt",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "截止时间文字"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "required": true,
+            "source": "own",
+            "description": "「是」的当前价格，0 到 1"
+          },
+          {
+            "name": "history",
+            "type": "Partial<Record<MarketRange, MarketPoint[]>>",
+            "required": true,
+            "source": "own",
+            "description": "价格走势，按区间给"
+          },
+          {
+            "name": "volume",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "成交额文字，例如「$2.4M」"
+          },
+          {
+            "name": "traders",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "参与人数"
+          },
+          {
+            "name": "balance",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "500",
+            "description": "可用余额"
+          },
+          {
+            "name": "positions",
+            "type": "Partial<Record<MarketSide, number>>",
+            "required": false,
+            "source": "own",
+            "defaultValue": "{}",
+            "description": "已持有的份数"
+          },
+          {
+            "name": "quickAmounts",
+            "type": "number[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[1, 10, 50]",
+            "description": "快捷金额"
+          },
+          {
+            "name": "minTrade",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1",
+            "description": "最小买入金额"
+          },
+          {
+            "name": "bookmarked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否收藏；不传时由组件自己管"
+          },
+          {
+            "name": "defaultBookmarked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "初始是否收藏"
+          },
+          {
+            "name": "onBookmarkChange",
+            "type": "((bookmarked: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "收藏变化时调用"
+          },
+          {
+            "name": "onTrade",
+            "type": "((order: MarketOrder, quote: MarketQuote) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "下单；可以是异步的，返回前按钮显示下单中"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "预测市场卡：问题、概率条和价格走势；点「是」或「否」后下单区从卡里展开， 买入按金额、卖出按份数，预计收益随金额实时算。"
+      }
+    ],
+    "primary": "PredictionMarket",
+    "example": "import { PredictionMarket } from \"@/components/linyi/prediction-market\";\n\nexport function Example() {\n  return (\n    <PredictionMarket question=\"示例\" price={0} history={{} as never} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/pricing-matrix": {
@@ -7631,6 +8651,129 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { TestimonialsWall } from \"@/components/linyi/testimonials-wall\";\n\nexport function Example() {\n  return (\n    <TestimonialsWall />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/token-swap": {
+    "exports": [
+      {
+        "name": "TokenSwap",
+        "kind": "component"
+      },
+      {
+        "name": "SwapNetwork",
+        "kind": "type"
+      },
+      {
+        "name": "SwapToken",
+        "kind": "type"
+      },
+      {
+        "name": "SwapQuote",
+        "kind": "type"
+      },
+      {
+        "name": "TokenSwapProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "TokenSwap",
+        "props": [
+          {
+            "name": "networks",
+            "type": "SwapNetwork[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "tokens",
+            "type": "SwapToken[]",
+            "required": true,
+            "source": "own"
+          },
+          {
+            "name": "defaultFromId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "初始付出的资产"
+          },
+          {
+            "name": "defaultToId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "初始收到的资产"
+          },
+          {
+            "name": "currency",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"¥\"",
+            "description": "计价货币符号"
+          },
+          {
+            "name": "refreshSeconds",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "12",
+            "description": "报价多少秒自动刷新一次"
+          },
+          {
+            "name": "feeRate",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0.003",
+            "description": "手续费率，只作展示"
+          },
+          {
+            "name": "slippage",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0.5",
+            "description": "滑点上限，百分比，只作展示"
+          },
+          {
+            "name": "eta",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"约 30 秒\"",
+            "description": "预计耗时文字，只作展示"
+          },
+          {
+            "name": "onRefreshQuote",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "刷新报价时调用；返回新的单价表可以让报价真正变化"
+          },
+          {
+            "name": "onSwap",
+            "type": "((quote: SwapQuote) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "按下兑换；可以是异步的"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "资产兑换面板：上面填付出多少，下面显示能换到多少，中间按钮对调，下面一行报价按倒计时自动刷新。"
+      }
+    ],
+    "primary": "TokenSwap",
+    "example": "import { TokenSwap } from \"@/components/linyi/token-swap\";\n\nexport function Example() {\n  return (\n    <TokenSwap networks={[]} tokens={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/voice-assistant-stage": {
     "exports": [
       {
@@ -7749,6 +8892,180 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "VoiceAssistantStage",
     "example": "import { VoiceAssistantStage } from \"@/components/linyi/voice-assistant-stage\";\n\nexport function Example() {\n  return (\n    <VoiceAssistantStage />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "blocks/wallet-card": {
+    "exports": [
+      {
+        "name": "WalletCard",
+        "kind": "component"
+      },
+      {
+        "name": "WalletAccount",
+        "kind": "type"
+      },
+      {
+        "name": "WalletAsset",
+        "kind": "type"
+      },
+      {
+        "name": "WalletCardProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "WalletCard",
+        "props": [
+          {
+            "name": "accounts",
+            "type": "WalletAccount[]",
+            "required": true,
+            "source": "own",
+            "description": "切换菜单里的账户"
+          },
+          {
+            "name": "accountId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "当前账户；不传时由组件自己管"
+          },
+          {
+            "name": "defaultAccountId",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "初始账户，默认第一个"
+          },
+          {
+            "name": "onAccountChange",
+            "type": "((id: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "选了账户后调用"
+          },
+          {
+            "name": "balance",
+            "type": "number",
+            "required": true,
+            "source": "own",
+            "description": "总余额"
+          },
+          {
+            "name": "change",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "涨跌金额"
+          },
+          {
+            "name": "changePercent",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "涨跌百分比"
+          },
+          {
+            "name": "assets",
+            "type": "WalletAsset[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "当前账户的资产"
+          },
+          {
+            "name": "currency",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"¥\"",
+            "description": "货币符号"
+          },
+          {
+            "name": "decimals",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "2",
+            "description": "小数位"
+          },
+          {
+            "name": "defaultBalanceHidden",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "一开始就隐藏余额"
+          },
+          {
+            "name": "onSend",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onReceive",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onSwap",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onBuy",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "searchRecent",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "搜索面板里的最近搜索"
+          },
+          {
+            "name": "onSearchChange",
+            "type": "((value: string) => void)",
+            "required": false,
+            "source": "own",
+            "description": "搜索文字变化时调用；资产列表会按它筛选"
+          },
+          {
+            "name": "unread",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0",
+            "description": "未读通知数，大于 0 时铃铛带圆点"
+          },
+          {
+            "name": "onNotifications",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "按下铃铛"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "钱包资产卡：当前账户、总余额、涨跌、四个主要操作和资产列表。"
+      }
+    ],
+    "primary": "WalletCard",
+    "example": "import { WalletCard } from \"@/components/linyi/wallet-card\";\n\nexport function Example() {\n  return (\n    <WalletCard accounts={[]} balance={0} />\n  );\n}\n",
     "exampleVerified": true
   },
   "blocks/workflow-node-canvas": {
@@ -8317,7 +9634,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
       }
     ],
     "primary": "AnimatedList",
-    "example": "import { AnimatedList } from \"@/components/linyi/animated-list\";\n\nexport function Example() {\n  return (\n    <AnimatedList items={[]} getKey={() => \"示例\"} renderItem={() => null} />\n  );\n}\n",
+    "example": "import { AnimatedList } from \"@/components/linyi/animated-list\";\n\nexport function Example() {\n  return (\n    <AnimatedList items={[]} getKey={() => \"示例\"} renderItem={() => \"示例\"} />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/anodized-metal-card": {
@@ -9814,7 +11131,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
       }
     ],
     "primary": "CardDealer",
-    "example": "import { CardDealer } from \"@/components/linyi/card-dealer\";\n\nexport function Example() {\n  return (\n    <CardDealer cards={[]} renderFace={() => null} />\n  );\n}\n",
+    "example": "import { CardDealer } from \"@/components/linyi/card-dealer\";\n\nexport function Example() {\n  return (\n    <CardDealer cards={[]} renderFace={() => \"示例\"} />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/cart-button": {
@@ -10926,7 +12243,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "variant",
-            "type": "\"browser\" | \"mobile\" | \"terminal\" | null",
+            "type": "\"terminal\" | \"browser\" | \"mobile\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"browser\"",
@@ -11952,7 +13269,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
       }
     ],
     "primary": "KanbanBoard",
-    "example": "import { KanbanBoard } from \"@/components/linyi/kanban-board\";\n\nexport function Example() {\n  return (\n    <KanbanBoard getCardId={() => \"示例\"} getCardLabel={() => \"示例\"} renderCard={() => null} />\n  );\n}\n",
+    "example": "import { KanbanBoard } from \"@/components/linyi/kanban-board\";\n\nexport function Example() {\n  return (\n    <KanbanBoard getCardId={() => \"示例\"} getCardLabel={() => \"示例\"} renderCard={() => \"示例\"} />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/like-button": {
@@ -13470,7 +14787,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-relevant",
-            "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+            "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
             "required": false,
             "source": "own"
           },
@@ -15175,7 +16492,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-relevant",
-            "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+            "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
             "required": false,
             "source": "own"
           },
@@ -16828,7 +18145,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-relevant",
-            "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+            "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
             "required": false,
             "source": "own"
           },
@@ -21004,7 +22321,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-relevant",
-            "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+            "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
             "required": false,
             "source": "own"
           },
@@ -22655,7 +23972,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-relevant",
-            "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+            "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
             "required": false,
             "source": "own"
           },
@@ -25376,7 +26693,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-relevant",
-            "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+            "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
             "required": false,
             "source": "own"
           },

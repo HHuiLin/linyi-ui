@@ -89,7 +89,7 @@
             },
             {
               "name": "variant",
-              "type": "\"browser\" | \"mobile\" | \"terminal\" | null",
+              "type": "\"terminal\" | \"browser\" | \"mobile\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"browser\"",

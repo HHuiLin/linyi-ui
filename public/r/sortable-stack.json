@@ -193,24 +193,6 @@
               "source": "own"
             },
             {
-              "name": "slot",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "title",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "onChange",
-              "type": "ChangeEventHandler<HTMLUListElement, Element>",
-              "required": false,
-              "source": "own"
-            },
-            {
               "name": "defaultChecked",
               "type": "boolean",
               "required": false,
@@ -313,6 +295,12 @@
               "source": "own"
             },
             {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "spellCheck",
               "type": "Booleanish",
               "required": false,
@@ -321,6 +309,12 @@
             {
               "name": "tabIndex",
               "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
               "required": false,
               "source": "own"
             },
@@ -596,7 +590,7 @@
             },
             {
               "name": "aria-current",
-              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
               "required": false,
               "source": "own"
             },
@@ -656,7 +650,7 @@
             },
             {
               "name": "aria-haspopup",
-              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
               "required": false,
               "source": "own"
             },
@@ -758,7 +752,7 @@
             },
             {
               "name": "aria-relevant",
-              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
               "required": false,
               "source": "own"
             },
@@ -939,6 +933,12 @@
             {
               "name": "onBlurCapture",
               "type": "FocusEventHandler<HTMLUListElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLUListElement, Element>",
               "required": false,
               "source": "own"
             },
@@ -1850,24 +1850,6 @@
               "source": "own"
             },
             {
-              "name": "slot",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "title",
-              "type": "string",
-              "required": false,
-              "source": "own"
-            },
-            {
-              "name": "onChange",
-              "type": "ChangeEventHandler<HTMLLIElement, Element>",
-              "required": false,
-              "source": "own"
-            },
-            {
               "name": "defaultChecked",
               "type": "boolean",
               "required": false,
@@ -1964,6 +1946,12 @@
               "source": "own"
             },
             {
+              "name": "slot",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
               "name": "spellCheck",
               "type": "Booleanish",
               "required": false,
@@ -1972,6 +1960,12 @@
             {
               "name": "tabIndex",
               "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
               "required": false,
               "source": "own"
             },
@@ -2247,7 +2241,7 @@
             },
             {
               "name": "aria-current",
-              "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+              "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
               "required": false,
               "source": "own"
             },
@@ -2307,7 +2301,7 @@
             },
             {
               "name": "aria-haspopup",
-              "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+              "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
               "required": false,
               "source": "own"
             },
@@ -2409,7 +2403,7 @@
             },
             {
               "name": "aria-relevant",
-              "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
+              "type": "\"text\" | \"all\" | \"additions\" | \"additions removals\" | \"additions text\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additi…",
               "required": false,
               "source": "own"
             },
@@ -2590,6 +2584,12 @@
             {
               "name": "onBlurCapture",
               "type": "FocusEventHandler<HTMLLIElement>",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onChange",
+              "type": "ChangeEventHandler<HTMLLIElement, Element>",
               "required": false,
               "source": "own"
             },

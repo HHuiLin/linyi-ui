@@ -1,0 +1,130 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fixtures-board",
+  "type": "registry:block",
+  "title": "淘汰赛对阵",
+  "description": "按轮翻页的淘汰赛对阵图，后面的轮次在两场来源比赛中间对齐，悬停一支队伍就高亮它的晋级路线。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/fixtures-board/component.tsx",
+      "target": "components/linyi/fixtures-board.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Check, ChevronLeft, ChevronRight, Shield, Trophy } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  PRESS_SCALE_SMALL,\n  SPRING_SMOOTH,\n  panelRecipe,\n} from \"@/lib/motion\";\nimport { useDragGate, useTapGuard } from \"@/lib/touch\";\n\nexport interface FixtureTeam {\n  id: string;\n  /** 队名 */\n  name: string;\n  /** 队徽上的缩写；不传时取队名第一个字 */\n  short?: string;\n  /** 队徽颜色，取 `--chart-1` 到 `--chart-8` 的序号 */\n  tone?: number;\n}\n\nexport interface FixtureSide {\n  /** 为 null 时显示「待定」 */\n  team: FixtureTeam | null;\n  /** 比分；未赛时为 null */\n  score: number | null;\n  /** 点球大战比分，两边都给才显示 */\n  penalties?: number | null;\n}\n\nexport interface FixtureMatch {\n  id: string;\n  home: FixtureSide;\n  away: FixtureSide;\n  /** 晋级的一方；未定时不传 */\n  winner?: \"home\" | \"away\";\n  /** 未赛时显示的开赛时间 */\n  time?: string;\n}\n\nexport interface FixtureRound {\n  /** 轮次名，例如「半决赛」 */\n  name: string;\n  /** 本轮比赛，数量是前一轮的一半；第 k 场来自前一轮第 2k 和 2k+1 场 */\n  matches: FixtureMatch[];\n}\n\nexport interface FixturesBoardProps {\n  /** 全部轮次，场次最多的在前 */\n  rounds: FixtureRound[];\n  /** 打开时最左一列是第几轮 */\n  initialRound?: number;\n  /** 同时显示几列；不传时按宽度自动：宽屏三列，窄屏一列 */\n  columns?: number;\n  /** 季军赛，放在对阵图下方 */\n  thirdPlace?: FixtureMatch;\n  /** 标题 */\n  title?: string;\n  className?: string;\n}\n\nconst CARD_H = 68;\nconst SLOT = 84;\nconst COL_GAP = 40;\n\nfunction sideText(side: FixtureSide) {\n  return side.team?.name ?? \"待定\";\n}\n\nfunction matchLabel(round: string, m: FixtureMatch) {\n  const home = sideText(m.home);\n  const away = sideText(m.away);\n  if (m.home.score == null || m.away.score == null) return `${round}：${home} 对 ${away}${m.time ? `，${m.time} 开赛` : \"，未赛\"}`;\n  const pens = m.home.penalties != null && m.away.penalties != null ? `，点球 ${m.home.penalties} 比 ${m.away.penalties}` : \"\";\n  const win = m.winner ? `，${sideText(m[m.winner])}晋级` : \"\";\n  return `${round}：${home} ${m.home.score} 比 ${m.away.score} ${away}${pens}${win}`;\n}\n\nfunction Badge({ team }: { team: FixtureTeam | null }) {\n  if (!team) {\n    return (\n      <span aria-hidden className=\"flex size-6 shrink-0 items-center justify-center rounded-full bg-well text-fg-muted\">\n        <Shield className=\"size-3.5\" />\n      </span>\n    );\n  }\n  const tone = ((team.tone ?? 1) - 1) % 8 + 1;\n  return (\n    <span\n      aria-hidden\n      className=\"flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-fg-inverse\"\n      style={{ background: `var(--chart-${tone})` }}\n    >\n      {team.short ?? team.name.slice(0, 1)}\n    </span>\n  );\n}\n\nfunction Row({ side, won, decided, highlight }: { side: FixtureSide; won: boolean; decided: boolean; highlight: string | null }) {\n  const dim = highlight != null && side.team?.id !== highlight;\n  return (\n    <div\n      className={cn(\n        \"flex h-1/2 items-center gap-2 px-2.5 transition-opacity duration-200\",\n        dim && \"opacity-35\",\n        decided && !won && \"text-fg-muted\"\n      )}\n    >\n      <Badge team={side.team} />\n      <span className={cn(\"min-w-0 flex-1 truncate text-sm\", won ? \"font-semibold text-fg\" : side.team ? \"text-fg-secondary\" : \"text-fg-muted\")}>\n        {sideText(side)}\n      </span>\n      {won && <Check className=\"size-3.5 shrink-0 text-success\" aria-hidden />}\n      {side.score != null && (\n        <span className={cn(\"font-mono text-sm tabular-nums\", won ? \"font-semibold text-fg\" : \"text-fg-muted\")}>\n          {side.score}\n          {side.penalties != null && <span className=\"ml-0.5 text-[11px] text-fg-muted\">({side.penalties})</span>}\n        </span>\n      )}\n    </div>\n  );\n}\n\nfunction MatchCard({\n  match,\n  roundName,\n  highlight,\n  onHighlight,\n  y,\n  reduce = false,\n  className,\n}: {\n  match: FixtureMatch;\n  roundName: string;\n  highlight: string | null;\n  onHighlight: (id: string | null) => void;\n  /** 在列里的纵向位置；不传时按文档流排 */\n  y?: number;\n  reduce?: boolean;\n  className?: string;\n}) {\n  const decided = match.winner != null;\n  const played = match.home.score != null && match.away.score != null;\n  const focusTeam = match.winner ? match[match.winner].team?.id ?? null : match.home.team?.id ?? null;\n  const involved = highlight != null && (match.home.team?.id === highlight || match.away.team?.id === highlight);\n\n  return (\n    <motion.li\n      tabIndex={0}\n      aria-label={matchLabel(roundName, match)}\n      onFocus={() => onHighlight(focusTeam)}\n      onBlur={() => onHighlight(null)}\n      initial={false}\n      animate={y === undefined ? undefined : { y }}\n      transition={reduce ? { duration: 0 } : SPRING_SMOOTH}\n      style={{ height: CARD_H }}\n      className={cn(\n        \"relative flex flex-col overflow-hidden rounded-xl border bg-surface outline-none transition-colors duration-200\",\n        \"focus-visible:ring-2 focus-visible:ring-accent/35\",\n        y !== undefined && \"absolute left-0 top-0 w-full\",\n        involved ? \"border-accent-border\" : \"border-line\",\n        className\n      )}\n    >\n      <div\n        className=\"flex h-full flex-col divide-y divide-line\"\n        onPointerOver={(e) => {\n          const row = (e.target as HTMLElement).closest<HTMLElement>(\"[data-team]\");\n          onHighlight(row?.dataset.team || null);\n        }}\n        onPointerLeave={() => onHighlight(null)}\n      >\n        <div data-team={match.home.team?.id ?? \"\"} className=\"h-1/2\">\n          <Row side={match.home} won={match.winner === \"home\"} decided={decided} highlight={highlight} />\n        </div>\n        <div data-team={match.away.team?.id ?? \"\"} className=\"h-1/2\">\n          <Row side={match.away} won={match.winner === \"away\"} decided={decided} highlight={highlight} />\n        </div>\n      </div>\n      {!played && match.time && (\n        <span className=\"absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-fg-muted\">\n          {match.time}\n        </span>\n      )}\n    </motion.li>\n  );\n}\n\n/**\n * 淘汰赛对阵：按轮翻页，后面的轮次在两场来源比赛中间对齐，连线跟着卡片走；\n * 悬停或聚焦一支队伍时高亮它整条晋级路线。\n */\nexport function FixturesBoard({\n  rounds,\n  initialRound = 0,\n  columns,\n  thirdPlace,\n  title = \"淘汰赛对阵\",\n  className,\n}: FixturesBoardProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const stageRef = React.useRef<HTMLDivElement>(null);\n  const [width, setWidth] = React.useState(0);\n  const [highlight, setHighlight] = React.useState<string | null>(null);\n  const [direction, setDirection] = React.useState<1 | -1>(1);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  React.useLayoutEffect(() => {\n    const el = stageRef.current;\n    if (!el) return;\n    const update = () => setWidth(el.clientWidth);\n    update();\n    const observer = new ResizeObserver(update);\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, []);\n\n  const visible = Math.max(1, Math.min(rounds.length, columns ?? (width > 0 && width < 560 ? 1 : width < 820 ? 2 : 3)));\n  const maxStart = Math.max(0, rounds.length - visible);\n  const [start, setStart] = React.useState(() => Math.min(Math.max(0, initialRound), maxStart));\n  const first = Math.min(start, maxStart);\n\n  const go = (delta: 1 | -1) => {\n    const next = Math.min(maxStart, Math.max(0, first + delta));\n    if (next === first) return;\n    setDirection(delta);\n    setStart(next);\n    const last = rounds[Math.min(rounds.length - 1, next + visible - 1)].name;\n    setAnnouncement(visible === 1 ? `显示${rounds[next].name}` : `显示${rounds[next].name}到${last}`);\n  };\n\n  /* ---------- 布局：最左一列等距排开，后面每列在来源比赛中间 ---------- */\n\n  const colWidth = width > 0 ? (width - COL_GAP * (visible - 1)) / visible : 220;\n  const baseCount = rounds[first]?.matches.length ?? 1;\n  const stageHeight = baseCount * SLOT;\n  const centerY = (j: number, k: number) => (k + 0.5) * SLOT * 2 ** j;\n  const shown = rounds.slice(first, first + visible).map((round, j) => ({ round, j, index: first + j }));\n\n  /* ---------- 连线 ---------- */\n\n  const paths: { key: string; d: string; on: boolean; dim: boolean }[] = [];\n  shown.forEach(({ round, j, index }) => {\n    if (j === 0) return;\n    const prev = rounds[index - 1];\n    round.matches.forEach((match, k) => {\n      const tx = j * (colWidth + COL_GAP);\n      const ty = centerY(j, k);\n      [2 * k, 2 * k + 1].forEach((f) => {\n        const feeder = prev.matches[f];\n        if (!feeder) return;\n        const fx = (j - 1) * (colWidth + COL_GAP) + colWidth;\n        const fy = centerY(j - 1, f);\n        const mx = fx + COL_GAP / 2;\n        const team = feeder.winner ? feeder[feeder.winner].team?.id : undefined;\n        const on = highlight != null && team === highlight;\n        paths.push({ key: `${index}-${k}-${f}`, d: `M ${fx} ${fy} H ${mx} V ${ty} H ${tx}`, on, dim: highlight != null && !on });\n      });\n    });\n  });\n\n  /* ---------- 触屏横滑翻页 ---------- */\n\n  const gate = useDragGate(stageRef, \"x\");\n  const tapGuard = useTapGuard();\n  const swipe = React.useRef<{ x: number } | null>(null);\n\n  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (event.pointerType !== \"touch\") return;\n    gate.down(event, (origin) => {\n      swipe.current = { x: origin.clientX };\n    });\n  };\n  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (event.pointerType !== \"touch\") return;\n    if (gate.move(event) && swipe.current) tapGuard.markDragged();\n  };\n  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (event.pointerType !== \"touch\") return;\n    const result = gate.up(event);\n    const s = swipe.current;\n    swipe.current = null;\n    if (!result.dragged || !s) return;\n    const dx = event.clientX - s.x;\n    if (dx < -48) go(1);\n    else if (dx > 48) go(-1);\n  };\n\n  const onStageKey = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (event.target !== event.currentTarget) return;\n    if (event.key === \"ArrowRight\") {\n      event.preventDefault();\n      go(1);\n    } else if (event.key === \"ArrowLeft\") {\n      event.preventDefault();\n      go(-1);\n    }\n  };\n\n  const recipe = panelRecipe(reduce, \"x\", direction);\n  const champion = (() => {\n    const final = rounds[rounds.length - 1]?.matches[0];\n    return final?.winner ? final[final.winner].team : null;\n  })();\n\n  return (\n    <section aria-label={title} data-slot=\"fixtures-board\" className={cn(\"w-full rounded-2xl border border-line bg-surface\", className)}>\n      <div className=\"flex items-center gap-3 border-b border-line px-4 py-3\">\n        <div className=\"min-w-0 flex-1\">\n          <h2 className=\"text-sm font-medium text-fg\">{title}</h2>\n          <p className=\"truncate text-xs text-fg-muted\">\n            {champion ? (\n              <span className=\"inline-flex items-center gap-1\">\n                <Trophy className=\"size-3.5 text-warning\" aria-hidden />\n                冠军：{champion.name}\n              </span>\n            ) : (\n              `${rounds[first]?.name ?? \"\"}${visible > 1 ? ` 至 ${rounds[first + visible - 1]?.name ?? \"\"}` : \"\"}`\n            )}\n          </p>\n        </div>\n        <motion.button\n          type=\"button\"\n          aria-label=\"上一轮\"\n          disabled={first === 0}\n          onClick={() => go(-1)}\n          whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n          className=\"flex size-8 items-center justify-center rounded-full border border-line text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-35\"\n        >\n          <ChevronLeft className=\"size-4\" aria-hidden />\n        </motion.button>\n        <motion.button\n          type=\"button\"\n          aria-label=\"下一轮\"\n          disabled={first >= maxStart}\n          onClick={() => go(1)}\n          whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n          className=\"flex size-8 items-center justify-center rounded-full border border-line text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-35\"\n        >\n          <ChevronRight className=\"size-4\" aria-hidden />\n        </motion.button>\n      </div>\n\n      <div className=\"px-4 pb-4 pt-3\">\n        <div\n          ref={stageRef}\n          tabIndex={0}\n          aria-label=\"对阵图，左右键翻页\"\n          onKeyDown={onStageKey}\n          onPointerDown={onPointerDown}\n          onPointerMove={onPointerMove}\n          onPointerUp={onPointerUp}\n          onPointerCancel={onPointerUp}\n          {...tapGuard.handlers}\n          className=\"relative touch-pan-y rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent/35\"\n        >\n          {/* 轮次标题 */}\n          <div className=\"relative mb-2 h-5\">\n            <AnimatePresence initial={false} custom={direction}>\n              {shown.map(({ round, j, index }) => (\n                <motion.span\n                  key={index}\n                  aria-hidden\n                  initial={recipe.initial}\n                  animate={{ ...recipe.animate, left: j * (colWidth + COL_GAP) }}\n                  exit={recipe.exit}\n                  transition={reduce ? FADE_REDUCED_IN : SPRING_SMOOTH}\n                  className=\"absolute top-0 text-xs font-medium text-fg-muted\"\n                  style={{ width: colWidth }}\n                >\n                  {round.name}\n                </motion.span>\n              ))}\n            </AnimatePresence>\n          </div>\n\n          <motion.div\n            className=\"relative\"\n            initial={false}\n            animate={{ height: stageHeight }}\n            transition={reduce ? { duration: 0 } : SPRING_SMOOTH}\n          >\n            <svg aria-hidden className=\"pointer-events-none absolute inset-0 h-full w-full overflow-visible\" fill=\"none\">\n              {paths.map((p) => (\n                <motion.path\n                  key={p.key}\n                  initial={reduce ? false : { pathLength: 0, opacity: 0 }}\n                  animate={{ d: p.d, pathLength: 1, opacity: 1 }}\n                  transition={reduce ? { duration: 0 } : { ...SPRING_SMOOTH, opacity: EASE_OUT }}\n                  className={cn(\n                    !reduce && \"transition-[stroke,stroke-width] duration-200\",\n                    !reduce && p.on ? \"stroke-accent\" : \"stroke-line-strong\",\n                    p.dim && \"opacity-35\"\n                  )}\n                  strokeWidth={!reduce && p.on ? 2 : 1.25}\n                />\n              ))}\n            </svg>\n\n            <AnimatePresence initial={false} custom={direction}>\n              {shown.map(({ round, j, index }) => (\n                <motion.div\n                  key={index}\n                  initial={recipe.initial}\n                  animate={{ ...recipe.animate, x: j * (colWidth + COL_GAP) }}\n                  exit={recipe.exit}\n                  transition={reduce ? FADE_REDUCED_IN : SPRING_SMOOTH}\n                  className=\"absolute left-0 top-0\"\n                  style={{ width: colWidth }}\n                >\n                  <ul aria-label={round.name}>\n                    {round.matches.map((match, k) => (\n                      <MatchCard\n                        key={match.id}\n                        match={match}\n                        roundName={round.name}\n                        highlight={highlight}\n                        onHighlight={setHighlight}\n                        y={centerY(j, k) - CARD_H / 2}\n                        reduce={reduce}\n                      />\n                    ))}\n                  </ul>\n                </motion.div>\n              ))}\n            </AnimatePresence>\n          </motion.div>\n        </div>\n\n        {thirdPlace && (\n          <div className=\"mt-5 border-t border-line pt-3\">\n            <h3 className=\"mb-2 text-xs font-medium text-fg-muted\">季军赛</h3>\n            <ul aria-label=\"季军赛\" className=\"w-full max-w-[16rem]\">\n              <MatchCard match={thirdPlace} roundName=\"季军赛\" highlight={highlight} onHighlight={setHighlight} />\n            </ul>\n          </div>\n        )}\n      </div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "fixtures-board",
+    "section": "blocks",
+    "code": "B.49",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/fixtures-board",
+    "specs": [
+      {
+        "label": "按轮翻页",
+        "content": "宽屏同时看三轮、窄屏一轮；翻页时旧列让位、新列带虚化进来，留下的比赛卡弹到新的纵向位置，连线跟着重画，舞台高度平滑变化。"
+      },
+      {
+        "label": "晋级路线",
+        "content": "悬停或聚焦一支队伍，其他队伍变淡，它走过的连线加粗着色。未定的位置显示待定，未赛显示开赛时间，比分支持点球，季军赛放在下方。"
+      },
+      {
+        "label": "键盘、触屏与读屏",
+        "content": "舞台聚焦时左右键翻页，触屏横滑翻页、竖滑照常滚动。每场比赛的名称写全比分和晋级方，翻页后礼貌播报显示的轮次。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "FixturesBoard",
+          "kind": "component"
+        },
+        {
+          "name": "FixtureTeam",
+          "kind": "type"
+        },
+        {
+          "name": "FixtureSide",
+          "kind": "type"
+        },
+        {
+          "name": "FixtureMatch",
+          "kind": "type"
+        },
+        {
+          "name": "FixtureRound",
+          "kind": "type"
+        },
+        {
+          "name": "FixturesBoardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FixturesBoard",
+          "props": [
+            {
+              "name": "rounds",
+              "type": "FixtureRound[]",
+              "required": true,
+              "source": "own",
+              "description": "全部轮次，场次最多的在前"
+            },
+            {
+              "name": "initialRound",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "打开时最左一列是第几轮"
+            },
+            {
+              "name": "columns",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "同时显示几列；不传时按宽度自动：宽屏三列，窄屏一列"
+            },
+            {
+              "name": "thirdPlace",
+              "type": "FixtureMatch",
+              "required": false,
+              "source": "own",
+              "description": "季军赛，放在对阵图下方"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"淘汰赛对阵\"",
+              "description": "标题"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "淘汰赛对阵：按轮翻页，后面的轮次在两场来源比赛中间对齐，连线跟着卡片走； 悬停或聚焦一支队伍时高亮它整条晋级路线。"
+        }
+      ],
+      "primary": "FixturesBoard",
+      "example": "import { FixturesBoard } from \"@/components/linyi/fixtures-board\";\n\nexport function Example() {\n  return (\n    <FixturesBoard rounds={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

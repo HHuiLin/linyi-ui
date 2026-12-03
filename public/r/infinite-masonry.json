@@ -1,0 +1,223 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "infinite-masonry",
+  "type": "registry:block",
+  "title": "无限瀑布流",
+  "description": "高度不一的卡片按宽度排成几列，只渲染视口附近的卡片，滚到底附近自动加载下一页。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/infinite-masonry/component.tsx",
+      "target": "components/linyi/infinite-masonry.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotionConfig } from \"motion/react\";\nimport { RotateCcw } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { FADE_REDUCED_IN, SPRING_SMOOTH, SPRING_SNAPPY, staggerDelay } from \"@/lib/motion\";\n\nexport type InfiniteMasonryKey = string | number;\n\nexport interface InfiniteMasonryProps<T> {\n  /** 已经加载的条目，按流的顺序 */\n  items: readonly T[];\n  /** 每个条目稳定唯一的键 */\n  getItemKey: (item: T, index: number) => InfiniteMasonryKey;\n  /** 渲染一张卡片 */\n  renderItem: (item: T, index: number) => React.ReactNode;\n  /** 滚到离末尾还剩几张时调用，加载下一页 */\n  onLoadMore: () => void | Promise<void>;\n  /** 还能不能继续加载；为 false 时在末尾显示结束态 */\n  hasMore: boolean;\n  /** 正在加载下一页，末尾显示占位卡 */\n  loading?: boolean;\n  /** 出错时的说明；有值时暂停自动加载 */\n  error?: React.ReactNode;\n  /** 出错卡上「重试」的回调；不传时不显示按钮 */\n  onRetry?: () => void;\n  /** 量出真实高度前的估计高度，像素 */\n  estimateSize?: (item: T, index: number) => number;\n  /** 最小列宽，像素；放不下就少一列 */\n  minColumnWidth?: number;\n  /** 最多几列 */\n  maxColumns?: number;\n  /** 卡片间距，像素 */\n  gap?: number;\n  /** 视口上下额外渲染的距离，像素 */\n  overscan?: number;\n  /** 离末尾还剩几张进入视口时开始加载 */\n  prefetch?: number;\n  /** 后加载的卡片升起淡入；首屏已有的卡片不动画 */\n  animateItems?: boolean;\n  /** 加载时显示几张占位卡 */\n  loadingCount?: number;\n  /** 没有条目、也没有更多时显示 */\n  emptyState?: React.ReactNode;\n  /** 全部加载完后显示在末尾 */\n  endState?: React.ReactNode;\n  /** 流的名称 */\n  ariaLabel?: string;\n  /** 合到滚动容器上，通常在这里给高度 */\n  className?: string;\n}\n\ninterface Placed {\n  key: string;\n  index: number;\n  kind: \"item\" | \"placeholder\";\n  x: number;\n  y: number;\n  width: number;\n  height: number;\n}\n\nconst PLACEHOLDER_HEIGHTS = [180, 240, 150, 210, 270, 190];\n\n/** 占位卡：扫光骨架；减弱动效时只是静态色块 */\nfunction PlaceholderCard({ reduce }: { reduce: boolean }) {\n  return (\n    <div className=\"relative h-full overflow-hidden rounded-2xl bg-surface-2\">\n      {!reduce && (\n        <motion.div\n          className=\"absolute inset-y-0 -left-1/2 w-1/2 bg-[linear-gradient(90deg,transparent,var(--color-line),transparent)] opacity-60\"\n          animate={{ x: [\"0%\", \"400%\"] }}\n          transition={{ duration: 1.4, ease: \"linear\", repeat: Infinity }}\n        />\n      )}\n    </div>\n  );\n}\n\n/**\n * 无限瀑布流：按宽度排成几列，量出每张卡的真实高度，只渲染视口附近的卡片，\n * 滚到离末尾还剩几张时自动加载下一页。卡片按数据顺序进入 Tab 顺序。\n */\nexport function InfiniteMasonry<T>({\n  items,\n  getItemKey,\n  renderItem,\n  onLoadMore,\n  hasMore,\n  loading = false,\n  error,\n  onRetry,\n  estimateSize = () => 240,\n  minColumnWidth = 208,\n  maxColumns = 4,\n  gap = 12,\n  overscan = 600,\n  prefetch = 3,\n  animateItems = true,\n  loadingCount,\n  emptyState,\n  endState,\n  ariaLabel = \"无限瀑布流\",\n  className,\n}: InfiniteMasonryProps<T>) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const scrollRef = React.useRef<HTMLDivElement>(null);\n  const [width, setWidth] = React.useState(0);\n  const [view, setView] = React.useState({ top: 0, height: 800 });\n  const [heightsVersion, setHeightsVersion] = React.useState(0);\n  const heights = React.useRef(new Map<string, number>());\n  const [focusedKey, setFocusedKey] = React.useState<string | null>(null);\n  const [forcedKey, setForcedKey] = React.useState<string | null>(null);\n\n  /* ---------- 宽度与列数 ---------- */\n\n  React.useLayoutEffect(() => {\n    const el = scrollRef.current;\n    if (!el) return;\n    const update = () => {\n      setWidth(el.clientWidth);\n      setView({ top: el.scrollTop, height: el.clientHeight || 800 });\n    };\n    update();\n    const observer = new ResizeObserver(update);\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, []);\n\n  const columns = width > 0 ? Math.max(1, Math.min(maxColumns, Math.floor((width + gap) / (minColumnWidth + gap)))) : 1;\n  const columnWidth = width > 0 ? (width - gap * (columns - 1)) / columns : 0;\n\n  // 列数变化时，卡片用弹簧移到新位置；平时直接到位\n  const [relayout, setRelayout] = React.useState(false);\n  const lastColumns = React.useRef(columns);\n  React.useEffect(() => {\n    if (lastColumns.current === columns) return;\n    lastColumns.current = columns;\n    setRelayout(true);\n    const timer = window.setTimeout(() => setRelayout(false), 600);\n    return () => window.clearTimeout(timer);\n  }, [columns]);\n\n  /* ---------- 量高度：一个观察器看全部卡片 ---------- */\n\n  const measureObserver = React.useRef<ResizeObserver | null>(null);\n  React.useEffect(() => {\n    let frame = 0;\n    const observer = new ResizeObserver((entries) => {\n      let changed = false;\n      for (const entry of entries) {\n        const key = (entry.target as HTMLElement).dataset.measureKey;\n        if (!key) continue;\n        const h = Math.round((entry.target as HTMLElement).offsetHeight);\n        if (h > 0 && heights.current.get(key) !== h) {\n          heights.current.set(key, h);\n          changed = true;\n        }\n      }\n      if (changed) {\n        cancelAnimationFrame(frame);\n        frame = requestAnimationFrame(() => setHeightsVersion((v) => v + 1));\n      }\n    });\n    measureObserver.current = observer;\n    return () => {\n      cancelAnimationFrame(frame);\n      observer.disconnect();\n    };\n  }, []);\n\n  const measureRef = React.useCallback((node: HTMLDivElement | null) => {\n    if (node) measureObserver.current?.observe(node);\n  }, []);\n\n  /* ---------- 排位：最短列优先 ---------- */\n\n  const keys = React.useMemo(() => items.map((item, index) => String(getItemKey(item, index))), [items, getItemKey]);\n  const placeholderCount = loading && hasMore && !error ? loadingCount ?? columns * 2 : 0;\n\n  const layout = React.useMemo(() => {\n    const colHeights = new Array(columns).fill(0);\n    const placed: Placed[] = [];\n    const put = (key: string, index: number, kind: Placed[\"kind\"], height: number) => {\n      let col = 0;\n      for (let c = 1; c < columns; c++) if (colHeights[c] < colHeights[col] - 0.5) col = c;\n      const y = colHeights[col];\n      placed.push({ key, index, kind, x: col * (columnWidth + gap), y, width: columnWidth, height });\n      colHeights[col] = y + height + gap;\n    };\n    items.forEach((item, index) => {\n      const key = keys[index];\n      put(key, index, \"item\", heights.current.get(key) ?? estimateSize(item, index));\n    });\n    for (let i = 0; i < placeholderCount; i++) {\n      put(`__placeholder-${i}`, items.length + i, \"placeholder\", PLACEHOLDER_HEIGHTS[i % PLACEHOLDER_HEIGHTS.length]);\n    }\n    const total = Math.max(0, Math.max(...colHeights) - gap);\n    return { placed, total };\n    // heightsVersion 触发重排\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [items, keys, columns, columnWidth, gap, estimateSize, placeholderCount, heightsVersion]);\n\n  /* ---------- 可见区间：滚动时每帧最多算一次 ---------- */\n\n  React.useEffect(() => {\n    const el = scrollRef.current;\n    if (!el) return;\n    let frame = 0;\n    const onScroll = () => {\n      cancelAnimationFrame(frame);\n      frame = requestAnimationFrame(() => setView({ top: el.scrollTop, height: el.clientHeight || 800 }));\n    };\n    el.addEventListener(\"scroll\", onScroll, { passive: true });\n    return () => {\n      cancelAnimationFrame(frame);\n      el.removeEventListener(\"scroll\", onScroll);\n    };\n  }, []);\n\n  const lo = view.top - overscan;\n  const hi = view.top + view.height + overscan;\n  const visible = layout.placed.filter(\n    (p) => (p.y + p.height >= lo && p.y <= hi) || p.key === focusedKey || p.key === forcedKey\n  );\n\n  /* ---------- 自动加载 ---------- */\n\n  const requested = React.useRef(-1);\n  React.useEffect(() => {\n    if (!hasMore || loading || error) return;\n    if (requested.current === items.length) return;\n    const near = layout.placed.some(\n      (p) => p.kind === \"item\" && p.index >= items.length - prefetch && p.y <= view.top + view.height + gap\n    );\n    if (near || items.length === 0) {\n      requested.current = items.length;\n      void onLoadMore();\n    }\n  }, [hasMore, loading, error, items.length, layout, view, prefetch, gap, onLoadMore]);\n\n  // 出错后按重试，允许同一长度再请求一次\n  React.useEffect(() => {\n    if (!error) return;\n    requested.current = -1;\n  }, [error]);\n\n  /* ---------- 进场：首屏不动，后加载的按批错峰升起 ---------- */\n\n  const seen = React.useRef<Set<string> | null>(null);\n  if (seen.current === null) seen.current = new Set(keys);\n  const fresh = React.useMemo(() => keys.filter((k) => !seen.current!.has(k)), [keys]);\n  React.useEffect(() => {\n    for (const k of keys) seen.current!.add(k);\n  }, [keys]);\n\n  /* ---------- 键盘：按数据顺序在卡片间移动 ---------- */\n\n  const focusItem = (index: number) => {\n    const target = layout.placed.find((p) => p.kind === \"item\" && p.index === index);\n    const el = scrollRef.current;\n    if (!target || !el) return false;\n    setForcedKey(target.key);\n    if (target.y < el.scrollTop || target.y + target.height > el.scrollTop + el.clientHeight) {\n      el.scrollTop = Math.max(0, target.y - gap);\n    }\n    requestAnimationFrame(() => {\n      el.querySelector<HTMLElement>(`[data-feed-key=\"${CSS.escape(target.key)}\"]`)?.focus({ preventScroll: true });\n    });\n    return true;\n  };\n\n  const onItemKeyDown = (event: React.KeyboardEvent<HTMLElement>, index: number) => {\n    if (event.target !== event.currentTarget) return;\n    let next: number | null = null;\n    if (event.key === \"PageDown\" || (event.key === \"Tab\" && !event.shiftKey)) next = index + 1;\n    else if (event.key === \"PageUp\" || (event.key === \"Tab\" && event.shiftKey)) next = index - 1;\n    else if (event.key === \"Home\" && event.ctrlKey) next = 0;\n    else if (event.key === \"End\" && event.ctrlKey) next = items.length - 1;\n    if (next === null || next < 0 || next >= items.length) return;\n    // 下一张已经在页面里时，Tab 交给浏览器\n    if (event.key === \"Tab\" && visible.some((p) => p.kind === \"item\" && p.index === next)) return;\n    event.preventDefault();\n    focusItem(next);\n  };\n\n  const total = layout.total;\n  const empty = items.length === 0 && !hasMore && !loading && !error;\n  const announcement = loading ? \"正在加载更多\" : items.length ? `已加载 ${items.length} 张` : \"\";\n\n  return (\n    <section aria-label={ariaLabel} data-slot=\"infinite-masonry\" className=\"flex min-h-0 flex-col\">\n      <div\n        ref={scrollRef}\n        className={cn(\"relative h-[480px] overflow-y-auto overscroll-contain\", className)}\n        onFocusCapture={(e) => {\n          const key = (e.target as HTMLElement).closest<HTMLElement>(\"[data-feed-key]\")?.dataset.feedKey ?? null;\n          setFocusedKey(key);\n        }}\n        onBlurCapture={(e) => {\n          if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusedKey(null);\n        }}\n      >\n        {empty ? (\n          <div className=\"flex h-full items-center justify-center p-6 text-center text-sm text-fg-muted\">\n            {emptyState ?? \"还没有内容\"}\n          </div>\n        ) : (\n          <>\n            <div role=\"feed\" aria-busy={loading} aria-label={ariaLabel} className=\"relative\" style={{ height: total }}>\n              {visible.map((p) => {\n                if (p.kind === \"placeholder\") {\n                  return (\n                    <div\n                      key={p.key}\n                      aria-hidden\n                      className=\"absolute left-0 top-0\"\n                      style={{ width: p.width, height: p.height, transform: `translate(${p.x}px, ${p.y}px)` }}\n                    >\n                      <PlaceholderCard reduce={reduce} />\n                    </div>\n                  );\n                }\n                const item = items[p.index];\n                const freshIndex = fresh.indexOf(p.key);\n                const enter = animateItems && freshIndex >= 0;\n                return (\n                  <motion.div\n                    key={p.key}\n                    className=\"absolute left-0 top-0\"\n                    style={{ width: p.width }}\n                    initial={false}\n                    animate={{ x: p.x, y: p.y }}\n                    transition={relayout && !reduce ? SPRING_SNAPPY : { duration: 0 }}\n                  >\n                    <motion.article\n                      ref={measureRef}\n                      data-measure-key={p.key}\n                      data-feed-key={p.key}\n                      tabIndex={0}\n                      aria-posinset={p.index + 1}\n                      aria-setsize={hasMore ? -1 : items.length}\n                      onKeyDown={(e) => onItemKeyDown(e, p.index)}\n                      initial={enter ? (reduce ? { opacity: 0 } : { opacity: 0, y: 12 }) : false}\n                      animate={{ opacity: 1, y: 0 }}\n                      transition={\n                        reduce\n                          ? FADE_REDUCED_IN\n                          : { ...SPRING_SMOOTH, delay: enter ? staggerDelay(freshIndex, fresh.length, 0.04, 0.4) : 0 }\n                      }\n                      className=\"rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent/35\"\n                    >\n                      {renderItem(item, p.index)}\n                    </motion.article>\n                  </motion.div>\n                );\n              })}\n            </div>\n\n            {error ? (\n              <div className=\"mt-3 flex flex-col items-center gap-2 rounded-2xl border border-danger-border bg-danger-soft p-4 text-center text-sm text-danger\">\n                <p role=\"alert\">{error}</p>\n                {onRetry && (\n                  <button\n                    type=\"button\"\n                    onClick={onRetry}\n                    className=\"inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-fg outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent/35\"\n                  >\n                    <RotateCcw className=\"size-3.5\" aria-hidden />\n                    重试\n                  </button>\n                )}\n              </div>\n            ) : !hasMore && items.length > 0 ? (\n              <div tabIndex={0} className=\"py-5 text-center text-xs text-fg-muted outline-none focus-visible:text-fg\">\n                {endState ?? `已经到底了，共 ${items.length} 张`}\n              </div>\n            ) : null}\n          </>\n        )}\n      </div>\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "infinite-masonry",
+    "section": "blocks",
+    "code": "B.46",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/infinite-masonry",
+    "specs": [
+      {
+        "label": "最短列优先",
+        "content": "按最小列宽和最大列数算出列数，每张卡先用估计高度、渲染后量出真实高度再排位；列数变化时卡片弹到新位置。"
+      },
+      {
+        "label": "只渲染看得见的",
+        "content": "滚动时每帧最多算一次可见区间，视口外的卡片卸载；正在聚焦的卡片不卸载。离末尾还剩几张就开始加载，出错暂停并给重试。"
+      },
+      {
+        "label": "进场与读屏",
+        "content": "首屏卡片不动画，后加载的按批错峰升起。流按数据顺序进 Tab 顺序，翻页键在卡片间移动，加载时礼貌播报。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "InfiniteMasonry",
+          "kind": "component"
+        },
+        {
+          "name": "InfiniteMasonryKey",
+          "kind": "type"
+        },
+        {
+          "name": "InfiniteMasonryProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "InfiniteMasonry",
+          "props": [
+            {
+              "name": "items",
+              "type": "readonly T[]",
+              "required": true,
+              "source": "own",
+              "description": "已经加载的条目，按流的顺序"
+            },
+            {
+              "name": "getItemKey",
+              "type": "(item: T, index: number) => InfiniteMasonryKey",
+              "required": true,
+              "source": "own",
+              "description": "每个条目稳定唯一的键"
+            },
+            {
+              "name": "renderItem",
+              "type": "(item: T, index: number) => ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "渲染一张卡片"
+            },
+            {
+              "name": "onLoadMore",
+              "type": "() => void | Promise<void>",
+              "required": true,
+              "source": "own",
+              "description": "滚到离末尾还剩几张时调用，加载下一页"
+            },
+            {
+              "name": "hasMore",
+              "type": "boolean",
+              "required": true,
+              "source": "own",
+              "description": "还能不能继续加载；为 false 时在末尾显示结束态"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "正在加载下一页，末尾显示占位卡"
+            },
+            {
+              "name": "error",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "出错时的说明；有值时暂停自动加载"
+            },
+            {
+              "name": "onRetry",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "出错卡上「重试」的回调；不传时不显示按钮"
+            },
+            {
+              "name": "estimateSize",
+              "type": "((item: T, index: number) => number)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "() => 240",
+              "description": "量出真实高度前的估计高度，像素"
+            },
+            {
+              "name": "minColumnWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "208",
+              "description": "最小列宽，像素；放不下就少一列"
+            },
+            {
+              "name": "maxColumns",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "4",
+              "description": "最多几列"
+            },
+            {
+              "name": "gap",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "12",
+              "description": "卡片间距，像素"
+            },
+            {
+              "name": "overscan",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "600",
+              "description": "视口上下额外渲染的距离，像素"
+            },
+            {
+              "name": "prefetch",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "3",
+              "description": "离末尾还剩几张进入视口时开始加载"
+            },
+            {
+              "name": "animateItems",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "后加载的卡片升起淡入；首屏已有的卡片不动画"
+            },
+            {
+              "name": "loadingCount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "加载时显示几张占位卡"
+            },
+            {
+              "name": "emptyState",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "没有条目、也没有更多时显示"
+            },
+            {
+              "name": "endState",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "全部加载完后显示在末尾"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"无限瀑布流\"",
+              "description": "流的名称"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "合到滚动容器上，通常在这里给高度"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "无限瀑布流：按宽度排成几列，量出每张卡的真实高度，只渲染视口附近的卡片， 滚到离末尾还剩几张时自动加载下一页。卡片按数据顺序进入 Tab 顺序。"
+        }
+      ],
+      "primary": "InfiniteMasonry",
+      "example": "import { InfiniteMasonry } from \"@/components/linyi/infinite-masonry\";\n\nexport function Example() {\n  return (\n    <InfiniteMasonry items={[]} getItemKey={() => \"示例\"} renderItem={() => \"示例\"} onLoadMore={() => {}} hasMore={false} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

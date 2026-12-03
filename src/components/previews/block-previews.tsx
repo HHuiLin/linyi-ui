@@ -52,6 +52,18 @@ const ArtifactCollectionWallDemo = bindDemo(() => import("@/registry/blocks/arti
 const CraftProcessTimelineDemo = bindDemo(() => import("@/registry/blocks/craft-process-timeline/demo").then((m) => ({ default: m.CraftProcessTimelineDemo })));
 const AtelierEditorialSplitDemo = bindDemo(() => import("@/registry/blocks/atelier-editorial-split/demo").then((m) => ({ default: m.AtelierEditorialSplitDemo })));
 
+const MorphingSearchDemo = bindDemo(() => import("@/registry/blocks/morphing-search/demo").then((m) => ({ default: m.MorphingSearchDemo })));
+const CardFolderDemo = bindDemo(() => import("@/registry/blocks/card-folder/demo").then((m) => ({ default: m.CardFolderDemo })));
+const FeedbackWidgetDemo = bindDemo(() => import("@/registry/blocks/feedback-widget/demo").then((m) => ({ default: m.FeedbackWidgetDemo })));
+const InfiniteMasonryDemo = bindDemo(() => import("@/registry/blocks/infinite-masonry/demo").then((m) => ({ default: m.InfiniteMasonryDemo })));
+const AvailabilitySchedulerDemo = bindDemo(() => import("@/registry/blocks/availability-scheduler/demo").then((m) => ({ default: m.AvailabilitySchedulerDemo })));
+
+const NotFoundBlockDemo = bindDemo(() => import("@/registry/blocks/not-found-block/demo").then((m) => ({ default: m.NotFoundBlockDemo })));
+const FixturesBoardDemo = bindDemo(() => import("@/registry/blocks/fixtures-board/demo").then((m) => ({ default: m.FixturesBoardDemo })));
+const PredictionMarketDemo = bindDemo(() => import("@/registry/blocks/prediction-market/demo").then((m) => ({ default: m.PredictionMarketDemo })));
+const WalletCardDemo = bindDemo(() => import("@/registry/blocks/wallet-card/demo").then((m) => ({ default: m.WalletCardDemo })));
+const TokenSwapDemo = bindDemo(() => import("@/registry/blocks/token-swap/demo").then((m) => ({ default: m.TokenSwapDemo })));
+
 export function BlockPreview({
   slug,
   values = {},
@@ -174,6 +186,32 @@ export function BlockPreview({
       return <CraftProcessTimelineDemo compact={compact} />;
     case "atelier-editorial-split":
       return <AtelierEditorialSplitDemo compact={compact} />;
+    case "morphing-search":
+      return <MorphingSearchDemo compact={compact} />;
+    case "card-folder":
+      return <CardFolderDemo compact={compact} />;
+    case "feedback-widget":
+      return (
+        <FeedbackWidgetDemo
+          outcome={(values.outcome as "success" | "failure") ?? "success"}
+          position={(values.position as "bottom-right" | "bottom-left") ?? "bottom-right"}
+          compact={compact}
+        />
+      );
+    case "infinite-masonry":
+      return <InfiniteMasonryDemo failOnce={values.failOnce === true} compact={compact} />;
+    case "availability-scheduler":
+      return <AvailabilitySchedulerDemo step={(values.step as string) ?? "30"} compact={compact} />;
+    case "not-found-block":
+      return <NotFoundBlockDemo variant={(values.variant as "scramble" | "spotlight" | "terminal") ?? "scramble"} compact={compact} />;
+    case "fixtures-board":
+      return <FixturesBoardDemo compact={compact} />;
+    case "prediction-market":
+      return <PredictionMarketDemo compact={compact} />;
+    case "wallet-card":
+      return <WalletCardDemo compact={compact} />;
+    case "token-swap":
+      return <TokenSwapDemo compact={compact} />;
     default:
       return null;
   }

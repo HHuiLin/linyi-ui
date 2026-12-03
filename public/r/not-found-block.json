@@ -1,0 +1,172 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "not-found-block",
+  "type": "registry:block",
+  "title": "404 页面",
+  "description": "找不到页面时的整块提示，三种风格可选，并给搜索框、回到首页和返回上一页三个出口。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/not-found-block/component.tsx",
+      "target": "components/linyi/not-found-block.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { animate, motion, useReducedMotionConfig } from \"motion/react\";\nimport { ArrowLeft, ArrowRight, Home, Search } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, FADE_REDUCED_IN, PRESS_SCALE, SPRING_SNAPPY, staggerDelay } from \"@/lib/motion\";\nimport { useHoverCapable } from \"@/lib/touch\";\n\nexport type NotFoundVariant = \"scramble\" | \"spotlight\" | \"terminal\";\n\nexport interface NotFoundLink {\n  label: string;\n  href: string;\n}\n\nexport interface NotFoundBlockProps {\n  /** 风格：乱码落定、聚光灯、终端打字 */\n  variant?: NotFoundVariant;\n  /** 大号状态码 */\n  code?: string;\n  /** 标题 */\n  title?: string;\n  /** 一句说明 */\n  description?: string;\n  /** 主按钮链接 */\n  homeHref?: string;\n  /** 主按钮文字 */\n  homeLabel?: string;\n  /** 显示「返回上一页」；没有历史记录时自动隐藏 */\n  showBack?: boolean;\n  /** 搜索提交；不传时不显示搜索框 */\n  onSearch?: (query: string) => void;\n  /** 搜索框占位文字 */\n  searchPlaceholder?: string;\n  /** 常用入口 */\n  links?: NotFoundLink[];\n  /** 终端风格里打出的失败路径 */\n  path?: string;\n  className?: string;\n}\n\nconst GLYPHS = \"ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=?\";\n\n/* ───────────────────────── 乱码落定 ───────────────────────── */\n\nfunction ScrambleCode({ code, reduce }: { code: string; reduce: boolean }) {\n  const hover = useHoverCapable();\n  const [chars, setChars] = React.useState<string[]>(() => Array.from(code));\n  const [split, setSplit] = React.useState(false);\n\n  React.useEffect(() => {\n    const target = Array.from(code);\n    if (reduce) {\n      setChars(target);\n      return;\n    }\n    const started = performance.now();\n    const timer = window.setInterval(() => {\n      const t = performance.now() - started;\n      let done = true;\n      setChars(\n        target.map((ch, i) => {\n          if (t >= 500 + i * 120) return ch;\n          done = false;\n          return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];\n        })\n      );\n      if (done) window.clearInterval(timer);\n    }, 40);\n    return () => window.clearInterval(timer);\n  }, [code, reduce]);\n\n  const offsets = chars.map((_, i) => (i - (chars.length - 1) / 2) * 10);\n\n  return (\n    <span\n      aria-hidden\n      onPointerEnter={() => hover && !reduce && setSplit(true)}\n      onPointerLeave={() => setSplit(false)}\n      className=\"inline-flex select-none font-mono text-[clamp(4.5rem,14vw,8.5rem)] font-semibold leading-none tracking-tight text-fg\"\n    >\n      {chars.map((ch, i) => (\n        <motion.span\n          key={i}\n          className=\"inline-block w-[0.62em] text-center tabular-nums\"\n          animate={{ x: split ? offsets[i] : 0, rotate: split ? (i - 1) * 3 : 0 }}\n          transition={SPRING_SNAPPY}\n        >\n          {ch}\n        </motion.span>\n      ))}\n    </span>\n  );\n}\n\n/* ───────────────────────── 聚光灯 ───────────────────────── */\n\nfunction SpotlightCode({ code, reduce }: { code: string; reduce: boolean }) {\n  const ref = React.useRef<HTMLSpanElement>(null);\n  const hover = useHoverCapable();\n\n  React.useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    el.style.setProperty(\"--spot-x\", \"50%\");\n    el.style.setProperty(\"--spot-y\", \"50%\");\n    if (reduce) {\n      el.style.setProperty(\"--spot-r\", \"120px\");\n      return;\n    }\n    // 触屏和键盘：光圈停在中间缓慢呼吸\n    if (!hover) {\n      const controls = animate(90, 150, {\n        duration: 2.4,\n        repeat: Infinity,\n        repeatType: \"mirror\",\n        ease: \"easeInOut\",\n        onUpdate: (r) => el.style.setProperty(\"--spot-r\", `${r}px`),\n      });\n      return () => controls.stop();\n    }\n    el.style.setProperty(\"--spot-r\", \"130px\");\n    // 指针跟随：直接写样式，一阶平滑\n    let frame = 0;\n    let tx = 0.5;\n    let ty = 0.5;\n    let x = 0.5;\n    let y = 0.5;\n    const tick = () => {\n      x += (tx - x) * 0.18;\n      y += (ty - y) * 0.18;\n      el.style.setProperty(\"--spot-x\", `${x * 100}%`);\n      el.style.setProperty(\"--spot-y\", `${y * 100}%`);\n      if (Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001) frame = requestAnimationFrame(tick);\n      else frame = 0;\n    };\n    const host = el.parentElement ?? el;\n    const onMove = (event: PointerEvent) => {\n      const rect = el.getBoundingClientRect();\n      tx = (event.clientX - rect.left) / Math.max(1, rect.width);\n      ty = (event.clientY - rect.top) / Math.max(1, rect.height);\n      if (!frame) frame = requestAnimationFrame(tick);\n    };\n    const onLeave = () => {\n      tx = 0.5;\n      ty = 0.5;\n      if (!frame) frame = requestAnimationFrame(tick);\n    };\n    host.addEventListener(\"pointermove\", onMove);\n    host.addEventListener(\"pointerleave\", onLeave);\n    return () => {\n      cancelAnimationFrame(frame);\n      host.removeEventListener(\"pointermove\", onMove);\n      host.removeEventListener(\"pointerleave\", onLeave);\n    };\n  }, [reduce, hover]);\n\n  const mask = \"radial-gradient(circle var(--spot-r, 120px) at var(--spot-x, 50%) var(--spot-y, 50%), black 0%, black 35%, transparent 100%)\";\n\n  return (\n    <span\n      ref={ref}\n      aria-hidden\n      className=\"relative inline-block select-none px-6 font-mono text-[clamp(4.5rem,14vw,8.5rem)] font-semibold leading-none tracking-tight\"\n    >\n      <span className=\"text-fg-inverse/10\">{code}</span>\n      <span\n        className=\"absolute inset-0 px-6 text-fg-inverse\"\n        style={{ WebkitMaskImage: mask, maskImage: mask }}\n      >\n        {code}\n      </span>\n    </span>\n  );\n}\n\n/* ───────────────────────── 终端 ───────────────────────── */\n\nfunction TerminalCode({ code, title, path, reduce }: { code: string; title: string; path: string; reduce: boolean }) {\n  const command = `cd ${path}`;\n  const output = [`cd: 没有这个目录：${path}`, `HTTP ${code} ${title}`];\n  const full = command.length;\n  const [typed, setTyped] = React.useState(reduce ? full : 0);\n  const [lines, setLines] = React.useState(reduce ? output.length : 0);\n\n  React.useEffect(() => {\n    if (reduce) {\n      setTyped(full);\n      setLines(output.length);\n      return;\n    }\n    setTyped(0);\n    setLines(0);\n    let i = 0;\n    let timer = window.setTimeout(function step() {\n      i += 1;\n      setTyped(i);\n      if (i < full) timer = window.setTimeout(step, 35);\n      else {\n        timer = window.setTimeout(() => {\n          setLines(1);\n          timer = window.setTimeout(() => setLines(2), 260);\n        }, 300);\n      }\n    }, 400);\n    return () => window.clearTimeout(timer);\n    // output 由 code、title、path 决定\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [full, reduce, code, title, path]);\n\n  const finished = lines >= output.length;\n\n  return (\n    <div className=\"w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-inverse text-left shadow-panel\">\n      <div aria-hidden className=\"flex items-center gap-1.5 border-b border-fg-inverse/10 px-3.5 py-2.5\">\n        <span className=\"size-2.5 rounded-full bg-danger/80\" />\n        <span className=\"size-2.5 rounded-full bg-warning/80\" />\n        <span className=\"size-2.5 rounded-full bg-success/80\" />\n        <span className=\"ml-2 font-mono text-[11px] text-fg-inverse/50\">终端</span>\n      </div>\n      <p className=\"sr-only\">\n        {command}。{output.join(\"。\")}\n      </p>\n      <div aria-hidden className=\"space-y-1 px-4 py-4 font-mono text-[13px] leading-6 text-fg-inverse/90\">\n        <p>\n          <span className=\"text-success\">$</span> {command.slice(0, typed)}\n          {!finished && (\n            <span className={cn(\"ml-0.5 inline-block h-4 w-2 translate-y-0.5 bg-fg-inverse/80\", !reduce && \"animate-[caret_1s_steps(1)_infinite]\")} />\n          )}\n        </p>\n        {output.slice(0, lines).map((line, i) => (\n          <motion.p\n            key={i}\n            initial={{ opacity: 0 }}\n            animate={{ opacity: 1 }}\n            transition={reduce ? FADE_REDUCED_IN : EASE_OUT}\n            className={i === output.length - 1 ? \"font-medium\" : \"text-fg-inverse/65\"}\n            style={i === output.length - 1 ? { color: \"color-mix(in oklab, var(--status-danger) 55%, var(--fg-inverse))\" } : undefined}\n          >\n            {line}\n          </motion.p>\n        ))}\n        {finished && (\n          <p>\n            <span className=\"text-success\">$</span>\n            <span className={cn(\"ml-1.5 inline-block h-4 w-2 translate-y-0.5 bg-fg-inverse/80\", !reduce && \"animate-[caret_1s_steps(1)_infinite]\")} />\n          </p>\n        )}\n      </div>\n      <style>{`@keyframes caret { 50% { opacity: 0 } }`}</style>\n    </div>\n  );\n}\n\n/* ───────────────────────── 主体 ───────────────────────── */\n\n/**\n * 404 页面：大号状态码，三种风格可选，并给搜索框、回到首页和返回上一页三个出口。\n */\nexport function NotFoundBlock({\n  variant = \"scramble\",\n  code = \"404\",\n  title = \"页面不存在\",\n  description = \"这一页可能改了地址，或者已经下线。可以搜一搜，或者回到首页。\",\n  homeHref = \"/\",\n  homeLabel = \"回到首页\",\n  showBack = true,\n  onSearch,\n  searchPlaceholder = \"搜索本站\",\n  links = [],\n  path = \"/docs/旧页面\",\n  className,\n}: NotFoundBlockProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [canGoBack, setCanGoBack] = React.useState(false);\n  const [query, setQuery] = React.useState(\"\");\n\n  React.useEffect(() => {\n    setCanGoBack(window.history.length > 1);\n  }, []);\n\n  const dark = variant === \"spotlight\";\n  const pieces: React.ReactNode[] = [];\n\n  const item = (key: string, node: React.ReactNode, index: number, total: number) => (\n    <motion.div\n      key={key}\n      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reduce ? FADE_REDUCED_IN : { ...EASE_OUT, delay: 0.15 + staggerDelay(index, total, 0.06, 0.3) }}\n    >\n      {node}\n    </motion.div>\n  );\n\n  pieces.push(\n    <p key=\"desc\" className={cn(\"mx-auto max-w-md text-sm leading-6\", dark ? \"text-fg-inverse/70\" : \"text-fg-secondary\")}>\n      {description}\n    </p>\n  );\n  if (onSearch) {\n    pieces.push(\n      <form\n        key=\"search\"\n        role=\"search\"\n        onSubmit={(e) => {\n          e.preventDefault();\n          if (query.trim()) onSearch(query.trim());\n        }}\n        className=\"mx-auto flex w-full max-w-sm items-center gap-2\"\n      >\n        <label className=\"relative flex-1\">\n          <span className=\"sr-only\">{searchPlaceholder}</span>\n          <Search aria-hidden className=\"pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-muted\" />\n          <input\n            type=\"search\"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n            placeholder={searchPlaceholder}\n            className=\"h-10 w-full rounded-full border border-line bg-surface pl-9 pr-3 text-sm text-fg outline-none placeholder:text-fg-muted focus-visible:border-accent-border focus-visible:ring-2 focus-visible:ring-accent/25\"\n          />\n        </label>\n        <button\n          type=\"submit\"\n          aria-label=\"搜索\"\n          className=\"flex size-10 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n        >\n          <ArrowRight className=\"size-4\" aria-hidden />\n        </button>\n      </form>\n    );\n  }\n  pieces.push(\n    <div key=\"actions\" className=\"flex flex-wrap items-center justify-center gap-2\">\n      <motion.a\n        href={homeHref}\n        whileTap={reduce ? undefined : { scale: PRESS_SCALE }}\n        className=\"inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-accent-fg outline-none transition-colors hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-2\"\n      >\n        <Home className=\"size-4\" aria-hidden />\n        {homeLabel}\n      </motion.a>\n      {showBack && canGoBack && (\n        <motion.button\n          type=\"button\"\n          onClick={() => window.history.back()}\n          whileTap={reduce ? undefined : { scale: PRESS_SCALE }}\n          className={cn(\n            \"inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/35\",\n            dark ? \"border-fg-inverse/20 text-fg-inverse hover:bg-fg-inverse/10\" : \"border-line bg-surface text-fg hover:bg-surface-hover\"\n          )}\n        >\n          <ArrowLeft className=\"size-4\" aria-hidden />\n          返回上一页\n        </motion.button>\n      )}\n    </div>\n  );\n  if (links.length) {\n    pieces.push(\n      <nav key=\"links\" aria-label=\"常用入口\" className=\"flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm\">\n        {links.map((link) => (\n          <a\n            key={`${link.label}-${link.href}`}\n            href={link.href}\n            className={cn(\n              \"rounded underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent/35\",\n              dark ? \"text-fg-inverse/70 hover:text-fg-inverse\" : \"text-fg-muted hover:text-fg\"\n            )}\n          >\n            {link.label}\n          </a>\n        ))}\n      </nav>\n    );\n  }\n\n  return (\n    <section\n      data-slot=\"not-found-block\"\n      data-variant={variant}\n      className={cn(\n        \"flex w-full flex-col items-center justify-center gap-5 rounded-3xl px-6 py-14 text-center\",\n        dark ? \"bg-inverse\" : \"bg-surface\",\n        className\n      )}\n    >\n      {variant === \"terminal\" && <TerminalCode code={code} title={title} path={path} reduce={reduce} />}\n      <h1 className=\"flex flex-col items-center gap-3\">\n        <span className=\"sr-only\">\n          {code} {title}\n        </span>\n        {variant === \"scramble\" && <ScrambleCode code={code} reduce={reduce} />}\n        {variant === \"spotlight\" && <SpotlightCode code={code} reduce={reduce} />}\n        <span aria-hidden className={cn(\"text-xl font-semibold\", dark ? \"text-fg-inverse\" : \"text-fg\")}>\n          {title}\n        </span>\n      </h1>\n      {pieces.map((node, i) => item(String(i), node, i, pieces.length))}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "not-found-block",
+    "section": "blocks",
+    "code": "B.48",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/not-found-block",
+    "specs": [
+      {
+        "label": "三种风格",
+        "content": "乱码落定：每位先滚过一串字符再依次落定，悬停时几位错开；聚光灯：暗底上指针附近一圈光照亮状态码；终端：逐字打出一条失败的命令。"
+      },
+      {
+        "label": "三个出口",
+        "content": "搜索框交给调用方处理，回到首页是真链接，返回上一页在没有历史记录时自动隐藏；可以再列几个常用入口。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "状态码和标题在同一个一级标题里，乱码和装饰层对读屏隐藏，终端内容按一整段读。减弱动效时直接显示结果，光圈固定在中间。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NotFoundBlock",
+          "kind": "component"
+        },
+        {
+          "name": "NotFoundVariant",
+          "kind": "type"
+        },
+        {
+          "name": "NotFoundLink",
+          "kind": "type"
+        },
+        {
+          "name": "NotFoundBlockProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NotFoundBlock",
+          "props": [
+            {
+              "name": "variant",
+              "type": "NotFoundVariant",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"scramble\"",
+              "description": "风格：乱码落定、聚光灯、终端打字"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"404\"",
+              "description": "大号状态码"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"页面不存在\"",
+              "description": "标题"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"这一页可能改了地址，或者已经下线。可以搜一搜，或者回到首页。\"",
+              "description": "一句说明"
+            },
+            {
+              "name": "homeHref",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"/\"",
+              "description": "主按钮链接"
+            },
+            {
+              "name": "homeLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"回到首页\"",
+              "description": "主按钮文字"
+            },
+            {
+              "name": "showBack",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "显示「返回上一页」；没有历史记录时自动隐藏"
+            },
+            {
+              "name": "onSearch",
+              "type": "((query: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "搜索提交；不传时不显示搜索框"
+            },
+            {
+              "name": "searchPlaceholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"搜索本站\"",
+              "description": "搜索框占位文字"
+            },
+            {
+              "name": "links",
+              "type": "NotFoundLink[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "常用入口"
+            },
+            {
+              "name": "path",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"/docs/旧页面\"",
+              "description": "终端风格里打出的失败路径"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "404 页面：大号状态码，三种风格可选，并给搜索框、回到首页和返回上一页三个出口。"
+        }
+      ],
+      "primary": "NotFoundBlock",
+      "example": "import { NotFoundBlock } from \"@/components/linyi/not-found-block\";\n\nexport function Example() {\n  return (\n    <NotFoundBlock />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

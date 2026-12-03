@@ -11377,5 +11377,441 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "宽时左右对页，窄时画框在上、正文和参数在下。"
       }
     ]
+  },
+  {
+    "slug": "morphing-search",
+    "section": "blocks",
+    "code": "B.43",
+    "name": "形变搜索",
+    "summary": "搜索框或放大镜图标原地长成带分组结果的面板，选中一条就收回去。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "从触发器长出",
+        "content": "外壳从搜索框或图标的位置长成面板，放大镜跟着外壳一起移动；收起时内容先离场，外壳再缩回原处。"
+      },
+      {
+        "label": "分组与最近搜索",
+        "content": "结果按分组列出、命中的字高亮；空查询时先列最近搜索。高亮底在行间滑动，上下键循环，回车打开。"
+      },
+      {
+        "label": "快捷键与焦点",
+        "content": "不在输入框里时按 / 打开；打开后锁焦点，Esc 先清空查询、再关闭，焦点回到触发器。减弱动效时面板直接淡入。"
+      }
+    ]
+  },
+  {
+    "slug": "card-folder",
+    "section": "blocks",
+    "code": "B.44",
+    "name": "卡套",
+    "summary": "一张支付卡插在缝线卡套里，按下或往上拖就抽出，再按一下看完整卡号。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "压扁卡套、抽出卡片",
+        "content": "按下时卡套往底边压扁、正面文字淡出，卡片顺势抬出并略微放大；也可以往上拖，过阈值吸附，否则回落。"
+      },
+      {
+        "label": "卡号逐位上卷",
+        "content": "默认只显示尾号，安全码遮住。按眼睛按钮后圆点逐位上卷成数字，四位一组，复制按钮随之出现。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "卡套是带卡名、尾号和有效期的按钮，卡片收在袋里时对读屏隐藏。减弱动效时卡套淡出、卡面淡入，卡号直接换。"
+      }
+    ]
+  },
+  {
+    "slug": "feedback-widget",
+    "section": "blocks",
+    "code": "B.45",
+    "name": "反馈浮窗",
+    "summary": "角落里的小按钮长成反馈表单，发出后给确认并自己收起，失败保留内容可以重试。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "outcome",
+        "label": "演示结果",
+        "type": "select",
+        "options": [
+          {
+            "value": "success",
+            "label": "发送成功"
+          },
+          {
+            "value": "failure",
+            "label": "发送失败"
+          }
+        ],
+        "defaultValue": "success"
+      },
+      {
+        "key": "position",
+        "label": "位置",
+        "type": "select",
+        "options": [
+          {
+            "value": "bottom-right",
+            "label": "右下"
+          },
+          {
+            "value": "bottom-left",
+            "label": "左下"
+          }
+        ],
+        "defaultValue": "bottom-right"
+      }
+    ],
+    "specs": [
+      {
+        "label": "从角落长出",
+        "content": "按钮和面板共用一个外壳，从所在角落长成表单，图标跟着外壳移到标题前；收起时内容先离场，外壳再缩回。"
+      },
+      {
+        "label": "发送、成功、失败",
+        "content": "发送中按钮换成转圈、面板不能关；成功时对勾画出、放提示音并自动收起；失败保留内容，输入框轻晃一次并给重试。"
+      },
+      {
+        "label": "心情与字数",
+        "content": "可选三档心情，左右键切换；快写满时字数变色，超出上限不让发。⌘ 回车发送，Esc 关闭，焦点回到按钮。"
+      }
+    ]
+  },
+  {
+    "slug": "infinite-masonry",
+    "section": "blocks",
+    "code": "B.46",
+    "name": "无限瀑布流",
+    "summary": "高度不一的卡片按宽度排成几列，只渲染视口附近的卡片，滚到底附近自动加载下一页。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "failOnce",
+        "label": "演示一次加载失败",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "最短列优先",
+        "content": "按最小列宽和最大列数算出列数，每张卡先用估计高度、渲染后量出真实高度再排位；列数变化时卡片弹到新位置。"
+      },
+      {
+        "label": "只渲染看得见的",
+        "content": "滚动时每帧最多算一次可见区间，视口外的卡片卸载；正在聚焦的卡片不卸载。离末尾还剩几张就开始加载，出错暂停并给重试。"
+      },
+      {
+        "label": "进场与读屏",
+        "content": "首屏卡片不动画，后加载的按批错峰升起。流按数据顺序进 Tab 顺序，翻页键在卡片间移动，加载时礼貌播报。"
+      }
+    ]
+  },
+  {
+    "slug": "availability-scheduler",
+    "section": "blocks",
+    "code": "B.47",
+    "name": "每周可约时段",
+    "summary": "按天设置每周可以被约的时间，一天可以几段，可以复制到其他天，在时间轴上拖动直接画出一段。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "step",
+        "label": "时间间隔",
+        "type": "select",
+        "options": [
+          {
+            "value": "15",
+            "label": "15 分钟"
+          },
+          {
+            "value": "30",
+            "label": "30 分钟"
+          },
+          {
+            "value": "60",
+            "label": "1 小时"
+          }
+        ],
+        "defaultValue": "30"
+      }
+    ],
+    "specs": [
+      {
+        "label": "每天开关与多段",
+        "content": "每天一个开关，开着时列出时间段，关上显示不可约；添加、删除时间段时新段带虚化进来，其余段补位，合计小时数上卷。"
+      },
+      {
+        "label": "只给合法时间",
+        "content": "时间下拉只列合法值，改了一端另一端挪到相邻合法值；两段重叠时标红并写原因，改好之前不回调。复制菜单可以选几天或每天。"
+      },
+      {
+        "label": "时间轴拖动画段",
+        "content": "每天右侧一条 24 小时时间轴，拖动时预览块直接跟手，按间隔吸附，松手和已有时段重叠时自动合并。触屏横向起手才画，竖滑照常滚动。"
+      }
+    ]
+  },
+  {
+    "slug": "not-found-block",
+    "section": "blocks",
+    "code": "B.48",
+    "name": "404 页面",
+    "summary": "找不到页面时的整块提示，三种风格可选，并给搜索框、回到首页和返回上一页三个出口。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "variant",
+        "label": "风格",
+        "type": "select",
+        "options": [
+          {
+            "value": "scramble",
+            "label": "乱码落定"
+          },
+          {
+            "value": "spotlight",
+            "label": "聚光灯"
+          },
+          {
+            "value": "terminal",
+            "label": "终端打字"
+          }
+        ],
+        "defaultValue": "scramble"
+      }
+    ],
+    "specs": [
+      {
+        "label": "三种风格",
+        "content": "乱码落定：每位先滚过一串字符再依次落定，悬停时几位错开；聚光灯：暗底上指针附近一圈光照亮状态码；终端：逐字打出一条失败的命令。"
+      },
+      {
+        "label": "三个出口",
+        "content": "搜索框交给调用方处理，回到首页是真链接，返回上一页在没有历史记录时自动隐藏；可以再列几个常用入口。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "状态码和标题在同一个一级标题里，乱码和装饰层对读屏隐藏，终端内容按一整段读。减弱动效时直接显示结果，光圈固定在中间。"
+      }
+    ]
+  },
+  {
+    "slug": "fixtures-board",
+    "section": "blocks",
+    "code": "B.49",
+    "name": "淘汰赛对阵",
+    "summary": "按轮翻页的淘汰赛对阵图，后面的轮次在两场来源比赛中间对齐，悬停一支队伍就高亮它的晋级路线。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "按轮翻页",
+        "content": "宽屏同时看三轮、窄屏一轮；翻页时旧列让位、新列带虚化进来，留下的比赛卡弹到新的纵向位置，连线跟着重画，舞台高度平滑变化。"
+      },
+      {
+        "label": "晋级路线",
+        "content": "悬停或聚焦一支队伍，其他队伍变淡，它走过的连线加粗着色。未定的位置显示待定，未赛显示开赛时间，比分支持点球，季军赛放在下方。"
+      },
+      {
+        "label": "键盘、触屏与读屏",
+        "content": "舞台聚焦时左右键翻页，触屏横滑翻页、竖滑照常滚动。每场比赛的名称写全比分和晋级方，翻页后礼貌播报显示的轮次。"
+      }
+    ]
+  },
+  {
+    "slug": "prediction-market",
+    "section": "blocks",
+    "code": "B.50",
+    "name": "预测市场卡",
+    "summary": "一个预测问题的概率、价格走势和是否两个按钮，点下去下单区从卡里展开，预计收益随金额实时算。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "价格变动",
+        "content": "概率和按钮里的价格按位上卷，涨往上、跌往下；比例条用进度弹簧追，涨跌小标签换色。悬停或聚焦按钮时价格卷成「买入 是」。"
+      },
+      {
+        "label": "卡内下单",
+        "content": "点是或否后下单区从卡里展开，买卖切换的底块滑过去；买入按金额、卖出按份数，无效时金额框轻晃、确认按钮写出原因，成交后对勾画出并收起。"
+      },
+      {
+        "label": "走势读数",
+        "content": "走势可切换 1 天、1 周、全部，切换时路径形变；精确指针悬停读数，触屏横向按住拖动读数，键盘左右键逐点读并播报。"
+      }
+    ]
+  },
+  {
+    "slug": "wallet-card",
+    "section": "blocks",
+    "code": "B.51",
+    "name": "钱包资产卡",
+    "summary": "钱包首页的总览卡：账户切换、总余额与涨跌、四个主要操作和可搜索的资产列表。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "从按钮长出面板",
+        "content": "账户切换和搜索都从各自的按钮长成面板，同一时间只开一个，Esc 或点外面关闭，焦点回到按钮。账户菜单里每行可以复制地址，图标收成对勾。"
+      },
+      {
+        "label": "余额逐字换",
+        "content": "切换账户时余额逐字级联换，资产列表整体换一页；隐藏余额时数字换成圆点，资产金额一起隐藏，读屏只说「余额已隐藏」。"
+      },
+      {
+        "label": "搜索直接筛选",
+        "content": "搜索文字直接筛选下方资产，行的进出按位置补位。有未读通知时铃铛圆点轻微脉动，减弱动效时只显示圆点。"
+      }
+    ]
+  },
+  {
+    "slug": "token-swap",
+    "section": "blocks",
+    "code": "B.52",
+    "name": "资产兑换面板",
+    "summary": "填付出多少就算出能换到多少，中间一键对调，报价按倒计时自动刷新，资产从底部弹层里选。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "blockCategory": "saas",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "linyi-theme"
+    ],
+    "specs": [
+      {
+        "label": "对调与选资产",
+        "content": "中间按钮每按一次转半圈，两侧资产按钮带着各自的位置互换。选资产的弹层从面板底部升起，可搜索、按网络切换，拖住顶部往下拉就关上；选中另一侧已选的资产会自动对调。"
+      },
+      {
+        "label": "报价自己刷新",
+        "content": "报价行旁的小圈走完一圈就刷新一次，刷新时数字先模糊再逐位滚到新值；读屏只在汇率真正变化时播报。减弱动效时小圈换成秒数。"
+      },
+      {
+        "label": "主按钮跟着状态说话",
+        "content": "没填金额写「输入金额」，超出余额变红并轻晃一下，兑换中转圈，成功后画出对勾再复位。"
+      }
+    ]
   }
 ];

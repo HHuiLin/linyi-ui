@@ -1,0 +1,220 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wallet-card",
+  "type": "registry:block",
+  "title": "钱包资产卡",
+  "description": "钱包首页的总览卡：账户切换、总余额与涨跌、四个主要操作和可搜索的资产列表。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/wallet-card/component.tsx",
+      "target": "components/linyi/wallet-card.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, LayoutGroup, motion, useReducedMotionConfig } from \"motion/react\";\nimport {\n  ArrowDownLeft,\n  ArrowLeftRight,\n  ArrowUpRight,\n  Bell,\n  Check,\n  ChevronDown,\n  Clock3,\n  Copy,\n  Eye,\n  EyeOff,\n  Plus,\n  Search,\n  X,\n} from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE_PANEL,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE,\n  PRESS_SCALE_SMALL,\n  SPRING_MORPH,\n  SPRING_SNAPPY,\n  panelRecipe,\n  rollRecipe,\n  staggerDelay,\n  swapIconRecipe,\n} from \"@/lib/motion\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nexport interface WalletAccount {\n  id: string;\n  /** 账户名 */\n  name: string;\n  /** 完整地址，菜单里缩短显示，复制时复制全文 */\n  address: string;\n  /** 自定义头像；不传时按编号生成几何图案 */\n  avatar?: React.ReactNode;\n}\n\nexport interface WalletAsset {\n  id: string;\n  /** 资产名 */\n  name: string;\n  /** 代号 */\n  symbol: string;\n  /** 持有数量 */\n  amount: number;\n  /** 折合金额 */\n  value: number;\n  /** 24 小时涨跌，百分比 */\n  change24h?: number;\n  /** 图标颜色，取 `--chart-1` 到 `--chart-8` 的序号 */\n  tone?: number;\n}\n\nexport interface WalletCardProps {\n  /** 切换菜单里的账户 */\n  accounts: WalletAccount[];\n  /** 当前账户；不传时由组件自己管 */\n  accountId?: string;\n  /** 初始账户，默认第一个 */\n  defaultAccountId?: string;\n  /** 选了账户后调用 */\n  onAccountChange?: (id: string) => void;\n  /** 总余额 */\n  balance: number;\n  /** 涨跌金额 */\n  change?: number;\n  /** 涨跌百分比 */\n  changePercent?: number;\n  /** 当前账户的资产 */\n  assets?: WalletAsset[];\n  /** 货币符号 */\n  currency?: string;\n  /** 小数位 */\n  decimals?: number;\n  /** 一开始就隐藏余额 */\n  defaultBalanceHidden?: boolean;\n  onSend?: () => void;\n  onReceive?: () => void;\n  onSwap?: () => void;\n  onBuy?: () => void;\n  /** 搜索面板里的最近搜索 */\n  searchRecent?: string[];\n  /** 搜索文字变化时调用；资产列表会按它筛选 */\n  onSearchChange?: (value: string) => void;\n  /** 未读通知数，大于 0 时铃铛带圆点 */\n  unread?: number;\n  /** 按下铃铛 */\n  onNotifications?: () => void;\n  className?: string;\n}\n\nfunction hash(text: string) {\n  let h = 2166136261;\n  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);\n  return h >>> 0;\n}\n\n/** 按编号生成的几何头像 */\nfunction GeneratedAvatar({ seed, size = 28 }: { seed: string; size?: number }) {\n  const h = hash(seed);\n  const a = (h % 8) + 1;\n  const b = ((a + ((h >>> 3) % 7)) % 8) + 1;\n  const angle = (h >>> 6) % 360;\n  return (\n    <span\n      aria-hidden\n      className=\"relative block shrink-0 overflow-hidden rounded-full\"\n      style={{ width: size, height: size, background: `conic-gradient(from ${angle}deg, var(--chart-${a}), var(--chart-${b}), var(--chart-${a}))` }}\n    >\n      <span className=\"absolute inset-[30%] rounded-full bg-surface/40\" />\n    </span>\n  );\n}\n\nconst shortAddress = (a: string) => (a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);\n\n/** 逐字级联：旧字往上走、新字从下面来，按位错开 */\nfunction Cascade({ text, reduce, className }: { text: string; reduce: boolean; className?: string }) {\n  const chars = Array.from(text);\n  const recipe = rollRecipe(reduce);\n  return (\n    <span aria-hidden className={cn(\"inline-flex tabular-nums\", className)}>\n      {chars.map((ch, i) => (\n        <span key={i} className=\"relative inline-flex overflow-hidden\">\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.span\n              key={ch}\n              initial={recipe.initial}\n              animate={{ ...recipe.animate, transition: { ...(recipe.animate.transition as object), delay: reduce ? 0 : staggerDelay(i, chars.length, 0.03, 0.3) } }}\n              exit={recipe.exit}\n              className=\"inline-block\"\n            >\n              {ch}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      ))}\n    </span>\n  );\n}\n\nfunction CopyButton({ text, label, onCopied }: { text: string; label: string; onCopied?: () => void }) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [done, setDone] = React.useState(false);\n  React.useEffect(() => {\n    if (!done) return;\n    const t = window.setTimeout(() => setDone(false), 1200);\n    return () => window.clearTimeout(t);\n  }, [done]);\n  const icon = swapIconRecipe(reduce);\n  return (\n    <button\n      type=\"button\"\n      aria-label={done ? \"地址已复制\" : label}\n      onClick={async (e) => {\n        e.stopPropagation();\n        try {\n          await navigator.clipboard?.writeText(text);\n        } catch {\n          /* 剪贴板不可用时只给视觉反馈 */\n        }\n        setDone(true);\n        onCopied?.();\n      }}\n      className=\"flex size-7 shrink-0 items-center justify-center rounded-full text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n    >\n      <AnimatePresence mode=\"popLayout\" initial={false}>\n        <motion.span key={done ? \"ok\" : \"copy\"} {...icon} className=\"flex\">\n          {done ? <Check className=\"size-3.5 text-success\" aria-hidden /> : <Copy className=\"size-3.5\" aria-hidden />}\n        </motion.span>\n      </AnimatePresence>\n    </button>\n  );\n}\n\ntype PanelKind = \"account\" | \"search\" | null;\n\n/**\n * 钱包资产卡：当前账户、总余额、涨跌、四个主要操作和资产列表。\n * 账户切换和搜索都从各自的按钮长成面板，同一时间只开一个。\n */\nexport function WalletCard({\n  accounts,\n  accountId: accountProp,\n  defaultAccountId,\n  onAccountChange,\n  balance,\n  change,\n  changePercent,\n  assets = [],\n  currency = \"¥\",\n  decimals = 2,\n  defaultBalanceHidden = false,\n  onSend,\n  onReceive,\n  onSwap,\n  onBuy,\n  searchRecent = [],\n  onSearchChange,\n  unread = 0,\n  onNotifications,\n  className,\n}: WalletCardProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const id = React.useId();\n  const [innerAccount, setInnerAccount] = React.useState(defaultAccountId ?? accounts[0]?.id);\n  const accountId = accountProp ?? innerAccount;\n  const account = accounts.find((a) => a.id === accountId) ?? accounts[0];\n  const [hidden, setHidden] = React.useState(defaultBalanceHidden);\n  const [panel, setPanel] = React.useState<PanelKind>(null);\n  const [query, setQuery] = React.useState(\"\");\n  const [activeAccount, setActiveAccount] = React.useState(0);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const accountBtn = React.useRef<HTMLButtonElement>(null);\n  const searchBtn = React.useRef<HTMLButtonElement>(null);\n  const listRef = React.useRef<HTMLUListElement>(null);\n  const searchInput = React.useRef<HTMLInputElement>(null);\n  const panelRef = React.useRef<HTMLDivElement>(null);\n  const tapGuard = useTapGuard();\n\n  const fmt = React.useCallback(\n    (n: number) => `${currency}${n.toLocaleString(\"zh-CN\", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`,\n    [currency, decimals]\n  );\n\n  const closePanel = React.useCallback((focusBack = true) => {\n    setPanel((current) => {\n      if (focusBack && current) {\n        const btn = current === \"account\" ? accountBtn.current : searchBtn.current;\n        requestAnimationFrame(() => btn?.focus({ preventScroll: true }));\n      }\n      return null;\n    });\n  }, []);\n\n  const openPanel = (kind: Exclude<PanelKind, null>) => {\n    if (panel === kind) {\n      closePanel();\n      return;\n    }\n    setPanel(kind);\n    if (kind === \"account\") {\n      setActiveAccount(Math.max(0, accounts.findIndex((a) => a.id === account?.id)));\n      requestAnimationFrame(() => listRef.current?.focus({ preventScroll: true }));\n    } else {\n      requestAnimationFrame(() => searchInput.current?.focus({ preventScroll: true }));\n    }\n  };\n\n  // 点面板外关闭\n  React.useEffect(() => {\n    if (!panel) return;\n    const onDown = (event: PointerEvent) => {\n      const t = event.target as Node;\n      if (panelRef.current?.contains(t) || accountBtn.current?.contains(t) || searchBtn.current?.contains(t)) return;\n      closePanel(false);\n    };\n    document.addEventListener(\"pointerdown\", onDown);\n    return () => document.removeEventListener(\"pointerdown\", onDown);\n  }, [panel, closePanel]);\n\n  const pickAccount = (next: WalletAccount) => {\n    if (accountProp === undefined) setInnerAccount(next.id);\n    onAccountChange?.(next.id);\n    setQuery(\"\");\n    onSearchChange?.(\"\");\n    closePanel();\n  };\n\n  const setSearch = (value: string) => {\n    setQuery(value);\n    onSearchChange?.(value);\n  };\n\n  const onListKey = (event: React.KeyboardEvent<HTMLUListElement>) => {\n    const n = accounts.length;\n    if (event.key === \"ArrowDown\") setActiveAccount((i) => (i + 1) % n);\n    else if (event.key === \"ArrowUp\") setActiveAccount((i) => (i - 1 + n) % n);\n    else if (event.key === \"Home\") setActiveAccount(0);\n    else if (event.key === \"End\") setActiveAccount(n - 1);\n    else if (event.key === \"Enter\" || event.key === \" \") pickAccount(accounts[activeAccount]);\n    else return;\n    event.preventDefault();\n  };\n\n  const toggleHidden = () => {\n    const next = !hidden;\n    setHidden(next);\n    setAnnouncement(next ? \"余额已隐藏\" : \"余额已显示\");\n  };\n\n  const q = query.trim().toLowerCase();\n  const shownAssets = q ? assets.filter((a) => `${a.name} ${a.symbol}`.toLowerCase().includes(q)) : assets;\n  const balanceText = hidden ? \"••••••\" : fmt(balance);\n  const up = (change ?? changePercent ?? 0) >= 0;\n  const morph = reduce ? FADE_REDUCED_IN : SPRING_MORPH;\n  const content = panelRecipe(reduce);\n  const icon = swapIconRecipe(reduce);\n\n  const actions = [\n    { key: \"send\", label: \"发送\", Icon: ArrowUpRight, on: onSend },\n    { key: \"receive\", label: \"收款\", Icon: ArrowDownLeft, on: onReceive },\n    { key: \"swap\", label: \"兑换\", Icon: ArrowLeftRight, on: onSwap },\n    { key: \"buy\", label: \"买入\", Icon: Plus, on: onBuy },\n  ];\n\n  return (\n    <div\n      ref={rootRef}\n      data-slot=\"wallet-card\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && panel) {\n          e.preventDefault();\n          closePanel();\n        }\n      }}\n      className={cn(\"relative w-full max-w-sm overflow-hidden rounded-3xl border border-line bg-surface p-4\", className)}\n    >\n      <LayoutGroup id={id}>\n        {/* 顶栏 */}\n        <div className=\"flex items-center gap-1.5\">\n          <motion.button\n            ref={accountBtn}\n            type=\"button\"\n            layoutId={reduce ? undefined : `${id}-account`}\n            transition={morph}\n            aria-haspopup=\"listbox\"\n            aria-expanded={panel === \"account\"}\n            tabIndex={panel === \"account\" ? -1 : 0}\n            aria-label={`当前账户：${account?.name}，切换账户`}\n            onClick={() => openPanel(\"account\")}\n            whileTap={reduce ? undefined : { scale: PRESS_SCALE }}\n            style={{ borderRadius: 999 }}\n            className={cn(\n              \"flex h-10 min-w-0 items-center gap-2 bg-surface-2 py-1 pl-1 pr-2.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent/35\",\n              panel === \"account\" && \"invisible\"\n            )}\n          >\n            {account?.avatar ?? <GeneratedAvatar seed={account?.id ?? \"x\"} />}\n            <span className=\"min-w-0 text-left\">\n              <span className=\"block truncate text-sm font-medium leading-4 text-fg\">{account?.name}</span>\n              <span className=\"block truncate font-mono text-[11px] leading-4 text-fg-muted\">{shortAddress(account?.address ?? \"\")}</span>\n            </span>\n            <ChevronDown className=\"size-3.5 shrink-0 text-fg-muted\" aria-hidden />\n          </motion.button>\n\n          <span className=\"flex-1\" />\n\n          <motion.button\n            ref={searchBtn}\n            type=\"button\"\n            layoutId={reduce ? undefined : `${id}-search`}\n            transition={morph}\n            aria-expanded={panel === \"search\"}\n            tabIndex={panel === \"search\" ? -1 : 0}\n            aria-label=\"搜索资产\"\n            onClick={() => openPanel(\"search\")}\n            whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n            style={{ borderRadius: 999 }}\n            className={cn(\n              \"flex size-10 items-center justify-center bg-surface-2 text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\",\n              panel === \"search\" && \"invisible\"\n            )}\n          >\n            <Search className=\"size-4\" aria-hidden />\n          </motion.button>\n          <motion.button\n            type=\"button\"\n            aria-label={unread > 0 ? `通知，有 ${unread} 条未读` : \"通知\"}\n            onClick={onNotifications}\n            whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n            className=\"relative flex size-10 items-center justify-center rounded-full bg-surface-2 text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n          >\n            <Bell className=\"size-4\" aria-hidden />\n            <AnimatePresence>\n              {unread > 0 && (\n                <motion.span\n                  aria-hidden\n                  initial={{ scale: 0 }}\n                  animate={reduce ? { scale: 1 } : { scale: [1, 1.25, 1], transition: { duration: 1.6, repeat: Infinity, ease: \"easeInOut\" } }}\n                  exit={{ scale: 0 }}\n                  transition={SPRING_SNAPPY}\n                  className=\"absolute right-2.5 top-2.5 size-2 rounded-full bg-danger ring-2 ring-surface-2\"\n                />\n              )}\n            </AnimatePresence>\n          </motion.button>\n        </div>\n\n        {/* 面板 */}\n        <AnimatePresence>\n          {panel && (\n            <motion.div\n              key={panel}\n              ref={panelRef}\n              layoutId={reduce ? undefined : `${id}-${panel}`}\n              transition={morph}\n              initial={reduce ? { opacity: 0 } : undefined}\n              animate={reduce ? { opacity: 1 } : undefined}\n              exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : undefined}\n              style={{ borderRadius: 20 }}\n              {...tapGuard.handlers}\n              className=\"absolute inset-x-3 top-3 z-20 overflow-hidden border border-line bg-surface shadow-popover\"\n            >\n              {panel === \"account\" ? (\n                <motion.div {...content} className=\"p-1.5\">\n                  <p id={`${id}-acc-label`} className=\"px-2.5 pb-1 pt-1.5 text-[11px] text-fg-muted\">\n                    切换账户\n                  </p>\n                  <ul\n                    ref={listRef}\n                    role=\"listbox\"\n                    tabIndex={-1}\n                    aria-labelledby={`${id}-acc-label`}\n                    aria-activedescendant={`${id}-acc-${activeAccount}`}\n                    onKeyDown={onListKey}\n                    className=\"outline-none\"\n                  >\n                    {accounts.map((a, i) => (\n                      <li key={a.id} role=\"presentation\" className=\"flex items-center gap-1 pr-1\">\n                        <div\n                          id={`${id}-acc-${i}`}\n                          role=\"option\"\n                          aria-selected={a.id === account?.id}\n                          onPointerMove={() => setActiveAccount(i)}\n                          onClick={() => pickAccount(a)}\n                          className={cn(\n                            \"flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2\",\n                            i === activeAccount && \"bg-surface-hover\"\n                          )}\n                        >\n                          {a.avatar ?? <GeneratedAvatar seed={a.id} size={30} />}\n                          <span className=\"min-w-0 flex-1\">\n                            <span className=\"block truncate text-sm text-fg\">{a.name}</span>\n                            <span className=\"block truncate font-mono text-[11px] text-fg-muted\">{shortAddress(a.address)}</span>\n                          </span>\n                          {a.id === account?.id && <Check className=\"size-4 shrink-0 text-accent\" aria-hidden />}\n                        </div>\n                        <CopyButton text={a.address} label={`复制${a.name}的地址`} onCopied={() => setAnnouncement(\"地址已复制\")} />\n                      </li>\n                    ))}\n                  </ul>\n                </motion.div>\n              ) : (\n                <motion.div {...content}>\n                  <div className=\"flex h-12 items-center gap-2 border-b border-line px-3.5\">\n                    <Search className=\"size-4 text-fg-muted\" aria-hidden />\n                    <input\n                      ref={searchInput}\n                      type=\"search\"\n                      aria-label=\"搜索资产\"\n                      placeholder=\"按名称或代号搜索\"\n                      value={query}\n                      onChange={(e) => setSearch(e.target.value)}\n                      onKeyDown={(e) => {\n                        if (e.key === \"Enter\") {\n                          e.preventDefault();\n                          closePanel();\n                        }\n                      }}\n                      className=\"h-full min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted [&::-webkit-search-cancel-button]:hidden\"\n                    />\n                    <button\n                      type=\"button\"\n                      aria-label=\"关闭搜索\"\n                      onClick={() => closePanel()}\n                      className=\"flex size-7 items-center justify-center rounded-full text-fg-muted outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n                    >\n                      <X className=\"size-4\" aria-hidden />\n                    </button>\n                  </div>\n                  {searchRecent.length > 0 && (\n                    <div className=\"p-1.5\">\n                      <p className=\"px-2.5 pb-1 pt-1 text-[11px] text-fg-muted\">最近搜索</p>\n                      {searchRecent.map((term) => (\n                        <button\n                          key={term}\n                          type=\"button\"\n                          onClick={() => {\n                            setSearch(term);\n                            closePanel();\n                          }}\n                          className=\"flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:bg-surface-hover\"\n                        >\n                          <Clock3 className=\"size-3.5 text-fg-muted\" aria-hidden />\n                          {term}\n                        </button>\n                      ))}\n                    </div>\n                  )}\n                </motion.div>\n              )}\n            </motion.div>\n          )}\n        </AnimatePresence>\n      </LayoutGroup>\n\n      {/* 余额 */}\n      <div className=\"mt-5\">\n        <div className=\"flex items-center gap-1.5 text-xs text-fg-muted\">\n          总资产\n          <button\n            type=\"button\"\n            aria-pressed={hidden}\n            aria-label={hidden ? \"显示余额\" : \"隐藏余额\"}\n            onClick={toggleHidden}\n            className=\"flex size-6 items-center justify-center rounded-full outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n          >\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              <motion.span key={hidden ? \"off\" : \"on\"} {...icon} className=\"flex\">\n                {hidden ? <EyeOff className=\"size-3.5\" aria-hidden /> : <Eye className=\"size-3.5\" aria-hidden />}\n              </motion.span>\n            </AnimatePresence>\n          </button>\n        </div>\n        <p className=\"mt-1\">\n          <span className=\"sr-only\">{hidden ? \"余额已隐藏\" : `总资产 ${fmt(balance)}`}</span>\n          <Cascade text={balanceText} reduce={reduce} className=\"text-[34px] font-semibold leading-tight tracking-tight text-fg\" />\n        </p>\n        {(change != null || changePercent != null) && (\n          <span\n            className={cn(\n              \"mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-xs tabular-nums transition-colors duration-300\",\n              up ? \"bg-success-soft text-success\" : \"bg-danger-soft text-danger\"\n            )}\n          >\n            <span aria-hidden className=\"inline-flex items-center gap-1\">\n              {up ? \"▲\" : \"▼\"}\n              {change != null &&\n                (hidden ? (\n                  <span>••••</span>\n                ) : (\n                  <Cascade text={fmt(Math.abs(change))} reduce={reduce} />\n                ))}\n              {changePercent != null &&\n                (hidden ? (\n                  <span>(••••)</span>\n                ) : (\n                  <span className=\"inline-flex\">\n                    (<Cascade text={`${Math.abs(changePercent).toFixed(2)}%`} reduce={reduce} />)\n                  </span>\n                ))}\n            </span>\n            <span className=\"sr-only\">\n              {hidden\n                ? \"涨跌已隐藏\"\n                : `${up ? \"今日上涨\" : \"今日下跌\"}${change != null ? ` ${fmt(Math.abs(change))}` : \"\"}${changePercent != null ? ` ${Math.abs(changePercent).toFixed(2)}%` : \"\"}`}\n            </span>\n          </span>\n        )}\n      </div>\n\n      {/* 操作 */}\n      <div className=\"mt-5 grid grid-cols-4 gap-2\">\n        {actions.map(({ key, label, Icon, on }) => (\n          <motion.button\n            key={key}\n            type=\"button\"\n            onClick={on}\n            whileTap={reduce ? undefined : { scale: PRESS_SCALE }}\n            className=\"flex flex-col items-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-xs text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n          >\n            <span className=\"flex size-8 items-center justify-center rounded-full bg-accent text-accent-fg\">\n              <Icon className=\"size-4\" aria-hidden />\n            </span>\n            {label}\n          </motion.button>\n        ))}\n      </div>\n\n      {/* 资产 */}\n      <div className=\"mt-5\">\n        <div className=\"mb-1.5 flex items-center justify-between text-xs text-fg-muted\">\n          <span>资产</span>\n          {q && (\n            <button type=\"button\" onClick={() => setSearch(\"\")} className=\"rounded text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent/35\">\n              清除筛选「{query}」\n            </button>\n          )}\n        </div>\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          <motion.ul key={account?.id} aria-label=\"资产\" {...content} className=\"-mx-1\">\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              {shownAssets.map((a) => {\n                const tone = ((a.tone ?? 1) - 1) % 8 + 1;\n                const pos = (a.change24h ?? 0) >= 0;\n                const valueText = hidden ? \"••••\" : fmt(a.value);\n                return (\n                  <motion.li\n                    key={a.id}\n                    layout={reduce ? false : \"position\"}\n                    initial={{ opacity: 0 }}\n                    animate={{ opacity: 1 }}\n                    exit={{ opacity: 0, transition: EASE_LEAVE_PANEL }}\n                    transition={SPRING_SNAPPY}\n                    aria-label={`${a.name}，持有 ${a.amount} ${a.symbol}，${hidden ? \"金额已隐藏\" : `约 ${fmt(a.value)}`}${a.change24h != null ? `，24 小时${pos ? \"涨\" : \"跌\"} ${Math.abs(a.change24h)}%` : \"\"}`}\n                    className=\"flex items-center gap-3 rounded-xl px-1 py-2\"\n                  >\n                    <span\n                      aria-hidden\n                      className=\"flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-fg-inverse\"\n                      style={{ background: `var(--chart-${tone})` }}\n                    >\n                      {a.symbol.slice(0, 2)}\n                    </span>\n                    <span aria-hidden className=\"min-w-0 flex-1\">\n                      <span className=\"block truncate text-sm text-fg\">{a.name}</span>\n                      <span className=\"block truncate font-mono text-xs text-fg-muted\">\n                        {a.amount.toLocaleString(\"zh-CN\")} {a.symbol}\n                      </span>\n                    </span>\n                    <span aria-hidden className=\"text-right\">\n                      <span className=\"block font-mono text-sm tabular-nums text-fg\">{valueText}</span>\n                      {a.change24h != null && (\n                        <span className={cn(\"block font-mono text-xs tabular-nums\", pos ? \"text-success\" : \"text-danger\")}>\n                          {pos ? \"+\" : \"−\"}\n                          {Math.abs(a.change24h).toFixed(1)}%\n                        </span>\n                      )}\n                    </span>\n                  </motion.li>\n                );\n              })}\n            </AnimatePresence>\n            {shownAssets.length === 0 && <li className=\"px-1 py-4 text-center text-sm text-fg-muted\">没有匹配的资产</li>}\n          </motion.ul>\n        </AnimatePresence>\n      </div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "wallet-card",
+    "section": "blocks",
+    "code": "B.51",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/wallet-card",
+    "specs": [
+      {
+        "label": "从按钮长出面板",
+        "content": "账户切换和搜索都从各自的按钮长成面板，同一时间只开一个，Esc 或点外面关闭，焦点回到按钮。账户菜单里每行可以复制地址，图标收成对勾。"
+      },
+      {
+        "label": "余额逐字换",
+        "content": "切换账户时余额逐字级联换，资产列表整体换一页；隐藏余额时数字换成圆点，资产金额一起隐藏，读屏只说「余额已隐藏」。"
+      },
+      {
+        "label": "搜索直接筛选",
+        "content": "搜索文字直接筛选下方资产，行的进出按位置补位。有未读通知时铃铛圆点轻微脉动，减弱动效时只显示圆点。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "WalletCard",
+          "kind": "component"
+        },
+        {
+          "name": "WalletAccount",
+          "kind": "type"
+        },
+        {
+          "name": "WalletAsset",
+          "kind": "type"
+        },
+        {
+          "name": "WalletCardProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "WalletCard",
+          "props": [
+            {
+              "name": "accounts",
+              "type": "WalletAccount[]",
+              "required": true,
+              "source": "own",
+              "description": "切换菜单里的账户"
+            },
+            {
+              "name": "accountId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "当前账户；不传时由组件自己管"
+            },
+            {
+              "name": "defaultAccountId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "初始账户，默认第一个"
+            },
+            {
+              "name": "onAccountChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "选了账户后调用"
+            },
+            {
+              "name": "balance",
+              "type": "number",
+              "required": true,
+              "source": "own",
+              "description": "总余额"
+            },
+            {
+              "name": "change",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "涨跌金额"
+            },
+            {
+              "name": "changePercent",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "涨跌百分比"
+            },
+            {
+              "name": "assets",
+              "type": "WalletAsset[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "当前账户的资产"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"¥\"",
+              "description": "货币符号"
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "小数位"
+            },
+            {
+              "name": "defaultBalanceHidden",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "一开始就隐藏余额"
+            },
+            {
+              "name": "onSend",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onReceive",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onSwap",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onBuy",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "searchRecent",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "搜索面板里的最近搜索"
+            },
+            {
+              "name": "onSearchChange",
+              "type": "((value: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "搜索文字变化时调用；资产列表会按它筛选"
+            },
+            {
+              "name": "unread",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "未读通知数，大于 0 时铃铛带圆点"
+            },
+            {
+              "name": "onNotifications",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "按下铃铛"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "钱包资产卡：当前账户、总余额、涨跌、四个主要操作和资产列表。"
+        }
+      ],
+      "primary": "WalletCard",
+      "example": "import { WalletCard } from \"@/components/linyi/wallet-card\";\n\nexport function Example() {\n  return (\n    <WalletCard accounts={[]} balance={0} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

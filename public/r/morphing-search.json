@@ -1,0 +1,180 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "morphing-search",
+  "type": "registry:block",
+  "title": "形变搜索",
+  "description": "搜索框或放大镜图标原地长成带分组结果的面板，选中一条就收回去。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/morphing-search/component.tsx",
+      "target": "components/linyi/morphing-search.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, LayoutGroup, motion, useReducedMotionConfig } from \"motion/react\";\nimport { ArrowDown, ArrowUp, CornerDownLeft, Clock3, Search, X, type LucideIcon } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE_PANEL,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  SPRING_MORPH,\n  SPRING_SNAPPY,\n  panelRecipe,\n} from \"@/lib/motion\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nexport interface MorphingSearchItem {\n  /** 唯一键 */\n  id: string;\n  /** 结果行的标题，参与匹配 */\n  title: string;\n  /** 标题下的说明，参与匹配 */\n  description?: string;\n  /** 所在分组的名称；不传时归入「结果」 */\n  group?: string;\n  /** 不显示、但参与匹配的关键词 */\n  keywords?: string[];\n  /** 行首图标 */\n  icon?: LucideIcon;\n  /** 选中这一条时调用，先于整体的 onSelect */\n  onSelect?: () => void;\n}\n\nexport interface MorphingSearchProps {\n  /** 可搜索的条目，按标题、说明和关键词匹配 */\n  items: MorphingSearchItem[];\n  /** 空查询时列出的最近搜索词，点一下填进输入框 */\n  recent?: string[];\n  /** 占位文字，同时是输入框的名称 */\n  placeholder?: string;\n  /** 不在输入框里时按这个键打开；传 false 关掉 */\n  shortcut?: string | false;\n  /** 收起时只显示一个放大镜图标 */\n  iconOnly?: boolean;\n  /** 面板从触发器的哪一边长出 */\n  align?: \"start\" | \"end\";\n  /** 展开后的面板宽度，像素 */\n  panelWidth?: number;\n  /** 没有结果时的说明 */\n  emptyMessage?: string;\n  /** 是否展开；不传时由组件自己管 */\n  open?: boolean;\n  /** 初始是否展开 */\n  defaultOpen?: boolean;\n  /** 展开或收起时调用 */\n  onOpenChange?: (open: boolean) => void;\n  /** 查询文字变化时调用，可以用来换成服务端结果 */\n  onQueryChange?: (query: string) => void;\n  /** 选中一条后调用，随后面板收起 */\n  onSelect?: (item: MorphingSearchItem) => void;\n  className?: string;\n}\n\ntype Row =\n  | { kind: \"recent\"; key: string; term: string }\n  | { kind: \"item\"; key: string; item: MorphingSearchItem };\n\ninterface Section {\n  label: string;\n  rows: Row[];\n}\n\nconst DEFAULT_GROUP = \"结果\";\n\nfunction useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {\n  const [inner, setInner] = React.useState(initial);\n  const controlled = value !== undefined;\n  const current = controlled ? value : inner;\n  const set = React.useCallback(\n    (next: T) => {\n      if (!controlled) setInner(next);\n      onChange?.(next);\n    },\n    [controlled, onChange]\n  );\n  return [current, set] as const;\n}\n\nfunction matches(item: MorphingSearchItem, q: string) {\n  if (!q) return true;\n  const hay = [item.title, item.description ?? \"\", ...(item.keywords ?? [])].join(\" \").toLowerCase();\n  return q\n    .toLowerCase()\n    .split(/\\s+/)\n    .filter(Boolean)\n    .every((word) => hay.includes(word));\n}\n\n/** 把标题里命中的字包上 mark，读屏仍按整段文字读 */\nfunction Highlight({ text, query }: { text: string; query: string }) {\n  const q = query.trim().toLowerCase();\n  if (!q) return <>{text}</>;\n  const index = text.toLowerCase().indexOf(q);\n  if (index < 0) return <>{text}</>;\n  return (\n    <>\n      {text.slice(0, index)}\n      <mark className=\"rounded-[3px] bg-accent-soft px-px text-accent\">{text.slice(index, index + q.length)}</mark>\n      {text.slice(index + q.length)}\n    </>\n  );\n}\n\nfunction isEditable(target: EventTarget | null) {\n  if (!(target instanceof HTMLElement)) return false;\n  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);\n}\n\nfunction focusables(root: HTMLElement) {\n  return Array.from(\n    root.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex=\"-1\"])')\n  );\n}\n\n/**\n * 形变搜索：搜索框或放大镜图标原地长成带分组结果的面板，选中一条就收回去。\n * 外层是定位容器，面板相对它铺开；展开时页面盖一层轻遮罩。\n */\nexport function MorphingSearch({\n  items,\n  recent = [],\n  placeholder = \"搜索\",\n  shortcut = \"/\",\n  iconOnly = false,\n  align = \"start\",\n  panelWidth = 440,\n  emptyMessage = \"没有找到相关结果\",\n  open: openProp,\n  defaultOpen = false,\n  onOpenChange,\n  onQueryChange,\n  onSelect,\n  className,\n}: MorphingSearchProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n  const [query, setQueryState] = React.useState(\"\");\n  const [active, setActive] = React.useState(0);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const id = React.useId();\n  const shellId = `${id}-shell`;\n  const listId = `${id}-list`;\n  const titleId = `${id}-title`;\n  const triggerRef = React.useRef<HTMLButtonElement>(null);\n  const panelRef = React.useRef<HTMLDivElement>(null);\n  const inputRef = React.useRef<HTMLInputElement>(null);\n  const listRef = React.useRef<HTMLDivElement>(null);\n  const tapGuard = useTapGuard();\n  const openedShortcutRef = React.useRef<string | null>(null);\n  const [shiftX, setShiftX] = React.useState(0);\n\n  const setQuery = (next: string) => {\n    setQueryState(next);\n    setActive(0);\n    onQueryChange?.(next);\n  };\n\n  /* ---------- 结果分组 ---------- */\n\n  const sections = React.useMemo<Section[]>(() => {\n    const q = query.trim();\n    const out: Section[] = [];\n    if (!q && recent.length) {\n      out.push({ label: \"最近搜索\", rows: recent.map((term) => ({ kind: \"recent\", key: `recent:${term}`, term })) });\n    }\n    const groups = new Map<string, Row[]>();\n    for (const item of items) {\n      if (!matches(item, q)) continue;\n      const label = item.group ?? DEFAULT_GROUP;\n      if (!groups.has(label)) groups.set(label, []);\n      groups.get(label)!.push({ kind: \"item\", key: item.id, item });\n    }\n    for (const [label, rows] of groups) out.push({ label, rows });\n    return out;\n  }, [items, recent, query]);\n\n  const rows = React.useMemo(() => sections.flatMap((s) => s.rows), [sections]);\n  const resultCount = rows.filter((r) => r.kind === \"item\").length;\n  const activeIndex = rows.length ? Math.min(active, rows.length - 1) : -1;\n  const activeRow = activeIndex >= 0 ? rows[activeIndex] : null;\n  const optionId = (row: Row) => `${id}-opt-${row.key.replace(/[^\\w-]/g, \"_\")}`;\n\n  // 结果数量变化时播报，输入停顿后再说，避免每敲一个字都播\n  React.useEffect(() => {\n    if (!open) return;\n    const timer = window.setTimeout(() => {\n      setAnnouncement(query.trim() ? (resultCount ? `找到 ${resultCount} 条结果` : emptyMessage) : \"\");\n    }, 400);\n    return () => window.clearTimeout(timer);\n  }, [open, query, resultCount, emptyMessage]);\n\n  // 高亮行滚进视野\n  React.useEffect(() => {\n    if (!open || !activeRow) return;\n    const el = document.getElementById(optionId(activeRow));\n    el?.scrollIntoView?.({ block: \"nearest\" });\n    // optionId 只依赖 id，稳定\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [open, activeRow]);\n\n  /* ---------- 开合与焦点 ---------- */\n\n  const close = React.useCallback(() => {\n    setOpen(false);\n    setQueryState(\"\");\n    setActive(0);\n    setAnnouncement(\"\");\n  }, [setOpen]);\n\n  const wasOpen = React.useRef(open);\n  React.useEffect(() => {\n    if (open === wasOpen.current) return;\n    wasOpen.current = open;\n    if (open) {\n      const raf = requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));\n      return () => cancelAnimationFrame(raf);\n    }\n    triggerRef.current?.focus({ preventScroll: true });\n  }, [open]);\n\n  // 展开时按视口边界修正水平偏移，避免窄屏左侧或右侧溢出裁切\n  React.useLayoutEffect(() => {\n    if (!open) {\n      setShiftX(0);\n      return;\n    }\n    const measure = () => {\n      const trigger = triggerRef.current;\n      if (!trigger) return;\n      const vw = window.innerWidth;\n      const margin = 16;\n      const w = Math.min(panelWidth, vw - margin * 2);\n      const rect = trigger.getBoundingClientRect();\n      const left = align === \"end\" ? rect.right - w : rect.left;\n      const right = left + w;\n      if (left < margin) setShiftX(Math.round(margin - left));\n      else if (right > vw - margin) setShiftX(Math.round(vw - margin - right));\n      else setShiftX(0);\n    };\n    measure();\n    window.addEventListener(\"resize\", measure);\n    return () => window.removeEventListener(\"resize\", measure);\n  }, [open, panelWidth, align]);\n\n  // 单键快捷键：焦点在其他输入框里时不生效\n  React.useEffect(() => {\n    if (!shortcut || open) return;\n    const onKey = (event: KeyboardEvent) => {\n      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;\n      if (event.key.toLowerCase() !== shortcut.toLowerCase() || isEditable(event.target)) return;\n      event.preventDefault();\n      openedShortcutRef.current = event.key;\n      setOpen(true);\n    };\n    window.addEventListener(\"keydown\", onKey);\n    return () => window.removeEventListener(\"keydown\", onKey);\n  }, [shortcut, open, setOpen]);\n\n  // 快捷键抬起或短暂超时后清除防漏字标记，避免把触发键本身带进输入框\n  React.useEffect(() => {\n    if (!open || !openedShortcutRef.current) return;\n    const clear = () => {\n      openedShortcutRef.current = null;\n    };\n    window.addEventListener(\"keyup\", clear, { once: true });\n    const timer = window.setTimeout(clear, 120);\n    return () => {\n      window.removeEventListener(\"keyup\", clear);\n      window.clearTimeout(timer);\n    };\n  }, [open]);\n\n  const choose = (row: Row) => {\n    if (row.kind === \"recent\") {\n      setQuery(row.term);\n      inputRef.current?.focus();\n      return;\n    }\n    row.item.onSelect?.();\n    onSelect?.(row.item);\n    close();\n  };\n\n  const onInputKey = (event: React.KeyboardEvent<HTMLInputElement>) => {\n    if (event.nativeEvent.isComposing) return;\n    const count = rows.length;\n    switch (event.key) {\n      case \"ArrowDown\":\n        event.preventDefault();\n        if (count) setActive((activeIndex + 1) % count);\n        break;\n      case \"ArrowUp\":\n        event.preventDefault();\n        if (count) setActive((activeIndex - 1 + count) % count);\n        break;\n      case \"Home\":\n        if (!count || query) return;\n        event.preventDefault();\n        setActive(0);\n        break;\n      case \"End\":\n        if (!count || query) return;\n        event.preventDefault();\n        setActive(count - 1);\n        break;\n      case \"Enter\":\n        event.preventDefault();\n        if (activeRow) choose(activeRow);\n        break;\n      case \"Escape\":\n        event.preventDefault();\n        if (query) setQuery(\"\");\n        else close();\n        break;\n    }\n  };\n\n  // Tab 锁在面板里；Esc 在面板任意处都能关\n  const onPanelKey = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (event.key === \"Escape\" && event.target !== inputRef.current) {\n      event.preventDefault();\n      close();\n      return;\n    }\n    if (event.key !== \"Tab\" || !panelRef.current) return;\n    const list = focusables(panelRef.current);\n    if (!list.length) return;\n    const first = list[0];\n    const last = list[list.length - 1];\n    if (event.shiftKey && document.activeElement === first) {\n      event.preventDefault();\n      last.focus();\n    } else if (!event.shiftKey && document.activeElement === last) {\n      event.preventDefault();\n      first.focus();\n    }\n  };\n\n  /* ---------- 渲染 ---------- */\n\n  const shellTransition = reduce ? FADE_REDUCED_IN : SPRING_MORPH;\n  const content = panelRecipe(reduce);\n  const shortcutHint = shortcut ? (shortcut === \"/\" ? \"/\" : shortcut.toUpperCase()) : null;\n\n  return (\n    <div\n      data-slot=\"morphing-search\"\n      data-state={open ? \"open\" : \"closed\"}\n      className={cn(\"relative inline-flex\", open && \"z-50\", className)}\n    >\n      {/* 遮罩 */}\n      <AnimatePresence>\n        {open && (\n          <motion.div\n            key=\"scrim\"\n            aria-hidden\n            className=\"fixed inset-0 z-40 bg-inverse/20\"\n            initial={{ opacity: 0 }}\n            animate={{ opacity: 1, transition: reduce ? FADE_REDUCED_IN : EASE_OUT }}\n            exit={{ opacity: 0, transition: reduce ? FADE_REDUCED_OUT : EASE_LEAVE_PANEL }}\n            onClick={close}\n            {...tapGuard.handlers}\n          />\n        )}\n      </AnimatePresence>\n\n      <LayoutGroup id={id}>\n        {/* 触发器：展开时留着占位，保持页面不跳 */}\n        <motion.button\n          ref={triggerRef}\n          type=\"button\"\n          layoutId={reduce ? undefined : shellId}\n          transition={shellTransition}\n          aria-haspopup=\"dialog\"\n          aria-expanded={open}\n          aria-label={iconOnly ? placeholder : undefined}\n          onClick={() => setOpen(true)}\n          style={{ borderRadius: 999 }}\n          whileTap={reduce ? undefined : { scale: 0.97 }}\n          className={cn(\n            \"group relative flex h-10 items-center gap-2 border border-line bg-surface text-sm text-fg-muted shadow-sm outline-none\",\n            \"transition-colors hover:border-line-strong hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\",\n            iconOnly ? \"w-10 justify-center\" : \"w-44 px-3.5 sm:w-64\",\n            open && \"pointer-events-none invisible\"\n          )}\n        >\n          <motion.span layoutId={reduce ? undefined : `${shellId}-icon`} transition={shellTransition} className=\"flex shrink-0\">\n            <Search className=\"size-4\" aria-hidden />\n          </motion.span>\n          {!iconOnly && (\n            <>\n              <span className=\"min-w-0 flex-1 truncate text-left\">{placeholder}</span>\n              {shortcutHint && (\n                <kbd className=\"rounded-md border border-line bg-surface-2 px-1.5 font-mono text-[11px] leading-5 text-fg-muted\">\n                  {shortcutHint}\n                </kbd>\n              )}\n            </>\n          )}\n        </motion.button>\n\n        <AnimatePresence>\n          {open && (\n            <motion.div\n              key=\"panel\"\n              ref={panelRef}\n              role=\"dialog\"\n              aria-modal=\"true\"\n              aria-labelledby={titleId}\n              layoutId={reduce ? undefined : shellId}\n              transition={shellTransition}\n              initial={reduce ? { opacity: 0 } : undefined}\n              animate={reduce ? { opacity: 1 } : undefined}\n              exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : undefined}\n              onKeyDown={onPanelKey}\n              style={{\n                borderRadius: 20,\n                width: panelWidth,\n                ...(align === \"end\"\n                  ? { right: shiftX ? -shiftX : 0 }\n                  : { left: shiftX ? shiftX : 0 }),\n              }}\n              className=\"absolute top-0 z-50 flex max-h-[min(30rem,80vh)] max-w-[calc(100vw-2rem)] flex-col overflow-hidden border border-line bg-surface/95 shadow-popover backdrop-blur-xl\"\n            >\n              <h2 id={titleId} className=\"sr-only\">\n                {placeholder}\n              </h2>\n              <div className=\"flex h-12 shrink-0 items-center gap-2 border-b border-line px-3.5\">\n                <motion.span layoutId={reduce ? undefined : `${shellId}-icon`} transition={shellTransition} className=\"flex shrink-0 text-fg-muted\">\n                  <Search className=\"size-4\" aria-hidden />\n                </motion.span>\n                <input\n                  ref={inputRef}\n                  role=\"combobox\"\n                  aria-expanded=\"true\"\n                  aria-controls={listId}\n                  aria-autocomplete=\"list\"\n                  aria-activedescendant={activeRow ? optionId(activeRow) : undefined}\n                  aria-label={placeholder}\n                  placeholder={placeholder}\n                  value={query}\n                  onChange={(e) => {\n                    const next = e.target.value;\n                    if (openedShortcutRef.current && query === \"\" && next.toLowerCase() === openedShortcutRef.current.toLowerCase()) {\n                      openedShortcutRef.current = null;\n                      return;\n                    }\n                    openedShortcutRef.current = null;\n                    setQuery(next);\n                  }}\n                  onKeyDown={onInputKey}\n                  autoComplete=\"off\"\n                  spellCheck={false}\n                  className=\"h-full min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted\"\n                />\n                <button\n                  type=\"button\"\n                  onClick={close}\n                  aria-label=\"关闭搜索\"\n                  className=\"flex size-7 items-center justify-center rounded-full text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n                >\n                  <X className=\"size-4\" aria-hidden />\n                </button>\n              </div>\n\n              <motion.div {...content} className=\"flex min-h-0 flex-1 flex-col\">\n                <div ref={listRef} id={listId} role=\"listbox\" aria-label=\"搜索结果\" className=\"min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5\">\n                  {rows.length === 0 ? (\n                    <p className=\"px-3 py-8 text-center text-sm text-fg-muted\">{emptyMessage}</p>\n                  ) : (\n                    <AnimatePresence mode=\"popLayout\" initial={false}>\n                      {sections.map((section) => (\n                        <motion.div\n                          key={section.label}\n                          role=\"group\"\n                          aria-label={section.label}\n                          layout={reduce ? false : \"position\"}\n                          transition={SPRING_SNAPPY}\n                          initial={{ opacity: 0 }}\n                          animate={{ opacity: 1, transition: reduce ? FADE_REDUCED_IN : EASE_OUT }}\n                          exit={{ opacity: 0, transition: reduce ? FADE_REDUCED_OUT : EASE_LEAVE_PANEL }}\n                          className=\"pb-1\"\n                        >\n                          <div aria-hidden className=\"px-2.5 pb-1 pt-2 text-[11px] font-medium tracking-wide text-fg-muted\">\n                            {section.label}\n                          </div>\n                          {section.rows.map((row) => {\n                            const isActive = activeRow?.key === row.key;\n                            const index = rows.indexOf(row);\n                            const Icon = row.kind === \"recent\" ? Clock3 : row.item.icon;\n                            return (\n                              <div\n                                key={row.key}\n                                id={optionId(row)}\n                                role=\"option\"\n                                aria-selected={isActive}\n                                onPointerMove={() => !isActive && setActive(index)}\n                                onMouseDown={(e) => e.preventDefault()}\n                                onClick={() => choose(row)}\n                                className=\"relative flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2\"\n                              >\n                                {isActive && (\n                                  <motion.span\n                                    aria-hidden\n                                    layoutId={reduce ? undefined : `${id}-highlight`}\n                                    transition={SPRING_SNAPPY}\n                                    className=\"absolute inset-0 rounded-xl bg-surface-hover\"\n                                  />\n                                )}\n                                {Icon && (\n                                  <span className=\"relative flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-fg-secondary\">\n                                    <Icon className=\"size-4\" aria-hidden />\n                                  </span>\n                                )}\n                                <span className=\"relative min-w-0 flex-1\">\n                                  <span className=\"block truncate text-sm text-fg\">\n                                    {row.kind === \"recent\" ? row.term : <Highlight text={row.item.title} query={query} />}\n                                  </span>\n                                  {row.kind === \"item\" && row.item.description && (\n                                    <span className=\"block truncate text-xs text-fg-muted\">\n                                      <Highlight text={row.item.description} query={query} />\n                                    </span>\n                                  )}\n                                </span>\n                                {isActive && (\n                                  <CornerDownLeft aria-hidden className=\"relative size-3.5 shrink-0 text-fg-muted\" />\n                                )}\n                              </div>\n                            );\n                          })}\n                        </motion.div>\n                      ))}\n                    </AnimatePresence>\n                  )}\n                </div>\n                <div aria-hidden className=\"flex shrink-0 items-center gap-3 border-t border-line px-3.5 py-2 text-[11px] text-fg-muted\">\n                  <span className=\"inline-flex items-center gap-1\">\n                    <ArrowUp className=\"size-3\" />\n                    <ArrowDown className=\"size-3\" />\n                    选择\n                  </span>\n                  <span className=\"inline-flex items-center gap-1\">\n                    <CornerDownLeft className=\"size-3\" />\n                    打开\n                  </span>\n                  <span className=\"ml-auto\">Esc 先清空，再关闭</span>\n                </div>\n              </motion.div>\n            </motion.div>\n          )}\n        </AnimatePresence>\n      </LayoutGroup>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "morphing-search",
+    "section": "blocks",
+    "code": "B.43",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/morphing-search",
+    "specs": [
+      {
+        "label": "从触发器长出",
+        "content": "外壳从搜索框或图标的位置长成面板，放大镜跟着外壳一起移动；收起时内容先离场，外壳再缩回原处。"
+      },
+      {
+        "label": "分组与最近搜索",
+        "content": "结果按分组列出、命中的字高亮；空查询时先列最近搜索。高亮底在行间滑动，上下键循环，回车打开。"
+      },
+      {
+        "label": "快捷键与焦点",
+        "content": "不在输入框里时按 / 打开；打开后锁焦点，Esc 先清空查询、再关闭，焦点回到触发器。减弱动效时面板直接淡入。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MorphingSearch",
+          "kind": "component"
+        },
+        {
+          "name": "MorphingSearchItem",
+          "kind": "type"
+        },
+        {
+          "name": "MorphingSearchProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MorphingSearch",
+          "props": [
+            {
+              "name": "items",
+              "type": "MorphingSearchItem[]",
+              "required": true,
+              "source": "own",
+              "description": "可搜索的条目，按标题、说明和关键词匹配"
+            },
+            {
+              "name": "recent",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "空查询时列出的最近搜索词，点一下填进输入框"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"搜索\"",
+              "description": "占位文字，同时是输入框的名称"
+            },
+            {
+              "name": "shortcut",
+              "type": "string | false",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"/\"",
+              "description": "不在输入框里时按这个键打开；传 false 关掉"
+            },
+            {
+              "name": "iconOnly",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "收起时只显示一个放大镜图标"
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"end\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"start\"",
+              "description": "面板从触发器的哪一边长出"
+            },
+            {
+              "name": "panelWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "440",
+              "description": "展开后的面板宽度，像素"
+            },
+            {
+              "name": "emptyMessage",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"没有找到相关结果\"",
+              "description": "没有结果时的说明"
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "是否展开；不传时由组件自己管"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "初始是否展开"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开或收起时调用"
+            },
+            {
+              "name": "onQueryChange",
+              "type": "((query: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "查询文字变化时调用，可以用来换成服务端结果"
+            },
+            {
+              "name": "onSelect",
+              "type": "((item: MorphingSearchItem) => void)",
+              "required": false,
+              "source": "own",
+              "description": "选中一条后调用，随后面板收起"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "形变搜索：搜索框或放大镜图标原地长成带分组结果的面板，选中一条就收回去。"
+        }
+      ],
+      "primary": "MorphingSearch",
+      "example": "import { MorphingSearch } from \"@/components/linyi/morphing-search\";\n\nexport function Example() {\n  return (\n    <MorphingSearch items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

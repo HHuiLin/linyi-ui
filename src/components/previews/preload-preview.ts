@@ -268,6 +268,16 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "blocks/artifact-collection-wall": () => import("@/registry/blocks/artifact-collection-wall/demo"),
   "blocks/craft-process-timeline": () => import("@/registry/blocks/craft-process-timeline/demo"),
   "blocks/atelier-editorial-split": () => import("@/registry/blocks/atelier-editorial-split/demo"),
+  "blocks/not-found-block": () => import("@/registry/blocks/not-found-block/demo"),
+  "blocks/fixtures-board": () => import("@/registry/blocks/fixtures-board/demo"),
+  "blocks/prediction-market": () => import("@/registry/blocks/prediction-market/demo"),
+  "blocks/wallet-card": () => import("@/registry/blocks/wallet-card/demo"),
+  "blocks/token-swap": () => import("@/registry/blocks/token-swap/demo"),
+  "blocks/morphing-search": () => import("@/registry/blocks/morphing-search/demo"),
+  "blocks/card-folder": () => import("@/registry/blocks/card-folder/demo"),
+  "blocks/feedback-widget": () => import("@/registry/blocks/feedback-widget/demo"),
+  "blocks/infinite-masonry": () => import("@/registry/blocks/infinite-masonry/demo"),
+  "blocks/availability-scheduler": () => import("@/registry/blocks/availability-scheduler/demo"),
 };
 
 export type PreloadSectionTarget = CatalogSection | "all" | "charts" | "sounds";

@@ -1,0 +1,211 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prediction-market",
+  "type": "registry:block",
+  "title": "预测市场卡",
+  "description": "一个预测问题的概率、价格走势和是否两个按钮，点下去下单区从卡里展开，预计收益随金额实时算。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/prediction-market/component.tsx",
+      "target": "components/linyi/prediction-market.tsx",
+      "type": "registry:block",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, LayoutGroup, animate, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Bookmark, Loader2, Users } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE_PANEL,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  PRESS_SCALE,\n  SPRING_PROGRESS,\n  SPRING_SMOOTH,\n  SPRING_SNAPPY,\n  panelRecipe,\n  rollRecipe,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { useDragGate, useTapGuard } from \"@/lib/touch\";\n\nexport type MarketSide = \"yes\" | \"no\";\nexport type MarketMode = \"buy\" | \"sell\";\nexport type MarketRange = \"1d\" | \"1w\" | \"all\";\n\nexport interface MarketPoint {\n  /** 读数时显示的时间，例如「11 月 20 日」 */\n  label: string;\n  /** 「是」的价格，0 到 1 */\n  price: number;\n}\n\nexport interface MarketOrder {\n  side: MarketSide;\n  mode: MarketMode;\n  /** 买入时是金额，卖出时是份数 */\n  amount: number;\n}\n\nexport interface MarketQuote {\n  /** 每份价格 */\n  price: number;\n  /** 买到或卖出的份数 */\n  shares: number;\n  /** 买入时：结果为真能拿到的金额；卖出时：卖出能拿到的金额 */\n  payout: number;\n}\n\nexport interface PredictionMarketProps {\n  /** 市场问题 */\n  question: string;\n  /** 分类 */\n  category?: string;\n  /** 截止时间文字 */\n  closesAt?: string;\n  /** 「是」的当前价格，0 到 1 */\n  price: number;\n  /** 价格走势，按区间给 */\n  history: Partial<Record<MarketRange, MarketPoint[]>>;\n  /** 成交额文字，例如「$2.4M」 */\n  volume?: string;\n  /** 参与人数 */\n  traders?: number;\n  /** 可用余额 */\n  balance?: number;\n  /** 已持有的份数 */\n  positions?: Partial<Record<MarketSide, number>>;\n  /** 快捷金额 */\n  quickAmounts?: number[];\n  /** 最小买入金额 */\n  minTrade?: number;\n  /** 是否收藏；不传时由组件自己管 */\n  bookmarked?: boolean;\n  /** 初始是否收藏 */\n  defaultBookmarked?: boolean;\n  /** 收藏变化时调用 */\n  onBookmarkChange?: (bookmarked: boolean) => void;\n  /** 下单；可以是异步的，返回前按钮显示下单中 */\n  onTrade?: (order: MarketOrder, quote: MarketQuote) => void | Promise<void>;\n  className?: string;\n}\n\nconst RANGES: { value: MarketRange; label: string }[] = [\n  { value: \"1d\", label: \"1 天\" },\n  { value: \"1w\", label: \"1 周\" },\n  { value: \"all\", label: \"全部\" },\n];\n\nconst SIDE_LABEL: Record<MarketSide, string> = { yes: \"是\", no: \"否\" };\nconst cents = (p: number) => Math.round(Math.min(0.99, Math.max(0.01, p)) * 100);\nconst money = (n: number) => `$${n.toLocaleString(\"en-US\", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;\n\n/** 数字按位上卷：涨往上卷，跌往下卷 */\nfunction Rolling({ text, direction, reduce, className }: { text: string; direction: 1 | -1; reduce: boolean; className?: string }) {\n  const recipe = rollRecipe(reduce, \"%\", direction);\n  return (\n    <span aria-hidden className={cn(\"inline-flex tabular-nums\", className)}>\n      {Array.from(text).map((ch, i) => (\n        <span key={i} className=\"relative inline-flex overflow-hidden\">\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.span key={ch} {...recipe} className=\"inline-block\">\n              {ch}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      ))}\n    </span>\n  );\n}\n\nfunction useDirection(value: number) {\n  const prev = React.useRef(value);\n  const [dir, setDir] = React.useState<1 | -1>(1);\n  React.useEffect(() => {\n    if (value !== prev.current) setDir(value > prev.current ? 1 : -1);\n    prev.current = value;\n  }, [value]);\n  return dir;\n}\n\n/* ───────────────────────── 走势 ───────────────────────── */\n\nconst W = 320;\nconst H = 96;\n\nfunction PriceChart({ points, reduce }: { points: MarketPoint[]; reduce: boolean }) {\n  const gradId = React.useId().replace(/:/g, \"\");\n  const [active, setActive] = React.useState<number | null>(null);\n  const [said, setSaid] = React.useState(\"\");\n  const ref = React.useRef<HTMLDivElement>(null);\n  const gate = useDragGate(ref, \"x\");\n  const seriesKey = `${points.length}:${points[0]?.label ?? \"\"}:${points[points.length - 1]?.price ?? \"\"}`;\n  React.useEffect(() => {\n    setActive(null);\n  }, [seriesKey]);\n\n  if (points.length === 0) {\n    return <div role=\"group\" aria-label=\"价格走势，左右键逐点读数\" className=\"h-24 rounded-xl\" />;\n  }\n\n  const xs = points.map((_, i) => (points.length <= 1 ? W / 2 : (i / (points.length - 1)) * W));\n  const ys = points.map((p) => H - 6 - p.price * (H - 12));\n  const d = points.map((_, i) => `${i ? \"L\" : \"M\"} ${xs[i].toFixed(1)} ${ys[i].toFixed(1)}`).join(\" \");\n  const area = `${d} L ${W} ${H} L 0 ${H} Z`;\n\n  const at = (clientX: number) => {\n    const rect = ref.current!.getBoundingClientRect();\n    const r = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));\n    return Math.round(r * (points.length - 1));\n  };\n\n  const read = (i: number) => {\n    setActive(i);\n    setSaid(`${points[i].label}，${cents(points[i].price)} 美分`);\n  };\n\n  const onKey = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    const last = points.length - 1;\n    let next: number | null = null;\n    if (event.key === \"ArrowRight\") next = active == null ? 0 : Math.min(last, active + 1);\n    else if (event.key === \"ArrowLeft\") next = active == null ? last : Math.max(0, active - 1);\n    else if (event.key === \"Home\") next = 0;\n    else if (event.key === \"End\") next = last;\n    else if (event.key === \"Escape\") {\n      setActive(null);\n      return;\n    }\n    if (next === null) return;\n    event.preventDefault();\n    read(next);\n  };\n\n  const shown = active != null && active >= 0 && active < points.length ? active : null;\n\n  return (\n    <div\n      ref={ref}\n      tabIndex={0}\n      role=\"group\"\n      aria-label=\"价格走势，左右键逐点读数\"\n      onKeyDown={onKey}\n      onBlur={() => setActive(null)}\n      onPointerMove={(e) => {\n        if (e.pointerType === \"touch\") {\n          if (gate.move(e)) read(at(e.clientX));\n          return;\n        }\n        read(at(e.clientX));\n      }}\n      onPointerDown={(e) => {\n        if (e.pointerType === \"touch\") gate.down(e, (o) => read(at(o.clientX)));\n      }}\n      onPointerUp={(e) => {\n        if (e.pointerType === \"touch\") {\n          gate.up(e);\n          setActive(null);\n        }\n      }}\n      onPointerLeave={(e) => e.pointerType !== \"touch\" && setActive(null)}\n      className=\"relative touch-pan-y rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent/35\"\n    >\n      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio=\"none\" className=\"block h-24 w-full overflow-visible\" aria-hidden>\n        <defs>\n          <linearGradient id={gradId} x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">\n            <stop offset=\"0%\" stopColor=\"var(--color-success)\" stopOpacity={0.22} />\n            <stop offset=\"100%\" stopColor=\"var(--color-success)\" stopOpacity={0} />\n          </linearGradient>\n        </defs>\n        <line x1={0} x2={W} y1={H / 2} y2={H / 2} className=\"stroke-line\" strokeDasharray=\"3 4\" vectorEffect=\"non-scaling-stroke\" />\n        <motion.path initial={false} animate={{ d: area }} transition={reduce ? { duration: 0 } : SPRING_SMOOTH} fill={`url(#${gradId})`} />\n        <motion.path\n          initial={false}\n          animate={{ d }}\n          transition={reduce ? { duration: 0 } : SPRING_SMOOTH}\n          fill=\"none\"\n          stroke=\"var(--color-success)\"\n          strokeWidth={2}\n          strokeLinejoin=\"round\"\n          vectorEffect=\"non-scaling-stroke\"\n        />\n        {shown != null && (\n          <>\n            <line x1={xs[shown]} x2={xs[shown]} y1={0} y2={H} className=\"stroke-line-strong\" vectorEffect=\"non-scaling-stroke\" />\n            <circle cx={xs[shown]} cy={ys[shown]} r={3.5} fill=\"var(--color-success)\" className=\"stroke-surface\" strokeWidth={2} vectorEffect=\"non-scaling-stroke\" />\n          </>\n        )}\n      </svg>\n      {shown != null && (\n        <div\n          aria-hidden\n          className=\"pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-fg shadow-sm\"\n          style={{ left: `${(xs[shown] / W) * 100}%` }}\n        >\n          {points[shown].label} · {cents(points[shown].price)}¢\n        </div>\n      )}\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {said}\n      </span>\n    </div>\n  );\n}\n\n/* ───────────────────────── 主体 ───────────────────────── */\n\n/**\n * 预测市场卡：问题、概率条和价格走势；点「是」或「否」后下单区从卡里展开，\n * 买入按金额、卖出按份数，预计收益随金额实时算。\n */\nexport function PredictionMarket({\n  question,\n  category,\n  closesAt,\n  price,\n  history,\n  volume,\n  traders,\n  balance = 500,\n  positions = {},\n  quickAmounts = [1, 10, 50],\n  minTrade = 1,\n  bookmarked: bookmarkedProp,\n  defaultBookmarked = false,\n  onBookmarkChange,\n  onTrade,\n  className,\n}: PredictionMarketProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const id = React.useId();\n  const [innerMark, setInnerMark] = React.useState(defaultBookmarked);\n  const bookmarked = bookmarkedProp ?? innerMark;\n  const [range, setRange] = React.useState<MarketRange>(() => (history[\"1w\"] ? \"1w\" : (Object.keys(history)[0] as MarketRange)));\n  const [side, setSide] = React.useState<MarketSide | null>(null);\n  const [mode, setMode] = React.useState<MarketMode>(\"buy\");\n  const [amount, setAmount] = React.useState(\"\");\n  const [phase, setPhase] = React.useState<\"idle\" | \"placing\" | \"done\">(\"idle\");\n  const [hovered, setHovered] = React.useState<MarketSide | null>(null);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const yesBtn = React.useRef<HTMLButtonElement>(null);\n  const noBtn = React.useRef<HTMLButtonElement>(null);\n  const amountRef = React.useRef<HTMLInputElement>(null);\n  const shakeRef = React.useRef<HTMLDivElement>(null);\n  const tapGuard = useTapGuard();\n\n  const yes = cents(price);\n  const no = 100 - yes;\n  const dir = useDirection(yes);\n  const points = history[range] ?? [];\n  const change = points.length > 1 ? cents(price) - cents(points[0].price) : 0;\n\n  /* ---------- 报价 ---------- */\n\n  const sidePrice = side ? (side === \"yes\" ? yes : no) / 100 : 0;\n  const value = Number(amount);\n  const held = side ? positions[side] ?? 0 : 0;\n  let error: string | null = null;\n  if (!amount || !Number.isFinite(value) || value <= 0) error = mode === \"buy\" ? \"输入金额\" : \"输入份数\";\n  else if (mode === \"buy\" && value > balance) error = \"余额不足\";\n  else if (mode === \"buy\" && value < minTrade) error = `最少 ${money(minTrade)}`;\n  else if (mode === \"sell\" && value > held) error = \"持有份数不足\";\n  const quote: MarketQuote = side\n    ? mode === \"buy\"\n      ? { price: sidePrice, shares: value / sidePrice || 0, payout: value / sidePrice || 0 }\n      : { price: sidePrice, shares: value || 0, payout: (value || 0) * sidePrice }\n    : { price: 0, shares: 0, payout: 0 };\n  const payoutText = money(Number.isFinite(quote.payout) ? quote.payout : 0);\n  const payoutDir = useDirection(quote.payout);\n\n  const toggleMark = () => {\n    const next = !bookmarked;\n    if (bookmarkedProp === undefined) setInnerMark(next);\n    onBookmarkChange?.(next);\n  };\n\n  const openTicket = (s: MarketSide) => {\n    if (side === s) {\n      closeTicket();\n      return;\n    }\n    setSide(s);\n    setPhase(\"idle\");\n    requestAnimationFrame(() => amountRef.current?.focus({ preventScroll: true }));\n  };\n\n  const closeTicket = React.useCallback(() => {\n    setSide((current) => {\n      const btn = current === \"yes\" ? yesBtn.current : current === \"no\" ? noBtn.current : null;\n      if (btn) requestAnimationFrame(() => btn.focus({ preventScroll: true }));\n      return null;\n    });\n    setAmount(\"\");\n    setPhase(\"idle\");\n  }, []);\n\n  const shake = () => {\n    if (reduce || !shakeRef.current) return;\n    animate(shakeRef.current, { x: [0, -6, 5, -3, 0] }, { duration: 0.32 });\n  };\n\n  const submit = async () => {\n    if (!side || phase === \"placing\") return;\n    if (error) {\n      shake();\n      return;\n    }\n    setPhase(\"placing\");\n    try {\n      await onTrade?.({ side, mode, amount: value }, quote);\n      setPhase(\"done\");\n      setAnnouncement(`已${mode === \"buy\" ? \"买入\" : \"卖出\"} ${SIDE_LABEL[side]}，${quote.shares.toFixed(1)} 份`);\n      window.setTimeout(() => closeTicket(), 1100);\n    } catch {\n      setPhase(\"idle\");\n      shake();\n    }\n  };\n\n  const addQuick = (n: number) => {\n    const next = (Number(amount) || 0) + n;\n    setAmount(String(Math.round(next * 100) / 100));\n  };\n\n  const maxAmount = () => setAmount(String(mode === \"buy\" ? balance : held));\n\n  const content = panelRecipe(reduce);\n  const label = swapTextRecipe(reduce);\n\n  return (\n    <article\n      aria-labelledby={`${id}-q`}\n      data-slot=\"prediction-market\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && side) {\n          e.preventDefault();\n          closeTicket();\n        }\n      }}\n      className={cn(\"w-full max-w-md overflow-hidden rounded-2xl border border-line bg-surface\", className)}\n    >\n      <motion.div layout={reduce ? false : \"size\"} transition={SPRING_SMOOTH} className=\"p-4\">\n        {/* 头部 */}\n        <div className=\"flex items-start gap-3\">\n          <div className=\"min-w-0 flex-1\">\n            <p className=\"text-xs text-fg-muted\">\n              {[category, closesAt && `${closesAt}截止`].filter(Boolean).join(\" · \")}\n            </p>\n            <h3 id={`${id}-q`} className=\"mt-1 text-[15px] font-semibold leading-snug text-fg\">\n              {question}\n            </h3>\n          </div>\n          <motion.button\n            type=\"button\"\n            aria-pressed={bookmarked}\n            aria-label=\"收藏\"\n            onClick={toggleMark}\n            whileTap={reduce ? undefined : { scale: 0.9 }}\n            className=\"relative flex size-8 shrink-0 items-center justify-center rounded-full text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n          >\n            <Bookmark className=\"size-4\" aria-hidden />\n            <motion.span\n              aria-hidden\n              className=\"absolute inset-0 flex items-center justify-center text-accent\"\n              initial={false}\n              animate={{ clipPath: bookmarked ? \"inset(0% 0% 0% 0%)\" : \"inset(0% 0% 100% 0%)\" }}\n              transition={reduce ? { duration: 0 } : SPRING_SNAPPY}\n            >\n              <Bookmark className=\"size-4 fill-current\" />\n            </motion.span>\n          </motion.button>\n        </div>\n\n        {/* 概率 */}\n        <div className=\"mt-3 flex items-end justify-between gap-3\">\n          <p className=\"flex items-baseline gap-1.5\">\n            <span className=\"sr-only\">是的概率 {yes}%</span>\n            <Rolling text={`${yes}%`} direction={dir} reduce={reduce} className=\"text-3xl font-semibold text-fg\" />\n            <span aria-hidden className=\"text-xs text-fg-muted\">概率</span>\n          </p>\n          {change !== 0 && (\n            <span\n              className={cn(\n                \"rounded-full px-2 py-0.5 font-mono text-xs tabular-nums transition-colors\",\n                change > 0 ? \"bg-success-soft text-success\" : \"bg-danger-soft text-danger\"\n              )}\n            >\n              {change > 0 ? \"▲\" : \"▼\"} {Math.abs(change)}%\n            </span>\n          )}\n        </div>\n        <div aria-hidden className=\"mt-2 flex h-1.5 overflow-hidden rounded-full bg-danger/25\">\n          <motion.div className=\"h-full rounded-full bg-success\" initial={false} animate={{ width: `${yes}%` }} transition={reduce ? { duration: 0 } : SPRING_PROGRESS} />\n        </div>\n\n        {/* 走势 */}\n        <div className=\"mt-4\">\n          <PriceChart points={points} reduce={reduce} />\n          <div role=\"tablist\" aria-label=\"走势区间\" className=\"mt-2 flex gap-1\">\n            <LayoutGroup id={`${id}-range`}>\n              {RANGES.filter((r) => history[r.value]).map((r) => (\n                <button\n                  key={r.value}\n                  type=\"button\"\n                  role=\"tab\"\n                  aria-selected={range === r.value}\n                  onClick={() => setRange(r.value)}\n                  className={cn(\n                    \"relative h-7 rounded-full px-2.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/35\",\n                    range === r.value ? \"text-fg\" : \"text-fg-muted hover:text-fg\"\n                  )}\n                >\n                  {range === r.value && (\n                    <motion.span layoutId={reduce ? undefined : \"pill\"} transition={SPRING_SNAPPY} className=\"absolute inset-0 rounded-full bg-surface-2\" />\n                  )}\n                  <span className=\"relative\">{r.label}</span>\n                </button>\n              ))}\n            </LayoutGroup>\n          </div>\n        </div>\n\n        {/* 是 / 否 */}\n        <div className=\"mt-4 grid grid-cols-2 gap-2\">\n          {([\"yes\", \"no\"] as const).map((s) => {\n            const c = s === \"yes\" ? yes : no;\n            const showAction = hovered === s;\n            const selected = side === s;\n            return (\n              <motion.button\n                key={s}\n                ref={s === \"yes\" ? yesBtn : noBtn}\n                type=\"button\"\n                aria-label={`买入 ${SIDE_LABEL[s]}，${c} 美分`}\n                aria-expanded={selected}\n                onClick={() => openTicket(s)}\n                onPointerEnter={(e) => e.pointerType !== \"touch\" && setHovered(s)}\n                onPointerLeave={() => setHovered(null)}\n                onFocus={() => setHovered(s)}\n                onBlur={() => setHovered(null)}\n                whileTap={reduce ? undefined : { scale: PRESS_SCALE }}\n                className={cn(\n                  \"relative h-11 overflow-hidden rounded-xl text-sm font-semibold outline-none transition-[opacity,background-color] focus-visible:ring-2 focus-visible:ring-accent/35\",\n                  s === \"yes\" ? \"bg-success-soft text-success hover:bg-success/20\" : \"bg-danger-soft text-danger hover:bg-danger/20\",\n                  side && !selected && \"opacity-45\",\n                  selected && (s === \"yes\" ? \"ring-2 ring-success/50\" : \"ring-2 ring-danger/50\")\n                )}\n              >\n                <AnimatePresence mode=\"popLayout\" initial={false}>\n                  {showAction ? (\n                    <motion.span key=\"act\" {...rollRecipe(reduce)} className=\"absolute inset-0 flex items-center justify-center\" aria-hidden>\n                      买入 {SIDE_LABEL[s]}\n                    </motion.span>\n                  ) : (\n                    <motion.span key=\"price\" {...rollRecipe(reduce, \"%\", -1)} className=\"absolute inset-0 flex items-center justify-center gap-1.5\" aria-hidden>\n                      {SIDE_LABEL[s]}\n                      <Rolling text={`${c}¢`} direction={s === \"yes\" ? dir : (-dir as 1 | -1)} reduce={reduce} />\n                    </motion.span>\n                  )}\n                </AnimatePresence>\n              </motion.button>\n            );\n          })}\n        </div>\n\n        {/* 下单区 */}\n        <AnimatePresence initial={false}>\n          {side && (\n            <motion.div\n              key=\"ticket\"\n              initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}\n              animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, height: \"auto\", transition: SPRING_SMOOTH }}\n              exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0, transition: EASE_LEAVE_PANEL }}\n              className=\"overflow-hidden\"\n              {...tapGuard.handlers}\n            >\n              <motion.div {...content} className=\"mt-4 rounded-xl border border-line bg-surface-2 p-3\">\n                <div role=\"tablist\" aria-label=\"买入或卖出\" className=\"flex rounded-full bg-well p-0.5\">\n                  <LayoutGroup id={`${id}-mode`}>\n                    {([\"buy\", \"sell\"] as const).map((m) => (\n                      <button\n                        key={m}\n                        type=\"button\"\n                        role=\"tab\"\n                        aria-selected={mode === m}\n                        onClick={() => {\n                          setMode(m);\n                          setAmount(\"\");\n                        }}\n                        className={cn(\n                          \"relative h-7 flex-1 rounded-full text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent/35\",\n                          mode === m ? \"text-fg\" : \"text-fg-muted\"\n                        )}\n                      >\n                        {mode === m && (\n                          <motion.span layoutId={reduce ? undefined : \"mode\"} transition={SPRING_SNAPPY} className=\"absolute inset-0 rounded-full bg-surface shadow-sm\" />\n                        )}\n                        <span className=\"relative\">\n                          {m === \"buy\" ? \"买入\" : \"卖出\"} {SIDE_LABEL[side]}\n                        </span>\n                      </button>\n                    ))}\n                  </LayoutGroup>\n                </div>\n\n                <div ref={shakeRef} className=\"mt-3\">\n                  <div className=\"flex items-center justify-between text-xs text-fg-muted\">\n                    <label htmlFor={`${id}-amount`}>{mode === \"buy\" ? \"金额\" : \"份数\"}</label>\n                    <span className=\"tabular-nums\">{mode === \"buy\" ? `余额 ${money(balance)}` : `持有 ${held} 份`}</span>\n                  </div>\n                  <div\n                    className={cn(\n                      \"mt-1 flex h-11 items-center gap-1 rounded-xl border bg-surface px-3 transition-colors focus-within:ring-2 focus-within:ring-accent/25\",\n                      error && amount && error !== \"输入金额\" && error !== \"输入份数\" ? \"border-danger-border\" : \"border-line\"\n                    )}\n                  >\n                    {mode === \"buy\" && <span className=\"text-lg text-fg-muted\">$</span>}\n                    <input\n                      ref={amountRef}\n                      id={`${id}-amount`}\n                      inputMode=\"decimal\"\n                      value={amount}\n                      onChange={(e) => {\n                        const v = e.target.value.replace(/[^\\d.]/g, \"\").replace(/(\\..*)\\./g, \"$1\");\n                        setAmount(v);\n                      }}\n                      onKeyDown={(e) => {\n                        if (e.key === \"Enter\") {\n                          e.preventDefault();\n                          void submit();\n                        }\n                      }}\n                      placeholder=\"0\"\n                      className=\"h-full min-w-0 flex-1 bg-transparent font-mono text-lg tabular-nums text-fg outline-none placeholder:text-fg-muted\"\n                    />\n                    {mode === \"sell\" && <span className=\"text-sm text-fg-muted\">份</span>}\n                  </div>\n                </div>\n\n                <div className=\"mt-2 flex flex-wrap gap-1.5\">\n                  {mode === \"buy\" &&\n                    quickAmounts.map((n) => (\n                      <button\n                        key={n}\n                        type=\"button\"\n                        onClick={() => addQuick(n)}\n                        className=\"h-7 rounded-full border border-line bg-surface px-2.5 font-mono text-xs text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n                      >\n                        +{money(n).replace(\".00\", \"\")}\n                      </button>\n                    ))}\n                  <button\n                    type=\"button\"\n                    onClick={maxAmount}\n                    className=\"h-7 rounded-full border border-line bg-surface px-2.5 text-xs text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n                  >\n                    最大\n                  </button>\n                </div>\n\n                <dl className=\"mt-3 space-y-1 text-xs\">\n                  <div className=\"flex justify-between text-fg-muted\">\n                    <dt>均价</dt>\n                    <dd className=\"font-mono tabular-nums\">{Math.round(sidePrice * 100)}¢</dd>\n                  </div>\n                  <div className=\"flex justify-between text-fg-muted\">\n                    <dt>{mode === \"buy\" ? \"可买份数\" : \"卖出份数\"}</dt>\n                    <dd className=\"font-mono tabular-nums\">{error && !amount ? \"—\" : quote.shares.toFixed(1)}</dd>\n                  </div>\n                  <div className=\"flex items-baseline justify-between text-fg\">\n                    <dt>{mode === \"buy\" ? `结果为「${SIDE_LABEL[side]}」可得` : \"卖出可得\"}</dt>\n                    <dd className=\"text-sm font-semibold text-success\">\n                      <span className=\"sr-only\">{payoutText}</span>\n                      <Rolling text={payoutText} direction={payoutDir} reduce={reduce} />\n                    </dd>\n                  </div>\n                </dl>\n\n                <motion.button\n                  type=\"button\"\n                  onClick={() => void submit()}\n                  aria-label={phase === \"placing\" ? \"下单中\" : phase === \"done\" ? \"已成交\" : (error ?? `确认${mode === \"buy\" ? \"买入\" : \"卖出\"} ${SIDE_LABEL[side]}`)}\n                  aria-disabled={Boolean(error) || phase !== \"idle\"}\n                  aria-busy={phase === \"placing\" || undefined}\n                  whileTap={reduce || error ? undefined : { scale: PRESS_SCALE }}\n                  className={cn(\n                    \"mt-3 flex h-10 w-full items-center justify-center overflow-hidden rounded-xl text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/35 focus-visible:ring-offset-1\",\n                    error ? \"bg-well text-fg-muted\" : side === \"yes\" ? \"bg-success text-fg-inverse\" : \"bg-danger text-fg-inverse\"\n                  )}\n                >\n                  <AnimatePresence mode=\"popLayout\" initial={false}>\n                    <motion.span key={phase === \"idle\" ? error ?? \"ok\" : phase} {...label} className=\"flex items-center gap-1.5\">\n                      {phase === \"placing\" ? (\n                        <>\n                          <Loader2 className=\"size-4 animate-spin motion-reduce:animate-none\" aria-hidden />\n                          下单中\n                        </>\n                      ) : phase === \"done\" ? (\n                        <>\n                          <svg viewBox=\"0 0 24 24\" className=\"size-4\" fill=\"none\" aria-hidden>\n                            <motion.path\n                              d=\"M5 12.5l4.2 4.2L19 7\"\n                              stroke=\"currentColor\"\n                              strokeWidth={2.6}\n                              strokeLinecap=\"round\"\n                              strokeLinejoin=\"round\"\n                              initial={{ pathLength: reduce ? 1 : 0 }}\n                              animate={{ pathLength: 1 }}\n                              transition={reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.32 }}\n                            />\n                          </svg>\n                          已成交\n                        </>\n                      ) : (\n                        error ?? `确认${mode === \"buy\" ? \"买入\" : \"卖出\"} ${SIDE_LABEL[side]}`\n                      )}\n                    </motion.span>\n                  </AnimatePresence>\n                </motion.button>\n              </motion.div>\n            </motion.div>\n          )}\n        </AnimatePresence>\n\n        {/* 底部 */}\n        {(volume || traders != null) && (\n          <div className=\"mt-4 flex items-center gap-3 text-xs text-fg-muted\">\n            {volume && <span>成交额 {volume}</span>}\n            {traders != null && (\n              <span className=\"inline-flex items-center gap-1\">\n                <Users className=\"size-3.5\" aria-hidden />\n                {traders.toLocaleString(\"zh-CN\")} 人参与\n              </span>\n            )}\n          </div>\n        )}\n      </motion.div>\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </article>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "prediction-market",
+    "section": "blocks",
+    "code": "B.50",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/blocks/prediction-market",
+    "specs": [
+      {
+        "label": "价格变动",
+        "content": "概率和按钮里的价格按位上卷，涨往上、跌往下；比例条用进度弹簧追，涨跌小标签换色。悬停或聚焦按钮时价格卷成「买入 是」。"
+      },
+      {
+        "label": "卡内下单",
+        "content": "点是或否后下单区从卡里展开，买卖切换的底块滑过去；买入按金额、卖出按份数，无效时金额框轻晃、确认按钮写出原因，成交后对勾画出并收起。"
+      },
+      {
+        "label": "走势读数",
+        "content": "走势可切换 1 天、1 周、全部，切换时路径形变；精确指针悬停读数，触屏横向按住拖动读数，键盘左右键逐点读并播报。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "PredictionMarket",
+          "kind": "component"
+        },
+        {
+          "name": "MarketSide",
+          "kind": "type"
+        },
+        {
+          "name": "MarketMode",
+          "kind": "type"
+        },
+        {
+          "name": "MarketRange",
+          "kind": "type"
+        },
+        {
+          "name": "MarketPoint",
+          "kind": "type"
+        },
+        {
+          "name": "MarketOrder",
+          "kind": "type"
+        },
+        {
+          "name": "MarketQuote",
+          "kind": "type"
+        },
+        {
+          "name": "PredictionMarketProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PredictionMarket",
+          "props": [
+            {
+              "name": "question",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "市场问题"
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "分类"
+            },
+            {
+              "name": "closesAt",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "截止时间文字"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "required": true,
+              "source": "own",
+              "description": "「是」的当前价格，0 到 1"
+            },
+            {
+              "name": "history",
+              "type": "Partial<Record<MarketRange, MarketPoint[]>>",
+              "required": true,
+              "source": "own",
+              "description": "价格走势，按区间给"
+            },
+            {
+              "name": "volume",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "成交额文字，例如「$2.4M」"
+            },
+            {
+              "name": "traders",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "参与人数"
+            },
+            {
+              "name": "balance",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "500",
+              "description": "可用余额"
+            },
+            {
+              "name": "positions",
+              "type": "Partial<Record<MarketSide, number>>",
+              "required": false,
+              "source": "own",
+              "defaultValue": "{}",
+              "description": "已持有的份数"
+            },
+            {
+              "name": "quickAmounts",
+              "type": "number[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[1, 10, 50]",
+              "description": "快捷金额"
+            },
+            {
+              "name": "minTrade",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1",
+              "description": "最小买入金额"
+            },
+            {
+              "name": "bookmarked",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "是否收藏；不传时由组件自己管"
+            },
+            {
+              "name": "defaultBookmarked",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "初始是否收藏"
+            },
+            {
+              "name": "onBookmarkChange",
+              "type": "((bookmarked: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "收藏变化时调用"
+            },
+            {
+              "name": "onTrade",
+              "type": "((order: MarketOrder, quote: MarketQuote) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "下单；可以是异步的，返回前按钮显示下单中"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "预测市场卡：问题、概率条和价格走势；点「是」或「否」后下单区从卡里展开， 买入按金额、卖出按份数，预计收益随金额实时算。"
+        }
+      ],
+      "primary": "PredictionMarket",
+      "example": "import { PredictionMarket } from \"@/components/linyi/prediction-market\";\n\nexport function Example() {\n  return (\n    <PredictionMarket question=\"示例\" price={0} history={{} as never} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

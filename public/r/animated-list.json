@@ -105,7 +105,7 @@
         }
       ],
       "primary": "AnimatedList",
-      "example": "import { AnimatedList } from \"@/components/linyi/animated-list\";\n\nexport function Example() {\n  return (\n    <AnimatedList items={[]} getKey={() => \"示例\"} renderItem={() => null} />\n  );\n}\n",
+      "example": "import { AnimatedList } from \"@/components/linyi/animated-list\";\n\nexport function Example() {\n  return (\n    <AnimatedList items={[]} getKey={() => \"示例\"} renderItem={() => \"示例\"} />\n  );\n}\n",
       "exampleVerified": true
     }
   }

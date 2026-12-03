@@ -227,7 +227,7 @@
             },
             {
               "name": "thumbCollisionBehavior",
-              "type": "\"none\" | \"push\" | \"swap\"",
+              "type": "\"swap\" | \"push\" | \"none\"",
               "required": false,
               "source": "base-ui",
               "defaultValue": "'push'",

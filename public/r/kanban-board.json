@@ -128,7 +128,7 @@
         }
       ],
       "primary": "KanbanBoard",
-      "example": "import { KanbanBoard } from \"@/components/linyi/kanban-board\";\n\nexport function Example() {\n  return (\n    <KanbanBoard getCardId={() => \"示例\"} getCardLabel={() => \"示例\"} renderCard={() => null} />\n  );\n}\n",
+      "example": "import { KanbanBoard } from \"@/components/linyi/kanban-board\";\n\nexport function Example() {\n  return (\n    <KanbanBoard getCardId={() => \"示例\"} getCardLabel={() => \"示例\"} renderCard={() => \"示例\"} />\n  );\n}\n",
       "exampleVerified": true
     }
   }

@@ -39,6 +39,7 @@
     "node_modules",
     "tests",
     "vitest.config.mts",
-    "packages"
+    "packages",
+    "my-linyi-video"
   ]
 }

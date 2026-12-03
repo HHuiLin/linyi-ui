@@ -7955,6 +7955,328 @@
           "AtelierEditorialSplit"
         ]
       }
+    },
+    {
+      "name": "morphing-search",
+      "type": "registry:block",
+      "title": "形变搜索",
+      "description": "搜索框或放大镜图标原地长成带分组结果的面板，选中一条就收回去。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/morphing-search/component.tsx",
+          "target": "components/linyi/morphing-search.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "morphing-search",
+        "section": "blocks",
+        "code": "B.43",
+        "tier": "free",
+        "exports": [
+          "MorphingSearch"
+        ]
+      }
+    },
+    {
+      "name": "card-folder",
+      "type": "registry:block",
+      "title": "卡套",
+      "description": "一张支付卡插在缝线卡套里，按下或往上拖就抽出，再按一下看完整卡号。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/card-folder/component.tsx",
+          "target": "components/linyi/card-folder.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "card-folder",
+        "section": "blocks",
+        "code": "B.44",
+        "tier": "free",
+        "exports": [
+          "CardFolder"
+        ]
+      }
+    },
+    {
+      "name": "feedback-widget",
+      "type": "registry:block",
+      "title": "反馈浮窗",
+      "description": "角落里的小按钮长成反馈表单，发出后给确认并自己收起，失败保留内容可以重试。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/feedback-widget/component.tsx",
+          "target": "components/linyi/feedback-widget.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "feedback-widget",
+        "section": "blocks",
+        "code": "B.45",
+        "tier": "free",
+        "exports": [
+          "FeedbackWidget"
+        ]
+      }
+    },
+    {
+      "name": "infinite-masonry",
+      "type": "registry:block",
+      "title": "无限瀑布流",
+      "description": "高度不一的卡片按宽度排成几列，只渲染视口附近的卡片，滚到底附近自动加载下一页。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/infinite-masonry/component.tsx",
+          "target": "components/linyi/infinite-masonry.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "infinite-masonry",
+        "section": "blocks",
+        "code": "B.46",
+        "tier": "free",
+        "exports": [
+          "InfiniteMasonry"
+        ]
+      }
+    },
+    {
+      "name": "availability-scheduler",
+      "type": "registry:block",
+      "title": "每周可约时段",
+      "description": "按天设置每周可以被约的时间，一天可以几段，可以复制到其他天，在时间轴上拖动直接画出一段。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/availability-scheduler/component.tsx",
+          "target": "components/linyi/availability-scheduler.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "availability-scheduler",
+        "section": "blocks",
+        "code": "B.47",
+        "tier": "free",
+        "exports": [
+          "defaultWeek",
+          "AvailabilityScheduler",
+          "DAYS"
+        ]
+      }
+    },
+    {
+      "name": "not-found-block",
+      "type": "registry:block",
+      "title": "404 页面",
+      "description": "找不到页面时的整块提示，三种风格可选，并给搜索框、回到首页和返回上一页三个出口。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/not-found-block/component.tsx",
+          "target": "components/linyi/not-found-block.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "not-found-block",
+        "section": "blocks",
+        "code": "B.48",
+        "tier": "free",
+        "exports": [
+          "NotFoundBlock"
+        ]
+      }
+    },
+    {
+      "name": "fixtures-board",
+      "type": "registry:block",
+      "title": "淘汰赛对阵",
+      "description": "按轮翻页的淘汰赛对阵图，后面的轮次在两场来源比赛中间对齐，悬停一支队伍就高亮它的晋级路线。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/fixtures-board/component.tsx",
+          "target": "components/linyi/fixtures-board.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "fixtures-board",
+        "section": "blocks",
+        "code": "B.49",
+        "tier": "free",
+        "exports": [
+          "FixturesBoard"
+        ]
+      }
+    },
+    {
+      "name": "prediction-market",
+      "type": "registry:block",
+      "title": "预测市场卡",
+      "description": "一个预测问题的概率、价格走势和是否两个按钮，点下去下单区从卡里展开，预计收益随金额实时算。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/prediction-market/component.tsx",
+          "target": "components/linyi/prediction-market.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "prediction-market",
+        "section": "blocks",
+        "code": "B.50",
+        "tier": "free",
+        "exports": [
+          "PredictionMarket"
+        ]
+      }
+    },
+    {
+      "name": "wallet-card",
+      "type": "registry:block",
+      "title": "钱包资产卡",
+      "description": "钱包首页的总览卡：账户切换、总余额与涨跌、四个主要操作和可搜索的资产列表。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/wallet-card/component.tsx",
+          "target": "components/linyi/wallet-card.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "wallet-card",
+        "section": "blocks",
+        "code": "B.51",
+        "tier": "free",
+        "exports": [
+          "WalletCard"
+        ]
+      }
+    },
+    {
+      "name": "token-swap",
+      "type": "registry:block",
+      "title": "资产兑换面板",
+      "description": "填付出多少就算出能换到多少，中间一键对调，报价按倒计时自动刷新，资产从底部弹层里选。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/token-swap/component.tsx",
+          "target": "components/linyi/token-swap.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "token-swap",
+        "section": "blocks",
+        "code": "B.52",
+        "tier": "free",
+        "exports": [
+          "TokenSwap"
+        ]
+      }
     }
   ]
 }
