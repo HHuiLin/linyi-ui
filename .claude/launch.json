@@ -9,6 +9,20 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "dev-3016",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NEXT_DIST_DIR=.next-3016",
+        "npm",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3016"
+      ],
+      "port": 3016
     }
   ]
 }

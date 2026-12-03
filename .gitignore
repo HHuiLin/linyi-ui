@@ -9,3 +9,4 @@ linyiui-static-out.zip
 next-env.d.ts
 .next-stale-*/
 .cursor/
+/.next-*/
