@@ -11,8 +11,8 @@
 | 字段 | 当前值 |
 | --- | --- |
 | **当前阶段** | 阶段 18 |
-| **下一待执行任务** | `P18-1` 拆解阶段 18 的参照组件 |
-| **总进度** | `70 / 88` 项已完成（阶段 0 至阶段 17 已完成；还剩 18 项） |
+| **下一待执行任务** | `P18-1` 动效配方、触控工具与对照基准 |
+| **总进度** | `70 / 95` 项已完成（阶段 0 至阶段 17 已完成；还剩 25 项） |
 | **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
 | **当前组件总数** | `216`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 70 [M.01–M.70]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 27 [A.01–A.27]` / 业务区块 `blocks: 42 [B.01–B.42]`；其中免费 `179`、Pro `37`，Pro 全部在区块） |
 | **最后同步日期** | `2026-12-03` |
@@ -49,11 +49,12 @@
 | [阶段 15](docs/历程/阶段-15.md) | 参照源码与状态表达 | 按 shadcn 与 beui 的源码扩大参照范围，先补已有控件的交互表达，再按组补新组件 | `6 / 6` | `[x]` |
 | [阶段 16](docs/历程/阶段-16.md) | 媒体与舞台 | 按 [参照重写方案](docs/参照重写方案.md) 拆解并重写灯箱、二维码、圆柱轮播等 7 项免费组件 | `4 / 4` | `[x]` |
 | [阶段 17](docs/历程/阶段-17.md) | 变形与手势 | 按 [参照重写方案](docs/参照重写方案.md) 拆解并重写换态按钮、弹跳导航、滑动操作列表等 8 项免费动效 | `4 / 4` | `[x]` |
-| 阶段 18 | 微交互 | 重写点赞、收藏、投票、礼花等 16 个图标动作 | `0 / 4` | `[ ]` |
-| 阶段 19 | 图表 | 重写折线、桑基、K 线、订单簿等 13 项免费图表 | `0 / 4` | `[ ]` |
-| 阶段 20 | AI 代理与音效 | 新增 3 项代理组件，音效补到 40 个左右 | `0 / 4` | `[ ]` |
-| 阶段 21 | 交互区块 | 新增搜索面板、反馈、预测市场、钱包、兑换等 10 个免费区块 | `0 / 4` | `[ ]` |
-| 阶段 22 | 补表达与收口 | 已有 12 处组件对照参照补表达，全量终检并更新全站数字 | `0 / 2` | `[ ]` |
+| 阶段 18 | 动效底座与站点表达 | 动效配方与触控工具对齐 beUI，修触屏误触，首页随更新变，重做详情页代码面板 | `0 / 4` | `[ ]` |
+| 阶段 19 | 微交互 | 重写点赞、收藏、投票、礼花等 16 个图标动作 | `0 / 4` | `[ ]` |
+| 阶段 20 | 图表 | 重写折线、桑基、K 线、订单簿等 13 项免费图表 | `0 / 4` | `[ ]` |
+| 阶段 21 | AI 代理与音效 | 新增 3 项代理组件，音效补到 40 个左右 | `0 / 4` | `[ ]` |
+| 阶段 22 | 交互区块 | 新增搜索面板、反馈、预测市场、钱包、兑换等 10 个免费区块 | `0 / 4` | `[ ]` |
+| 阶段 23 | 存量复查与收口 | 全库按动效配方分四批复查，含原 12 处补表达，全量终检并更新全站数字 | `0 / 5` | `[ ]` |
 
 ---
 
@@ -61,43 +62,47 @@
 
 从第一张 `[ ]` 卡片做起。清单、分层和拆解流程见 [参照重写方案](docs/参照重写方案.md)。
 
-### 阶段 18：微交互
+阶段 19 起每个阶段的验收都另加三条，卡片里不再重复写：新组件用 `@/lib/motion` 的进出配方和 `@/lib/touch`，组件里不手写进出初值和弹簧参数；和 beUI 演示并排录屏对照，手感不输参照；手机尺寸下竖向滑过组件不触发。
 
-- [ ] **`P18-1` 拆解阶段 18 的参照组件**
-  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 18 表里的 16 个图标动作 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
-  - **涉及文件**：`docs/参照拆解/阶段-18.md`
-  - **验收标准**：每项一张行为卡，「共同规则」「本库改动」两栏都有内容，行为卡里没有贴参照源码；`node scripts/check-writing.mjs docs/参照拆解/阶段-18.md` 零命中。
+### 阶段 18：动效底座与站点表达
 
-- [ ] **`P18-2` 重写 `like-button`、`bookmark-button`、`upvote-button`、`follow-button`、`cart-button`、`delete-button`、`refresh-button`、`share-button`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。图标做完动作后回到静止，可以再点一次。
-  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/components/previews/motion-previews.tsx`、`tests/`
-  - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
+动效观感以 beUI 为最终标准。拆解和清单见 [底座与站点表达](docs/参照拆解/底座与站点表达.md)，规则见 [动效](docs/规范/04-动效.md) 第 1.1 节、第 8 节和 [参照与表达](docs/规范/12-参照与表达.md) 第 5 节。
 
-- [ ] **`P18-3` 重写 `mute-toggle`、`lock-toggle`、`status-icon`、`message-status`、`reaction-picker`、`poll-vote`、`confetti-burst`、`click-burst`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。图标做完动作后回到静止，可以再点一次。
-  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/components/previews/motion-previews.tsx`、`tests/`
-  - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
+- [ ] **`P18-1` 动效配方、触控工具与对照基准**
+  - **执行内容**：在 `@/lib/motion` 加进出配方（换字、换图标、上卷、面板、伸出标签）、虚化阶梯和错峰封顶；新增 `@/lib/touch`（方向锁定、长按起手、按位移判定点击、拖完不触发点击）和 `useHoverCapable`。把 beUI 的换态按钮、连体标签页、展开控件、滑动列表演示和本库对应组件并排录屏，记下手感差距，按差距回调令牌。阶段 17 这四个组件改用配方和触控工具。
+  - **涉及文件**：`src/lib/motion.ts`、`src/lib/touch.ts`、`src/registry/motion/{action-swap,morphing-tabs,expandable-control,swipeable-list}/`、`tests/`
+  - **验收标准**：并排录屏对照写进日志，四个组件手感不输参照；配方和触控工具有单测；`npm test` 通过。
 
-- [ ] **`P18-4` 对照参照并收口阶段 18**
-  - **执行内容**：本库预览和参照演示并排看，核对行为卡的共同规则和本库改动，结果写进日志。跑全套命令，回填，归档到 `docs/历程/阶段-18.md`。
+- [ ] **`P18-2` 修触屏误触**
+  - **执行内容**：按拆解第五章清单，改整块 `touch-none` 的 7 个组件、没声明 `touch-action` 的 5 个组件，复查已是 `pan-y` 的 7 个的起手阈值；`PreviewFit interactive` 在触屏上滑过不交手势，点按后才交。每个可拖组件补「竖向滑过不触发」用例。
+  - **涉及文件**：拆解第五章列出的组件目录、`src/components/previews/`、`src/components/home/live-bento-wall.tsx`、`tests/`
+  - **验收标准**：手机尺寸预览下，从首页展示墙、目录卡和详情页任意组件上竖向滑动都能滚动页面、不触发组件；`npm test`、`npm run test:a11y` 通过。
+
+- [ ] **`P18-3` 首页随更新变、更新记录与代码面板**
+  - **执行内容**：`meta.ts` 加上线日期 `since`，去掉手写 `isNew`，「新」由日期算；首页展示墙改为前排门面加后排最新上线；新增 `/changelog`，按天分组，标新增、改进、修复；详情页代码面板按拆解第四章重做（主题变量、用法在前、折叠渐隐、展开胶囊、圆形复制钮、切换不重挂外框）。
+  - **涉及文件**：`src/registry/types.ts`、`src/registry/*/*/meta.ts`、`src/data/catalog.ts`、`src/components/home/live-bento-wall.tsx`、`src/app/changelog/`、`src/app/components/[section]/[slug]/component-detail-client.tsx`、`src/components/ui/code-viewer.tsx`
+  - **验收标准**：把一个组件的 `since` 改成当天，首页后排和更新记录都出现它；代码面板浅深色下都没有裸色值；`npm run registry:verify`、`npm run build` 通过。
+
+- [ ] **`P18-4` 对照并收口阶段 18**
+  - **执行内容**：首页、代码面板和四个组件和 beUI 并排看，结果写进日志。跑全套命令，回填，归档到 `docs/历程/阶段-18.md`。
   - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-18.md`
   - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；四处回填完成。
 
-### 阶段 19：图表
+### 阶段 19：微交互
 
 - [ ] **`P19-1` 拆解阶段 19 的参照组件**
-  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 19 表里的 13 个图表 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
+  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 19 表里的 16 个图标动作 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
   - **涉及文件**：`docs/参照拆解/阶段-19.md`
   - **验收标准**：每项一张行为卡，「共同规则」「本库改动」两栏都有内容，行为卡里没有贴参照源码；`node scripts/check-writing.mjs docs/参照拆解/阶段-19.md` 零命中。
 
-- [ ] **`P19-2` 重写 `line-chart`、`sankey-chart`、`treemap-chart`、`heat-calendar`、`returns-calendar`、`bump-chart`、`composition-chart`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。读 `--chart-1..8`，加入 `CHART_COLLECTION.refs`；交易类演示用虚构数据。
-  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/data/catalog.ts`、`src/components/previews/motion-previews.tsx`、`tests/`
+- [ ] **`P19-2` 重写 `like-button`、`bookmark-button`、`upvote-button`、`follow-button`、`cart-button`、`delete-button`、`refresh-button`、`share-button`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。图标做完动作后回到静止，可以再点一次。
+  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/components/previews/motion-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
 
-- [ ] **`P19-3` 重写 `uptime-bar`、`candlestick-chart`、`order-book`、`depth-heatmap`、`volume-profile`、`target-fan-chart`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。读 `--chart-1..8`，加入 `CHART_COLLECTION.refs`；交易类演示用虚构数据。
-  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/data/catalog.ts`、`src/components/previews/motion-previews.tsx`、`tests/`
+- [ ] **`P19-3` 重写 `mute-toggle`、`lock-toggle`、`status-icon`、`message-status`、`reaction-picker`、`poll-vote`、`confetti-burst`、`click-burst`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。图标做完动作后回到静止，可以再点一次。
+  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/components/previews/motion-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
 
 - [ ] **`P19-4` 对照参照并收口阶段 19**
@@ -105,21 +110,21 @@
   - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-19.md`
   - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；四处回填完成。
 
-### 阶段 20：AI 代理与音效
+### 阶段 20：图表
 
 - [ ] **`P20-1` 拆解阶段 20 的参照组件**
-  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 `agent-wait-states`、`assistant-sidebar`、`image-generation`，以及方案里列出的音效用途 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
+  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 20 表里的 13 个图表 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
   - **涉及文件**：`docs/参照拆解/阶段-20.md`
   - **验收标准**：每项一张行为卡，「共同规则」「本库改动」两栏都有内容，行为卡里没有贴参照源码；`node scripts/check-writing.mjs docs/参照拆解/阶段-20.md` 零命中。
 
-- [ ] **`P20-2` 重写 `agent-wait-states`、`assistant-sidebar`、`image-generation`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。
-  - **涉及文件**：`src/registry/agents/` 下对应目录、`src/components/previews/agents-previews.tsx`、`tests/`
+- [ ] **`P20-2` 重写 `line-chart`、`sankey-chart`、`treemap-chart`、`heat-calendar`、`returns-calendar`、`bump-chart`、`composition-chart`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。读 `--chart-1..8`，加入 `CHART_COLLECTION.refs`；交易类演示用虚构数据。
+  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/data/catalog.ts`、`src/components/previews/motion-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
 
-- [ ] **`P20-3` 重写 音效约 30 个**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。
-  - **涉及文件**：`src/lib/sound.ts`、`src/app/sounds/sounds-client.tsx`、`tests/`
+- [ ] **`P20-3` 重写 `uptime-bar`、`candlestick-chart`、`order-book`、`depth-heatmap`、`volume-profile`、`target-fan-chart`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。读 `--chart-1..8`，加入 `CHART_COLLECTION.refs`；交易类演示用虚构数据。
+  - **涉及文件**：`src/registry/motion/` 下对应目录、`src/data/catalog.ts`、`src/components/previews/motion-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
 
 - [ ] **`P20-4` 对照参照并收口阶段 20**
@@ -127,21 +132,21 @@
   - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-20.md`
   - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；四处回填完成。
 
-### 阶段 21：交互区块
+### 阶段 21：AI 代理与音效
 
 - [ ] **`P21-1` 拆解阶段 21 的参照组件**
-  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 21 表里的 10 个区块 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
+  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 `agent-wait-states`、`assistant-sidebar`、`image-generation`，以及方案里列出的音效用途 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
   - **涉及文件**：`docs/参照拆解/阶段-21.md`
   - **验收标准**：每项一张行为卡，「共同规则」「本库改动」两栏都有内容，行为卡里没有贴参照源码；`node scripts/check-writing.mjs docs/参照拆解/阶段-21.md` 零命中。
 
-- [ ] **`P21-2` 重写 `morphing-search`、`card-folder`、`feedback-widget`、`infinite-masonry`、`availability-scheduler`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。全部 `tier: "free"`、`stageWidth: "wide"`；演示数据虚构。
-  - **涉及文件**：`src/registry/blocks/` 下对应目录、`src/components/previews/blocks-previews.tsx`、`tests/`
+- [ ] **`P21-2` 重写 `agent-wait-states`、`assistant-sidebar`、`image-generation`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。
+  - **涉及文件**：`src/registry/agents/` 下对应目录、`src/components/previews/agents-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
 
-- [ ] **`P21-3` 重写 `not-found-block`、`fixtures-board`、`prediction-market`、`wallet-card`、`token-swap`**
-  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。全部 `tier: "free"`、`stageWidth: "wide"`；演示数据虚构。
-  - **涉及文件**：`src/registry/blocks/` 下对应目录、`src/components/previews/blocks-previews.tsx`、`tests/`
+- [ ] **`P21-3` 重写 音效约 30 个**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。
+  - **涉及文件**：`src/lib/sound.ts`、`src/app/sounds/sounds-client.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
 
 - [ ] **`P21-4` 对照参照并收口阶段 21**
@@ -149,14 +154,53 @@
   - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-21.md`
   - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；四处回填完成。
 
-### 阶段 22：补表达与收口
+### 阶段 22：交互区块
 
-- [ ] **`P22-1` 已有组件对照参照补表达**
-  - **执行内容**：按方案第二章阶段 22 的表，先为 12 处写行为卡，再补表达，不新增 slug。
-  - **涉及文件**：`docs/参照拆解/阶段-22.md`，以及表里列出的组件目录
-  - **验收标准**：12 处在预览里能看出补上的反馈；减弱动效时直接到位；`npm test` 通过。
+- [ ] **`P22-1` 拆解阶段 22 的参照组件**
+  - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 22 表里的 10 个区块 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
+  - **涉及文件**：`docs/参照拆解/阶段-22.md`
+  - **验收标准**：每项一张行为卡，「共同规则」「本库改动」两栏都有内容，行为卡里没有贴参照源码；`node scripts/check-writing.mjs docs/参照拆解/阶段-22.md` 零命中。
 
-- [ ] **`P22-2` 全量终检与全站数字**
+- [ ] **`P22-2` 重写 `morphing-search`、`card-folder`、`feedback-widget`、`infinite-masonry`、`availability-scheduler`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。全部 `tier: "free"`、`stageWidth: "wide"`；演示数据虚构。
+  - **涉及文件**：`src/registry/blocks/` 下对应目录、`src/components/previews/blocks-previews.tsx`、`tests/`
+  - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
+
+- [ ] **`P22-3` 重写 `not-found-block`、`fixtures-board`、`prediction-market`、`wallet-card`、`token-swap`**
+  - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。全部 `tier: "free"`、`stageWidth: "wide"`；演示数据虚构。
+  - **涉及文件**：`src/registry/blocks/` 下对应目录、`src/components/previews/blocks-previews.tsx`、`tests/`
+  - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
+
+- [ ] **`P22-4` 对照参照并收口阶段 22**
+  - **执行内容**：本库预览和参照演示并排看，核对行为卡的共同规则和本库改动，结果写进日志。跑全套命令，回填，归档到 `docs/历程/阶段-22.md`。
+  - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-22.md`
+  - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；四处回填完成。
+
+### 阶段 23：存量复查与收口
+
+按 [底座与站点表达](docs/参照拆解/底座与站点表达.md) 第六章的线索分四批。每批先打开预览手测，把体检结果写进 `docs/参照拆解/阶段-23.md`，再按动效配方改，最后和 beUI 演示并排录屏对照。不新增 slug。
+
+- [ ] **`P23-1` 基础原语复查**
+  - **执行内容**：51 个原语补 `data-slot`、`data-variant`、`data-size`、`data-orientation`；焦点、校验、禁用各收成一套工具类；选择、下拉、提示、气泡从触发器长出，当前行高亮条滑过去；`rating` 星星依次点亮，`number-field` 数值按位滚动。
+  - **涉及文件**：`src/registry/ui/`、`src/styles/primitives.css`、`docs/参照拆解/阶段-23.md`、`tests/`
+  - **验收标准**：`grep -L data-slot src/registry/ui/*/component.tsx` 无输出；并排录屏写进日志；`npm test`、`npm run test:a11y` 通过。
+
+- [ ] **`P23-2` 动效分区复查**
+  - **执行内容**：补按压反馈、自己的减弱动效分支、离场提速和 `popLayout` 让位；组件里写死的弹簧收进令牌或写明理由。原方案第二章阶段 23 表里的 12 处补表达在这一批做完。
+  - **涉及文件**：`src/registry/motion/`、`docs/参照拆解/阶段-23.md`、`tests/`
+  - **验收标准**：12 处在预览里能看出补上的反馈；开减弱动效逐个走一遍直接到位；并排录屏写进日志；`npm test` 通过。
+
+- [ ] **`P23-3` AI 代理与东方雅集复查**
+  - **执行内容**：长于 0.4 秒的时长和无限循环补减弱处理，或在规格里写明例外原因；材质卡片悬停收成只换颜色和光泽，位移只给精确指针。
+  - **涉及文件**：`src/registry/agents/`、`src/registry/oriental/`、`docs/参照拆解/阶段-23.md`
+  - **验收标准**：开减弱动效时没有持续运动；并排录屏写进日志；`npm test` 通过。
+
+- [ ] **`P23-4` 区块复查**
+  - **执行内容**：`dynamic-island`、`floating-action-bar`、`notification-stack`、`command-palette-block`、`project-folder` 等按配方重调外形和文字的进出。
+  - **涉及文件**：`src/registry/blocks/`、`docs/参照拆解/阶段-23.md`
+  - **验收标准**：并排录屏写进日志；`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0。
+
+- [ ] **`P23-5` 全量终检与全站数字**
   - **执行内容**：更新 README、首页、定价页、MCP 和 `llms.txt` 里的组件数；跑全套命令；按回填说明收口并推送。
   - **涉及文件**：`README.md`、`ROADMAP.md`、`src/` 里写组件数的位置、`packages/mcp/`
   - **验收标准**：全套命令和 `npm run mcp:smoke` 退出码为 0；全站数字与 `public/r/registry.json` 一致。
@@ -166,7 +210,7 @@
 > 已完成阶段的记录在 `docs/历程/`，按阶段分文件保存。本表只追加还没做完的阶段。
 > 过程列写改了什么、遇到什么问题。验证结果列写命令和结果。最后一列用一句话写下一步。长的经过写进该阶段的归档。归档里的旧记录保留。
 
-阶段 18 还没开工。阶段 17 的记录在 [阶段 17](docs/历程/阶段-17.md)。
+阶段 18 还没开工。`2026-12-03` 插入阶段 18（动效底座与站点表达），原阶段 18–22 顺延为 19–23，阶段 23 扩为五张卡，依据见 [底座与站点表达](docs/参照拆解/底座与站点表达.md)。阶段 17 的记录在 [阶段 17](docs/历程/阶段-17.md)。
 
 | 日期 | 任务编号 | 当前状态 | 过程性进展与实际改动 | 验证结果 | 下一步衔接 |
 | --- | --- | :---: | --- | --- | --- |
