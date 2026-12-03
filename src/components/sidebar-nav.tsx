@@ -75,11 +75,16 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
   const visibleSections = filter === "all" ? SECTIONS_ORDER : [filter];
 
   return (
-    <nav ref={navRef} aria-label="组件目录" className="pb-16">
-      {/* 吸顶紧凑图标胶囊筛选：仅激活项显示文字，其余保持纯图标 */}
+    <nav
+      ref={navRef}
+      aria-label="组件目录"
+      className={scope === "desktop" ? "flex min-h-0 flex-col" : "pb-16"}
+    >
+      {/* 紧凑图标胶囊筛选：仅激活项显示文字，其余保持纯图标。
+          桌面端位于独立滚动区之外，不与列表重叠；移动抽屉内吸顶，并以更高层级盖住滚动中的列表。 */}
       <div
-        className="sticky top-0 z-10 pb-3 pt-0.5"
-        style={{ background: "var(--bg-canvas)" }}
+        className={scope === "desktop" ? "shrink-0 pb-3 pt-0.5" : "sticky top-0 z-20 pb-3 pt-0.5"}
+        style={scope === "desktop" ? undefined : { background: "var(--bg-canvas)" }}
       >
         <div
           role="tablist"
@@ -133,7 +138,9 @@ export function SidebarNav({ scope, onNavigate }: SidebarNavProps) {
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={EASE_OUT}
-        className="space-y-6 pt-1"
+        className={`relative z-0 isolate space-y-6 pt-1 ${
+          scope === "desktop" ? "min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-16 pr-1" : ""
+        }`}
       >
         {visibleSections.map((sectionId) => {
           const meta = SECTION_META[sectionId];
