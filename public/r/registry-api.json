@@ -12640,6 +12640,119 @@
       "exampleVerified": true
     },
     {
+      "name": "aspect-ratio",
+      "slug": "aspect-ratio",
+      "section": "ui",
+      "code": "U.51",
+      "title": "比例容器",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "AspectRatio",
+          "kind": "component"
+        },
+        {
+          "name": "AspectRatioImage",
+          "kind": "component"
+        },
+        {
+          "name": "aspectRatioVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "AspectRatioProps",
+          "kind": "type"
+        },
+        {
+          "name": "AspectRatioImageProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AspectRatio",
+          "props": [
+            {
+              "name": "ratio",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "16 / 9",
+              "description": "宽高比，例如 16 / 9"
+            },
+            {
+              "name": "animated",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "比例变化时外框平滑变形。开启后渲染为 motion 元素，render 不生效"
+            },
+            {
+              "name": "surface",
+              "type": "\"none\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"well\""
+            },
+            {
+              "name": "radius",
+              "type": "\"none\" | \"well\" | \"panel\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"well\""
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "比例容器：只锁宽高比，内容放在槽里随便换"
+        },
+        {
+          "name": "AspectRatioImage",
+          "props": [
+            {
+              "name": "alt",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "必填。空字符串表示装饰图"
+            },
+            {
+              "name": "errorText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"图片没有加载出来\"",
+              "description": "加载失败时的说明"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 289
+            }
+          ],
+          "acceptsRef": true,
+          "description": "铺满比例容器并按 cover 裁切的图片。加载中显示底色，失败显示占位"
+        }
+      ],
+      "primary": "AspectRatio",
+      "example": "// 组合部件：AspectRatioImage，完整组合方式参见组件详情页演示源码。\nimport { AspectRatio } from \"@/components/linyi/aspect-ratio\";\n\nexport function Example() {\n  return (\n    <AspectRatio />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
       "name": "liquid-glass-lens",
       "slug": "liquid-glass-lens",
       "section": "motion",
@@ -27514,6 +27627,708 @@
       ],
       "primary": "NotificationBell",
       "example": "import { NotificationBell } from \"@/components/linyi/notification-bell\";\n\nexport function Example() {\n  return (\n    <NotificationBell />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "image-viewer",
+      "slug": "image-viewer",
+      "section": "motion",
+      "code": "M.57",
+      "title": "图片灯箱",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "ImageViewer",
+          "kind": "component"
+        },
+        {
+          "name": "ImageViewerItem",
+          "kind": "type"
+        },
+        {
+          "name": "ImageViewerLabels",
+          "kind": "type"
+        },
+        {
+          "name": "ImageViewerProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ImageViewer",
+          "props": [
+            {
+              "name": "items",
+              "type": "ImageViewerItem[]",
+              "required": true,
+              "source": "own",
+              "description": "图片列表"
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控：是否打开"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "非受控：初始是否打开"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前第几张，从 0 开始"
+            },
+            {
+              "name": "defaultIndex",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "非受控：初始第几张"
+            },
+            {
+              "name": "onIndexChange",
+              "type": "((index: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "zoomScale",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "放大倍数"
+            },
+            {
+              "name": "loop",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "最后一张之后回到第一张"
+            },
+            {
+              "name": "columns",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "3",
+              "description": "缩略图列数"
+            },
+            {
+              "name": "thumbClassName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "缩略图按钮的类名"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<ImageViewerLabels>",
+              "required": false,
+              "source": "own",
+              "description": "界面文字，按需覆盖"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "图片灯箱：缩略图点开后，大图从缩略图的位置和裁切长到画框里。"
+        }
+      ],
+      "primary": "ImageViewer",
+      "example": "import { ImageViewer } from \"@/components/linyi/image-viewer\";\n\nexport function Example() {\n  return (\n    <ImageViewer items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "qr-code",
+      "slug": "qr-code",
+      "section": "motion",
+      "code": "M.58",
+      "title": "动态二维码",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "QrCode",
+          "kind": "component"
+        },
+        {
+          "name": "QrCodeLevel",
+          "kind": "type"
+        },
+        {
+          "name": "QrCodeAnimation",
+          "kind": "type"
+        },
+        {
+          "name": "QrCodeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "QrCode",
+          "props": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "要编码的内容，支持中文"
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "184",
+              "description": "边长，单位像素"
+            },
+            {
+              "name": "level",
+              "type": "QrCodeLevel",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"M\"",
+              "description": "纠错等级：L 约 7%、M 约 15%、Q 约 25%、H 约 30%"
+            },
+            {
+              "name": "shown",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否显示。由 false 变成 true 时画出，反之收回"
+            },
+            {
+              "name": "animation",
+              "type": "QrCodeAnimation",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ripple\"",
+              "description": "画出的方式：ripple 从中心一圈圈出现，scan 一条亮线从上往下扫过"
+            },
+            {
+              "name": "finderTone",
+              "type": "\"ink\" | \"seal\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ink\"",
+              "description": "三个定位角的颜色：ink 跟随墨色，seal 用朱砂"
+            },
+            {
+              "name": "quietZone",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "四周留白，单位是模块数"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"二维码\"",
+              "description": "读屏名称。默认不念出编码内容，避免把配对口令之类读出来"
+            },
+            {
+              "name": "replayKey",
+              "type": "Key",
+              "required": false,
+              "source": "own",
+              "description": "改变这个值会重播一次画出"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"没有可编码的内容\"",
+              "description": "内容为空时的说明"
+            },
+            {
+              "name": "errorText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"内容太长，无法生成二维码\"",
+              "description": "内容过长、编码失败时的说明"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "动态二维码：编码真实内容，用 SVG 画出圆点模块与三个圆角定位框。"
+        }
+      ],
+      "primary": "QrCode",
+      "example": "import { QrCode } from \"@/components/linyi/qr-code\";\n\nexport function Example() {\n  return (\n    <QrCode value=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "preview-rail",
+      "slug": "preview-rail",
+      "section": "motion",
+      "code": "M.59",
+      "title": "刻度预览导航",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "PreviewRail",
+          "kind": "component"
+        },
+        {
+          "name": "PreviewRailItem",
+          "kind": "type"
+        },
+        {
+          "name": "PreviewRailProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PreviewRail",
+          "props": [
+            {
+              "name": "items",
+              "type": "PreviewRailItem[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前项 id"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "非受控：初始当前项"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own",
+              "description": "点选刻度时回调"
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"vertical\"",
+              "description": "竖排时卡片在右侧，横排时卡片在上方"
+            },
+            {
+              "name": "highlightActive",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "当前项的刻度保持半长并用强调色"
+            },
+            {
+              "name": "currentType",
+              "type": "\"page\" | \"step\" | \"location\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"location\"",
+              "description": "aria-current 的取值：同页分节用 location，跨页导航用 page"
+            },
+            {
+              "name": "renderPreview",
+              "type": "((item: PreviewRailItem) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "description": "自定义卡片内容，默认显示标题和说明"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 275
+            }
+          ],
+          "acceptsRef": true,
+          "description": "刻度预览导航：每项是一道细刻度，指上去刻度伸长，相邻刻度按距离逐级变短。"
+        }
+      ],
+      "primary": "PreviewRail",
+      "example": "import { PreviewRail } from \"@/components/linyi/preview-rail\";\n\nexport function Example() {\n  return (\n    <PreviewRail items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "cylinder-carousel",
+      "slug": "cylinder-carousel",
+      "section": "motion",
+      "code": "M.60",
+      "title": "圆柱轮播",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "CylinderCarousel",
+          "kind": "component"
+        },
+        {
+          "name": "CylinderCarouselItem",
+          "kind": "type"
+        },
+        {
+          "name": "CylinderCarouselProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CylinderCarousel",
+          "props": [
+            {
+              "name": "items",
+              "type": "CylinderCarouselItem[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前项序号"
+            },
+            {
+              "name": "defaultIndex",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "非受控：初始序号"
+            },
+            {
+              "name": "onIndexChange",
+              "type": "((index: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "itemWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "160",
+              "description": "卡片宽，单位像素"
+            },
+            {
+              "name": "itemHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "200",
+              "description": "卡片高，单位像素"
+            },
+            {
+              "name": "gap",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "16",
+              "description": "相邻卡片之间的间隙"
+            },
+            {
+              "name": "side",
+              "type": "\"outside\" | \"inside\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"outside\"",
+              "description": "outside：卡片贴在圆柱外面；inside：站在圆柱里看内壁"
+            },
+            {
+              "name": "perspective",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1100",
+              "description": "透视距离，越小越夸张"
+            },
+            {
+              "name": "autoPlay",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "自动慢转。离开视口、指针悬停、聚焦和减弱动效时暂停"
+            },
+            {
+              "name": "autoPlaySpeed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.25",
+              "description": "自动旋转速度，每秒转过几张"
+            },
+            {
+              "name": "resumeDelay",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "3000",
+              "description": "交互后多久恢复自动旋转，单位毫秒"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "区域名称"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "圆柱轮播：卡片按等角贴在圆柱面上，拖动、滚轮、方向键都能转。"
+        }
+      ],
+      "primary": "CylinderCarousel",
+      "example": "import { CylinderCarousel } from \"@/components/linyi/cylinder-carousel\";\n\nexport function Example() {\n  return (\n    <CylinderCarousel items={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "shader-background",
+      "slug": "shader-background",
+      "section": "motion",
+      "code": "M.61",
+      "title": "墨韵流动背景",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "ShaderBackground",
+          "kind": "component"
+        },
+        {
+          "name": "ShaderBackgroundColors",
+          "kind": "type"
+        },
+        {
+          "name": "ShaderBackgroundProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ShaderBackground",
+          "props": [
+            {
+              "name": "colors",
+              "type": "ShaderBackgroundColors",
+              "required": false,
+              "source": "own",
+              "description": "覆盖默认颜色，可以写任意 CSS 颜色或 var()"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "流速，0 为静止"
+            },
+            {
+              "name": "density",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.5",
+              "description": "墨的多少，0 到 1"
+            },
+            {
+              "name": "grain",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "颗粒感，0 到 1"
+            },
+            {
+              "name": "accentAmount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "点缀色的多少，0 到 1"
+            },
+            {
+              "name": "paused",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "暂停"
+            },
+            {
+              "name": "maxPixelRatio",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1.5",
+              "description": "像素比上限，越低越省电"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "墨韵流动背景：一段自写的 WebGL 着色器，多层噪声叠出墨在宣纸上晕开的样子。"
+        }
+      ],
+      "primary": "ShaderBackground",
+      "example": "import { ShaderBackground } from \"@/components/linyi/shader-background\";\n\nexport function Example() {\n  return (\n    <ShaderBackground />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "wave-reveal",
+      "slug": "wave-reveal",
+      "section": "motion",
+      "code": "M.62",
+      "title": "波纹换屏",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "WaveReveal",
+          "kind": "component"
+        },
+        {
+          "name": "WaveRevealOrigin",
+          "kind": "type"
+        },
+        {
+          "name": "WaveRevealDetail",
+          "kind": "type"
+        },
+        {
+          "name": "WaveRevealProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "WaveReveal",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "当前屏"
+            },
+            {
+              "name": "next",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "下一屏，波纹扩散后盖在当前屏上"
+            },
+            {
+              "name": "revealed",
+              "type": "boolean",
+              "required": true,
+              "source": "own",
+              "description": "true 时盖上下一屏，改回 false 时收回"
+            },
+            {
+              "name": "origin",
+              "type": "WaveRevealOrigin",
+              "required": false,
+              "source": "own",
+              "description": "起点：元素引用取其中心，或相对容器的坐标；不传时取最近一次点击，再没有就取下边缘中点"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "900",
+              "description": "扩散时长，毫秒"
+            },
+            {
+              "name": "amplitude",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "10",
+              "description": "波形起伏，像素"
+            },
+            {
+              "name": "strokeColor",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"var(--accent)\"",
+              "description": "波形边缘的描边色，默认读强调色"
+            },
+            {
+              "name": "announcement",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "换屏完成时礼貌播报的文字"
+            },
+            {
+              "name": "onRevealComplete",
+              "type": "((detail: WaveRevealDetail) => void)",
+              "required": false,
+              "source": "own",
+              "description": "每段动画停下时回调，被打断后掉头的那一段也会回调"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "波纹换屏：下一屏从点击处以起伏的圆形扩散盖上来，边缘一条淡色描边。"
+        }
+      ],
+      "primary": "WaveReveal",
+      "example": "import { WaveReveal } from \"@/components/linyi/wave-reveal\";\n\nexport function Example() {\n  return (\n    <WaveReveal next=\"示例\" revealed={false}>\"示例\"</WaveReveal>\n  );\n}\n",
       "exampleVerified": true
     },
     {

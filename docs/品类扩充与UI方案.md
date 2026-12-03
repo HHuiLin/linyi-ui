@@ -14,6 +14,7 @@
 3. **免费 / 付费边界一刀切**：
    - `ui`、`motion`、`agents`、`oriental` 四个分区的全部单组件均归入 **Free（MIT）**；
    - `blocks` 保留 5 个入门实用区块免费体验，其余全部动效与业务区块、全部完整单页（`P.01`–`P.06`）、全部整站模板（`T.01`–`T.08`）统一归入 **Pro**；
+   - 阶段 16 起补充：参照 beUI 公开库重写的交互区块免费，营销分节、业务面板、整页和模板仍为 Pro，见 [参照重写方案](参照重写方案.md)；
    - 定价收束为三档：**开源免费（¥0）** / **Pro 区块与整页（年度或买断）** / **Pro 全量含模板（买断，主推）**；整站模板单购入口保留在模板页。
 4. **信息密度（`data-density`）收缩为组件级能力**：不恢复顶栏全局密度开关，仅保留 `tokens.css` 中的 `[data-density="compact" | "comfortable"]` 与 `h-control-*` / `p-density-*` 供表格、工作区等组件在局部容器按需使用；同步更新 `DESIGN_PRINCIPLES.md`、`docs/通用规范.md`、`scripts/agent-manifests.ts`、`packages/mcp/src/server.mjs` 与官网文案，消除口径分裂。
 5. **官网 UI 升级**：`/blocks` 升级为单列全宽分节舞台（`BlockStage` + 独立预览路由），支持桌面/平板/手机断点切换、明暗与预设切换、重播动效与预览/源码双切；首页新增区块实景舞台与模板横览；模板详情页补齐交付信息卡；`/pricing` 瘦身并统一折叠动效为 `EASE_OUT`；`PreviewFit` 扩展为三档宽度。

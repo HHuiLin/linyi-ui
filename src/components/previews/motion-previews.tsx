@@ -94,6 +94,17 @@ const SendButtonDemo = bindDemo(() => import("@/registry/motion/send-button/demo
 
 const NotificationBellDemo = bindDemo(() => import("@/registry/motion/notification-bell/demo").then((m) => ({ default: m.NotificationBellDemo })));
 
+const QrCodeDemo = bindDemo(() => import("@/registry/motion/qr-code/demo").then((m) => ({ default: m.QrCodeDemo })));
+
+const PreviewRailDemo = bindDemo(() => import("@/registry/motion/preview-rail/demo").then((m) => ({ default: m.PreviewRailDemo })));
+
+const CylinderCarouselDemo = bindDemo(() => import("@/registry/motion/cylinder-carousel/demo").then((m) => ({ default: m.CylinderCarouselDemo })));
+
+const ShaderBackgroundDemo = bindDemo(() => import("@/registry/motion/shader-background/demo").then((m) => ({ default: m.ShaderBackgroundDemo })));
+const WaveRevealDemo = bindDemo(() => import("@/registry/motion/wave-reveal/demo").then((m) => ({ default: m.WaveRevealDemo })));
+
+const ImageViewerDemo = bindDemo(() => import("@/registry/motion/image-viewer/demo").then((m) => ({ default: m.ImageViewerDemo })));
+
 export function MotionPreview({
   slug,
   values = {},
@@ -316,6 +327,18 @@ export function MotionPreview({
       return <SendButtonDemo compact={compact} />;
     case "notification-bell":
       return <NotificationBellDemo compact={compact} />;
+    case "qr-code":
+      return <QrCodeDemo animation={(values.animation as "ripple" | "scan") ?? "ripple"} seal={values.seal !== false} compact={compact} />;
+    case "preview-rail":
+      return <PreviewRailDemo orientation={(values.orientation as "vertical" | "horizontal") ?? "vertical"} highlightActive={values.highlightActive !== false} compact={compact} />;
+    case "cylinder-carousel":
+      return <CylinderCarouselDemo side={(values.side as "outside" | "inside") ?? "outside"} autoPlay={values.autoPlay !== false} compact={compact} />;
+    case "shader-background":
+      return <ShaderBackgroundDemo speed={Number(values.speed ?? 0.35)} density={Number(values.density ?? 0.5)} accent={values.accent !== false} compact={compact} />;
+    case "wave-reveal":
+      return <WaveRevealDemo duration={Number(values.duration ?? 900)} amplitude={Number(values.amplitude ?? 10)} compact={compact} />;
+    case "image-viewer":
+      return <ImageViewerDemo loop={Boolean(values.loop)} zoomScale={Number(values.zoomScale ?? 2)} compact={compact} />;
     default:
       return null;
   }

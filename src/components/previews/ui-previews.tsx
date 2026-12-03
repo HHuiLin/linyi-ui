@@ -106,6 +106,7 @@ const ItemDemo = bindDemo(() => import("@/registry/ui/item/demo").then((m) => ({
 const KbdDemo = bindDemo(() => import("@/registry/ui/kbd/demo").then((m) => ({ default: m.KbdDemo })));
 const SpinnerDemo = bindDemo(() => import("@/registry/ui/spinner/demo").then((m) => ({ default: m.SpinnerDemo })));
 const NativeSelectDemo = bindDemo(() => import("@/registry/ui/native-select/demo").then((m) => ({ default: m.NativeSelectDemo })));
+const AspectRatioDemo = bindDemo(() => import("@/registry/ui/aspect-ratio/demo").then((m) => ({ default: m.AspectRatioDemo })));
 
 export function UiPreview({
   slug,
@@ -507,6 +508,8 @@ export function UiPreview({
           compact={compact}
         />
       );
+    case "aspect-ratio":
+      return <AspectRatioDemo animated={values.animated !== false} compact={compact} />;
     default:
       return null;
   }

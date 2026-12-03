@@ -1,0 +1,154 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "aspect-ratio",
+  "type": "registry:ui",
+  "title": "比例容器",
+  "description": "按宽高比给图片和视频留出位置，换比例时外框可以平滑变形，图片跟着裁切。",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/ui/aspect-ratio/component.tsx",
+      "target": "components/linyi/aspect-ratio.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { ImageOff } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH } from \"@/lib/motion\";\n\nexport const aspectRatioVariants = cva(\"relative w-full overflow-hidden\", {\n  variants: {\n    radius: {\n      none: \"rounded-none\",\n      well: \"rounded-well\",\n      panel: \"rounded-panel\",\n    },\n    surface: {\n      none: \"\",\n      well: \"bg-well border border-line-well\",\n    },\n  },\n  defaultVariants: {\n    radius: \"well\",\n    surface: \"well\",\n  },\n});\n\n/** 比例非法时回退 1:1，开发环境提示一次，不在渲染时抛错 */\nfunction safeRatio(ratio: number) {\n  if (Number.isFinite(ratio) && ratio > 0) return ratio;\n  if (process.env.NODE_ENV !== \"production\") {\n    console.warn(`[AspectRatio] ratio 需要是大于 0 的数字，收到 ${String(ratio)}，已按 1:1 显示`);\n  }\n  return 1;\n}\n\nconst AspectRatioContext = React.createContext<{ ratio: number; animated: boolean }>({ ratio: 1, animated: false });\n\nexport interface AspectRatioProps extends useRender.ComponentProps<\"div\">, VariantProps<typeof aspectRatioVariants> {\n  /** 宽高比，例如 16 / 9 */\n  ratio?: number;\n  /** 比例变化时外框平滑变形。开启后渲染为 motion 元素，render 不生效 */\n  animated?: boolean;\n}\n\n/** 比例容器：只锁宽高比，内容放在槽里随便换 */\nexport function AspectRatio({\n  ratio = 16 / 9,\n  animated = false,\n  radius,\n  surface,\n  className,\n  style,\n  render,\n  ref,\n  children,\n  ...props\n}: AspectRatioProps) {\n  const reduceMotion = useReducedMotion() ?? false;\n  const value = safeRatio(ratio);\n  const morph = animated && !reduceMotion;\n  const ctx = React.useMemo(() => ({ ratio: value, animated: morph }), [value, morph]);\n  const classes = cn(aspectRatioVariants({ radius, surface }), className);\n\n  const element = useRender({\n    defaultTagName: \"div\",\n    render,\n    ref,\n    props: mergeProps<\"div\">(\n      { className: classes, style: { aspectRatio: String(value), ...style }, children, \"data-slot\": \"aspect-ratio\" } as useRender.ElementProps<\"div\">,\n      props\n    ),\n    enabled: !morph,\n  });\n\n  if (!morph) {\n    return <AspectRatioContext.Provider value={ctx}>{element}</AspectRatioContext.Provider>;\n  }\n\n  return (\n    <AspectRatioContext.Provider value={ctx}>\n      <motion.div\n        ref={ref as React.Ref<HTMLDivElement>}\n        data-slot=\"aspect-ratio\"\n        // 只在比例变化时做布局动画，父级尺寸变化不触发\n        layout\n        layoutDependency={value}\n        transition={SPRING_SMOOTH}\n        className={classes}\n        style={{ aspectRatio: String(value), ...(style as React.CSSProperties) }}\n        {...(props as React.ComponentPropsWithoutRef<typeof motion.div>)}\n      >\n        {children}\n      </motion.div>\n    </AspectRatioContext.Provider>\n  );\n}\n\nexport interface AspectRatioImageProps extends Omit<React.ComponentPropsWithRef<\"img\">, \"alt\"> {\n  /** 必填。空字符串表示装饰图 */\n  alt: string;\n  /** 加载失败时的说明 */\n  errorText?: string;\n}\n\n/** 铺满比例容器并按 cover 裁切的图片。加载中显示底色，失败显示占位 */\nexport function AspectRatioImage({ alt, errorText = \"图片没有加载出来\", className, onLoad, onError, ref, ...props }: AspectRatioImageProps) {\n  const { ratio, animated } = React.useContext(AspectRatioContext);\n  const [status, setStatus] = React.useState<\"loading\" | \"loaded\" | \"error\">(\"loading\");\n\n  // 已经在缓存里的图，onLoad 可能在注水前就触发了，这里补一次\n  const setRef = (el: HTMLImageElement | null) => {\n    if (el?.complete && el.naturalWidth > 0 && status === \"loading\") setStatus(\"loaded\");\n    if (typeof ref === \"function\") ref(el);\n    else if (ref) ref.current = el;\n  };\n\n  if (status === \"error\") {\n    return (\n      <div role={alt ? \"img\" : undefined} aria-label={alt || undefined} className=\"absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-fg-muted\">\n        <ImageOff className=\"h-5 w-5\" aria-hidden=\"true\" />\n        <span className=\"text-[11px]\">{errorText}</span>\n      </div>\n    );\n  }\n\n  const shared = {\n    alt,\n    className: cn(\n      \"absolute inset-0 h-full w-full object-cover transition-opacity duration-200 motion-reduce:transition-none\",\n      status === \"loading\" ? \"opacity-0\" : \"opacity-100\",\n      className\n    ),\n    onLoad: (event: React.SyntheticEvent<HTMLImageElement>) => {\n      setStatus(\"loaded\");\n      onLoad?.(event);\n    },\n    onError: (event: React.SyntheticEvent<HTMLImageElement>) => {\n      setStatus(\"error\");\n      onError?.(event);\n    },\n  };\n\n  if (animated) {\n    return (\n      <motion.img\n        ref={setRef}\n        layout\n        layoutDependency={ratio}\n        transition={SPRING_SMOOTH}\n        {...shared}\n        {...(props as React.ComponentPropsWithoutRef<typeof motion.img>)}\n      />\n    );\n  }\n  return <img ref={setRef} {...shared} alt={alt} {...props} />;\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "aspect-ratio",
+    "section": "ui",
+    "code": "U.51",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/ui/aspect-ratio",
+    "specs": [
+      {
+        "label": "只锁比例",
+        "content": "用 CSS aspect-ratio 锁住宽高比，内容随便换。比例写错时按 1:1 显示并在开发时提示，不会让页面报错。"
+      },
+      {
+        "label": "只在换比例时变形",
+        "content": "布局动画只跟比例值走，父级变宽变窄不会触发。图片保持自身比例，跟外框一起变。"
+      },
+      {
+        "label": "图片状态",
+        "content": "AspectRatioImage 按 cover 铺满。加载中露出底色，失败时显示占位和说明。可用 render 换外层标签。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AspectRatio",
+          "kind": "component"
+        },
+        {
+          "name": "AspectRatioImage",
+          "kind": "component"
+        },
+        {
+          "name": "aspectRatioVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "AspectRatioProps",
+          "kind": "type"
+        },
+        {
+          "name": "AspectRatioImageProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AspectRatio",
+          "props": [
+            {
+              "name": "ratio",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "16 / 9",
+              "description": "宽高比，例如 16 / 9"
+            },
+            {
+              "name": "animated",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "比例变化时外框平滑变形。开启后渲染为 motion 元素，render 不生效"
+            },
+            {
+              "name": "surface",
+              "type": "\"none\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"well\""
+            },
+            {
+              "name": "radius",
+              "type": "\"none\" | \"well\" | \"panel\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"well\""
+            },
+            {
+              "name": "render",
+              "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+              "required": false,
+              "source": "base-ui",
+              "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component."
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "比例容器：只锁宽高比，内容放在槽里随便换"
+        },
+        {
+          "name": "AspectRatioImage",
+          "props": [
+            {
+              "name": "alt",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "必填。空字符串表示装饰图"
+            },
+            {
+              "name": "errorText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"图片没有加载出来\"",
+              "description": "加载失败时的说明"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 289
+            }
+          ],
+          "acceptsRef": true,
+          "description": "铺满比例容器并按 cover 裁切的图片。加载中显示底色，失败显示占位"
+        }
+      ],
+      "primary": "AspectRatio",
+      "example": "// 组合部件：AspectRatioImage，完整组合方式参见组件详情页演示源码。\nimport { AspectRatio } from \"@/components/linyi/aspect-ratio\";\n\nexport function Example() {\n  return (\n    <AspectRatio />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

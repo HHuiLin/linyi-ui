@@ -66,6 +66,7 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "ui/kbd": () => import("@/registry/ui/kbd/demo"),
   "ui/spinner": () => import("@/registry/ui/spinner/demo"),
   "ui/native-select": () => import("@/registry/ui/native-select/demo"),
+  "ui/aspect-ratio": () => import("@/registry/ui/aspect-ratio/demo"),
   // motion
   "motion/liquid-glass-lens": () => import("@/registry/motion/liquid-glass-lens/demo"),
   "motion/liquid-glass-button": () => import("@/registry/motion/liquid-glass-button/demo"),
@@ -123,6 +124,12 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "motion/copy-button": () => import("@/registry/motion/copy-button/demo"),
   "motion/send-button": () => import("@/registry/motion/send-button/demo"),
   "motion/notification-bell": () => import("@/registry/motion/notification-bell/demo"),
+  "motion/image-viewer": () => import("@/registry/motion/image-viewer/demo"),
+  "motion/qr-code": () => import("@/registry/motion/qr-code/demo"),
+  "motion/preview-rail": () => import("@/registry/motion/preview-rail/demo"),
+  "motion/cylinder-carousel": () => import("@/registry/motion/cylinder-carousel/demo"),
+  "motion/shader-background": () => import("@/registry/motion/shader-background/demo"),
+  "motion/wave-reveal": () => import("@/registry/motion/wave-reveal/demo"),
   // oriental
   "oriental/ru-kiln-surface": () => import("@/registry/oriental/ru-kiln-surface/demo"),
   "oriental/lattice-aperture": () => import("@/registry/oriental/lattice-aperture/demo"),

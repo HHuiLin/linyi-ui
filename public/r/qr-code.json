@@ -1,0 +1,169 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "qr-code",
+  "type": "registry:ui",
+  "title": "动态二维码",
+  "description": "编码真实内容的二维码，模块从中心一圈圈出现，或随一道亮线从上往下落定。",
+  "dependencies": [
+    "qrcode-generator",
+    "motion",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/qr-code/component.tsx",
+      "target": "components/linyi/qr-code.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport qrcode from \"qrcode-generator\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport type QrCodeLevel = \"L\" | \"M\" | \"Q\" | \"H\";\nexport type QrCodeAnimation = \"ripple\" | \"scan\";\n\nexport interface QrCodeProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  /** 要编码的内容，支持中文 */\n  value: string;\n  /** 边长，单位像素 */\n  size?: number;\n  /** 纠错等级：L 约 7%、M 约 15%、Q 约 25%、H 约 30% */\n  level?: QrCodeLevel;\n  /** 是否显示。由 false 变成 true 时画出，反之收回 */\n  shown?: boolean;\n  /** 画出的方式：ripple 从中心一圈圈出现，scan 一条亮线从上往下扫过 */\n  animation?: QrCodeAnimation;\n  /** 三个定位角的颜色：ink 跟随墨色，seal 用朱砂 */\n  finderTone?: \"ink\" | \"seal\";\n  /** 四周留白，单位是模块数 */\n  quietZone?: number;\n  /** 读屏名称。默认不念出编码内容，避免把配对口令之类读出来 */\n  label?: string;\n  /** 改变这个值会重播一次画出 */\n  replayKey?: React.Key;\n  /** 内容为空时的说明 */\n  emptyText?: string;\n  /** 内容过长、编码失败时的说明 */\n  errorText?: string;\n}\n\n/** 转成 UTF-8 字节串：编码库按单字节读字符，中文要先拆成字节 */\nfunction toByteString(value: string) {\n  let out = \"\";\n  for (const byte of new TextEncoder().encode(value)) out += String.fromCharCode(byte);\n  return out;\n}\n\nfunction encode(value: string, level: QrCodeLevel) {\n  const code = qrcode(0, level);\n  code.addData(toByteString(value), \"Byte\");\n  code.make();\n  const count = code.getModuleCount();\n  const rows: boolean[][] = [];\n  for (let r = 0; r < count; r += 1) {\n    const row: boolean[] = [];\n    for (let c = 0; c < count; c += 1) row.push(code.isDark(r, c));\n    rows.push(row);\n  }\n  return rows;\n}\n\n/** 三个定位角各占 7×7，单独画成圆角框 */\nfunction inFinder(r: number, c: number, count: number) {\n  const near = (v: number) => v < 7;\n  const far = (v: number) => v >= count - 7;\n  return (near(r) && near(c)) || (near(r) && far(c)) || (far(r) && near(c));\n}\n\n/** 固定的小抖动，同一位置每次都一样，服务端和浏览器输出一致 */\nfunction jitter(r: number, c: number) {\n  const n = Math.sin(r * 12.9898 + c * 78.233) * 43758.5453;\n  return n - Math.floor(n);\n}\n\nconst SPREAD = 620;\nconst PIECE = 380;\nconst EASE = \"cubic-bezier(0.16, 1, 0.3, 1)\";\n\n/**\n * 动态二维码：编码真实内容，用 SVG 画出圆点模块与三个圆角定位框。\n * 模块按离起点的距离错开出现，收回时按 1.6 倍速度倒放；动画全部交给 CSS 过渡，不逐帧重画。\n */\nexport function QrCode({\n  value,\n  size = 184,\n  level = \"M\",\n  shown = true,\n  animation = \"ripple\",\n  finderTone = \"ink\",\n  quietZone = 2,\n  label = \"二维码\",\n  replayKey,\n  emptyText = \"没有可编码的内容\",\n  errorText = \"内容太长，无法生成二维码\",\n  className,\n  style,\n  ...props\n}: QrCodeProps) {\n  const reduceMotion = useReducedMotion() ?? false;\n  const [visible, setVisible] = React.useState(false);\n  const [run, setRun] = React.useState(0);\n\n  const result = React.useMemo(() => {\n    if (!value) return { kind: \"empty\" as const };\n    try {\n      return { kind: \"ok\" as const, rows: encode(value, level) };\n    } catch {\n      return { kind: \"error\" as const };\n    }\n  }, [value, level]);\n\n  // 先挂上隐藏态，下一帧再切到目标，过渡才会跑；重播时先收起再画\n  React.useEffect(() => {\n    setVisible(false);\n    if (!shown) return;\n    const raf = requestAnimationFrame(() => {\n      setVisible(true);\n      setRun((n) => n + 1);\n    });\n    return () => cancelAnimationFrame(raf);\n  }, [shown, replayKey, value, level]);\n\n  const frame = cn(\n    \"relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-well border border-line\",\n    \"bg-[var(--qr-paper,#F9F7F1)] text-[var(--qr-ink,#1A1815)]\", // verify-registry: allow-hex（扫码需要稳定的浅底深墨，两种主题都一样）\n    className\n  );\n\n  if (result.kind !== \"ok\") {\n    return (\n      <div className={frame} style={{ width: size, height: size, ...style }} {...props}>\n        <p role=\"status\" className=\"px-4 text-center text-xs leading-relaxed text-fg-muted\">\n          {result.kind === \"empty\" ? emptyText : errorText}\n        </p>\n      </div>\n    );\n  }\n\n  const rows = result.rows;\n  const count = rows.length;\n  const total = count + quietZone * 2;\n  const center = (count - 1) / 2;\n  const maxDistance = Math.hypot(center, center);\n  const finderColor = finderTone === \"seal\" ? \"var(--qr-seal, var(--seal-ink))\" : \"currentColor\";\n\n  const delayOf = (r: number, c: number) => {\n    const order = animation === \"scan\" ? r / (count - 1) : Math.hypot(r - center, c - center) / maxDistance;\n    return order * SPREAD + jitter(r, c) * 60;\n  };\n\n  /** 每个模块的过渡：显示时按顺序出现；收回时倒过来、更快 */\n  const pieceStyle = (delay: number, dropY: number): React.CSSProperties => {\n    if (reduceMotion) {\n      return { opacity: visible ? 1 : 0, transition: \"opacity 200ms linear\" };\n    }\n    const wait = visible ? delay : (SPREAD + 60 - delay) / 1.6;\n    const length = visible ? PIECE : PIECE / 1.6;\n    return {\n      opacity: visible ? 1 : 0,\n      transform: visible ? \"none\" : animation === \"scan\" ? `translateY(${-dropY}px) scale(0.6)` : \"scale(0.2)\",\n      transformBox: \"fill-box\",\n      transformOrigin: \"center\",\n      transition: `opacity ${length * 0.7}ms linear ${wait}ms, transform ${length}ms ${EASE} ${wait}ms`,\n    };\n  };\n\n  const dots: React.ReactNode[] = [];\n  for (let r = 0; r < count; r += 1) {\n    for (let c = 0; c < count; c += 1) {\n      if (!rows[r][c] || inFinder(r, c, count)) continue;\n      dots.push(\n        <rect\n          key={`${r}-${c}`}\n          x={c + quietZone + 0.08}\n          y={r + quietZone + 0.08}\n          width={0.84}\n          height={0.84}\n          rx={0.36}\n          style={pieceStyle(delayOf(r, c), 1.6)}\n        />\n      );\n    }\n  }\n\n  const finders = [\n    [0, 0],\n    [0, count - 7],\n    [count - 7, 0],\n  ].map(([r, c]) => {\n    const x = c + quietZone;\n    const y = r + quietZone;\n    return (\n      <g key={`${r}-${c}`} fill={finderColor} style={pieceStyle(delayOf(r + 3, c + 3), 1.6)}>\n        <path\n          fillRule=\"evenodd\"\n          d={`M${x + 1.6} ${y}h3.8a1.6 1.6 0 0 1 1.6 1.6v3.8a1.6 1.6 0 0 1-1.6 1.6h-3.8a1.6 1.6 0 0 1-1.6-1.6v-3.8a1.6 1.6 0 0 1 1.6-1.6Zm0.2 1h3.4a0.8 0.8 0 0 1 0.8 0.8v3.4a0.8 0.8 0 0 1-0.8 0.8h-3.4a0.8 0.8 0 0 1-0.8-0.8v-3.4a0.8 0.8 0 0 1 0.8-0.8Z`}\n        />\n        <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.9} />\n      </g>\n    );\n  });\n\n  return (\n    <div className={frame} style={{ width: size, height: size, ...style }} {...props}>\n      <svg\n        role=\"img\"\n        aria-label={label}\n        aria-hidden={visible ? undefined : true}\n        viewBox={`0 0 ${total} ${total}`}\n        width={size}\n        height={size}\n        shapeRendering=\"geometricPrecision\"\n        className=\"block\"\n      >\n        <g fill=\"currentColor\">{dots}</g>\n        {finders}\n        {animation === \"scan\" && !reduceMotion && visible && (\n          <motion.rect\n            key={run}\n            aria-hidden=\"true\"\n            x={0}\n            width={total}\n            height={1.4}\n            rx={0.7}\n            className=\"fill-accent\"\n            initial={{ y: quietZone - 1, opacity: 0 }}\n            animate={{ y: total - quietZone, opacity: [0, 0.55, 0.55, 0] }}\n            transition={{ duration: (SPREAD + PIECE) / 1000, ease: \"linear\", opacity: { times: [0, 0.1, 0.85, 1], duration: (SPREAD + PIECE) / 1000 } }}\n          />\n        )}\n      </svg>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "qr-code",
+    "section": "motion",
+    "code": "M.58",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/qr-code",
+    "specs": [
+      {
+        "label": "真实可扫",
+        "content": "按 UTF-8 编码，中文链接也能扫出来。纠错等级可选，内容为空或过长时显示说明，不会画出一张扫不出的码。"
+      },
+      {
+        "label": "过渡交给 CSS",
+        "content": "用 SVG 画，每个模块只带一段带延迟的过渡，显示与收回都不逐帧重画。收回按 1.6 倍速度倒放。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "读屏名称默认是「二维码」，不念编码内容。减弱动效时整张在 200ms 内淡入。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "QrCode",
+          "kind": "component"
+        },
+        {
+          "name": "QrCodeLevel",
+          "kind": "type"
+        },
+        {
+          "name": "QrCodeAnimation",
+          "kind": "type"
+        },
+        {
+          "name": "QrCodeProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "QrCode",
+          "props": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "要编码的内容，支持中文"
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "184",
+              "description": "边长，单位像素"
+            },
+            {
+              "name": "level",
+              "type": "QrCodeLevel",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"M\"",
+              "description": "纠错等级：L 约 7%、M 约 15%、Q 约 25%、H 约 30%"
+            },
+            {
+              "name": "shown",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否显示。由 false 变成 true 时画出，反之收回"
+            },
+            {
+              "name": "animation",
+              "type": "QrCodeAnimation",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ripple\"",
+              "description": "画出的方式：ripple 从中心一圈圈出现，scan 一条亮线从上往下扫过"
+            },
+            {
+              "name": "finderTone",
+              "type": "\"ink\" | \"seal\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ink\"",
+              "description": "三个定位角的颜色：ink 跟随墨色，seal 用朱砂"
+            },
+            {
+              "name": "quietZone",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "四周留白，单位是模块数"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"二维码\"",
+              "description": "读屏名称。默认不念出编码内容，避免把配对口令之类读出来"
+            },
+            {
+              "name": "replayKey",
+              "type": "Key",
+              "required": false,
+              "source": "own",
+              "description": "改变这个值会重播一次画出"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"没有可编码的内容\"",
+              "description": "内容为空时的说明"
+            },
+            {
+              "name": "errorText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"内容太长，无法生成二维码\"",
+              "description": "内容过长、编码失败时的说明"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "动态二维码：编码真实内容，用 SVG 画出圆点模块与三个圆角定位框。"
+        }
+      ],
+      "primary": "QrCode",
+      "example": "import { QrCode } from \"@/components/linyi/qr-code\";\n\nexport function Example() {\n  return (\n    <QrCode value=\"示例\" />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

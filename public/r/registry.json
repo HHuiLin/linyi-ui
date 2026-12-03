@@ -1847,6 +1847,41 @@
       }
     },
     {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "比例容器",
+      "description": "按宽高比给图片和视频留出位置，换比例时外框可以平滑变形，图片跟着裁切。",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/aspect-ratio/component.tsx",
+          "target": "components/linyi/aspect-ratio.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "aspect-ratio",
+        "section": "ui",
+        "code": "U.51",
+        "tier": "free",
+        "exports": [
+          "AspectRatio",
+          "AspectRatioImage",
+          "aspectRatioVariants"
+        ]
+      }
+    },
+    {
       "name": "liquid-glass-lens",
       "type": "registry:ui",
       "title": "WebGL 折射透镜",
@@ -3563,6 +3598,189 @@
         "tier": "free",
         "exports": [
           "NotificationBell"
+        ]
+      }
+    },
+    {
+      "name": "image-viewer",
+      "type": "registry:ui",
+      "title": "图片灯箱",
+      "description": "点开缩略图，大图从原位置连同裁切一起长出来，可翻页、轻扫和放大平移。",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/image-viewer/component.tsx",
+          "target": "components/linyi/image-viewer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "image-viewer",
+        "section": "motion",
+        "code": "M.57",
+        "tier": "free",
+        "exports": [
+          "ImageViewer"
+        ]
+      }
+    },
+    {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "动态二维码",
+      "description": "编码真实内容的二维码，模块从中心一圈圈出现，或随一道亮线从上往下落定。",
+      "dependencies": [
+        "qrcode-generator",
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/qr-code/component.tsx",
+          "target": "components/linyi/qr-code.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "qr-code",
+        "section": "motion",
+        "code": "M.58",
+        "tier": "free",
+        "exports": [
+          "QrCode"
+        ]
+      }
+    },
+    {
+      "name": "preview-rail",
+      "type": "registry:ui",
+      "title": "刻度预览导航",
+      "description": "一排细刻度做长页定位，指向哪一道它就伸长，旁边浮出一张卡写着标题和说明。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/preview-rail/component.tsx",
+          "target": "components/linyi/preview-rail.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "preview-rail",
+        "section": "motion",
+        "code": "M.59",
+        "tier": "free",
+        "exports": [
+          "PreviewRail"
+        ]
+      }
+    },
+    {
+      "name": "cylinder-carousel",
+      "type": "registry:ui",
+      "title": "圆柱轮播",
+      "description": "卡片按等角贴在圆柱面上，拖着转，松手按速度多转几张再停到最近一张。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/cylinder-carousel/component.tsx",
+          "target": "components/linyi/cylinder-carousel.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "cylinder-carousel",
+        "section": "motion",
+        "code": "M.60",
+        "tier": "free",
+        "exports": [
+          "CylinderCarousel"
+        ]
+      }
+    },
+    {
+      "name": "shader-background",
+      "type": "registry:ui",
+      "title": "墨韵流动背景",
+      "description": "一段 WebGL 着色器画出墨在宣纸上晕开、缓缓流动的背景，颜色跟着主题走。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/shader-background/component.tsx",
+          "target": "components/linyi/shader-background.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "shader-background",
+        "section": "motion",
+        "code": "M.61",
+        "tier": "free",
+        "exports": [
+          "ShaderBackground"
+        ]
+      }
+    },
+    {
+      "name": "wave-reveal",
+      "type": "registry:ui",
+      "title": "波纹换屏",
+      "description": "下一屏从点击处以起伏的圆形扩散盖上来，适合邀请已发出、提交成功这类确认转场。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/wave-reveal/component.tsx",
+          "target": "components/linyi/wave-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "wave-reveal",
+        "section": "motion",
+        "code": "M.62",
+        "tier": "free",
+        "exports": [
+          "WaveReveal"
         ]
       }
     },

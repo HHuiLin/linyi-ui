@@ -3353,6 +3353,49 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "aspect-ratio",
+    "section": "ui",
+    "code": "U.51",
+    "name": "比例容器",
+    "summary": "按宽高比给图片和视频留出位置，换比例时外框可以平滑变形，图片跟着裁切。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "animated",
+        "label": "换比例时变形",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "只锁比例",
+        "content": "用 CSS aspect-ratio 锁住宽高比，内容随便换。比例写错时按 1:1 显示并在开发时提示，不会让页面报错。"
+      },
+      {
+        "label": "只在换比例时变形",
+        "content": "布局动画只跟比例值走，父级变宽变窄不会触发。图片保持自身比例，跟外框一起变。"
+      },
+      {
+        "label": "图片状态",
+        "content": "AspectRatioImage 按 cover 铺满。加载中露出底色，失败时显示占位和说明。可用 render 换外层标签。"
+      }
+    ]
+  },
+  {
     "slug": "liquid-glass-lens",
     "section": "motion",
     "code": "M.01",
@@ -5710,6 +5753,337 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "减弱动效",
         "content": "减少动态效果时铃铛不旋转，角标只改透明度，数字直接换成新的。按钮名字会带上未读条数。"
+      }
+    ]
+  },
+  {
+    "slug": "image-viewer",
+    "section": "motion",
+    "code": "M.57",
+    "name": "图片灯箱",
+    "summary": "点开缩略图，大图从原位置连同裁切一起长出来，可翻页、轻扫和放大平移。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "loop",
+        "label": "首尾相接",
+        "type": "toggle",
+        "defaultValue": false
+      },
+      {
+        "key": "zoomScale",
+        "label": "放大倍数",
+        "type": "range",
+        "min": 1.5,
+        "max": 4,
+        "step": 0.5,
+        "unit": "倍",
+        "defaultValue": 2
+      }
+    ],
+    "specs": [
+      {
+        "label": "从缩略图长出",
+        "content": "打开时量出缩略图的位置和裁切，大图按同样的裁切从那里放大到画框；关闭时缩回当前这张的缩略图。"
+      },
+      {
+        "label": "翻页与放大",
+        "content": "方向键、按钮和轻扫都能翻页，轻扫按距离和速度判断。双击在点击处放大，放大后可拖动平移，不越过图片边缘。"
+      },
+      {
+        "label": "焦点与减弱动效",
+        "content": "基于 Base UI 对话框，焦点锁在灯箱里，关闭后回到当前这张的缩略图。减弱动效时只做淡入淡出。"
+      }
+    ]
+  },
+  {
+    "slug": "qr-code",
+    "section": "motion",
+    "code": "M.58",
+    "name": "动态二维码",
+    "summary": "编码真实内容的二维码，模块从中心一圈圈出现，或随一道亮线从上往下落定。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "qrcode-generator",
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "animation",
+        "label": "画出方式",
+        "type": "select",
+        "options": [
+          {
+            "value": "ripple",
+            "label": "涟漪"
+          },
+          {
+            "value": "scan",
+            "label": "扫描"
+          }
+        ],
+        "defaultValue": "ripple"
+      },
+      {
+        "key": "seal",
+        "label": "朱砂定位角",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "真实可扫",
+        "content": "按 UTF-8 编码，中文链接也能扫出来。纠错等级可选，内容为空或过长时显示说明，不会画出一张扫不出的码。"
+      },
+      {
+        "label": "过渡交给 CSS",
+        "content": "用 SVG 画，每个模块只带一段带延迟的过渡，显示与收回都不逐帧重画。收回按 1.6 倍速度倒放。"
+      },
+      {
+        "label": "读屏与减弱动效",
+        "content": "读屏名称默认是「二维码」，不念编码内容。减弱动效时整张在 200ms 内淡入。"
+      }
+    ]
+  },
+  {
+    "slug": "preview-rail",
+    "section": "motion",
+    "code": "M.59",
+    "name": "刻度预览导航",
+    "summary": "一排细刻度做长页定位，指向哪一道它就伸长，旁边浮出一张卡写着标题和说明。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "orientation",
+        "label": "方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "vertical",
+            "label": "竖排"
+          },
+          {
+            "value": "horizontal",
+            "label": "横排"
+          }
+        ],
+        "defaultValue": "vertical"
+      },
+      {
+        "key": "highlightActive",
+        "label": "标出当前项",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "逐级变短",
+        "content": "被指向的刻度伸到全长，相邻两道依次变短。只有一张卡片，跟着刻度滑过去，内容替换时旧的先走。"
+      },
+      {
+        "label": "方向键与说明",
+        "content": "方向键在刻度间移动，Home 与 End 到首尾，只有一道刻度在 Tab 顺序里。卡片里的说明通过 aria-describedby 读给读屏。"
+      },
+      {
+        "label": "触屏与减弱动效",
+        "content": "触屏上第一次点只预览，再点同一项才跳转，点外面收起。减弱动效时刻度直接变长，卡片原地换内容。"
+      }
+    ]
+  },
+  {
+    "slug": "cylinder-carousel",
+    "section": "motion",
+    "code": "M.60",
+    "name": "圆柱轮播",
+    "summary": "卡片按等角贴在圆柱面上，拖着转，松手按速度多转几张再停到最近一张。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "side",
+        "label": "视角",
+        "type": "select",
+        "options": [
+          {
+            "value": "outside",
+            "label": "圆柱外侧"
+          },
+          {
+            "value": "inside",
+            "label": "圆柱内壁"
+          }
+        ],
+        "defaultValue": "outside"
+      },
+      {
+        "key": "autoPlay",
+        "label": "自动旋转",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "真三维排布",
+        "content": "用 CSS 透视和 rotateY 把卡片排在圆柱上，半径按卡片宽和张数算出。拖动只改旋转运动值，跨过一张才更新当前项。"
+      },
+      {
+        "label": "滚轮与自动旋转",
+        "content": "滚轮只接管横向滚动，纵向留给页面。自动旋转在离开视口、悬停、聚焦时暂停，交互后停几秒再恢复，并有暂停按钮。"
+      },
+      {
+        "label": "键盘与播报",
+        "content": "左右方向键转一张，Home 与 End 到首尾，手动切换时播报第几张。减弱动效时不自动旋转，切换直接到位。"
+      }
+    ]
+  },
+  {
+    "slug": "shader-background",
+    "section": "motion",
+    "code": "M.61",
+    "name": "墨韵流动背景",
+    "summary": "一段 WebGL 着色器画出墨在宣纸上晕开、缓缓流动的背景，颜色跟着主题走。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "speed",
+        "label": "流速",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "defaultValue": 0.35
+      },
+      {
+        "key": "density",
+        "label": "墨量",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "defaultValue": 0.5
+      },
+      {
+        "key": "accent",
+        "label": "朱砂点缀",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "自写着色器",
+        "content": "多层噪声做两次坐标扭曲，不依赖着色器库。纸色、墨色和点缀色读主题变量，明暗切换时重新读取。"
+      },
+      {
+        "label": "省电",
+        "content": "离开视口或页面切到后台时停帧，像素比上限 1.5，尺寸变化时才重设画布，卸载时释放 WebGL 资源。"
+      },
+      {
+        "label": "回退与减弱动效",
+        "content": "不支持 WebGL 时换成同色系的 CSS 渐变。减弱动效时只画一帧静止画面。整块对读屏隐藏。"
+      }
+    ]
+  },
+  {
+    "slug": "wave-reveal",
+    "section": "motion",
+    "code": "M.62",
+    "name": "波纹换屏",
+    "summary": "下一屏从点击处以起伏的圆形扩散盖上来，适合邀请已发出、提交成功这类确认转场。",
+    "tier": "free",
+    "isNew": true,
+    "stageWidth": "card",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "duration",
+        "label": "时长（毫秒）",
+        "type": "range",
+        "min": 400,
+        "max": 1600,
+        "step": 50,
+        "defaultValue": 900
+      },
+      {
+        "key": "amplitude",
+        "label": "波形起伏",
+        "type": "range",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "defaultValue": 10
+      }
+    ],
+    "specs": [
+      {
+        "label": "逐帧写路径",
+        "content": "边缘是两组正弦叠成的起伏圆，每帧由进度运动值算出，直接写到裁切和描边上，不经过 React 状态，也不挂 SVG 滤镜。"
+      },
+      {
+        "label": "从操作处扩散",
+        "content": "起点先取传入元素的中心，其次是最近一次点击，都没有就从下边缘中点开始。半路反向时从当前进度掉头，完成回调带上最终方向。"
+      },
+      {
+        "label": "焦点与减弱动效",
+        "content": "不在显示中的一层设为 inert 并对读屏隐藏，焦点在旧屏时移到新屏第一个可聚焦元素，完成后可播报一句。减弱动效时改为 200 毫秒淡入。"
       }
     ]
   },

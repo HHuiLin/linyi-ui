@@ -1,0 +1,132 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "shader-background",
+  "type": "registry:ui",
+  "title": "墨韵流动背景",
+  "description": "一段 WebGL 着色器画出墨在宣纸上晕开、缓缓流动的背景，颜色跟着主题走。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/shader-background/component.tsx",
+      "target": "components/linyi/shader-background.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface ShaderBackgroundColors {\n  /** 纸色，默认读 --bg-canvas */\n  paper?: string;\n  /** 墨色，默认读 --fg-primary */\n  ink?: string;\n  /** 一点点点缀色，默认读 --seal-ink */\n  accent?: string;\n}\n\nexport interface ShaderBackgroundProps extends React.ComponentPropsWithRef<\"div\"> {\n  /** 覆盖默认颜色，可以写任意 CSS 颜色或 var() */\n  colors?: ShaderBackgroundColors;\n  /** 流速，0 为静止 */\n  speed?: number;\n  /** 墨的多少，0 到 1 */\n  density?: number;\n  /** 颗粒感，0 到 1 */\n  grain?: number;\n  /** 点缀色的多少，0 到 1 */\n  accentAmount?: number;\n  /** 暂停 */\n  paused?: boolean;\n  /** 像素比上限，越低越省电 */\n  maxPixelRatio?: number;\n}\n\nconst VERTEX = `\nattribute vec2 aPos;\nvoid main() { gl_Position = vec4(aPos, 0.0, 1.0); }\n`;\n\n// 多层噪声做两次坐标扭曲，像墨在纸上晕开再被水推着走\nconst FRAGMENT = `\nprecision mediump float;\nuniform vec2 uRes;\nuniform float uTime;\nuniform vec3 uPaper;\nuniform vec3 uInk;\nuniform vec3 uAccent;\nuniform float uDensity;\nuniform float uGrain;\nuniform float uAccentAmount;\n\nfloat hash(vec2 p) {\n  p = fract(p * vec2(123.34, 456.21));\n  p += dot(p, p + 45.32);\n  return fract(p.x * p.y);\n}\n\nfloat noise(vec2 p) {\n  vec2 i = floor(p);\n  vec2 f = fract(p);\n  vec2 u = f * f * (3.0 - 2.0 * f);\n  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\n\nfloat fbm(vec2 p) {\n  float v = 0.0;\n  float a = 0.5;\n  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);\n  for (int i = 0; i < 5; i++) {\n    v += a * noise(p);\n    p = m * p;\n    a *= 0.5;\n  }\n  return v;\n}\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / uRes.y * 1.4;\n  float t = uTime;\n  vec2 q = vec2(fbm(uv + vec2(0.0, t * 0.05)), fbm(uv + vec2(5.2, 1.3) - t * 0.04));\n  vec2 r = vec2(fbm(uv + 3.0 * q + vec2(1.7, 9.2) + t * 0.03), fbm(uv + 3.0 * q + vec2(8.3, 2.8) - t * 0.02));\n  float f = fbm(uv + 3.0 * r);\n  float edge = 0.96 - uDensity * 0.45;\n  float ink = smoothstep(edge - 0.34, edge + 0.12, f + 0.2 * length(q));\n  // 墨层内部再叠一层噪声，分出焦浓重淡清，不是一整块黑\n  float tone = 0.45 + 0.55 * fbm(uv * 2.3 + r * 1.5 - t * 0.02);\n  vec3 col = mix(uPaper, uInk, ink * tone * 0.8);\n  float seal = smoothstep(0.64, 0.76, fbm(uv * 1.1 + q * 2.0 + vec2(11.0, 4.0))) * (1.0 - ink * 0.8) * uAccentAmount;\n  col = mix(col, uAccent, clamp(seal, 0.0, 0.45));\n  col += (hash(gl_FragCoord.xy + fract(t) * 97.0) - 0.5) * uGrain * 0.09;\n  gl_FragColor = vec4(col, 1.0);\n}\n`;\n\n/** 用 1×1 画布把任意 CSS 颜色转成 0 到 1 的 RGB，oklch 和 var() 都能读 */\nfunction readColor(host: HTMLElement, value: string): [number, number, number] {\n  const probe = document.createElement(\"span\");\n  probe.style.color = value;\n  probe.style.display = \"none\";\n  host.appendChild(probe);\n  const resolved = getComputedStyle(probe).color;\n  probe.remove();\n  const ctx = document.createElement(\"canvas\").getContext(\"2d\");\n  if (!ctx) return [0.5, 0.5, 0.5];\n  ctx.fillStyle = resolved;\n  ctx.fillRect(0, 0, 1, 1);\n  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;\n  return [r / 255, g / 255, b / 255];\n}\n\nfunction compile(gl: WebGLRenderingContext, type: number, source: string) {\n  const shader = gl.createShader(type);\n  if (!shader) return null;\n  gl.shaderSource(shader, source);\n  gl.compileShader(shader);\n  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {\n    gl.deleteShader(shader);\n    return null;\n  }\n  return shader;\n}\n\n/**\n * 墨韵流动背景：一段自写的 WebGL 着色器，多层噪声叠出墨在宣纸上晕开的样子。\n * 颜色读主题变量，明暗切换时重新读取。离开视口或页面切到后台时停帧，减弱动效时只画一帧。\n * 不支持 WebGL 时退回同色系的 CSS 渐变。\n */\nexport function ShaderBackground({\n  colors,\n  speed = 0.35,\n  density = 0.5,\n  grain = 0.35,\n  accentAmount = 0.35,\n  paused = false,\n  maxPixelRatio = 1.5,\n  className,\n  children,\n  ...props\n}: ShaderBackgroundProps) {\n  const reduceMotion = useReducedMotion() ?? false;\n  const hostRef = React.useRef<HTMLDivElement | null>(null);\n  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);\n  const [fallback, setFallback] = React.useState(false);\n\n  // 参数放进引用，改参数不必重建 WebGL\n  const settings = React.useRef({ speed, density, grain, accentAmount, paused, reduceMotion });\n  settings.current = { speed, density, grain, accentAmount, paused, reduceMotion };\n  const colorKey = `${colors?.paper ?? \"\"}|${colors?.ink ?? \"\"}|${colors?.accent ?? \"\"}`;\n  const wake = React.useRef<() => void>(() => {});\n\n  React.useEffect(() => {\n    wake.current();\n  }, [speed, density, grain, accentAmount, paused, reduceMotion]);\n\n  React.useEffect(() => {\n    const host = hostRef.current;\n    const canvas = canvasRef.current;\n    if (!host || !canvas) return;\n    const gl = canvas.getContext(\"webgl\", { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: \"low-power\" });\n    if (!gl || gl.isContextLost()) {\n      setFallback(true);\n      return;\n    }\n    const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);\n    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);\n    const program = gl.createProgram();\n    if (!vs || !fs || !program) {\n      setFallback(true);\n      return;\n    }\n    gl.attachShader(program, vs);\n    gl.attachShader(program, fs);\n    gl.linkProgram(program);\n    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {\n      setFallback(true);\n      return;\n    }\n    gl.useProgram(program);\n\n    // 一个盖满屏幕的大三角形\n    const buffer = gl.createBuffer();\n    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);\n    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n    const aPos = gl.getAttribLocation(program, \"aPos\");\n    gl.enableVertexAttribArray(aPos);\n    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);\n\n    const u = (name: string) => gl.getUniformLocation(program, name);\n    const uRes = u(\"uRes\");\n    const uTime = u(\"uTime\");\n    const uPaper = u(\"uPaper\");\n    const uInk = u(\"uInk\");\n    const uAccent = u(\"uAccent\");\n    const uDensity = u(\"uDensity\");\n    const uGrain = u(\"uGrain\");\n    const uAccentAmount = u(\"uAccentAmount\");\n\n    const applyColors = () => {\n      gl.uniform3fv(uPaper, readColor(host, colors?.paper ?? \"var(--bg-canvas)\"));\n      gl.uniform3fv(uInk, readColor(host, colors?.ink ?? \"var(--fg-primary)\"));\n      gl.uniform3fv(uAccent, readColor(host, colors?.accent ?? \"var(--seal-ink)\"));\n    };\n    applyColors();\n\n    const resize = () => {\n      const ratio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);\n      const width = Math.max(1, Math.round(host.clientWidth * ratio));\n      const height = Math.max(1, Math.round(host.clientHeight * ratio));\n      if (canvas.width !== width || canvas.height !== height) {\n        canvas.width = width;\n        canvas.height = height;\n        gl.viewport(0, 0, width, height);\n      }\n      gl.uniform2f(uRes, width, height);\n    };\n\n    let raf = 0;\n    let visible = true;\n    let time = 4.2;\n    let last = performance.now();\n\n    const draw = () => {\n      const s = settings.current;\n      gl.uniform1f(uTime, time);\n      gl.uniform1f(uDensity, s.density);\n      gl.uniform1f(uGrain, s.grain);\n      gl.uniform1f(uAccentAmount, s.accentAmount);\n      gl.drawArrays(gl.TRIANGLES, 0, 3);\n    };\n\n    const running = () => {\n      const s = settings.current;\n      return visible && !document.hidden && !s.paused && !s.reduceMotion && s.speed > 0;\n    };\n\n    const frame = (now: number) => {\n      raf = 0;\n      time += (Math.min(64, now - last) / 1000) * settings.current.speed;\n      last = now;\n      draw();\n      if (running()) raf = requestAnimationFrame(frame);\n    };\n\n    /** 参数变了、回到视口或页面回到前台时：画一帧，需要的话接着跑 */\n    const start = () => {\n      if (raf) return;\n      last = performance.now();\n      draw();\n      if (running()) raf = requestAnimationFrame(frame);\n    };\n    wake.current = () => {\n      if (raf) cancelAnimationFrame(raf);\n      raf = 0;\n      start();\n    };\n\n    resize();\n    start();\n\n    const resizeObserver = new ResizeObserver(() => {\n      resize();\n      draw();\n    });\n    resizeObserver.observe(host);\n\n    const io = new IntersectionObserver(([entry]) => {\n      visible = entry.isIntersecting;\n      if (visible) start();\n    });\n    io.observe(host);\n\n    const onVisibility = () => {\n      if (!document.hidden) start();\n    };\n    document.addEventListener(\"visibilitychange\", onVisibility);\n\n    // 明暗主题切换：根元素的类名或属性变了就重新读颜色\n    const themeObserver = new MutationObserver(() => {\n      applyColors();\n      draw();\n    });\n    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: [\"class\", \"data-theme\", \"style\", \"data-preset\"] });\n\n    const onLost = (event: Event) => {\n      event.preventDefault();\n      setFallback(true);\n    };\n    canvas.addEventListener(\"webglcontextlost\", onLost);\n\n    return () => {\n      if (raf) cancelAnimationFrame(raf);\n      wake.current = () => {};\n      resizeObserver.disconnect();\n      io.disconnect();\n      themeObserver.disconnect();\n      document.removeEventListener(\"visibilitychange\", onVisibility);\n      canvas.removeEventListener(\"webglcontextlost\", onLost);\n      gl.deleteBuffer(buffer);\n      gl.deleteProgram(program);\n      gl.deleteShader(vs);\n      gl.deleteShader(fs);\n      // 不主动 loseContext：同一块画布重新挂载（含开发模式的双跑）会拿回同一个上下文，丢掉就只能退回兜底\n    };\n    // 颜色和像素比改了才重建，其余参数走引用\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [colorKey, maxPixelRatio]);\n\n  const paper = colors?.paper ?? \"var(--bg-canvas)\";\n  const ink = colors?.ink ?? \"var(--fg-primary)\";\n  const accent = colors?.accent ?? \"var(--seal-ink)\";\n\n  return (\n    <div ref={hostRef} className={cn(\"relative isolate overflow-hidden\", className)} {...props}>\n      {fallback ? (\n        <div\n          aria-hidden=\"true\"\n          className=\"absolute inset-0 -z-10\"\n          style={{\n            background: [\n              `radial-gradient(60% 50% at 22% 30%, color-mix(in oklab, ${ink} ${Math.round(density * 42)}%, transparent), transparent 70%)`,\n              `radial-gradient(45% 40% at 78% 68%, color-mix(in oklab, ${ink} ${Math.round(density * 30)}%, transparent), transparent 70%)`,\n              `radial-gradient(28% 24% at 66% 26%, color-mix(in oklab, ${accent} ${Math.round(accentAmount * 40)}%, transparent), transparent 70%)`,\n              paper,\n            ].join(\", \"),\n          }}\n        />\n      ) : (\n        <canvas ref={canvasRef} aria-hidden=\"true\" tabIndex={-1} className=\"pointer-events-none absolute inset-0 -z-10 h-full w-full\" />\n      )}\n      {children}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "shader-background",
+    "section": "motion",
+    "code": "M.61",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/shader-background",
+    "specs": [
+      {
+        "label": "自写着色器",
+        "content": "多层噪声做两次坐标扭曲，不依赖着色器库。纸色、墨色和点缀色读主题变量，明暗切换时重新读取。"
+      },
+      {
+        "label": "省电",
+        "content": "离开视口或页面切到后台时停帧，像素比上限 1.5，尺寸变化时才重设画布，卸载时释放 WebGL 资源。"
+      },
+      {
+        "label": "回退与减弱动效",
+        "content": "不支持 WebGL 时换成同色系的 CSS 渐变。减弱动效时只画一帧静止画面。整块对读屏隐藏。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ShaderBackground",
+          "kind": "component"
+        },
+        {
+          "name": "ShaderBackgroundColors",
+          "kind": "type"
+        },
+        {
+          "name": "ShaderBackgroundProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ShaderBackground",
+          "props": [
+            {
+              "name": "colors",
+              "type": "ShaderBackgroundColors",
+              "required": false,
+              "source": "own",
+              "description": "覆盖默认颜色，可以写任意 CSS 颜色或 var()"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "流速，0 为静止"
+            },
+            {
+              "name": "density",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.5",
+              "description": "墨的多少，0 到 1"
+            },
+            {
+              "name": "grain",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "颗粒感，0 到 1"
+            },
+            {
+              "name": "accentAmount",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.35",
+              "description": "点缀色的多少，0 到 1"
+            },
+            {
+              "name": "paused",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "暂停"
+            },
+            {
+              "name": "maxPixelRatio",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1.5",
+              "description": "像素比上限，越低越省电"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 278
+            }
+          ],
+          "acceptsRef": true,
+          "description": "墨韵流动背景：一段自写的 WebGL 着色器，多层噪声叠出墨在宣纸上晕开的样子。"
+        }
+      ],
+      "primary": "ShaderBackground",
+      "example": "import { ShaderBackground } from \"@/components/linyi/shader-background\";\n\nexport function Example() {\n  return (\n    <ShaderBackground />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

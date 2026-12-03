@@ -1,0 +1,148 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wave-reveal",
+  "type": "registry:ui",
+  "title": "波纹换屏",
+  "description": "下一屏从点击处以起伏的圆形扩散盖上来，适合邀请已发出、提交成功这类确认转场。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/wave-reveal/component.tsx",
+      "target": "components/linyi/wave-reveal.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { animate, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT } from \"@/lib/motion\";\n\nexport type WaveRevealOrigin = React.RefObject<HTMLElement | null> | { x: number; y: number };\n\nexport interface WaveRevealDetail {\n  /** 停下来时的方向：true 表示下一屏已盖满 */\n  revealed: boolean;\n  /** 这一段途中是否被反向打断过 */\n  interrupted: boolean;\n}\n\nexport interface WaveRevealProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  /** 当前屏 */\n  children: React.ReactNode;\n  /** 下一屏，波纹扩散后盖在当前屏上 */\n  next: React.ReactNode;\n  /** true 时盖上下一屏，改回 false 时收回 */\n  revealed: boolean;\n  /** 起点：元素引用取其中心，或相对容器的坐标；不传时取最近一次点击，再没有就取下边缘中点 */\n  origin?: WaveRevealOrigin;\n  /** 扩散时长，毫秒 */\n  duration?: number;\n  /** 波形起伏，像素 */\n  amplitude?: number;\n  /** 波形边缘的描边色，默认读强调色 */\n  strokeColor?: string;\n  /** 换屏完成时礼貌播报的文字 */\n  announcement?: string;\n  /** 每段动画停下时回调，被打断后掉头的那一段也会回调 */\n  onRevealComplete?: (detail: WaveRevealDetail) => void;\n}\n\nconst POINTS = 72;\n/** 最近一次点击在这个时间内才算数，免得拿很久以前的位置当起点 */\nconst POINTER_FRESH_MS = 1500;\nconst FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])';\n\nlet lastPointer: { x: number; y: number; at: number } | null = null;\nlet pointerListeners = 0;\nconst recordPointer = (event: PointerEvent) => {\n  lastPointer = { x: event.clientX, y: event.clientY, at: performance.now() };\n};\n\n/** 起伏的圆：两组正弦叠在一起，随时间流动；首尾收小振幅 */\nfunction wavePath(cx: number, cy: number, radius: number, amplitude: number, phase: number) {\n  if (radius <= 0.5) return \"\";\n  const pts: [number, number][] = [];\n  for (let i = 0; i < POINTS; i++) {\n    const a = (i / POINTS) * Math.PI * 2;\n    const r = Math.max(0, radius + amplitude * (Math.sin(a * 7 + phase) * 0.65 + Math.sin(a * 4 - phase * 1.4) * 0.35));\n    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);\n  }\n  // 用中点做二次曲线，转角圆顺\n  const mid = (p: [number, number], q: [number, number]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as const;\n  const start = mid(pts[POINTS - 1], pts[0]);\n  let d = `M${start[0].toFixed(1)} ${start[1].toFixed(1)}`;\n  for (let i = 0; i < POINTS; i++) {\n    const p = pts[i];\n    const m = mid(p, pts[(i + 1) % POINTS]);\n    d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`;\n  }\n  return `${d}Z`;\n}\n\n/**\n * 波纹换屏：下一屏从点击处以起伏的圆形扩散盖上来，边缘一条淡色描边。\n * 路径每帧由进度运动值算出后直接写到样式和属性上，不经过 React 状态。\n */\nexport function WaveReveal({\n  children,\n  next,\n  revealed,\n  origin,\n  duration = 900,\n  amplitude = 10,\n  strokeColor = \"var(--accent)\",\n  announcement,\n  onRevealComplete,\n  className,\n  ...props\n}: WaveRevealProps) {\n  const reduceMotion = useReducedMotion() ?? false;\n  const progress = useMotionValue(revealed ? 1 : 0);\n\n  const rootRef = React.useRef<HTMLDivElement | null>(null);\n  const baseRef = React.useRef<HTMLDivElement | null>(null);\n  const nextRef = React.useRef<HTMLDivElement | null>(null);\n  const strokeRef = React.useRef<SVGPathElement | null>(null);\n  const geometry = React.useRef({ cx: 0, cy: 0, reach: 0 });\n  const controls = React.useRef<AnimationPlaybackControls | null>(null);\n  const interrupted = React.useRef(false);\n  const shown = React.useRef(revealed);\n  /** 正朝哪个方向走：朝显示时下一屏一开始就设为可见（靠裁切藏住），这样焦点能移进去 */\n  const heading = React.useRef(revealed);\n  // 首屏可见性只用初始值：之后由逐帧绘制接管，React 不再改它\n  const [initialRevealed] = React.useState(revealed);\n  const [message, setMessage] = React.useState(\"\");\n\n  const latest = React.useRef({ amplitude, reduceMotion, onRevealComplete });\n  React.useLayoutEffect(() => {\n    latest.current = { amplitude, reduceMotion, onRevealComplete };\n  });\n\n  // 全局只挂一个点击记录\n  React.useEffect(() => {\n    if (pointerListeners++ === 0) document.addEventListener(\"pointerdown\", recordPointer, true);\n    return () => {\n      if (--pointerListeners === 0) document.removeEventListener(\"pointerdown\", recordPointer, true);\n    };\n  }, []);\n\n  /** 按当前进度画一帧 */\n  const paint = React.useCallback(\n    (p: number) => {\n      const layer = nextRef.current;\n      const stroke = strokeRef.current;\n      if (!layer) return;\n      layer.style.visibility = p <= 0 && !heading.current ? \"hidden\" : \"visible\";\n      if (latest.current.reduceMotion) {\n        layer.style.clipPath = \"none\";\n        layer.style.opacity = String(p);\n        if (stroke) stroke.setAttribute(\"d\", \"\");\n        return;\n      }\n      layer.style.opacity = \"1\";\n      if (p >= 1) {\n        layer.style.clipPath = \"none\";\n        if (stroke) stroke.setAttribute(\"d\", \"\");\n        return;\n      }\n      const { cx, cy, reach } = geometry.current;\n      const amp = latest.current.amplitude * Math.sin(Math.PI * p);\n      const d = wavePath(cx, cy, p * reach, amp, performance.now() / 260);\n      layer.style.clipPath = d ? `path(\"${d}\")` : \"inset(50%)\";\n      if (stroke) stroke.setAttribute(\"d\", d);\n    },\n    []\n  );\n\n  React.useLayoutEffect(() => {\n    paint(progress.get());\n    return progress.on(\"change\", paint);\n  }, [paint, progress]);\n\n  React.useLayoutEffect(() => {\n    paint(progress.get());\n  }, [paint, progress, reduceMotion]);\n\n  // 两层的可操作性和焦点：不在显示中的那层 inert\n  const setLayers = React.useCallback((showNext: boolean) => {\n    const base = baseRef.current;\n    const layer = nextRef.current;\n    if (!base || !layer) return;\n    const leaving = showNext ? base : layer;\n    const entering = showNext ? layer : base;\n    const hadFocus = leaving.contains(document.activeElement);\n    leaving.inert = true;\n    leaving.setAttribute(\"aria-hidden\", \"true\");\n    entering.inert = false;\n    entering.removeAttribute(\"aria-hidden\");\n    if (hadFocus) {\n      const target = entering.querySelector<HTMLElement>(FOCUSABLE);\n      if (target) target.focus({ preventScroll: true });\n      else {\n        entering.tabIndex = -1;\n        entering.focus({ preventScroll: true });\n      }\n    }\n  }, []);\n\n  React.useLayoutEffect(() => {\n    if (shown.current === revealed) {\n      setLayers(revealed);\n      return;\n    }\n    shown.current = revealed;\n    const root = rootRef.current;\n    if (!root) return;\n\n    // 量起点和要盖住的最远角\n    const box = root.getBoundingClientRect();\n    const width = root.offsetWidth;\n    const height = root.offsetHeight;\n    let cx = width / 2;\n    let cy = height;\n    const given = origin && (\"current\" in origin ? origin.current : origin);\n    if (given && \"getBoundingClientRect\" in given) {\n      const rect = given.getBoundingClientRect();\n      cx = rect.left + rect.width / 2 - box.left;\n      cy = rect.top + rect.height / 2 - box.top;\n    } else if (given) {\n      cx = given.x;\n      cy = given.y;\n    } else if (lastPointer && performance.now() - lastPointer.at < POINTER_FRESH_MS) {\n      cx = lastPointer.x - box.left;\n      cy = lastPointer.y - box.top;\n    }\n    cx = Math.min(width, Math.max(0, cx));\n    cy = Math.min(height, Math.max(0, cy));\n    // 起点变了而进度还在半路时，保持原起点，免得圆跳位\n    if (progress.get() <= 0 || progress.get() >= 1) {\n      const reach = Math.max(Math.hypot(cx, cy), Math.hypot(width - cx, cy), Math.hypot(cx, height - cy), Math.hypot(width - cx, height - cy));\n      geometry.current = { cx, cy, reach: reach + amplitude * 2 + 2 };\n    }\n\n    heading.current = revealed;\n    paint(progress.get());\n    setLayers(revealed);\n    setMessage(\"\");\n\n    if (controls.current) {\n      controls.current.stop();\n      interrupted.current = true;\n    }\n    const target = revealed ? 1 : 0;\n    const from = progress.get();\n    const remaining = Math.abs(target - from);\n    const seconds = reduceMotion ? 0.2 * remaining : (duration / 1000) * Math.max(0.35, remaining);\n    const finish = () => {\n      controls.current = null;\n      const detail = { revealed, interrupted: interrupted.current };\n      interrupted.current = false;\n      if (revealed && announcement) setMessage(announcement);\n      latest.current.onRevealComplete?.(detail);\n    };\n    if (remaining === 0) {\n      finish();\n      return;\n    }\n    controls.current = animate(progress, target, {\n      duration: seconds,\n      ease: reduceMotion ? \"linear\" : EASE_OUT.ease,\n      onComplete: finish,\n    });\n    // 只在方向变化时启动\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [revealed]);\n\n  React.useEffect(() => () => controls.current?.stop(), []);\n\n  return (\n    <div ref={rootRef} className={cn(\"relative isolate grid overflow-hidden\", className)} {...props}>\n      <div ref={baseRef} className=\"[grid-area:1/1] min-w-0\">\n        {children}\n      </div>\n      <div ref={nextRef} className=\"[grid-area:1/1] min-w-0 outline-none\" style={{ visibility: initialRevealed ? \"visible\" : \"hidden\" }}>\n        {next}\n      </div>\n      <svg aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 h-full w-full overflow-visible\">\n        <path ref={strokeRef} fill=\"none\" stroke={strokeColor} strokeOpacity={0.55} strokeWidth={1.5} />\n      </svg>\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {message}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "wave-reveal",
+    "section": "motion",
+    "code": "M.62",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/wave-reveal",
+    "specs": [
+      {
+        "label": "逐帧写路径",
+        "content": "边缘是两组正弦叠成的起伏圆，每帧由进度运动值算出，直接写到裁切和描边上，不经过 React 状态，也不挂 SVG 滤镜。"
+      },
+      {
+        "label": "从操作处扩散",
+        "content": "起点先取传入元素的中心，其次是最近一次点击，都没有就从下边缘中点开始。半路反向时从当前进度掉头，完成回调带上最终方向。"
+      },
+      {
+        "label": "焦点与减弱动效",
+        "content": "不在显示中的一层设为 inert 并对读屏隐藏，焦点在旧屏时移到新屏第一个可聚焦元素，完成后可播报一句。减弱动效时改为 200 毫秒淡入。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "WaveReveal",
+          "kind": "component"
+        },
+        {
+          "name": "WaveRevealOrigin",
+          "kind": "type"
+        },
+        {
+          "name": "WaveRevealDetail",
+          "kind": "type"
+        },
+        {
+          "name": "WaveRevealProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "WaveReveal",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "当前屏"
+            },
+            {
+              "name": "next",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "下一屏，波纹扩散后盖在当前屏上"
+            },
+            {
+              "name": "revealed",
+              "type": "boolean",
+              "required": true,
+              "source": "own",
+              "description": "true 时盖上下一屏，改回 false 时收回"
+            },
+            {
+              "name": "origin",
+              "type": "WaveRevealOrigin",
+              "required": false,
+              "source": "own",
+              "description": "起点：元素引用取其中心，或相对容器的坐标；不传时取最近一次点击，再没有就取下边缘中点"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "900",
+              "description": "扩散时长，毫秒"
+            },
+            {
+              "name": "amplitude",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "10",
+              "description": "波形起伏，像素"
+            },
+            {
+              "name": "strokeColor",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"var(--accent)\"",
+              "description": "波形边缘的描边色，默认读强调色"
+            },
+            {
+              "name": "announcement",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "换屏完成时礼貌播报的文字"
+            },
+            {
+              "name": "onRevealComplete",
+              "type": "((detail: WaveRevealDetail) => void)",
+              "required": false,
+              "source": "own",
+              "description": "每段动画停下时回调，被打断后掉头的那一段也会回调"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "波纹换屏：下一屏从点击处以起伏的圆形扩散盖上来，边缘一条淡色描边。"
+        }
+      ],
+      "primary": "WaveReveal",
+      "example": "import { WaveReveal } from \"@/components/linyi/wave-reveal\";\n\nexport function Example() {\n  return (\n    <WaveReveal next=\"示例\" revealed={false}>\"示例\"</WaveReveal>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}
