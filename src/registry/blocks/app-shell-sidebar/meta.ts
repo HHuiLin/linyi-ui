@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "多级侧栏应用壳",
   summary: "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "saas",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["dropdown-menu", "sheet"],
   specs: [

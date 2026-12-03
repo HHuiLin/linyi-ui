@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "双栏定价区块",
   summary: "浅色 Free 与暖曜石反色 Pro 对称组合。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "marketing",
   stageWidth: "wide",
   featuredHome: true,

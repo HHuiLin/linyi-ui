@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "调色面板",
   summary: "饱和度明度画板加色相、透明度轨道的取色器，HEX、RGB 与 OKLCH 互转，可内嵌或放进浮层。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   registryDependencies: [],
   params: [

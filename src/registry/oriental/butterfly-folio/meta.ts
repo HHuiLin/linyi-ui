@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "宋版蝴蝶装对页",
   summary: "还原宋刻善本版心、黑鱼尾与中缝纸页弧面折影的双叶对开阅读器，翻叶平滑柔润。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],
   params: [

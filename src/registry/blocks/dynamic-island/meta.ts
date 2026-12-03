@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "灵动岛状态条",
   summary: "点击在紧凑胶囊与展开控制面板间平滑形变。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   featuredHome: true,

@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "状态提示条",
   summary: "支持信息、成功、警告、错误四种克制状态切换。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

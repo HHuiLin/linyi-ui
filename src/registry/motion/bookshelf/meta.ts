@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "3D 书架",
   summary: "点击书脊平滑抽出，支持键盘左右切换。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: [],

@@ -33,7 +33,8 @@ export interface CatalogItem {
   tier: ItemTier;
   blockCategory?: BlockCategory;
   stageWidth?: PreviewStageWidth;
-  isNew?: boolean;
+  /** 上线日期，形如 2026-12-03。「新」和首页后排、更新记录都按它算 */
+  since: string;
   featuredHome?: boolean;
   dependencies?: string[];
   registryDependencies?: string[];
@@ -102,6 +103,48 @@ export const SOUND_COLLECTION = {
 };
 
 export const CATALOG_ITEMS: CatalogItem[] = REGISTRY_ITEMS;
+
+/** 「新」只看最近几个上线日，且距构建日不超过这么多天 */
+export const NEW_RELEASE_DAYS = 2;
+export const NEW_WINDOW_DAYS = 30;
+
+/** 构建日。静态导出时由 next.config 写入，测试和开发时取当天 */
+export function getBuildDate(): string {
+  return process.env.NEXT_PUBLIC_BUILD_DATE || new Date().toISOString().slice(0, 10);
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
+/** 全部上线日，新的在前 */
+export function getReleaseDates(items: CatalogItem[] = CATALOG_ITEMS): string[] {
+  return [...new Set(items.map((i) => i.since))].sort((a, b) => (a < b ? 1 : -1));
+}
+
+export function isNewItem(
+  item: CatalogItem,
+  items: CatalogItem[] = CATALOG_ITEMS,
+  today: string = getBuildDate()
+): boolean {
+  const recent = getReleaseDates(items).slice(0, NEW_RELEASE_DAYS);
+  if (!recent.includes(item.since)) return false;
+  const age = daysBetween(item.since, today);
+  return age >= 0 && age <= NEW_WINDOW_DAYS;
+}
+
+function codeNumber(code: string): number {
+  const match = code.match(/(\d+)/);
+  return match ? Number(match[1]) : 0;
+}
+
+/** 按上线日新到旧排；同一天里编号大的（后做的）在前 */
+export function sortByNewest(items: CatalogItem[]): CatalogItem[] {
+  return [...items].sort((a, b) => {
+    if (a.since !== b.since) return a.since < b.since ? 1 : -1;
+    return codeNumber(b.code) - codeNumber(a.code);
+  });
+}
 
 export function getItemsBySection(section: CatalogSection): CatalogItem[] {
   return CATALOG_ITEMS.filter((i) => i.section === section);

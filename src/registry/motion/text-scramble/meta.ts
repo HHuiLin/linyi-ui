@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "字符解码",
   summary: "文字先变成随机字符，再从左到右逐个落定，适合版本号、口令和终端风格的标题。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "卷轴展开容器",
   summary: "像打开手卷一样从中间向两侧展开内容，两根木轴随之滚到两端，可在进入视口时自动展开。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["motion"],
   registryDependencies: ["linyi-theme"],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "无缝跑马灯",
   summary: "横向或纵向循环滚动的内容带，用于客户标识墙、用户评价和公告，悬停时暂停。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: [],
   registryDependencies: ["linyi-theme"],

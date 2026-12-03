@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "全局通知",
   summary: "基于 Base UI Toast 的命令式通知系统，支持堆叠展开、悬停暂停倒计时、滑动关闭与异步任务状态流转。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme", "sound"],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "切换按钮组",
   summary: "基于 Base UI Toggle 与 ToggleGroup 原语，覆盖工具栏单选、多选与图标组切换场景。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

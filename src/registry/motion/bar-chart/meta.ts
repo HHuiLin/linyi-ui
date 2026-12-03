@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "交互柱状图",
   summary: "消费 --chart-1..8 语义色板的交互柱状图，支持分组与堆叠模式、发丝网格、动态悬浮提示与容器自适应。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["motion", "class-variance-authority"],
   registryDependencies: ["cn", "motion", "sound", "linyi-theme"],
   params: [

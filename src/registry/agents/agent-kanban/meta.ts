@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "多代理任务看板",
   summary: "展示待执行、执行中与已完成三列状态的多代理协同任务流，点击任务卡片可推进状态。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

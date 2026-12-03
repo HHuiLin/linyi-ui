@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "多宝格错落展柜",
   summary: "源自清宫博古架的东方原生非对称 Bento 展陈区块，含月格、错格与可滑出暗格抽屉。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],
   params: [

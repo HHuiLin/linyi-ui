@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "复制密钥条",
   summary: "展示密钥、令牌或命令行的只读条，可以脱敏显示，复制后短暂显示成功态再自动复位。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

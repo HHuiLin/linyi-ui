@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "连体标签页",
   summary: "浏览器式标签，选中的那个和下面的面板长成一块；能拖动或用键盘排序，能关闭，宽度不够时横向滚动。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "wide",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

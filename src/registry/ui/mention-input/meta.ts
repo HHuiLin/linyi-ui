@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "提及输入框",
   summary: "输入 @ 或 / 弹出候选的多行输入框，键盘上下挑选，提交时一并给出纯文本和提及实体。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "单选组",
   summary: "基于 Base UI RadioGroup 与 Radio 原语，支持列表态、卡片单选态与方向键切换。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
   registryDependencies: [],

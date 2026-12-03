@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "苏绣经纬光泽卡",
   summary: "以正交双轴各向异性丝光模拟江南素绢与织锦，随指针角度变化呈现柔和经纬游光。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],
   params: [

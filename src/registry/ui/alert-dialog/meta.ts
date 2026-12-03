@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "确认对话框",
   summary: "基于 Base UI AlertDialog 原语，专用于不可逆危险操作二次确认，点击遮罩不误关。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

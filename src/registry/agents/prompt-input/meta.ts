@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "指令输入框",
   summary: "含模型选择、附件开关与液态玻璃发送按钮。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["dropdown-menu"],

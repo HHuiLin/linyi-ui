@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "流式文档渲染器",
   summary: "专为大模型流式输出设计的无闪烁 Markdown 渲染器，支持标题、列表、表格、安全链接并复用 CodeBlock 代码块。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme", "code-block"],
   params: [

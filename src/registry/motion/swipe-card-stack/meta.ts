@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "手势卡片堆叠",
   summary: "物理弹簧拖拽卡片栈，横向滑动按位移实时旋转并抛出切卡，附翻页音效与键盘切换。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "sound"],

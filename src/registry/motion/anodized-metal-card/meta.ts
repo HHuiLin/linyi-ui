@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "阳极金属翻转卡",
   summary: "3D 光泽跟手倾斜，点击 180° 翻转查看背面参数。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: [],
   registryDependencies: [],

@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "墨圈",
   summary: "一笔墨画成的加载圈，墨头浓、墨尾带飞白，旋转时墨尾随之呼吸。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["linyi-theme"],
   params: [{ key: "size", label: "尺寸", type: "range", min: 24, max: 72, step: 2, unit: "px", defaultValue: 44 }],

@@ -148,6 +148,9 @@ async function main() {
           });
         }
       }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.since ?? "") || Number.isNaN(Date.parse(meta.since))) {
+        problems.push({ item: key, rule: "上线日期", detail: `since 应为 YYYY-MM-DD，当前为 ${meta.since ?? "空"}` });
+      }
       if (meta.stageWidth && !STAGE_WIDTHS.has(meta.stageWidth)) {
         problems.push({ item: key, rule: "预览宽度", detail: `stageWidth「${meta.stageWidth}」不在 narrow、card、wide 中` });
       }

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "发送按钮",
   summary: "纸飞机先飞出按钮，发出去之后画出对勾，再飞回来。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "narrow",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

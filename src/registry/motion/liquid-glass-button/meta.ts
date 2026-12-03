@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "液态玻璃按钮",
   summary: "静止近平面、零形变触感与 1px 边框流光的主按钮组件。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react"],
   registryDependencies: [],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "换态按钮",
   summary: "一个按钮位里换几种状态，宽度跟着文字平滑变化，文字和图标虚化、上卷或逐字换上。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["class-variance-authority", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

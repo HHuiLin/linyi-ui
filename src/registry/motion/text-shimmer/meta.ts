@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "扫光文字",
   summary: "一道高光从文字上反复扫过，常放在生成中、检索中这类等待状态的提示里。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react"],
   registryDependencies: ["linyi-theme"],
   params: [

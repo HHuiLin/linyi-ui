@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "WebGL 折射透镜",
   summary: "实时 Snell 曲面折射、RGB 边缘色散与液态融合。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: [],
   registryDependencies: [],

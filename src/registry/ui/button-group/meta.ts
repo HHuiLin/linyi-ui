@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "按钮组",
   summary: "一组相关按钮共用外框，方向、分隔和尺寸从组上带下来。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: ["button", "separator", "cn", "linyi-theme"],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "头像",
   summary: "基于 Base UI Avatar 原语，支持图片加载失败回退、姓名缩写、状态指示点与多尺寸。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

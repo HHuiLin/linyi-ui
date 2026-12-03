@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "AI 对话工作台",
   summary: "完整问答流、点阵思考态与液态玻璃输入栏。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "ai",
   stageWidth: "wide",
   featuredHome: true,

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "气泡浮层",
   summary: "基于 Base UI Popover 原语，支持四向锚点定位、可选箭头、平滑缩放与 Escape 关闭。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

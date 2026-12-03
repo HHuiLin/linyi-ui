@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "标签页",
   summary: "基于 Base UI Tabs，支持胶囊、分段与下划线三种形态，指示条跟当前标签走。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
   registryDependencies: [],

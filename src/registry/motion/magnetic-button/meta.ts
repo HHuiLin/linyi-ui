@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "磁吸交互容器",
   summary: "包住任意按钮，鼠标靠近时按钮朝指针偏几个像素，离开后弹回，常用在首屏主按钮和社交图标上。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "narrow",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "原生选择",
   summary: "给系统自带的选择框套一层样式，选项列表仍由系统弹出。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],

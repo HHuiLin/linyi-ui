@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "宣纸朱砂印鉴",
   summary: "具矿物朱砂颗粒肌理与纸面按压微渗手感的东方篆印组件，支持朱文、白文与闲章三态落印。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

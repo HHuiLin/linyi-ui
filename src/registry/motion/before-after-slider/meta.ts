@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "前后对比滑块",
   summary: "拖动分割手柄实时对比两种界面或图像状态。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],

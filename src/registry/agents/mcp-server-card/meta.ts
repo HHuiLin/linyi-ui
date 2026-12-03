@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "MCP 服务状态卡",
   summary: "显示一个 MCP 服务是否连上、延迟多少、提供哪些工具，断开时可以一键重连，也能复制配置片段。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   params: [

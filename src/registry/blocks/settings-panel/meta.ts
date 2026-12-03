@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "工作区设置区块",
   summary: "含左侧分类导航、液态开关、脱敏密钥复制与成员席位列表的后台设置区块。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   dependencies: ["lucide-react"],

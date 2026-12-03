@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "手势底部抽屉",
   summary: "从底部滑出的多档位抽屉，拖动把手在 45% 与 90% 等高度间停靠，下拉超过阈值即关闭，适合移动端筛选与详情。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   registryDependencies: [],
   params: [

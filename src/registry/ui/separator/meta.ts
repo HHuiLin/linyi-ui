@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "分割线",
   summary: "基于 Base UI Separator 原语，提供水平、垂直发丝分割线与居中文字标注变体。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

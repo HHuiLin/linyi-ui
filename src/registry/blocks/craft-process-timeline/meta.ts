@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "工艺工序长卷",
   summary: "左侧工序目录，右侧材质肌理和等宽规格，可逐步切换。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "oriental",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: [],
   specs: [

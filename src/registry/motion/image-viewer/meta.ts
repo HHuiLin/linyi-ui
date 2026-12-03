@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "图片灯箱",
   summary: "点开缩略图，大图从原位置连同裁切一起长出来，可翻页、轻扫和放大平移。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

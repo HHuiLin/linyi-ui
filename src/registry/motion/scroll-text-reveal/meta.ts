@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "滚动逐词显色",
   summary: "长句随滚动从左到右逐字提亮，中文按字、英文按词拆分，常用于品牌主张或产品理念段落。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["motion"],
   registryDependencies: [],
   params: [

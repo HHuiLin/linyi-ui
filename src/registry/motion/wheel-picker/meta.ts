@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "滚轮选择",
   summary: "选项排成圆柱，拨动或滚动后靠惯性停在最近的一行。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "sound", "linyi-theme"],

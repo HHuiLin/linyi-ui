@@ -37,14 +37,15 @@ const KEYWORDS = new Set([
   "readonly",
 ]);
 
+/** 上色只写主题变量，浅色和深色各有一套，见主题预设里的 --code-* */
 const TOKEN_COLORS: Record<CodeToken["type"], string> = {
-  plain: "#E6E4DC",
-  keyword: "#DA523B",
-  string: "#7CD3BA",
-  comment: "#77746C",
-  number: "#E8B973",
-  tag: "#9CC2F5",
-  type: "#D9C38C",
+  plain: "var(--code-fg)",
+  keyword: "var(--code-keyword)",
+  string: "var(--code-string)",
+  comment: "var(--code-comment)",
+  number: "var(--code-number)",
+  tag: "var(--code-tag)",
+  type: "var(--code-type)",
 };
 
 const TOKEN_RE =

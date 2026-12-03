@@ -8,6 +8,7 @@ export const meta: RegistryMeta = {
   name: "液态玻璃下拉菜单",
   summary: "可组合液态玻璃弹出菜单，带清晰快捷键分组。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],

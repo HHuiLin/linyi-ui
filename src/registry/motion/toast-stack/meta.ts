@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "通知堆叠",
   summary: "多层叠放轻提示，悬停自动展开全部条目。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

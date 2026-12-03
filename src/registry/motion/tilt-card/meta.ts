@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "微倾斜卡片",
   summary: "低阻尼指针倾斜与顶部 1px 折射反光。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   params: [

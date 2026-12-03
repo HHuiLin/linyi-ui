@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "色相选择器",
   summary: "多色相实时切换并输出对应 Hex 与 RGB 令牌。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

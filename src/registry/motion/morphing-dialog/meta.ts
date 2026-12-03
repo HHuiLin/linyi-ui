@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "共享变形弹层",
   summary: "点击卡片后，卡片本身放大成居中的详情浮层，封面和标题沿原位置过渡，适合作品集与展品详情。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [

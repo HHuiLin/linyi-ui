@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "双轨标识与指标带",
   summary: "两条反向滚动的标识跑马灯，下方 4 列等宽数字信任指标。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: ["marquee"],
   specs: [

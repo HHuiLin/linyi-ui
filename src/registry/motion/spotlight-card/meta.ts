@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "边界追光卡片",
   summary: "鼠标移过卡片时，1px 边框和卡面跟着指针亮起一圈柔光，适合特性网格和价格卡。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],

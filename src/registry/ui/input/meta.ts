@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "输入框",
   summary: "基于 Base UI Input 原语，统一三档高度与前后缀插槽。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

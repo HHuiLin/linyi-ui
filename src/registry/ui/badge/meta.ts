@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "徽章",
   summary: "7 种语义状态与可选脉冲指示圆点的轻量标识组件。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["class-variance-authority"],
   registryDependencies: [],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "墨韵流动背景",
   summary: "一段 WebGL 着色器画出墨在宣纸上晕开、缓缓流动的背景，颜色跟着主题走。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "linyi-theme"],

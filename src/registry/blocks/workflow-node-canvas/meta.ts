@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "代理工作流画布",
   summary: "触发、模型、工具、分支四类节点与贝塞尔连线，支持缩放平移、上下游高亮和模拟运行。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "ai",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

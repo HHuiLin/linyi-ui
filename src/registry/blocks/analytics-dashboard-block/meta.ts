@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "多图联动分析看板",
   summary: "切换时间区间后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "saas",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["area-chart", "bar-chart", "funnel-chart", "data-table"],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "绢本装裱画框",
   summary: "按立轴、册页、横披的比例留出绫边和天头地头，画心外压一道细墨框，可装任意图片或器物组件。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority"],
   registryDependencies: ["linyi-theme"],
   params: [

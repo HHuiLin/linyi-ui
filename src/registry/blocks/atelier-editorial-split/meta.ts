@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "品牌叙事对页区块",
   summary: "左侧装裱画心与矿物色号，右侧品牌故事和器物参数。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "oriental",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: ["gongbi-frame"],
   specs: [

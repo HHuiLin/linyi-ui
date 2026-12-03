@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "双栏产品首屏",
   summary: "非对称双栏着陆页首屏区块，右侧内置可切换实时状态卡片与底部指标栏。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "marketing",
   stageWidth: "wide",
   featuredHome: true,

@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "消息气泡",
   summary: "高对比问答排版，附带时间戳与复制操作。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

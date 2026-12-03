@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "多列页脚区块",
   summary: "品牌区、四列链接、邮件订阅表单、服务状态点与合规链接组成的多列页脚。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "抽屉面板",
   summary: "基于 Base UI Dialog 原语的四方向滑出抽屉，支持底部安全区适配与纯合成层位移动画。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],

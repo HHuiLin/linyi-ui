@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "Bento 指标大屏",
   summary: "1px 发丝分隔与等宽数字关键指标网格。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   featuredHome: true,

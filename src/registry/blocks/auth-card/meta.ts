@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "登录与注册面板",
   summary: "基于基础原语组合的受控登录/注册面板，支持异步提交、错误成功反馈与可配置 OAuth 入口。",
   tier: "pro",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   dependencies: ["lucide-react"],

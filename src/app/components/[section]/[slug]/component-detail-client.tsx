@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,10 +29,10 @@ import {
 import type { DetailSource } from "@/components/previews/detail-source";
 import { ResolvedDemoContext } from "@/components/previews/bind-demo";
 import { highlightCodeHtml } from "@/lib/highlight-code";
-import { HighlightedCode } from "@/components/ui/code-viewer";
+import { CodeCopyButton, CollapsibleCode } from "@/components/ui/code-viewer";
 import type { ComponentApi } from "@/registry/api-types";
 import { ApiReference } from "@/components/api-reference";
-import { EASE_OUT } from "@/lib/motion";
+import { panelRecipe } from "@/lib/motion";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { LiquidSwitch } from "@/components/ui/liquid-switch";
@@ -53,17 +53,21 @@ const CLI_MODE_OPTIONS = [
 ] as const;
 
 const DELIVERY_TABS = [
-  { id: "code" as DeliveryTab, label: "源码" },
+  { id: "code" as DeliveryTab, label: "代码" },
   { id: "api" as DeliveryTab, label: "接口" },
   { id: "cli" as DeliveryTab, label: "CLI" },
   { id: "prompt" as DeliveryTab, label: "Prompt" },
   { id: "specs" as DeliveryTab, label: "参数" },
 ] as const;
 
+/** 读者先要的是怎么用，所以「用法」在前、默认停在它上面 */
 const CODE_VIEW_OPTIONS = [
-  { id: "component" as CodeView, label: "组件源码" },
-  { id: "demo" as CodeView, label: "使用示例" },
+  { id: "demo" as CodeView, label: "用法" },
+  { id: "component" as CodeView, label: "源码" },
 ] as const;
+
+/** 代码还没取到时占住折叠后的高度，取到后不跳 */
+const CODE_PLACEHOLDER_HEIGHT = 32 + 7 * 19.5;
 
 const PM_OPTIONS = [
   { id: "bun" as PM, label: "bun" },
@@ -99,7 +103,8 @@ export function ComponentDetailClient({
   const [studioOpen, setStudioOpen] = useState(false);
 
   const [tab, setTab] = useState<DeliveryTab>("code");
-  const [codeView, setCodeView] = useState<CodeView>("component");
+  const [codeView, setCodeView] = useState<CodeView>("demo");
+  const reducedMotion = useReducedMotion() ?? false;
   const [pm, setPm] = useState<PM>("bun");
   const [cliMode, setCliMode] = useState<CliMode>("url");
   const [licenseInput, setLicenseInput] = useState("");
@@ -109,7 +114,7 @@ export function ComponentDetailClient({
   useEffect(() => {
     if (item) {
       setValues(getDefaultParams(item));
-      setCodeView("component");
+      setCodeView("demo");
     }
   }, [item]);
 
@@ -234,6 +239,12 @@ export function ComponentDetailClient({
     ...(hasParams && !isPro ? [{ id: "params" as CodeView, label: "当前参数" }] : []),
   ];
   const specs = getItemSpecs(item);
+  const codeHtml =
+    codeView === "demo"
+      ? (demoSource?.html ?? "")
+      : codeView === "params"
+        ? highlightCodeHtml(generatedCode)
+        : (detailSource?.componentHtml ?? "");
   const cliCmd = getCliCommand(item, pm, cliMode);
   const themeTarget = cliMode === "url" ? "https://linyiui.cn/r/linyi-theme.json" : "@linyi-ui/linyi-theme";
   const themeCliCmd =
@@ -479,52 +490,50 @@ export function ComponentDetailClient({
             value={tab}
             onChange={setTab}
           />
-
-          {tab === "code" && !isPro && (
-            <div className="flex items-center gap-2">
-              {detailSource && (
-                <SpringTabs
-                  layoutId={`code-view-${item.slug}`}
-                  ariaLabel="源码视图"
-                  size="sm"
-                  options={codeViewOptions}
-                  value={codeView}
-                  onChange={setCodeView}
-                />
-              )}
-              <CopyButton text={generatedCode} label="复制" toastMessage="已复制源码" />
-            </div>
-          )}
         </div>
 
-        <motion.div
-          key={`${tab}-${codeView}`}
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={EASE_OUT}
-        >
+        {/* 外框不重挂，只换里面的内容；旧内容立刻让位，新内容按面板那档虚化进来 */}
+        <div className="relative">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={tab} {...panelRecipe(reducedMotion)}>
           {tab === "code" && (
             <div
               className="relative rounded-[12px] overflow-hidden"
               style={{
-                background: "var(--code-surface-bg, #141412)",
-                color: "var(--code-surface-fg, #E6E4DC)",
+                background: "var(--code-bg)",
+                color: "var(--code-fg)",
+                border: "1px solid var(--code-line)",
               }}
             >
+              {!isPro && (
+                <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5">
+                  {detailSource ? (
+                    <SpringTabs
+                      layoutId={`code-view-${item.slug}`}
+                      ariaLabel="代码视图"
+                      size="sm"
+                      options={codeViewOptions}
+                      value={codeView}
+                      onChange={setCodeView}
+                    />
+                  ) : (
+                    <span />
+                  )}
+                  <CodeCopyButton
+                    text={generatedCode}
+                    label={codeView === "component" ? "复制源码" : "复制用法"}
+                  />
+                </div>
+              )}
+
               {detailSource && !isCodeLocked && (
                 <div
-                  className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num"
-                  style={{
-                    borderBottom: "1px solid rgba(255,255,255,0.08)",
-                    background: "rgba(255,255,255,0.025)",
-                  }}
+                  className="mx-4 mt-2.5 pb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num"
+                  style={{ borderBottom: "1px solid var(--code-line)", color: "var(--fg-muted)" }}
                 >
-                  <span
-                    className="flex items-center gap-2 opacity-80"
-                    style={{ color: "var(--code-surface-fg, #E6E4DC)" }}
-                  >
-                    <FileCode2 className="w-3.5 h-3.5 opacity-70" />
-                    <span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <FileCode2 className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <span className="truncate">
                       {codeView === "component"
                         ? detailSource.targetPath
                         : codeView === "params"
@@ -532,26 +541,25 @@ export function ComponentDetailClient({
                           : `examples/${item.slug}-demo.tsx`}
                     </span>
                   </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {detailSource.dependencies.map((dep) => (
-                      <span
-                        key={dep}
-                        className="px-2 py-0.5 rounded-[5px] text-[10px]"
-                        style={{
-                          background: "rgba(255,255,255,0.07)",
-                          color: "var(--code-surface-fg, #E6E4DC)",
-                        }}
-                      >
-                        {dep}
-                      </span>
-                    ))}
-                  </div>
+                  {codeView === "component" && detailSource.dependencies.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {detailSource.dependencies.map((dep) => (
+                        <span
+                          key={dep}
+                          className="px-2 py-0.5 rounded-[5px] text-[10px]"
+                          style={{ border: "1px solid var(--code-line)", color: "var(--fg-secondary)" }}
+                        >
+                          {dep}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
               {isCodeLocked ? (
                 <div className="p-5">
-                  <p className="text-xs mb-3" style={{ color: "var(--code-surface-fg, #E6E4DC)" }}>
+                  <p className="text-xs mb-3" style={{ color: "var(--fg-secondary)" }}>
                     下面是导出签名，不含实现。
                   </p>
                   <pre className="font-mono-num text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
@@ -560,7 +568,7 @@ export function ComponentDetailClient({
 
                   <div
                     className="mt-4 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}
+                    style={{ borderTop: "1px solid var(--code-line)" }}
                   >
                     <div className="flex items-center gap-2 text-xs">
                       <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
@@ -582,9 +590,9 @@ export function ComponentDetailClient({
                         aria-label="Pro 激活码"
                         className="text-base sm:text-xs font-mono-num px-3.5 min-h-[34px] rounded-full outline-none w-44"
                         style={{
-                          background: "rgba(255,255,255,0.08)",
-                          border: "1px solid rgba(255,255,255,0.16)",
-                          color: "var(--code-surface-fg, #E6E4DC)",
+                          background: "var(--bg-surface)",
+                          border: "1px solid var(--line-strong)",
+                          color: "var(--fg-primary)",
                         }}
                       />
                       <button type="button" onClick={handleUnlock} className="lg-btn lg-accent btn-beam px-4 min-h-[34px] text-xs">
@@ -600,7 +608,7 @@ export function ComponentDetailClient({
                 </div>
               ) : isPro ? (
                 <div className="p-5">
-                  <p className="text-xs mb-3" style={{ color: "var(--code-surface-fg, #E6E4DC)" }}>
+                  <p className="text-xs mb-3" style={{ color: "var(--fg-secondary)" }}>
                     已核验授权。这一页只保留签名，完整实现从私有源安装。
                   </p>
                   <pre className="font-mono-num text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
@@ -608,15 +616,20 @@ export function ComponentDetailClient({
                   </pre>
                 </div>
               ) : (
-                <HighlightedCode
-                  html={
-                    codeView === "demo"
-                      ? (demoSource?.html ?? "")
-                      : codeView === "params"
-                        ? highlightCodeHtml(generatedCode)
-                        : (detailSource?.componentHtml ?? "")
-                  }
-                />
+                <div className="relative">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.div key={codeView} {...panelRecipe(reducedMotion)}>
+                      {codeHtml ? (
+                        <CollapsibleCode
+                          html={codeHtml}
+                          label={codeView === "component" ? "源码" : codeView === "params" ? "当前参数" : "用法"}
+                        />
+                      ) : (
+                        <div aria-busy="true" style={{ height: CODE_PLACEHOLDER_HEIGHT }} />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               )}
             </div>
           )}
@@ -782,7 +795,9 @@ export function ComponentDetailClient({
               ))}
             </div>
           )}
-        </motion.div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </section>
 
       <div className="flex items-center justify-between pt-2">

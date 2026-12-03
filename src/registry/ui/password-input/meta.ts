@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "密码强度输入",
   summary: "带显隐切换的密码框，按自定义规则计算四档强度，并逐条列出还没满足的要求。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

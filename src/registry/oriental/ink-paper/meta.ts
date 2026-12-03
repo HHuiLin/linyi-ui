@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "宣纸洇墨",
   summary: "实时物理模拟的宣纸画布：墨沿纸纤维洇开，干后边缘积墨，运笔越快越长越见飞白，支持鼠标、触屏与压感笔。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: [],
   registryDependencies: ["linyi-theme"],
   params: [

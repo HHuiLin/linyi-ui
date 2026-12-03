@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "文件差异对比",
   summary: "等宽行号与增删高亮，适配代码代理输出审阅。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

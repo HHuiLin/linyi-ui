@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "动态二维码",
   summary: "编码真实内容的二维码，模块从中心一圈圈出现，或随一道亮线从上往下落定。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["qrcode-generator", "motion", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],

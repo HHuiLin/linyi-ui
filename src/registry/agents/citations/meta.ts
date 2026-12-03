@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "引用来源条",
   summary: "可点击展开网页与文档来源的编号胶囊。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [

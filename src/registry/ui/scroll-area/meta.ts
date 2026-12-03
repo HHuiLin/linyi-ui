@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "滚动容器",
   summary: "基于 Base UI ScrollArea 原语，提供克制的细滚动条与纵向、横向、双向滚动支持。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

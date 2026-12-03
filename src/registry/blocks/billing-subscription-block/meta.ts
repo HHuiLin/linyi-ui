@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "账单与订阅管理",
   summary: "当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "saas",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["alert-dialog"],
   specs: [

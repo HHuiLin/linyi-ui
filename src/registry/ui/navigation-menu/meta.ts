@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "多列导航菜单",
   summary: "顶栏用的多列展开菜单，相邻项共用一个浮层，切换时面板宽高过渡、内容按方向平移淡入。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "通知铃铛",
   summary: "未读变多时从铃铛顶部摆一下，角标数字滚进来，点一下清零。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "narrow",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

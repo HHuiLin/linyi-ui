@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "骨架屏",
   summary: "轻量语义化加载占位原语，支持文本行、圆角块与圆形头像占位并遵循减弱动效偏好。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["class-variance-authority"],
   registryDependencies: [],

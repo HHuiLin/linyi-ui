@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "三栏 AI 对话应用壳",
   summary: "左侧会话列表与新建，中间流式对话，右侧可折叠的产物与上下文。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "ai",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["chain-of-thought", "branch-switcher", "prompt-input"],
   specs: [

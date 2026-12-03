@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "按键",
   summary: "画出一枚键盘按键，能嵌进列表行和按钮，自己不接收点击。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "narrow",
   dependencies: [],
   registryDependencies: ["cn", "linyi-theme"],

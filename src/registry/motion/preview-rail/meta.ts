@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "刻度预览导航",
   summary: "一排细刻度做长页定位，指向哪一道它就伸长，旁边浮出一张卡写着标题和说明。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

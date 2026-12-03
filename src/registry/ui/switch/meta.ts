@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "开关",
   summary: "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
   registryDependencies: [],

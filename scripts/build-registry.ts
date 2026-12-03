@@ -31,7 +31,7 @@ interface RegistryMeta {
   tier: "free" | "pro";
   blockCategory?: "marketing" | "saas" | "ai" | "oriental";
   stageWidth?: "narrow" | "card" | "wide";
-  isNew?: boolean;
+  since: string;
   featuredHome?: boolean;
   dependencies: string[];
   registryDependencies: string[];

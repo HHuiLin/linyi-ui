@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "版本时间轴",
   summary: "横向可点选里程碑轨道，适合更新日志与进度节点。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

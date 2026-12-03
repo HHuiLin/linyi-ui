@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "悬停预览卡",
   summary: "基于 Base UI PreviewCard 原语，支持延迟展开、安全指针移入区与链接资料预览。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

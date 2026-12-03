@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "弹跳导航",
   summary: "一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地轻弹；窄屏可改横排。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

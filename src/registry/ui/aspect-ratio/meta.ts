@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "比例容器",
   summary: "按宽高比给图片和视频留出位置，换比例时外框可以平滑变形，图片跟着裁切。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

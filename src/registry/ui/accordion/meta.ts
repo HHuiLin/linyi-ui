@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "折叠面板",
   summary: "基于 Base UI Accordion 原语，支持单选与多选展开，测量精确高度平滑过渡无抖动。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],

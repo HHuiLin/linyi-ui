@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "历代材质样式工坊",
   summary: "将商周青铜、汉唐朱漆、宋代素宣天青、明代花梨与清代霁蓝封装为可实时切换并复制的 CSS 样式系统。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: ["cn", "motion"],
   params: [

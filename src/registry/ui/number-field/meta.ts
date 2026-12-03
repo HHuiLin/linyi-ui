@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "数字步进器",
   summary: "基于 Base UI NumberField 原语，支持步进增减、标签横向拖拽微调、等宽数字与边界钳制。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],

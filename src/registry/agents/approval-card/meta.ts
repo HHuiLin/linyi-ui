@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "工具审批卡",
   summary: "清晰呈现待执行命令，提供允许与拒绝双向操作。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

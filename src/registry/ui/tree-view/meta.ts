@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "层级目录树",
   summary: "泛型节点的层级树，用于文件目录、文档大纲与权限分组，展开和选中都可以受控。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "边框流光轨",
   summary: "一小段光沿容器边框循环绕行，可叠两条错开相位，用来标出页面上唯一的主推卡片。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: [],
   registryDependencies: ["linyi-theme"],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "滑动操作列表",
   summary: "列表行往左或往右滑开露出操作，按距离或速度判断开合，同一时间只开一行；可拉到底直接执行。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

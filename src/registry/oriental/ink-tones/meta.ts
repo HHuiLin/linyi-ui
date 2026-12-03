@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "墨分五色",
   summary: "焦、浓、重、淡、清五级墨色主题令牌，浅色为宣纸上的墨，深色反转为端砚上的月白，文字与描边层级都从中取色。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: [],
   registryDependencies: ["linyi-theme"],
   params: [{ key: "specimen", label: "文字层级示例", type: "toggle", defaultValue: true }],

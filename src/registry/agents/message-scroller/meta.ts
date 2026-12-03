@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "对话滚动",
   summary: "新消息出来时贴着底部，向上滚之后就停在原地。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "linyi-theme"],

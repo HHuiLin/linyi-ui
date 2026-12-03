@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "金石拓片揭示板",
   summary: "Canvas 模拟拓包擦拭传拓显影，支持乌金拓、蝉翼拓与朱拓三种真实纸墨质感切换。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: [],
   registryDependencies: ["cn"],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "交互环形图",
   summary: "基于 --chart-1..8 语义色板的环形占比图，悬停或聚焦弧段即时切换中心等宽总览数值。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["motion", "class-variance-authority"],
   registryDependencies: ["cn", "motion", "sound", "linyi-theme"],
   params: [

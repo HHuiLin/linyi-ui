@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "唐镜螺钿光晕台",
   summary: "八瓣葵花唐镜轮廓配曜黑髹漆与珍珠母贝微折射虹彩，随 3D 指针倾角流转温润贝光。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

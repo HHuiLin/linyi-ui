@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "精密范围滑块",
   summary: "刻度标尺滑块配实时数值读数。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["@base-ui/react"],
   registryDependencies: [],
   params: [

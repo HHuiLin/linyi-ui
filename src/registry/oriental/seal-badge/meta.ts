@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "朱印徽标",
   summary: "以篆刻印章表达状态、等级与价格的徽标：方章、圆章、条章，朱文白文两种刻法，可点击盖章。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["linyi-theme"],
   params: [

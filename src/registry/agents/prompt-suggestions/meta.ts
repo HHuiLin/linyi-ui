@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "快捷指令卡片",
   summary: "空对话时摆出几张可点击的起始指令，可以分组或平铺，点击后把完整提示词回填到输入框。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

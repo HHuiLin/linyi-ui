@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "展开控件",
   summary: "圆形图标按钮点开伸出文字说明，或标签点开露出移除之类的尾部操作，外框始终是同一块。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

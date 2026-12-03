@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "花瓣展开菜单",
   summary: "圆形按钮点开后，几个操作沿圆弧或整圈错峰弹出，适合移动端的添加附件、快捷发布入口。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "narrow",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

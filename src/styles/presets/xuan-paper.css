@@ -209,6 +209,16 @@
     inset 0 -2px 3px rgba(150, 120, 70, 0.08);
   --code-surface-bg: #141412;
   --code-surface-fg: #E6E4DC;
+  /* 详情页代码面：跟卡片同色，随主题深浅走 */
+  --code-bg: var(--bg-surface-2);
+  --code-fg: var(--fg-primary);
+  --code-line: var(--line-subtle);
+  --code-keyword: #B0361F;
+  --code-string: #2C6B5E;
+  --code-comment: #6B6257;
+  --code-number: #94570C;
+  --code-tag: #2B5A94;
+  --code-type: #76570F;
   --thumb-bg: #FFFFFF;
   --metal-front-bg: linear-gradient(135deg, #272724 0%, #151513 48%, #2E2D29 100%);
   --metal-front-fg: #F3F1EC;

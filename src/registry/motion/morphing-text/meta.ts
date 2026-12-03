@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "字符变形文本",
   summary: "基于字符级共享 layoutId 的丝滑变形文本，相同字母平滑滑行归位，常用于状态与动词切换。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "sound"],

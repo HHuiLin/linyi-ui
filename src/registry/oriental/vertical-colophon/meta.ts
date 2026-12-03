@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "竖排题跋卡",
   summary: "按古籍习惯自右向左竖排的题跋卡片，带落款与印章位置；卡片变窄时自动改为横排，也能手动切换。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react"],
   registryDependencies: ["linyi-theme"],
   params: [

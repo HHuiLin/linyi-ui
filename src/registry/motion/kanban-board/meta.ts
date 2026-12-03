@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "拖拽任务看板",
   summary: "通用的多列看板，卡片可以拖动换列，也能用按钮或 Alt 加方向键移动，卡片内容由你渲染。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

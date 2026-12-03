@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "标签输入",
   summary: "支持回车与中英文逗号分词、去重校验、数量上限及键盘焦点切换的标签输入框。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "选择器",
   summary: "基于 Base UI Select 原语，支持键盘检索、分组标签与同心弹层定位。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

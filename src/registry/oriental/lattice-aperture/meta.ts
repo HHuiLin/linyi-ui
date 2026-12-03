@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "苏作花窗借景框",
   summary: "以粉墙黛瓦实墙镂空景窗承载多层水墨烟岚，指针移动产生「移步换景」景深视差。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

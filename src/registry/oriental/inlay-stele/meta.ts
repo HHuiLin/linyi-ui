@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "错金银规格碑",
   summary: "商周青铜铜绿包浆与错金银掠光参数铭牌，支持青铜错金、素宣碑石与乌银墨碑三态质感切换。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

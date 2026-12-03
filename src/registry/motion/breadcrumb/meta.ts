@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "路径面包屑",
   summary: "紧凑层级导航，当前节点以高对比加粗区分。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

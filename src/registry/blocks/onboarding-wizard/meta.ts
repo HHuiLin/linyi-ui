@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "多步引导向导",
   summary: "左侧步骤清单，右侧 3 到 4 步受控表单逐步切换，支持上一步、跳过、校验阻塞与完成回调。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "saas",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   specs: [

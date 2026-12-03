@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "加载指示",
   summary: "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "narrow",
   dependencies: ["lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],

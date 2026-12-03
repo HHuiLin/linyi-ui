@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "验证码输入",
   summary: "6 位自动跳转等宽验证码格子，支持粘贴填充。",
   tier: "free",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   dependencies: ["motion"],

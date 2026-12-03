@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "更多操作栏",
   summary: "常用操作一直在，其余的点「更多」在同一条轨道里展开；容器变窄时常驻操作从末尾挪进更多。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme", "tooltip"],

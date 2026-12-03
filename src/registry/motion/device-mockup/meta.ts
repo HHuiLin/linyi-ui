@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "设备展示样机",
   summary: "浏览器、手机和终端三种外框，把截图或实时组件放进去展示，常用在首屏和功能介绍里。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],

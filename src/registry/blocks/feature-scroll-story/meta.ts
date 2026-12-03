@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "吸顶特性叙事节",
   summary: "左侧产品能力分节随滚动前进，右侧吸顶面板同步切换，顶部章节导航可点击定位。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["motion"],
   registryDependencies: ["sticky-scroll-reveal"],
   specs: [

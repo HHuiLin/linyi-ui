@@ -6,6 +6,8 @@ import {
   SECTION_META,
   getItemBySlug,
   getItemsBySection,
+  isNewItem,
+  sortByNewest,
   type CatalogSection,
   type ItemTier,
 } from "@/data/catalog";
@@ -47,7 +49,7 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
   }, [allItems, tier]);
 
   const newItem = useMemo(
-    () => (tier === "all" ? filtered.find((i) => i.isNew) : undefined),
+    () => (tier === "all" ? sortByNewest(filtered).find((i) => isNewItem(i)) : undefined),
     [filtered, tier]
   );
   const gridItems = useMemo(

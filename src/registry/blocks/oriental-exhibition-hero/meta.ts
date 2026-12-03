@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "山水卷轴整屏开场",
   summary: "卷轴展开标题、云岚景深、竖排题跋，以及两个操作按钮。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "oriental",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: ["scroll-roller", "song-mist-hero", "vertical-colophon"],
   specs: [

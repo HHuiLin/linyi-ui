@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "格式化输入",
   summary: "手机号、金额与卡号的边输边排版输入框，可选区号或币种前缀，回调同时给出原始值和展示值。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [

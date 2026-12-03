@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "弹性折叠",
   summary: "一次只展开一行，外框先张开，说明随后出现。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

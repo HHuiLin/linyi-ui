@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "头像叠组",
   summary: "悬停平滑散开并显示成员标识。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

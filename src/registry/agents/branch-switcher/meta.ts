@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "消息分支切换",
   summary: "一条回复重新生成多次后，用「2 / 3」左右切换各个版本，并提示这一版和上一版改了什么。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "card",
   dependencies: ["lucide-react"],
   registryDependencies: [],

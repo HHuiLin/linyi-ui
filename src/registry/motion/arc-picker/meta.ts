@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "弧形选择器",
   summary: "沿圆弧分布的刻度选择器，适合档位与时段调节。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

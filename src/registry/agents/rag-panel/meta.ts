@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "知识库检索面板",
   summary: "面向 RAG 场景的文档片段命中面板，支持关键词筛选、分类标签与相似度进度条。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

@@ -124,7 +124,7 @@ export function ApiReference({ api }: { api: ComponentApi }) {
         </div>
         <div
           className="rounded-[12px] overflow-hidden"
-          style={{ background: "var(--code-surface-bg, #141412)", color: "var(--code-surface-fg, #E6E4DC)" }}
+          style={{ background: "var(--code-bg)", color: "var(--code-fg)", border: "1px solid var(--code-line)" }}
         >
           <CodeViewer code={api.example.trimEnd()} showLineNumbers={false} maxHeightClass="max-h-[320px]" />
         </div>

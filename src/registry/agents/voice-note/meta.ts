@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "语音条",
   summary: "圆钮向两边张开成录音条，可以丢掉或发出去。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

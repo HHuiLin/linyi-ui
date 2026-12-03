@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "箭头引导按钮",
   summary: "落地页主按钮：悬停或聚焦时左端小块伸成一串由浓到淡的点阵箭头，文字让位，可渲染成链接。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: ["cn", "linyi-theme"],

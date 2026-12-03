@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "进度条",
   summary: "基于 Base UI Progress 原语，严格采用 scaleX 合成层缩放驱动填充，零布局重排。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

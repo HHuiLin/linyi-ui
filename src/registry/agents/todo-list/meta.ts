@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "代理任务清单",
   summary: "实时展示计划步骤的进行中与完成状态。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

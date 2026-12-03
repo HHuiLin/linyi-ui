@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/privacy/`, lastModified: now, priority: 0.3 },
     { url: `${BASE_URL}/refunds/`, lastModified: now, priority: 0.3 },
     { url: `${BASE_URL}/templates/`, lastModified: now, priority: 0.85 },
+    { url: `${BASE_URL}/changelog/`, lastModified: now, priority: 0.7 },
     ...SECTIONS.map((section) => ({
       url: `${BASE_URL}/components/${section}/`,
       lastModified: now,

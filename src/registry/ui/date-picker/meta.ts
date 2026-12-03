@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "日期选择器",
   summary: "基于 Base UI Popover 与 Calendar 组合，支持单日、范围选择、常用快捷区间与一键清空。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme", "calendar"],
   params: [

@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "成员与角色权限区块",
   summary: "邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵与移除确认对话框。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "saas",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["tabs", "switch", "alert-dialog"],
   specs: [

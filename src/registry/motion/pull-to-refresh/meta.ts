@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "下拉刷新",
   summary: "在列表顶部继续下拉，超过一段距离后松手重新加载。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "narrow",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

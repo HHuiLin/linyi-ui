@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "状态徽章",
   summary: "1% 强调色呼吸圆点与细描边胶囊标识。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

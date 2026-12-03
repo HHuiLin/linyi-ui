@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "复制按钮",
   summary: "把文字写入剪贴板，图标收成对勾，停一会儿再回到原样。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "narrow",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

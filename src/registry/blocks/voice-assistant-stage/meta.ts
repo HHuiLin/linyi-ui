@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "实时语音交互舞台",
   summary: "语音球、流式转写、静音、打断和输入设备切换。状态由外部传入。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "ai",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: ["voice-orb"],
   specs: [

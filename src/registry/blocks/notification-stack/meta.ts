@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "通知中心",
   summary: "支持已读切换与清空操作的通知列表区块。",
   tier: "free",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   featuredHome: true,

@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "三态主题切换",
   summary: "浅色、深色、跟随系统三态分段切换器。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

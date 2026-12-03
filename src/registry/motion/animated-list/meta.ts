@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "动态事件队列",
   summary: "新事件从顶部弹入、旧事件依次下移的列表，用于通知流、部署记录和代理执行日志。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   params: [

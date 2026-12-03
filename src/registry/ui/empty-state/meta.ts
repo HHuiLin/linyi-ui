@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "空状态",
   summary: "结构化空态容器原语，组合图标、标题、说明与引导操作，适配列表筛选无结果与初始化视图。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["class-variance-authority"],
   registryDependencies: [],

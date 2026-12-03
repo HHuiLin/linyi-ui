@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "列表行",
   summary: "媒体、标题、描述和动作排成一行，可以放进菜单或侧栏。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: ["separator", "cn", "linyi-theme"],

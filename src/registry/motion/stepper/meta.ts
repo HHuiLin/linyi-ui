@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "自适应步进器",
   summary: "等宽数字滚动增减，带边界阻尼提示。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "表单字段",
   summary: "基于 Base UI Field 与 Form 原语，自动关联标签、辅助说明、错误播报与外部校验状态。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "可调分栏容器",
   summary: "横向或纵向可拖拽的分栏布局，可以嵌套，适合编辑器、文件管理与左右对照的工作区。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["class-variance-authority"],
   registryDependencies: [],

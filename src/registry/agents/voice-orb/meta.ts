@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "语音光球",
   summary: "随对话状态切换静音、聆听与输出波形。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: [],

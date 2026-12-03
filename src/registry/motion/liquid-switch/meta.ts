@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "液态弹性开关",
   summary: "按压横向延展的液态拨动开关。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

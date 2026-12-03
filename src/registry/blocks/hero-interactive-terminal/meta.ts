@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "命令行交互首屏",
   summary: "开发者产品的双栏首屏，右侧多标签终端按安装、配置、运行逐条点亮命令并可单独复制。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["device-mockup"],
   specs: [

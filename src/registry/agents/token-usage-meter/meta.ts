@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "上下文用量表",
   summary: "显示当前对话已用多少 token、离上限还剩多少，可按输入、输出、缓存命中拆分并附上估算费用。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority"],
   registryDependencies: [],
   params: [

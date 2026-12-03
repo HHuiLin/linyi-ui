@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "卡片容器",
   summary: "语义化复合卡片容器，支持宣纸面、内嵌槽、可交互态、同心圆角与多态 render 组合。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

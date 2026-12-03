@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "墨迹显现",
   summary: "一笔带毛边与飞白的墨迹从左向右扫开，显现标题、图片或任意内容，滚动进入视口时自动书写。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: [],
   registryDependencies: ["linyi-theme"],
   params: [{ key: "duration", label: "书写时长", type: "range", min: 0.6, max: 2.4, step: 0.1, unit: "s", defaultValue: 1.2 }],

@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "工具调用结果",
   summary: "可折叠展开的结构化工具输入与返回状态。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

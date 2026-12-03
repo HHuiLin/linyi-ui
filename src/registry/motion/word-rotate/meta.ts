@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "词组轮换",
   summary: "标题里的一个词按间隔上下替换，宽度按最长的词预留，切换时整行不跳动。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["motion"],
   registryDependencies: [],
   params: [

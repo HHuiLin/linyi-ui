@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "平滑折叠面板",
   summary: "平滑展开与收起辅助内容，无高度跳动。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

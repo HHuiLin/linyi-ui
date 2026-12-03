@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "动态分页器",
   summary: "等宽数字页码配液态玻璃激活态指示。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: [],
   specs: [

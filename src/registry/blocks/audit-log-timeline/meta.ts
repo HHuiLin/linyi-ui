@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "审计日志流",
   summary: "按操作人、动作类型与日期筛选的日志表，按天分组，点击一行在侧边抽屉查看变更详情。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "saas",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["sheet"],
   specs: [

@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "器物典藏展陈墙",
   summary: "按朝代和材质筛选的错落展陈墙，点击后展开规格与考据。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "oriental",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: ["morphing-dialog"],
   specs: [

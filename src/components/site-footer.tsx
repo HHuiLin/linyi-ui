@@ -173,6 +173,7 @@ export function SiteFooter({
             <FooterLink href="/blocks">区块与整页</FooterLink>
             <FooterLink href={CHART_COLLECTION.href}>{CHART_COLLECTION.label}</FooterLink>
             <FooterLink href={SOUND_COLLECTION.href}>{SOUND_COLLECTION.label}</FooterLink>
+            <FooterLink href="/changelog">更新记录</FooterLink>
           </FooterColumn>
 
           <FooterColumn title="模板">

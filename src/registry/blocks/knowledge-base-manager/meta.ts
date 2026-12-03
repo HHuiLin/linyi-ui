@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "知识库与切片管理",
   summary: "文档队列、索引状态、切片预览，以及按相似度召回的调试条。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "ai",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: [],
   specs: [

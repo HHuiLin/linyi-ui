@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "方案能力对比区块",
   summary: "吸顶表头的分组能力对比表，差异格加底色，窄屏切换为单方案聚焦对比。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: [],
   specs: [

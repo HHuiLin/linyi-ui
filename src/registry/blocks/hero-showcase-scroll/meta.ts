@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "视差舞台首屏",
   summary: "居中标题与双按钮的营销首屏，下方浏览器样机随滚动由微倾归平。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["device-mockup"],
   specs: [

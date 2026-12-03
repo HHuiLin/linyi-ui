@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "拟物音效按键台",
   summary: "零外部音频文件的 Web Audio 物理合成音垫，含风铃、水泡、木磬与机械键四类实时音色。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "sound"],

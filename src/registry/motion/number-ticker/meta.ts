@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "数值滚动",
   summary: "平滑插值过渡的等宽数字计数器。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: [],
   specs: [

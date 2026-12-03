@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "长按确认按钮",
   summary: "面向危险与不可逆操作的长按蓄力确认控件，零重排弹簧填充进度与松手弹性回退。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "sound"],

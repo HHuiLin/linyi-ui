@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "星级评分",
   summary: "可选半星的评分控件，悬停预览分值，方向键与数字键都能改分，每次改分带一声轻触音效。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "narrow",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: [],

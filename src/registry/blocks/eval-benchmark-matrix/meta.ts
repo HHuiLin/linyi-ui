@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "多模型评测对比矩阵",
   summary: "同一提示词下并排对比多模型输出，含首字延迟、吞吐、成本和人工评分。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "ai",
   stageWidth: "wide",
-  isNew: true,
   dependencies: [],
   registryDependencies: [],
   specs: [

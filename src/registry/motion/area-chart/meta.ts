@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "多系列面积图",
   summary: "基于 --chart-1..8 语义调色盘的多系列平滑面积图，内置发丝网格、弹簧追踪准星与自适应提示框。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["motion", "class-variance-authority"],
   registryDependencies: ["cn", "motion", "sound", "linyi-theme"],
   params: [

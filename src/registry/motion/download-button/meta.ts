@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "音效下载按钮",
   summary: "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "sound"],

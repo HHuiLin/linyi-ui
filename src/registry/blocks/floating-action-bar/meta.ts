@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "悬浮操作栏",
   summary: "选中条目后浮现的液态玻璃批量操作栏。",
   tier: "free",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   featuredHome: true,

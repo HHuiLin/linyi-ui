@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "文件上传区",
   summary: "带拖拽状态反馈与模拟上传进度的文件槽。",
   tier: "free",
+  since: "2026-11-27",
   blockCategory: "saas",
   stageWidth: "wide",
   dependencies: ["lucide-react", "motion"],

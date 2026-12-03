@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "和田玉透光触控盘",
   summary: "模拟羊脂白玉、碧玉与墨玉的油脂温润光泽与按压内部次表面透光，可连续拖滑调节数值。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],
   params: [

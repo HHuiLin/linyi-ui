@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "发牌桌",
   summary: "牌堆、扇形手牌和弃牌堆，改卡片所在的区就是发牌；卡片沿弧线飞过去并翻面，悬停时抬起、邻居让位。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

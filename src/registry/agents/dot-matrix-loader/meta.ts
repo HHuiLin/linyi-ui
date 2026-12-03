@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "点阵加载器",
   summary: "程序化点阵场，支持波纹、轨道与扫描三种节奏。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: [],
   registryDependencies: [],

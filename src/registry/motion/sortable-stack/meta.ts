@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "可排序列表",
   summary: "按住左侧手柄拖动，或用方向键调整先后，松开后各行弹簧归位。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

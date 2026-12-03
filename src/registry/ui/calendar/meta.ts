@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "日历网格",
   summary: "零第三方日期库依赖的日历原语，支持单选、区间选择、中文周一首列、年月快切与方向键网格导航。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],
   params: [

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "多行文本域",
   summary: "支持自动增高、字数统计、底部辅助槽与多表面变体的多行输入组件。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["class-variance-authority"],
   registryDependencies: [],

@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "汉简编联简册",
   summary: "仿居延汉简韦编连简结构，立式竹简带木理包浆质感，点击抽简上浮并平滑展开考据释文。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

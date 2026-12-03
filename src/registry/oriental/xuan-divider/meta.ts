@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "宣纸印款分割线",
   summary: "两段细墨线中间落一方小印或一行题字，用于长文分节、器物说明和页脚。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority"],
   registryDependencies: ["linyi-theme"],
   params: [

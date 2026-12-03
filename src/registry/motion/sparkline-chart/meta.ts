@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "交互走势微图表",
   summary: "零图表库依赖的 SVG 弹簧走势图，支持指针磁吸十字准星、周期切换与离散刻度音效。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "sound"],

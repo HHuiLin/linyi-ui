@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "阅读进度条",
   summary: "贴在页面或容器顶部的细进度条，跟随滚动伸长，可只统计某篇正文的阅读进度。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["class-variance-authority", "motion"],
   registryDependencies: [],
   params: [

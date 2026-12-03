@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "流式输出块",
   summary: "平滑逐段呈现文本与光标状态，支持重新生成。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["lucide-react"],
   registryDependencies: [],

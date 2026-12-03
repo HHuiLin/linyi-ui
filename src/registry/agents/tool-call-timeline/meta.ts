@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "工具调用瀑布流",
   summary: "按开始时间和耗时把一轮里的工具调用画成瀑布条，哪些并发、哪一步最慢一眼可见，点开看输入输出。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],

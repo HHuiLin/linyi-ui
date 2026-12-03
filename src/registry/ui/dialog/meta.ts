@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "对话框",
   summary: "基于 Base UI Dialog 原语，Portal 渲染、自动焦点锁定与 Esc 关闭。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: ["button", "input", "select"],

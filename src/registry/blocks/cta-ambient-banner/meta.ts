@@ -7,9 +7,9 @@ export const meta: RegistryMeta = {
   name: "文末转化横幅",
   summary: "页面结尾的转化横幅，浅色宣纸与深色曜石两种表面，带 1px 边界追光与流光轨。",
   tier: "pro",
+  since: "2026-12-01",
   blockCategory: "marketing",
   stageWidth: "wide",
-  isNew: true,
   dependencies: ["lucide-react"],
   registryDependencies: ["spotlight-card", "border-beam"],
   params: [

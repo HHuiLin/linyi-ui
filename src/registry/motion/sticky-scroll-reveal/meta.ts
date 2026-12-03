@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "吸顶滚动联动",
   summary: "左侧分段介绍随滚动推进，右侧吸顶面板同步切换画面；组件变窄时改为图文逐段堆叠。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   stageWidth: "wide",
   dependencies: ["motion"],
   registryDependencies: [],

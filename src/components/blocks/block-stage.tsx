@@ -128,8 +128,8 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
         <div
           className="min-w-0"
           style={{
-            background: "var(--code-surface-bg, #141412)",
-            color: "var(--code-surface-fg, #E6E4DC)",
+            background: "var(--code-bg)",
+            color: "var(--code-fg)",
             animation: panelEnter ? "preview-in 180ms ease-out" : undefined,
           }}
         >
@@ -153,7 +153,7 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
             <>
               <div
                 className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px]"
-                style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
+                style={{ borderBottom: "1px solid var(--code-line)" }}
               >
                 <span className="font-mono-num min-w-0 truncate opacity-80">{source.targetPath}</span>
                 <CopyButton text={source.componentCode} label="复制" toastMessage="已复制源码" />
@@ -161,7 +161,7 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
               <CodeViewer code={source.componentCode} />
               <div
                 className="flex min-w-0 items-center gap-2 px-3 py-2"
-                style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+                style={{ borderTop: "1px solid var(--code-line)" }}
               >
                 <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono-num text-[11px]">
                   {cli}

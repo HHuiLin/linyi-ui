@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "代码块容器",
   summary: "带语言标识、行号与一键复制的代码展示槽。",
   tier: "free",
+  since: "2026-11-27",
   dependencies: ["lucide-react"],
   registryDependencies: [],
   params: [

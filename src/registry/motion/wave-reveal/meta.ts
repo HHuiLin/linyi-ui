@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "波纹换屏",
   summary: "下一屏从点击处以起伏的圆形扩散盖上来，适合邀请已发出、提交成功这类确认转场。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

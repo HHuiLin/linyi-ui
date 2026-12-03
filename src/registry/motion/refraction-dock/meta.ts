@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "光学悬浮 Dock",
   summary: "液态玻璃托盘配距离余弦感应放大。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: [],

@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "输入组",
   summary: "前缀、后缀和按钮与输入框排在同一行，点文字或图标会把焦点送进输入框。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-02",
   stageWidth: "card",
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: ["button", "cn", "linyi-theme"],

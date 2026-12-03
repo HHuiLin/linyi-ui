@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "圆柱轮播",
   summary: "卡片按等角贴在圆柱面上，拖着转，松手按速度多转几张再停到最近一张。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-03",
   stageWidth: "card",
   dependencies: ["motion", "lucide-react"],
   registryDependencies: ["cn", "motion", "linyi-theme"],

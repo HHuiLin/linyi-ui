@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "液态分段滑块",
   summary: "内嵌槽轨道配液态玻璃激活态，支持方向键切换。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: [],

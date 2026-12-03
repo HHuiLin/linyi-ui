@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "宋窑釉面容器",
   summary: "宋代五大名窑（汝/官/哥/建/定）次表面釉光、紫口铁足边晕与跟手脂光质感容器。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion"],

@@ -11,6 +11,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "按钮",
     "summary": "默认 1px 细描边平面触感按钮，支持克制按压微收缩与 Base UI render 多态渲染。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -122,6 +123,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "输入框",
     "summary": "基于 Base UI Input 原语，统一三档高度与前后缀插槽。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -210,6 +212,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "徽章",
     "summary": "7 种语义状态与可选脉冲指示圆点的轻量标识组件。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "class-variance-authority"
@@ -299,6 +302,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "开关",
     "summary": "基于 Base UI Switch 原语的液态弹性拨动开关，支持按压延展。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -352,6 +356,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "标签页",
     "summary": "基于 Base UI Tabs，支持胶囊、分段与下划线三种形态，指示条跟当前标签走。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -419,6 +424,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "滑块",
     "summary": "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -467,6 +473,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "对话框",
     "summary": "基于 Base UI Dialog 原语，Portal 渲染、自动焦点锁定与 Esc 关闭。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -508,6 +515,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "下拉菜单",
     "summary": "基于 Base UI Menu 原语，支持 Portal 防裁切、勾选条目与键盘高亮。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "@base-ui/react",
@@ -561,7 +569,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "选择器",
     "summary": "基于 Base UI Select 原语，支持键盘检索、分组标签与同心弹层定位。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -618,6 +626,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "文字提示",
     "summary": "基于 Base UI Tooltip 原语，支持延迟组共享、四个方位自动避障与键盘聚焦触发。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority"
@@ -671,7 +680,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "复选框",
     "summary": "基于 Base UI Checkbox 与 CheckboxGroup 原语，支持半选态、成组全选与卡片式勾选。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -750,7 +759,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "单选组",
     "summary": "基于 Base UI RadioGroup 与 Radio 原语，支持列表态、卡片单选态与方向键切换。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -846,7 +855,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多行文本域",
     "summary": "支持自动增高、字数统计、底部辅助槽与多表面变体的多行输入组件。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "class-variance-authority"
@@ -940,7 +949,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "表单字段",
     "summary": "基于 Base UI Field 与 Form 原语，自动关联标签、辅助说明、错误播报与外部校验状态。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1013,7 +1022,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "数字步进器",
     "summary": "基于 Base UI NumberField 原语，支持步进增减、标签横向拖拽微调、等宽数字与边界钳制。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1093,7 +1102,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "气泡浮层",
     "summary": "基于 Base UI Popover 原语，支持四向锚点定位、可选箭头、平滑缩放与 Escape 关闭。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1154,7 +1163,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "确认对话框",
     "summary": "基于 Base UI AlertDialog 原语，专用于不可逆危险操作二次确认，点击遮罩不误关。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1221,7 +1230,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "悬停预览卡",
     "summary": "基于 Base UI PreviewCard 原语，支持延迟展开、安全指针移入区与链接资料预览。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1282,7 +1291,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "抽屉面板",
     "summary": "基于 Base UI Dialog 原语的四方向滑出抽屉，支持底部安全区适配与纯合成层位移动画。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1344,7 +1353,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "右键菜单",
     "summary": "基于 Base UI ContextMenu 原语，支持分组、快捷键标注、子菜单、勾选与单选项。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1375,7 +1384,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "折叠面板",
     "summary": "基于 Base UI Accordion 原语，支持单选与多选展开，测量精确高度平滑过渡无抖动。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1433,7 +1442,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "切换按钮组",
     "summary": "基于 Base UI Toggle 与 ToggleGroup 原语，覆盖工具栏单选、多选与图标组切换场景。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1516,7 +1525,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "滚动容器",
     "summary": "基于 Base UI ScrollArea 原语，提供克制的细滚动条与纵向、横向、双向滚动支持。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1583,7 +1592,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "卡片容器",
     "summary": "语义化复合卡片容器，支持宣纸面、内嵌槽、可交互态、同心圆角与多态 render 组合。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1654,7 +1663,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "头像",
     "summary": "基于 Base UI Avatar 原语，支持图片加载失败回退、姓名缩写、状态指示点与多尺寸。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1735,7 +1744,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "进度条",
     "summary": "基于 Base UI Progress 原语，严格采用 scaleX 合成层缩放驱动填充，零布局重排。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1830,7 +1839,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "分割线",
     "summary": "基于 Base UI Separator 原语，提供水平、垂直发丝分割线与居中文字标注变体。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "@base-ui/react",
@@ -1893,7 +1902,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "骨架屏",
     "summary": "轻量语义化加载占位原语，支持文本行、圆角块与圆形头像占位并遵循减弱动效偏好。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "class-variance-authority"
@@ -1929,7 +1938,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "空状态",
     "summary": "结构化空态容器原语，组合图标、标题、说明与引导操作，适配列表筛选无结果与初始化视图。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": false,
     "dependencies": [
       "class-variance-authority"
@@ -1999,7 +2008,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "可搜索选择",
     "summary": "基于 Base UI Combobox，支持单选、多选标签、分组、清空与异步过滤。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -2081,7 +2090,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "标签输入",
     "summary": "支持回车与中英文逗号分词、去重校验、数量上限及键盘焦点切换的标签输入框。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -2162,7 +2171,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "日历网格",
     "summary": "零第三方日期库依赖的日历原语，支持单选、区间选择、中文周一首列、年月快切与方向键网格导航。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -2243,7 +2252,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "日期选择器",
     "summary": "基于 Base UI Popover 与 Calendar 组合，支持单日、范围选择、常用快捷区间与一键清空。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -2326,7 +2335,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "全局通知",
     "summary": "基于 Base UI Toast 的命令式通知系统，支持堆叠展开、悬停暂停倒计时、滑动关闭与异步任务状态流转。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -2391,7 +2400,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "手势底部抽屉",
     "summary": "从底部滑出的多档位抽屉，拖动把手在 45% 与 90% 等高度间停靠，下拉超过阈值即关闭，适合移动端筛选与详情。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -2449,7 +2458,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多列导航菜单",
     "summary": "顶栏用的多列展开菜单，相邻项共用一个浮层，切换时面板宽高过渡、内容按方向平移淡入。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -2512,7 +2521,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "层级目录树",
     "summary": "泛型节点的层级树，用于文件目录、文档大纲与权限分组，展开和选中都可以受控。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -2584,7 +2593,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "可调分栏容器",
     "summary": "横向或纵向可拖拽的分栏布局，可以嵌套，适合编辑器、文件管理与左右对照的工作区。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "class-variance-authority"
@@ -2636,7 +2645,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "密码强度输入",
     "summary": "带显隐切换的密码框，按自定义规则计算四档强度，并逐条列出还没满足的要求。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -2698,7 +2707,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "格式化输入",
     "summary": "手机号、金额与卡号的边输边排版输入框，可选区号或币种前缀，回调同时给出原始值和展示值。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -2768,7 +2777,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "星级评分",
     "summary": "可选半星的评分控件，悬停预览分值，方向键与数字键都能改分，每次改分带一声轻触音效。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "narrow",
     "dependencies": [
       "class-variance-authority",
@@ -2851,7 +2860,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "复制密钥条",
     "summary": "展示密钥、令牌或命令行的只读条，可以脱敏显示，复制后短暂显示成功态再自动复位。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -2927,7 +2936,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "调色面板",
     "summary": "饱和度明度画板加色相、透明度轨道的取色器，HEX、RGB 与 OKLCH 互转，可内嵌或放进浮层。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -2971,7 +2980,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "提及输入框",
     "summary": "输入 @ 或 / 弹出候选的多行输入框，键盘上下挑选，提交时一并给出纯文本和提及实体。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -3024,7 +3033,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "按钮组",
     "summary": "一组相关按钮共用外框，方向、分隔和尺寸从组上带下来。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -3096,7 +3105,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "输入组",
     "summary": "前缀、后缀和按钮与输入框排在同一行，点文字或图标会把焦点送进输入框。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -3157,7 +3166,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "列表行",
     "summary": "媒体、标题、描述和动作排成一行，可以放进菜单或侧栏。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -3232,7 +3241,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "按键",
     "summary": "画出一枚键盘按键，能嵌进列表行和按钮，自己不接收点击。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [],
     "registryDependencies": [
@@ -3261,7 +3270,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "加载指示",
     "summary": "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react"
@@ -3300,7 +3309,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "原生选择",
     "summary": "给系统自带的选择框套一层样式，选项列表仍由系统弹出。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react"
@@ -3359,7 +3368,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "比例容器",
     "summary": "按宽高比给图片和视频留出位置，换比例时外框可以平滑变形，图片跟着裁切。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -3402,7 +3411,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "WebGL 折射透镜",
     "summary": "实时 Snell 曲面折射、RGB 边缘色散与液态融合。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [],
     "registryDependencies": [],
@@ -3473,6 +3482,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "液态玻璃按钮",
     "summary": "静止近平面、零形变触感与 1px 边框流光的主按钮组件。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react"
@@ -3554,6 +3564,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "3D 书架",
     "summary": "点击书脊平滑抽出，支持键盘左右切换。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -3581,6 +3592,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "前后对比滑块",
     "summary": "拖动分割手柄实时对比两种界面或图像状态。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion",
@@ -3609,6 +3621,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "阳极金属翻转卡",
     "summary": "3D 光泽跟手倾斜，点击 180° 翻转查看背面参数。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [],
     "registryDependencies": [],
@@ -3655,6 +3668,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "光学悬浮 Dock",
     "summary": "液态玻璃托盘配距离余弦感应放大。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -3704,6 +3718,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "液态分段滑块",
     "summary": "内嵌槽轨道配液态玻璃激活态，支持方向键切换。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -3750,6 +3765,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "液态玻璃下拉菜单",
     "summary": "可组合液态玻璃弹出菜单，带清晰快捷键分组。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion",
@@ -3778,6 +3794,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "版本时间轴",
     "summary": "横向可点选里程碑轨道，适合更新日志与进度节点。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -3804,6 +3821,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "状态提示条",
     "summary": "支持信息、成功、警告、错误四种克制状态切换。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -3831,6 +3849,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "平滑折叠面板",
     "summary": "平滑展开与收起辅助内容，无高度跳动。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -3858,6 +3877,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "弧形选择器",
     "summary": "沿圆弧分布的刻度选择器，适合档位与时段调节。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -3884,6 +3904,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "微倾斜卡片",
     "summary": "低阻尼指针倾斜与顶部 1px 折射反光。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -3922,6 +3943,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "色相选择器",
     "summary": "多色相实时切换并输出对应 Hex 与 RGB 令牌。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -3949,6 +3971,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "动态分页器",
     "summary": "等宽数字页码配液态玻璃激活态指示。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -3976,6 +3999,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "头像叠组",
     "summary": "悬停平滑散开并显示成员标识。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -4002,6 +4026,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "路径面包屑",
     "summary": "紧凑层级导航，当前节点以高对比加粗区分。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -4028,6 +4053,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "自适应步进器",
     "summary": "等宽数字滚动增减，带边界阻尼提示。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -4055,6 +4081,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "数值滚动",
     "summary": "平滑插值过渡的等宽数字计数器。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -4081,6 +4108,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "通知堆叠",
     "summary": "多层叠放轻提示，悬停自动展开全部条目。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -4108,6 +4136,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "精密范围滑块",
     "summary": "刻度标尺滑块配实时数值读数。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "@base-ui/react"
     ],
@@ -4162,6 +4191,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "状态徽章",
     "summary": "1% 强调色呼吸圆点与细描边胶囊标识。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -4188,6 +4218,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "液态弹性开关",
     "summary": "按压横向延展的液态拨动开关。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -4214,6 +4245,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "三态主题切换",
     "summary": "浅色、深色、跟随系统三态分段切换器。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -4241,7 +4273,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "拟物音效按键台",
     "summary": "零外部音频文件的 Web Audio 物理合成音垫，含风铃、水泡、木磬与机械键四类实时音色。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -4286,7 +4318,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "长按确认按钮",
     "summary": "面向危险与不可逆操作的长按蓄力确认控件，零重排弹簧填充进度与松手弹性回退。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -4347,7 +4379,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "交互走势微图表",
     "summary": "零图表库依赖的 SVG 弹簧走势图，支持指针磁吸十字准星、周期切换与离散刻度音效。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -4401,7 +4433,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "字符变形文本",
     "summary": "基于字符级共享 layoutId 的丝滑变形文本，相同字母平滑滑行归位，常用于状态与动词切换。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -4441,7 +4473,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "手势卡片堆叠",
     "summary": "物理弹簧拖拽卡片栈，横向滑动按位移实时旋转并抛出切卡，附翻页音效与键盘切换。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -4486,7 +4518,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "交互柱状图",
     "summary": "消费 --chart-1..8 语义色板的交互柱状图，支持分组与堆叠模式、发丝网格、动态悬浮提示与容器自适应。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "class-variance-authority"
@@ -4543,7 +4575,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多系列面积图",
     "summary": "基于 --chart-1..8 语义调色盘的多系列平滑面积图，内置发丝网格、弹簧追踪准星与自适应提示框。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "class-variance-authority"
@@ -4590,7 +4622,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "交互环形图",
     "summary": "基于 --chart-1..8 语义色板的环形占比图，悬停或聚焦弧段即时切换中心等宽总览数值。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "class-variance-authority"
@@ -4641,7 +4673,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "音效下载按钮",
     "summary": "高阻尼弹簧驱动 clip-path 进度填充、斜纹流光与 Web Audio 实时合成音效。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -4692,7 +4724,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "扫光文字",
     "summary": "一道高光从文字上反复扫过，常放在生成中、检索中这类等待状态的提示里。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react"
     ],
@@ -4742,7 +4774,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "字符解码",
     "summary": "文字先变成随机字符，再从左到右逐个落定，适合版本号、口令和终端风格的标题。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -4802,7 +4834,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "词组轮换",
     "summary": "标题里的一个词按间隔上下替换，宽度按最长的词预留，切换时整行不跳动。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "motion"
     ],
@@ -4841,7 +4873,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "滚动逐词显色",
     "summary": "长句随滚动从左到右逐字提亮，中文按字、英文按词拆分，常用于品牌主张或产品理念段落。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "motion"
     ],
@@ -4879,7 +4911,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "无缝跑马灯",
     "summary": "横向或纵向循环滚动的内容带，用于客户标识墙、用户评价和公告，悬停时暂停。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [],
     "registryDependencies": [
@@ -4947,7 +4979,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "阅读进度条",
     "summary": "贴在页面或容器顶部的细进度条，跟随滚动伸长，可只统计某篇正文的阅读进度。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "motion"
@@ -5023,7 +5055,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "吸顶滚动联动",
     "summary": "左侧分段介绍随滚动推进，右侧吸顶面板同步切换画面；组件变窄时改为图文逐段堆叠。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "motion"
@@ -5051,7 +5083,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "共享变形弹层",
     "summary": "点击卡片后，卡片本身放大成居中的详情浮层，封面和标题沿原位置过渡，适合作品集与展品详情。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5079,7 +5111,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "边界追光卡片",
     "summary": "鼠标移过卡片时，1px 边框和卡面跟着指针亮起一圈柔光，适合特性网格和价格卡。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "class-variance-authority",
@@ -5146,7 +5178,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "边框流光轨",
     "summary": "一小段光沿容器边框循环绕行，可叠两条错开相位，用来标出页面上唯一的主推卡片。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [],
     "registryDependencies": [
       "linyi-theme"
@@ -5201,7 +5233,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "磁吸交互容器",
     "summary": "包住任意按钮，鼠标靠近时按钮朝指针偏几个像素，离开后弹回，常用在首屏主按钮和社交图标上。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react",
@@ -5251,7 +5283,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "设备展示样机",
     "summary": "浏览器、手机和终端三种外框，把截图或实时组件放进去展示，常用在首屏和功能介绍里。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "class-variance-authority",
@@ -5302,7 +5334,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "动态事件队列",
     "summary": "新事件从顶部弹入、旧事件依次下移的列表，用于通知流、部署记录和代理执行日志。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -5342,7 +5374,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "花瓣展开菜单",
     "summary": "圆形按钮点开后，几个操作沿圆弧或整圈错峰弹出，适合移动端的添加附件、快捷发布入口。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react",
@@ -5399,7 +5431,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "拖拽任务看板",
     "summary": "通用的多列看板，卡片可以拖动换列，也能用按钮或 Alt 加方向键移动，卡片内容由你渲染。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "lucide-react",
@@ -5440,7 +5472,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "交互转化漏斗图",
     "summary": "按数值比例绘制的转化漏斗，悬停或聚焦某一步时显示较上一步与累计的转化率，不依赖图表库。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "motion"
@@ -5496,7 +5528,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "滚轮选择",
     "summary": "选项排成圆柱，拨动或滚动后靠惯性停在最近的一行。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -5537,7 +5569,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "可排序列表",
     "summary": "按住左侧手柄拖动，或用方向键调整先后，松开后各行弹簧归位。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react",
@@ -5570,7 +5602,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "下拉刷新",
     "summary": "在列表顶部继续下拉，超过一段距离后松手重新加载。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react",
@@ -5615,7 +5647,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "弹性折叠",
     "summary": "一次只展开一行，外框先张开，说明随后出现。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react",
@@ -5656,7 +5688,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "复制按钮",
     "summary": "把文字写入剪贴板，图标收成对勾，停一会儿再回到原样。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react",
@@ -5697,7 +5729,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "发送按钮",
     "summary": "纸飞机先飞出按钮，发出去之后画出对勾，再飞回来。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react",
@@ -5730,7 +5762,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "通知铃铛",
     "summary": "未读变多时从铃铛顶部摆一下，角标数字滚进来，点一下清零。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [
       "lucide-react",
@@ -5763,7 +5795,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "图片灯箱",
     "summary": "点开缩略图，大图从原位置连同裁切一起长出来，可翻页、轻扫和放大平移。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -5815,7 +5847,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "动态二维码",
     "summary": "编码真实内容的二维码，模块从中心一圈圈出现，或随一道亮线从上往下落定。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "qrcode-generator",
@@ -5872,7 +5904,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "刻度预览导航",
     "summary": "一排细刻度做长页定位，指向哪一道它就伸长，旁边浮出一张卡写着标题和说明。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -5928,7 +5960,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "圆柱轮播",
     "summary": "卡片按等角贴在圆柱面上，拖着转，松手按速度多转几张再停到最近一张。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion",
@@ -5985,7 +6017,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "墨韵流动背景",
     "summary": "一段 WebGL 着色器画出墨在宣纸上晕开、缓缓流动的背景，颜色跟着主题走。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -6042,7 +6074,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "波纹换屏",
     "summary": "下一屏从点击处以起伏的圆形扩散盖上来，适合邀请已发出、提交成功这类确认转场。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -6094,7 +6126,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "换态按钮",
     "summary": "一个按钮位里换几种状态，宽度跟着文字平滑变化，文字和图标虚化、上卷或逐字换上。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "class-variance-authority",
@@ -6149,7 +6181,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "展开控件",
     "summary": "圆形图标按钮点开伸出文字说明，或标签点开露出移除之类的尾部操作，外框始终是同一块。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -6189,7 +6221,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "箭头引导按钮",
     "summary": "落地页主按钮：悬停或聚焦时左端小块伸成一串由浓到淡的点阵箭头，文字让位，可渲染成链接。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -6255,7 +6287,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "连体标签页",
     "summary": "浏览器式标签，选中的那个和下面的面板长成一块；能拖动或用键盘排序，能关闭，宽度不够时横向滚动。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "wide",
     "dependencies": [
       "lucide-react",
@@ -6296,7 +6328,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "弹跳导航",
     "summary": "一列分区导航，当前项前的小圆点沿侧向鼓出的弧线跳到新位置，落地轻弹；窄屏可改横排。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -6362,7 +6394,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "滑动操作列表",
     "summary": "列表行往左或往右滑开露出操作，按距离或速度判断开合，同一时间只开一行；可拉到底直接执行。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react",
@@ -6403,7 +6435,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "更多操作栏",
     "summary": "常用操作一直在，其余的点「更多」在同一条轨道里展开；容器变窄时常驻操作从末尾挪进更多。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "@base-ui/react",
@@ -6462,7 +6494,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "发牌桌",
     "summary": "牌堆、扇形手牌和弃牌堆，改卡片所在的区就是发牌；卡片沿弧线飞过去并翻面，悬停时抬起、邻居让位。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-03",
     "stageWidth": "card",
     "dependencies": [
       "motion"
@@ -6506,6 +6538,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "宋窑釉面容器",
     "summary": "宋代五大名窑（汝/官/哥/建/定）次表面釉光、紫口铁足边晕与跟手脂光质感容器。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -6584,6 +6617,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "苏作花窗借景框",
     "summary": "以粉墙黛瓦实墙镂空景窗承载多层水墨烟岚，指针移动产生「移步换景」景深视差。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -6650,6 +6684,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "错金银规格碑",
     "summary": "商周青铜铜绿包浆与错金银掠光参数铭牌，支持青铜错金、素宣碑石与乌银墨碑三态质感切换。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -6711,6 +6746,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "宣纸朱砂印鉴",
     "summary": "具矿物朱砂颗粒肌理与纸面按压微渗手感的东方篆印组件，支持朱文、白文与闲章三态落印。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -6783,7 +6819,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "金石拓片揭示板",
     "summary": "Canvas 模拟拓包擦拭传拓显影，支持乌金拓、蝉翼拓与朱拓三种真实纸墨质感切换。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [],
     "registryDependencies": [
@@ -6843,6 +6879,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "汉简编联简册",
     "summary": "仿居延汉简韦编连简结构，立式竹简带木理包浆质感，点击抽简上浮并平滑展开考据释文。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -6895,6 +6932,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "唐镜螺钿光晕台",
     "summary": "八瓣葵花唐镜轮廓配曜黑髹漆与珍珠母贝微折射虹彩，随 3D 指针倾角流转温润贝光。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -6956,6 +6994,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "藻井同心罗盘",
     "summary": "源自敦煌与唐构斗八藻井的叠层穹顶罗盘，方、八角与圆三层以不同角速度精密对位旋锁。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -6993,6 +7032,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "茶百戏点茶涟漪台",
     "summary": "宋代建窑黑盏与点茶沫饽流体交互，指针划过茶汤激起柔和茶沫涟漪并随液体阻尼散开。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [],
     "registryDependencies": [
       "cn"
@@ -7050,6 +7090,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "宋版蝴蝶装对页",
     "summary": "还原宋刻善本版心、黑鱼尾与中缝纸页弧面折影的双叶对开阅读器，翻叶平滑柔润。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7101,6 +7142,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "宋画烟岚山水首屏",
     "summary": "以水墨晕染云岚与三远景深替代矢量线条，支持素宣晨雾、端砚夜泊与青绿江山三种画境切换。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -7162,6 +7204,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "和田玉透光触控盘",
     "summary": "模拟羊脂白玉、碧玉与墨玉的油脂温润光泽与按压内部次表面透光，可连续拖滑调节数值。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7222,6 +7265,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "苏绣经纬光泽卡",
     "summary": "以正交双轴各向异性丝光模拟江南素绢与织锦，随指针角度变化呈现柔和经纬游光。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7286,6 +7330,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "漆器堆朱质感层卡",
     "summary": "多层推光大漆阶梯包浆容器，支持朱漆、推光黑漆与犀皮斑漆三态温润镜面漆光切换。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7346,6 +7391,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多宝格错落展柜",
     "summary": "源自清宫博古架的东方原生非对称 Bento 展陈区块，含月格、错格与可滑出暗格抽屉。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7393,6 +7439,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "历代材质样式工坊",
     "summary": "将商周青铜、汉唐朱漆、宋代素宣天青、明代花梨与清代霁蓝封装为可实时切换并复制的 CSS 样式系统。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion",
       "lucide-react"
@@ -7453,6 +7500,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "墨分五色",
     "summary": "焦、浓、重、淡、清五级墨色主题令牌，浅色为宣纸上的墨，深色反转为端砚上的月白，文字与描边层级都从中取色。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [],
     "registryDependencies": [
       "linyi-theme"
@@ -7487,6 +7535,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "墨键",
     "summary": "以墨为底的按钮：浓墨与淡墨带边缘积墨，描边款悬停时一笔墨从左扫过，文字随之反白。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [],
     "registryDependencies": [
       "linyi-theme"
@@ -7541,6 +7590,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "墨迹显现",
     "summary": "一笔带毛边与飞白的墨迹从左向右扫开，显现标题、图片或任意内容，滚动进入视口时自动书写。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [],
     "registryDependencies": [
       "linyi-theme"
@@ -7579,6 +7629,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "朱印徽标",
     "summary": "以篆刻印章表达状态、等级与价格的徽标：方章、圆章、条章，朱文白文两种刻法，可点击盖章。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7625,6 +7676,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "墨圈",
     "summary": "一笔墨画成的加载圈，墨头浓、墨尾带飞白，旋转时墨尾随之呼吸。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "motion"
     ],
@@ -7665,7 +7717,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "宣纸洇墨",
     "summary": "实时物理模拟的宣纸画布：墨沿纸纤维洇开，干后边缘积墨，运笔越快越长越见飞白，支持鼠标、触屏与压感笔。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [],
     "registryDependencies": [
       "linyi-theme"
@@ -7732,7 +7784,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "卷轴展开容器",
     "summary": "像打开手卷一样从中间向两侧展开内容，两根木轴随之滚到两端，可在进入视口时自动展开。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "motion"
@@ -7780,7 +7832,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "宣纸印款分割线",
     "summary": "两段细墨线中间落一方小印或一行题字，用于长文分节、器物说明和页脚。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority"
     ],
@@ -7847,7 +7899,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "竖排题跋卡",
     "summary": "按古籍习惯自右向左竖排的题跋卡片，带落款与印章位置；卡片变窄时自动改为横排，也能手动切换。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react"
     ],
@@ -7898,7 +7950,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "绢本装裱画框",
     "summary": "按立轴、册页、横披的比例留出绫边和天头地头，画心外压一道细墨框，可装任意图片或器物组件。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority"
     ],
@@ -7949,6 +8001,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "语音光球",
     "summary": "随对话状态切换静音、聆听与输出波形。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "motion"
@@ -8002,6 +8055,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "点阵加载器",
     "summary": "程序化点阵场，支持波纹、轨道与扫描三种节奏。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [],
     "registryDependencies": [],
@@ -8068,6 +8122,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "指令输入框",
     "summary": "含模型选择、附件开关与液态玻璃发送按钮。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react"
@@ -8097,6 +8152,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "工具审批卡",
     "summary": "清晰呈现待执行命令，提供允许与拒绝双向操作。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -8125,6 +8181,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "文件差异对比",
     "summary": "等宽行号与增删高亮，适配代码代理输出审阅。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -8153,6 +8210,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "工具调用结果",
     "summary": "可折叠展开的结构化工具输入与返回状态。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -8181,6 +8239,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "流式输出块",
     "summary": "平滑逐段呈现文本与光标状态，支持重新生成。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react"
@@ -8208,6 +8267,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "代理任务清单",
     "summary": "实时展示计划步骤的进行中与完成状态。",
     "tier": "free",
+    "since": "2026-11-27",
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -8236,6 +8296,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "消息气泡",
     "summary": "高对比问答排版，附带时间戳与复制操作。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -8262,6 +8323,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "代码块容器",
     "summary": "带语言标识、行号与一键复制的代码展示槽。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -8296,6 +8358,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "引用来源条",
     "summary": "可点击展开网页与文档来源的编号胶囊。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -8323,6 +8386,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "代理活动流",
     "summary": "按时间顺序记录读取、检索与构建步骤。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -8350,7 +8414,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "推理过程树",
     "summary": "可折叠的多阶段推理轨迹组件，支持耗时标记、执行状态与批量展开收起。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -8378,6 +8442,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "模型参数切换器",
     "summary": "展示上下文窗口与响应档位的模型选择器，内置温度与输出长度调节滑块。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -8404,6 +8469,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "产物分屏预览",
     "summary": "左侧指令记录与右侧实时预览 / 源码切换的产物面板，支持多版本对比。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -8431,6 +8497,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "知识库检索面板",
     "summary": "面向 RAG 场景的文档片段命中面板，支持关键词筛选、分类标签与相似度进度条。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -8457,6 +8524,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多代理任务看板",
     "summary": "展示待执行、执行中与已完成三列状态的多代理协同任务流，点击任务卡片可推进状态。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -8483,6 +8551,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "提示词模板库",
     "summary": "带占位变量编辑与实时拼装预览的结构化提示词模板选择器。",
     "tier": "free",
+    "since": "2026-11-27",
     "dependencies": [
       "lucide-react"
     ],
@@ -8509,7 +8578,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "流式文档渲染器",
     "summary": "专为大模型流式输出设计的无闪烁 Markdown 渲染器，支持标题、列表、表格、安全链接并复用 CodeBlock 代码块。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-11-27",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -8555,7 +8624,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "上下文用量表",
     "summary": "显示当前对话已用多少 token、离上限还剩多少，可按输入、输出、缓存命中拆分并附上估算费用。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority"
     ],
@@ -8610,7 +8679,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "流式思考折叠条",
     "summary": "模型思考时展开并实时计时，思考结束后自动收起成一行「思考了几秒」，点开可回看每一步。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -8668,7 +8737,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "工具调用瀑布流",
     "summary": "按开始时间和耗时把一轮里的工具调用画成瀑布条，哪些并发、哪一步最慢一眼可见，点开看输入输出。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "wide",
     "dependencies": [
       "lucide-react",
@@ -8705,7 +8774,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "消息分支切换",
     "summary": "一条回复重新生成多次后，用「2 / 3」左右切换各个版本，并提示这一版和上一版改了什么。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react"
@@ -8741,7 +8810,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "快捷指令卡片",
     "summary": "空对话时摆出几张可点击的起始指令，可以分组或平铺，点击后把完整提示词回填到输入框。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "class-variance-authority",
       "lucide-react"
@@ -8793,7 +8862,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "MCP 服务状态卡",
     "summary": "显示一个 MCP 服务是否连上、延迟多少、提供哪些工具，断开时可以一键重连，也能复制配置片段。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-01",
     "dependencies": [
       "lucide-react",
       "motion"
@@ -8847,7 +8916,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "对话滚动",
     "summary": "新消息出来时贴着底部，向上滚之后就停在原地。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react",
@@ -8879,7 +8948,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "语音条",
     "summary": "圆钮向两边张开成录音条，可以丢掉或发出去。",
     "tier": "free",
-    "isNew": true,
+    "since": "2026-12-02",
     "stageWidth": "card",
     "dependencies": [
       "lucide-react",
@@ -8912,6 +8981,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "AI 对话工作台",
     "summary": "完整问答流、点阵思考态与液态玻璃输入栏。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "ai",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -8942,6 +9012,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "双栏定价区块",
     "summary": "浅色 Free 与暖曜石反色 Pro 对称组合。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -8972,6 +9043,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "Bento 指标大屏",
     "summary": "1px 发丝分隔与等宽数字关键指标网格。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9002,6 +9074,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "灵动岛状态条",
     "summary": "点击在紧凑胶囊与展开控制面板间平滑形变。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9054,6 +9127,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "命令面板",
     "summary": "支持任意自定义分组、自定义图标、内联/受控弹窗双模式与 ⌘K 快捷键的命令面板。",
     "tier": "free",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9084,6 +9158,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "通知中心",
     "summary": "支持已读切换与清空操作的通知列表区块。",
     "tier": "free",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9114,6 +9189,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "项目文件夹",
     "summary": "悬停展开内部预览卡片的立体文件夹组件。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9144,6 +9220,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "悬浮操作栏",
     "summary": "选中条目后浮现的液态玻璃批量操作栏。",
     "tier": "free",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9174,6 +9251,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "文件上传区",
     "summary": "带拖拽状态反馈与模拟上传进度的文件槽。",
     "tier": "free",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "dependencies": [
@@ -9203,6 +9281,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "验证码输入",
     "summary": "6 位自动跳转等宽验证码格子，支持粘贴填充。",
     "tier": "free",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "dependencies": [
@@ -9259,9 +9338,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多维定价矩阵",
     "summary": "个人/团队席位滑块联动、三组产品 SKU 卡片（含卡内年度/买断切换）与开源基线条。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -9290,6 +9369,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "研发成本计算器",
     "summary": "交互式项目工时与研发成本对比估算器，支持场景预设与水平条动画对比。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
     "dependencies": [
@@ -9319,6 +9399,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "双栏产品首屏",
     "summary": "非对称双栏着陆页首屏区块，右侧内置可切换实时状态卡片与底部指标栏。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
     "featuredHome": true,
@@ -9349,6 +9430,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "特性网格区块",
     "summary": "5 格非对称 Bento 特性展示网格，内置 CLI 命令槽与实时双主题变量切换卡片。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
     "dependencies": [
@@ -9377,6 +9459,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "登录与注册面板",
     "summary": "基于基础原语组合的受控登录/注册面板，支持异步提交、错误成功反馈与可配置 OAuth 入口。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "dependencies": [
@@ -9409,6 +9492,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "工作区设置区块",
     "summary": "含左侧分类导航、液态开关、脱敏密钥复制与成员席位列表的后台设置区块。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
     "dependencies": [
@@ -9437,6 +9521,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "用户反馈墙",
     "summary": "按研发角色筛选的双栏真实反馈网格，保持克制单色卡片与清晰信息分隔。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
     "dependencies": [],
@@ -9463,6 +9548,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "版本更新日志",
     "summary": "按新增、优化与修复分类筛选的版本发布时间流区块，适配产品文档与发版页。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
     "dependencies": [],
@@ -9489,9 +9575,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "节点流光拓扑",
     "summary": "面向 AI 代理与多端集成的贝塞尔光束拓扑图，支持点击切换聚焦链路并触发轻触音效。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "featuredHome": true,
     "dependencies": [
       "lucide-react",
@@ -9536,9 +9622,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "数据表格",
     "summary": "强类型列定义数据表格，内置列排序、搜索、分面筛选、行多选批量栏、列显隐、分页、骨架态与双密度切换。",
     "tier": "pro",
+    "since": "2026-11-27",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
@@ -9594,9 +9680,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "视差舞台首屏",
     "summary": "居中标题与双按钮的营销首屏，下方浏览器样机随滚动由微倾归平。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react",
       "motion"
@@ -9626,9 +9712,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "命令行交互首屏",
     "summary": "开发者产品的双栏首屏，右侧多标签终端按安装、配置、运行逐条点亮命令并可单独复制。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react",
       "motion"
@@ -9658,9 +9744,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "双轨标识与指标带",
     "summary": "两条反向滚动的标识跑马灯，下方 4 列等宽数字信任指标。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [
       "marquee"
@@ -9687,9 +9773,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "吸顶特性叙事节",
     "summary": "左侧产品能力分节随滚动前进，右侧吸顶面板同步切换，顶部章节导航可点击定位。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "motion"
     ],
@@ -9718,9 +9804,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "方案能力对比区块",
     "summary": "吸顶表头的分组能力对比表，差异格加底色，窄屏切换为单方案聚焦对比。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -9747,9 +9833,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "文末转化横幅",
     "summary": "页面结尾的转化横幅，浅色宣纸与深色曜石两种表面，带 1px 边界追光与流光轨。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -9821,9 +9907,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多列页脚区块",
     "summary": "品牌区、四列链接、邮件订阅表单、服务状态点与合规链接组成的多列页脚。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "marketing",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -9850,9 +9936,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多级侧栏应用壳",
     "summary": "后台应用外壳：工作区切换器、分组多级导航、可折叠图标栏、顶栏面包屑与搜索入口，窄屏改为抽屉。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react",
       "motion"
@@ -9883,9 +9969,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多图联动分析看板",
     "summary": "切换时间区间后，4 个指标卡、面积图、柱状图、漏斗图与明细表一起更新。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -9925,9 +10011,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "账单与订阅管理",
     "summary": "当前套餐状态卡、资源配额进度条、支付方式管理与历史账单下载表。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -9956,9 +10042,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多步引导向导",
     "summary": "左侧步骤清单，右侧 3 到 4 步受控表单逐步切换，支持上一步、跳过、校验阻塞与完成回调。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react",
       "motion"
@@ -9986,9 +10072,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "成员与角色权限区块",
     "summary": "邮件邀请表单、成员筛选与改角色、待接受邀请管理、角色权限开关矩阵与移除确认对话框。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -10019,9 +10105,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "审计日志流",
     "summary": "按操作人、动作类型与日期筛选的日志表，按天分组，点击一行在侧边抽屉查看变更详情。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "saas",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -10050,9 +10136,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "三栏 AI 对话应用壳",
     "summary": "左侧会话列表与新建，中间流式对话，右侧可折叠的产物与上下文。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "ai",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -10083,9 +10169,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "代理工作流画布",
     "summary": "触发、模型、工具、分支四类节点与贝塞尔连线，支持缩放平移、上下游高亮和模拟运行。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "ai",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [
       "lucide-react"
     ],
@@ -10112,9 +10198,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "多模型评测对比矩阵",
     "summary": "同一提示词下并排对比多模型输出，含首字延迟、吞吐、成本和人工评分。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "ai",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [],
     "specs": [
@@ -10139,9 +10225,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "知识库与切片管理",
     "summary": "文档队列、索引状态、切片预览，以及按相似度召回的调试条。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "ai",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [],
     "specs": [
@@ -10166,9 +10252,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "实时语音交互舞台",
     "summary": "语音球、流式转写、静音、打断和输入设备切换。状态由外部传入。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "ai",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [
       "voice-orb"
@@ -10195,9 +10281,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "山水卷轴整屏开场",
     "summary": "卷轴展开标题、云岚景深、竖排题跋，以及两个操作按钮。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "oriental",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [
       "scroll-roller",
@@ -10226,9 +10312,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "器物典藏展陈墙",
     "summary": "按朝代和材质筛选的错落展陈墙，点击后展开规格与考据。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "oriental",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [
       "morphing-dialog"
@@ -10255,9 +10341,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "工艺工序长卷",
     "summary": "左侧工序目录，右侧材质肌理和等宽规格，可逐步切换。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "oriental",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [],
     "specs": [
@@ -10282,9 +10368,9 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "name": "品牌叙事对页区块",
     "summary": "左侧装裱画心与矿物色号，右侧品牌故事和器物参数。",
     "tier": "pro",
+    "since": "2026-12-01",
     "blockCategory": "oriental",
     "stageWidth": "wide",
-    "isNew": true,
     "dependencies": [],
     "registryDependencies": [
       "gongbi-frame"

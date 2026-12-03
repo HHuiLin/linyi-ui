@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "滑块",
   summary: "基于 Base UI Slider 原语，支持单值与双端点范围选择及标尺刻度。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["@base-ui/react", "class-variance-authority"],
   registryDependencies: [],

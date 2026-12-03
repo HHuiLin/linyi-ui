@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "右键菜单",
   summary: "基于 Base UI ContextMenu 原语，支持分组、快捷键标注、子菜单、勾选与单选项。",
   tier: "free",
-  isNew: true,
+  since: "2026-11-27",
   featuredHome: false,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],

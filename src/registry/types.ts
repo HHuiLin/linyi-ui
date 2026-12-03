@@ -32,7 +32,8 @@ export interface RegistryMeta {
   blockCategory?: BlockCategory;
   /** 预览舞台宽度。未填时按分区与控件尺寸回退 */
   stageWidth?: PreviewStageWidth;
-  isNew?: boolean;
+  /** 上线日期，形如 2026-12-03。「新」和首页后排、更新记录都按它算 */
+  since: string;
   featuredHome?: boolean;
   dependencies: string[];
   registryDependencies: string[];

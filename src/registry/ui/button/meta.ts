@@ -7,6 +7,7 @@ export const meta: RegistryMeta = {
   name: "按钮",
   summary: "默认 1px 细描边平面触感按钮，支持克制按压微收缩与 Base UI render 多态渲染。",
   tier: "free",
+  since: "2026-11-27",
   featuredHome: true,
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],

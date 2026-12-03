@@ -7,7 +7,7 @@ export const meta: RegistryMeta = {
   name: "流式思考折叠条",
   summary: "模型思考时展开并实时计时，思考结束后自动收起成一行「思考了几秒」，点开可回看每一步。",
   tier: "free",
-  isNew: true,
+  since: "2026-12-01",
   dependencies: ["lucide-react", "motion"],
   registryDependencies: [],
   params: [
