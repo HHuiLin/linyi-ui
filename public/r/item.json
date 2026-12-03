@@ -159,8 +159,7 @@
               "type": "\"sm\" | \"default\" | \"xs\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"default\"",
-              "description": "尺寸"
+              "defaultValue": "\"default\""
             },
             {
               "name": "variant",

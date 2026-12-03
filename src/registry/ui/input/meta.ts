@@ -23,17 +23,6 @@ export const meta: RegistryMeta = {
       ],
       defaultValue: "surface",
     },
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-        { value: "lg", label: "大" },
-      ],
-      defaultValue: "md",
-    },
     { key: "invalid", label: "校验错误", type: "toggle", defaultValue: false },
     { key: "success", label: "校验通过", type: "toggle", defaultValue: false },
     { key: "disabled", label: "禁用", type: "toggle", defaultValue: false },

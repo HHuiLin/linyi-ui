@@ -99,7 +99,7 @@ export function ComponentDetailClient({
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() =>
     item ? getDefaultParams(item) : {}
   );
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
 
   const [tab, setTab] = useState<DeliveryTab>("code");
@@ -342,13 +342,17 @@ export function ComponentDetailClient({
           <div
             className={`${
               hasParams && inspectorOpen ? "lg:col-span-8" : "lg:col-span-12"
-            } inset-well flex flex-col justify-between transition ${
-              item.section === "blocks" ? "min-h-[520px]" : "min-h-[360px]"
+            } inset-well relative flex items-center justify-center transition ${
+              item.section === "blocks" ? "min-h-[520px] pt-12 pb-2" : "min-h-[360px] px-4 py-12"
             }`}
             style={{ color: "var(--fg-primary)" }}
           >
-            <div className={`flex flex-wrap items-center justify-end gap-2 relative z-10 ${item.section === "blocks" ? "p-2" : "p-3"}`}>
-              <div className="flex flex-wrap items-center gap-2">
+            {(item.section === "blocks" || hasParams) && (
+              <div
+                className={`absolute z-10 flex flex-wrap items-center justify-end gap-1.5 ${
+                  item.section === "blocks" ? "top-2 right-2" : "top-3 right-3"
+                }`}
+              >
                 {item.section === "blocks" ? (
                   <a
                     href={`/preview/blocks/${item.slug}/`}
@@ -373,16 +377,10 @@ export function ComponentDetailClient({
                   </button>
                 )}
               </div>
-            </div>
+            )}
 
-            <div
-              className={`flex-1 flex w-full items-center justify-center ${
-                item.section === "blocks" ? "px-0 pb-2" : "px-4 pb-6"
-              }`}
-            >
-              <div className={`flex w-full items-center justify-center ${item.section === "blocks" ? "min-h-[280px]" : ""}`}>
-                {preview}
-              </div>
+            <div className={`flex w-full items-center justify-center ${item.section === "blocks" ? "min-h-[280px]" : ""}`}>
+              {preview}
             </div>
           </div>
 

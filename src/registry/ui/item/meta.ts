@@ -23,17 +23,6 @@ export const meta: RegistryMeta = {
       ],
       defaultValue: "default",
     },
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "default", label: "标准" },
-        { value: "sm", label: "紧凑" },
-        { value: "xs", label: "更小" },
-      ],
-      defaultValue: "default",
-    },
   ],
   specs: [
     {

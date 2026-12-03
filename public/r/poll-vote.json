@@ -1,0 +1,150 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "poll-vote",
+  "type": "registry:ui",
+  "title": "快捷投票",
+  "description": "单选投票卡点击即出结果，选中行比例条领跑波浪展开，占比与总票数连续计数。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/poll-vote/component.tsx",
+      "target": "components/linyi/poll-vote.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  animate,\n  motion,\n  useMotionValue,\n  useReducedMotionConfig,\n} from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_EXIT,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  PRESS_SCALE,\n  SPRING_SMOOTH,\n  SPRING_SNAPPY,\n  staggerDelay,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nexport interface PollVoteOption {\n  /** 选项唯一标识 */\n  id: string;\n  /** 选项展示文案 */\n  label: string;\n  /** 外部已有基础票数 */\n  votes: number;\n}\n\nfunction AnimatedInteger({\n  value,\n  delay = 0,\n  reduce,\n  suffix = \"\",\n}: {\n  value: number;\n  delay?: number;\n  reduce: boolean;\n  suffix?: string;\n}) {\n  const mv = useMotionValue(value);\n  const [display, setDisplay] = React.useState(Math.round(value));\n\n  React.useEffect(() => {\n    const unsubscribe = mv.on(\"change\", (latest) => {\n      setDisplay(Math.round(latest));\n    });\n    return unsubscribe;\n  }, [mv]);\n\n  React.useEffect(() => {\n    if (reduce) {\n      mv.set(value);\n      setDisplay(Math.round(value));\n      return;\n    }\n    const controls = animate(mv, value, {\n      ...EASE_OUT,\n      duration: 0.7,\n      delay,\n    });\n    return () => controls.stop();\n  }, [delay, mv, reduce, value]);\n\n  return (\n    <span className=\"font-mono-num tabular-nums\">\n      {display}\n      {suffix}\n    </span>\n  );\n}\n\nexport interface PollVoteProps {\n  /** 投票问题标题，同时作为 fieldset 读屏名称 */\n  question: string;\n  /** 投票选项列表 */\n  options: PollVoteOption[];\n  /** 受控当前已选选项 ID（null 表示未投票） */\n  value?: string | null;\n  /** 非受控初始已选选项 ID。默认 null */\n  defaultValue?: string | null;\n  /** 投票变更回调 */\n  onValueChange?: (id: string | null) => void;\n  /** 已投票后是否允许改投其他选项。默认 true */\n  allowChange?: boolean;\n  /** 再次点击已选选项是否允许撤销投票。默认 false */\n  allowClear?: boolean;\n  /** 是否显示顶部问题文案。默认 true */\n  showQuestion?: boolean;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n  /** 附加样式类 */\n  className?: string;\n}\n\n/**\n * 快捷投票：点击即完成投票，选中行比例条领跑波浪展开，占比与总票数连续计数，支持改投与清空重投。\n */\nexport function PollVote({\n  question,\n  options,\n  value,\n  defaultValue = null,\n  onValueChange,\n  allowChange = true,\n  allowClear = false,\n  showQuestion = true,\n  sound = true,\n  className,\n}: PollVoteProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n\n  const [innerSelected, setInnerSelected] = React.useState<string | null>(defaultValue);\n  const selectedId = value !== undefined ? value : innerSelected;\n\n  const [transitionMode, setTransitionMode] = React.useState<\"wave\" | \"sync\" | \"clear\">(\n    defaultValue ? \"sync\" : \"clear\"\n  );\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const prevSelectedRef = React.useRef<string | null>(selectedId);\n  const optionRefs = React.useRef<(HTMLButtonElement | null)[]>([]);\n\n  React.useEffect(() => {\n    const prev = prevSelectedRef.current;\n    prevSelectedRef.current = selectedId;\n    if (prev === selectedId) return;\n    if (selectedId === null) {\n      setTransitionMode(\"clear\");\n    } else if (prev === null) {\n      setTransitionMode(\"wave\");\n    } else {\n      setTransitionMode(\"sync\");\n    }\n  }, [selectedId]);\n\n  const hasVoted = selectedId !== null;\n\n  const stats = React.useMemo(() => {\n    const counts = options.map((opt) => Math.max(0, opt.votes) + (selectedId === opt.id ? 1 : 0));\n    const total = counts.reduce((sum, n) => sum + n, 0);\n    const ratios = counts.map((n) => (total > 0 ? n / total : 0));\n    const percentages = ratios.map((r) => Math.round(r * 100));\n    return { counts, total, ratios, percentages };\n  }, [options, selectedId]);\n\n  const handleSelect = (option: PollVoteOption) => {\n    const isSame = selectedId === option.id;\n    if (isSame) {\n      if (!allowClear) return;\n      if (value === undefined) setInnerSelected(null);\n      onValueChange?.(null);\n      setAnnouncement(\"已撤销投票\");\n      if (sound) playSound(\"toggle\", { on: false });\n      return;\n    }\n\n    if (hasVoted && !allowChange) return;\n\n    if (value === undefined) setInnerSelected(option.id);\n    onValueChange?.(option.id);\n    setAnnouncement(`已投给 ${option.label}`);\n    if (sound) playSound(\"toggle\", { on: true });\n  };\n\n  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {\n    const count = options.length;\n    if (count === 0) return;\n\n    if (event.key === \"ArrowDown\") {\n      event.preventDefault();\n      optionRefs.current[(index + 1) % count]?.focus();\n    } else if (event.key === \"ArrowUp\") {\n      event.preventDefault();\n      optionRefs.current[(index - 1 + count) % count]?.focus();\n    } else if (event.key === \"Home\") {\n      event.preventDefault();\n      optionRefs.current[0]?.focus();\n    } else if (event.key === \"End\") {\n      event.preventDefault();\n      optionRefs.current[count - 1]?.focus();\n    }\n  };\n\n  // 计算首次投票波浪顺序：选中行 0 延迟领跑，其余行依次递进\n  const nonSelectedOrder = React.useMemo(() => {\n    const map = new Map<string, number>();\n    let order = 1;\n    for (const opt of options) {\n      if (opt.id === selectedId) {\n        map.set(opt.id, 0);\n      } else {\n        map.set(opt.id, order++);\n      }\n    }\n    return map;\n  }, [options, selectedId]);\n\n  return (\n    <fieldset\n      data-slot=\"poll-vote\"\n      data-state={hasVoted ? \"voted\" : \"idle\"}\n      className={cn(\n        \"w-full max-w-[340px] rounded-panel border border-line bg-surface p-4 text-left\",\n        className\n      )}\n      {...tapGuard.handlers}\n    >\n      <legend className=\"sr-only\">{question}</legend>\n      {showQuestion ? (\n        <div aria-hidden=\"true\" className=\"mb-3 text-sm font-medium text-fg\">\n          {question}\n        </div>\n      ) : null}\n\n      <div className=\"flex flex-col gap-2\">\n        {options.map((option, index) => {\n          const isSelected = selectedId === option.id;\n          const pct = stats.percentages[index] ?? 0;\n          const ratio = hasVoted ? (stats.ratios[index] ?? 0) : 0;\n          const isLocked = hasVoted && !allowChange && !isSelected;\n\n          const waveRank = nonSelectedOrder.get(option.id) ?? index;\n          const rowDelay =\n            reduce || transitionMode !== \"wave\"\n              ? 0\n              : staggerDelay(waveRank, options.length, 0.06, 0.36);\n\n          return (\n            <motion.button\n              key={option.id}\n              ref={(node) => {\n                optionRefs.current[index] = node;\n              }}\n              type=\"button\"\n              disabled={isLocked}\n              aria-pressed={isSelected}\n              aria-label={hasVoted ? `${option.label}，占 ${pct}%` : option.label}\n              whileTap={reduce || isLocked ? undefined : { scale: PRESS_SCALE }}\n              transition={SPRING_SNAPPY}\n              onClick={() => handleSelect(option)}\n              onKeyDown={(event) => handleKeyDown(event, index)}\n              className={cn(\n                \"relative flex h-10 w-full touch-manipulation select-none items-center gap-2.5 overflow-hidden rounded-control border px-3 text-left text-xs outline-none transition-[border-color,background-color] duration-150\",\n                \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface\",\n                \"disabled:cursor-default disabled:opacity-80\",\n                isSelected\n                  ? \"border-accent-border bg-surface text-fg\"\n                  : \"border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-hover\"\n              )}\n            >\n              {/* 底层比例条：只用 scaleX 左对齐展开，不触发布局 */}\n              <motion.span\n                aria-hidden=\"true\"\n                initial={false}\n                animate={{ scaleX: ratio }}\n                transition={\n                  reduce\n                    ? { duration: 0.01 }\n                    : transitionMode === \"clear\"\n                      ? { ...EASE_EXIT, duration: 0.22 }\n                      : { ...SPRING_SMOOTH, delay: rowDelay }\n                }\n                className={cn(\n                  \"pointer-events-none absolute inset-0 origin-left\",\n                  isSelected ? \"bg-accent-soft\" : \"bg-well\"\n                )}\n              />\n\n              {/* 左侧单选圆环与对勾 */}\n              <span\n                aria-hidden=\"true\"\n                className=\"relative z-10 inline-flex size-4 shrink-0 items-center justify-center\"\n              >\n                <span\n                  className={cn(\n                    \"absolute inset-0 rounded-full border transition-colors duration-150\",\n                    isSelected ? \"border-accent\" : \"border-line-strong\"\n                  )}\n                />\n                <motion.span\n                  initial={false}\n                  animate={\n                    reduce\n                      ? { opacity: isSelected ? 1 : 0, scale: 1 }\n                      : { opacity: isSelected ? 1 : 0, scale: isSelected ? 1 : 0.3 }\n                  }\n                  transition={reduce ? FADE_REDUCED_IN : SPRING_SNAPPY}\n                  className=\"absolute inset-0 inline-flex items-center justify-center rounded-full bg-accent text-accent-fg\"\n                >\n                  <svg viewBox=\"0 0 16 16\" fill=\"none\" className=\"size-3\">\n                    <motion.path\n                      d=\"M3.8 8.2 6.6 11l5.6-5.8\"\n                      stroke=\"currentColor\"\n                      strokeWidth={2}\n                      strokeLinecap=\"round\"\n                      strokeLinejoin=\"round\"\n                      initial={false}\n                      animate={{ pathLength: isSelected ? 1 : 0 }}\n                      transition={\n                        reduce\n                          ? { duration: 0.01 }\n                          : isSelected\n                            ? { ...EASE_OUT, duration: 0.26, delay: 0.08 }\n                            : { duration: 0.1 }\n                      }\n                    />\n                  </svg>\n                </motion.span>\n              </span>\n\n              {/* 中间截断文本 */}\n              <span\n                aria-hidden=\"true\"\n                className={cn(\n                  \"relative z-10 min-w-0 flex-1 truncate\",\n                  isSelected ? \"font-medium text-fg\" : \"text-fg-secondary\"\n                )}\n              >\n                {option.label}\n              </span>\n\n              {/* 右侧百分比读数 */}\n              <motion.span\n                aria-hidden=\"true\"\n                initial={false}\n                animate={\n                  hasVoted\n                    ? { opacity: 1, x: 0 }\n                    : { opacity: 0, x: reduce ? 0 : 6 }\n                }\n                transition={\n                  reduce\n                    ? { duration: 0.01 }\n                    : hasVoted\n                      ? { ...EASE_OUT, duration: 0.24, delay: rowDelay }\n                      : { duration: 0.14 }\n                }\n                className={cn(\n                  \"relative z-10 w-10 shrink-0 text-right text-xs font-medium\",\n                  isSelected ? \"text-accent\" : \"text-fg-secondary\"\n                )}\n              >\n                {hasVoted ? (\n                  <AnimatedInteger value={pct} delay={rowDelay} reduce={reduce} suffix=\"%\" />\n                ) : null}\n              </motion.span>\n            </motion.button>\n          );\n        })}\n      </div>\n\n      {/* 底部总票数与提示 */}\n      <div className=\"mt-3 flex items-center justify-between text-[11px] text-fg-muted\">\n        <span>\n          共 <AnimatedInteger value={stats.total} reduce={reduce} /> 票\n        </span>\n        <span>\n          {hasVoted\n            ? allowChange\n              ? allowClear\n                ? \"可改投或再点撤销\"\n                : \"点击他项可改投\"\n              : \"已记录投票\"\n            : \"点击任一选项投票\"}\n        </span>\n      </div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </fieldset>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "poll-vote",
+    "section": "motion",
+    "code": "M.84",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/poll-vote",
+    "specs": [
+      {
+        "label": "领跑波浪与同步改投",
+        "content": "首次点击选项后该行圆环填满画勾且比例条率先展开，其余行依次波浪跟进；改投他项时全组比例条与占比同步平滑过渡，清零时快退归零。"
+      },
+      {
+        "label": "仅缩放零重排",
+        "content": "所有底条均通过 scaleX 左对齐展开而不改动宽度布局，右侧整数百分比与底部总票数同步连续计数，零票场景安全避免异常值。"
+      },
+      {
+        "label": "键盘导航与防误触",
+        "content": "支持上下方向键与 Home/End 在选项间移动焦点，投票后动态更新可读占比与状态播报，接入点按守卫与减弱动效回退。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "PollVote",
+          "kind": "component"
+        },
+        {
+          "name": "PollVoteOption",
+          "kind": "type"
+        },
+        {
+          "name": "PollVoteProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "PollVote",
+          "props": [
+            {
+              "name": "question",
+              "type": "string",
+              "required": true,
+              "source": "own",
+              "description": "投票问题标题，同时作为 fieldset 读屏名称"
+            },
+            {
+              "name": "options",
+              "type": "PollVoteOption[]",
+              "required": true,
+              "source": "own",
+              "description": "投票选项列表"
+            },
+            {
+              "name": "value",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控当前已选选项 ID（null 表示未投票）"
+            },
+            {
+              "name": "defaultValue",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null",
+              "description": "非受控初始已选选项 ID。默认 null"
+            },
+            {
+              "name": "onValueChange",
+              "type": "((id: string | null) => void)",
+              "required": false,
+              "source": "own",
+              "description": "投票变更回调"
+            },
+            {
+              "name": "allowChange",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "已投票后是否允许改投其他选项。默认 true"
+            },
+            {
+              "name": "allowClear",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "再次点击已选选项是否允许撤销投票。默认 false"
+            },
+            {
+              "name": "showQuestion",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否显示顶部问题文案。默认 true"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "附加样式类"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "快捷投票：点击即完成投票，选中行比例条领跑波浪展开，占比与总票数连续计数，支持改投与清空重投。"
+        }
+      ],
+      "primary": "PollVote",
+      "example": "import { PollVote } from \"@/components/linyi/poll-vote\";\n\nexport function Example() {\n  return (\n    <PollVote question=\"示例\" options={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

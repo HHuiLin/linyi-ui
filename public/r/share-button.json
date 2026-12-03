@@ -1,0 +1,182 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "share-button",
+  "type": "registry:ui",
+  "title": "分享按钮",
+  "description": "主按钮旋成关闭号，动作气泡沿圆弧错峰扇出并避让显示名称，选中打勾后自动收回。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/share-button/component.tsx",
+      "target": "components/linyi/share-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useIsPresent, useReducedMotionConfig } from \"motion/react\";\nimport { Check, Link2, Mail, MessageCircle, Share2, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE_SMALL,\n  SPRING_BOUNCY,\n  SPRING_SNAPPY,\n  SPRING_SWAP,\n  revealLabelRecipe,\n  staggerDelay,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useHoverCapable, useTapGuard } from \"@/lib/touch\";\n\nasync function copyFallback(text: string): Promise<boolean> {\n  if (typeof window === \"undefined\") return false;\n  try {\n    if (navigator.clipboard?.writeText && window.isSecureContext) {\n      await navigator.clipboard.writeText(text);\n      return true;\n    }\n  } catch {\n    // 浏览器限制时走备用文本域复制\n  }\n  try {\n    const area = document.createElement(\"textarea\");\n    area.value = text;\n    area.setAttribute(\"readonly\", \"\");\n    area.style.position = \"fixed\";\n    area.style.opacity = \"0\";\n    area.style.left = \"-9999px\";\n    document.body.appendChild(area);\n    area.select();\n    const ok = document.execCommand(\"copy\");\n    area.remove();\n    return ok;\n  } catch {\n    return false;\n  }\n}\n\nexport interface ShareActionItem {\n  /** 唯一标识 */\n  id: string;\n  /** 气泡名称，同时作为读屏名 */\n  label: string;\n  /** 图标节点 */\n  icon: React.ReactNode;\n  /** 执行成功后的短停文案，例如「已复制」 */\n  doneLabel?: string;\n  /** 执行成功后的读屏播报，例如「已复制链接」 */\n  announcement?: string;\n  /** 点击回调，支持返回 Promise；拒绝时保持展开不误报完成 */\n  onSelect?: () => void | Promise<void>;\n}\n\nexport interface ShareButtonProps {\n  /** 分享动作列表，不传则内置复制链接、邮件与消息三项 */\n  items?: ShareActionItem[];\n  /** 默认「复制链接」动作要写入剪贴板的文本或链接 */\n  shareUrl?: string;\n  /** 任一分享动作执行前调用（若条目自带 onSelect 则先执行条目回调） */\n  onAction?: (item: ShareActionItem) => void | Promise<void>;\n  /** 受控展开状态 */\n  open?: boolean;\n  /** 非受控初始展开状态。默认 false */\n  defaultOpen?: boolean;\n  /** 展开或收起状态回调 */\n  onOpenChange?: (open: boolean) => void;\n  /** 气泡扇出方向。默认 up */\n  arcDirection?: \"up\" | \"down\";\n  /** 圆弧半径（像素）。默认 62 */\n  radius?: number;\n  /** 动作完成后自动收起前的停留时长（毫秒）。默认 1000 */\n  doneDurationMs?: number;\n  /** 关闭态主按钮读屏名称。默认「分享」 */\n  openLabel?: string;\n  /** 展开态主按钮读屏名称。默认「关闭分享」 */\n  closeLabel?: string;\n  /** 禁用状态。默认 false */\n  disabled?: boolean;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n  /** 附加样式类 */\n  className?: string;\n}\n\nfunction getArcOffset(index: number, count: number, radius: number, direction: \"up\" | \"down\") {\n  const angleDeg = count <= 1 ? 90 : 158 - (136 * index) / (count - 1);\n  const rad = (angleDeg * Math.PI) / 180;\n  const x = Math.cos(rad) * radius;\n  const y = (direction === \"up\" ? -1 : 1) * Math.sin(rad) * radius;\n  return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };\n}\n\nfunction labelPlacementClass(x: number, direction: \"up\" | \"down\") {\n  if (x < -14) return \"right-full top-1/2 mr-2 -translate-y-1/2\";\n  if (x > 14) return \"left-full top-1/2 ml-2 -translate-y-1/2\";\n  return direction === \"up\"\n    ? \"bottom-full left-1/2 mb-2 -translate-x-1/2\"\n    : \"top-full left-1/2 mt-2 -translate-x-1/2\";\n}\n\ninterface ShareArcLayerProps {\n  items: ShareActionItem[];\n  radius: number;\n  arcDirection: \"up\" | \"down\";\n  activeIndex: number | null;\n  doneId: string | null;\n  busyId: string | null;\n  disabled: boolean;\n  reduce: boolean;\n  hoverCapable: boolean;\n  bubbleRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>;\n  setActiveIndex: React.Dispatch<React.SetStateAction<number | null>>;\n  onSelectItem: (event: React.MouseEvent<HTMLButtonElement>, item: ShareActionItem) => void;\n}\n\nfunction ShareArcLayer({\n  items,\n  radius,\n  arcDirection,\n  activeIndex,\n  doneId,\n  busyId,\n  disabled,\n  reduce,\n  hoverCapable,\n  bubbleRefs,\n  setActiveIndex,\n  onSelectItem,\n}: ShareArcLayerProps) {\n  const isPresent = useIsPresent();\n  const labelRecipe = revealLabelRecipe(reduce);\n\n  return (\n    <motion.div\n      role=\"group\"\n      aria-label=\"分享方式\"\n      initial={{ opacity: 1 }}\n      animate={{ opacity: 1 }}\n      exit={{ opacity: 1, transition: { duration: 0.26 } }}\n      inert={!isPresent}\n      className=\"pointer-events-none absolute left-1/2 top-1/2 z-20\"\n    >\n      {items.map((item, index) => {\n        const pos = getArcOffset(index, items.length, radius, arcDirection);\n        const isDone = doneId === item.id;\n        const isHighlighted = isPresent && (activeIndex === index || isDone);\n        const liftY = isHighlighted && !reduce ? (arcDirection === \"up\" ? -3 : 3) : 0;\n        const enterDelay = reduce ? 0 : staggerDelay(index, items.length, 0.04);\n        const exitDelay = reduce ? 0 : (items.length - 1 - index) * 0.025;\n\n        return (\n          <motion.div\n            key={item.id}\n            initial={\n              reduce\n                ? { x: pos.x, y: pos.y, opacity: 0 }\n                : { x: 0, y: 0, scale: 0.3, opacity: 0 }\n            }\n            animate={\n              reduce\n                ? { x: pos.x, y: pos.y, opacity: 1, transition: FADE_REDUCED_IN }\n                : {\n                    x: pos.x,\n                    y: pos.y,\n                    scale: 1,\n                    opacity: 1,\n                    transition: { ...SPRING_BOUNCY, delay: enterDelay },\n                  }\n            }\n            exit={\n              reduce\n                ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                : {\n                    x: 0,\n                    y: 0,\n                    scale: 0.3,\n                    opacity: 0,\n                    transition: { ...EASE_LEAVE, duration: 0.18, delay: exitDelay },\n                  }\n            }\n            style={{ zIndex: isHighlighted ? 30 : 10 + index }}\n            className={cn(\n              \"absolute -left-5 -top-5\",\n              isPresent ? \"pointer-events-auto\" : \"pointer-events-none\"\n            )}\n          >\n            <motion.div\n              animate={\n                reduce\n                  ? undefined\n                  : { y: liftY, scale: isHighlighted ? 1.1 : 1 }\n              }\n              transition={SPRING_SNAPPY}\n              className=\"relative\"\n            >\n              <motion.button\n                ref={(node) => {\n                  bubbleRefs.current[index] = node;\n                }}\n                type=\"button\"\n                disabled={!isPresent || disabled || (busyId !== null && busyId !== item.id)}\n                aria-label={isDone ? item.doneLabel ?? item.label : item.label}\n                whileTap={reduce || !isPresent ? undefined : { scale: PRESS_SCALE_SMALL }}\n                onPointerEnter={() => {\n                  if (hoverCapable && isPresent) setActiveIndex(index);\n                }}\n                onPointerLeave={() => {\n                  if (hoverCapable) {\n                    setActiveIndex((prev) => (prev === index ? null : prev));\n                  }\n                }}\n                onFocus={() => {\n                  if (isPresent) setActiveIndex(index);\n                }}\n                onBlur={() => setActiveIndex((prev) => (prev === index ? null : prev))}\n                onClick={(event) => onSelectItem(event, item)}\n                className={cn(\n                  \"relative inline-flex size-10 touch-manipulation items-center justify-center rounded-full border shadow-panel outline-none transition-[background-color,border-color,color] duration-150\",\n                  \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n                  isDone\n                    ? \"border-accent bg-accent text-accent-fg\"\n                    : \"border-line bg-surface text-fg hover:bg-surface-hover\"\n                )}\n              >\n                <AnimatePresence initial={false} mode=\"popLayout\">\n                  {isDone ? (\n                    <motion.span\n                      key=\"done\"\n                      aria-hidden=\"true\"\n                      initial={reduce ? { opacity: 0 } : { opacity: 0, rotate: -60, scale: 0.4 }}\n                      animate={\n                        reduce\n                          ? { opacity: 1, transition: FADE_REDUCED_IN }\n                          : { opacity: 1, rotate: 0, scale: 1, transition: SPRING_SNAPPY }\n                      }\n                      exit={\n                        reduce\n                          ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                          : { opacity: 0, scale: 0.4, transition: EASE_LEAVE }\n                      }\n                      className=\"inline-flex items-center justify-center\"\n                    >\n                      <Check className=\"size-4\" />\n                    </motion.span>\n                  ) : (\n                    <motion.span\n                      key=\"icon\"\n                      aria-hidden=\"true\"\n                      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}\n                      animate={\n                        reduce\n                          ? { opacity: 1, transition: FADE_REDUCED_IN }\n                          : { opacity: 1, scale: 1, transition: SPRING_SWAP }\n                      }\n                      exit={\n                        reduce\n                          ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                          : { opacity: 0, rotate: 60, scale: 0.4, transition: EASE_LEAVE }\n                      }\n                      className=\"inline-flex items-center justify-center\"\n                    >\n                      {item.icon}\n                    </motion.span>\n                  )}\n                </AnimatePresence>\n              </motion.button>\n\n              {/* 外侧自动避让名称胶囊 */}\n              <AnimatePresence>\n                {isHighlighted ? (\n                  <motion.span\n                    key={isDone ? \"done-pill\" : \"name-pill\"}\n                    aria-hidden=\"true\"\n                    {...labelRecipe}\n                    className={cn(\n                      \"pointer-events-none absolute whitespace-nowrap rounded-pill border px-2 py-0.5 text-[11px] font-medium shadow-panel\",\n                      labelPlacementClass(pos.x, arcDirection),\n                      isDone\n                        ? \"border-accent bg-accent text-accent-fg\"\n                        : \"border-line bg-surface text-fg\"\n                    )}\n                  >\n                    {isDone ? item.doneLabel ?? item.label : item.label}\n                  </motion.span>\n                ) : null}\n              </AnimatePresence>\n            </motion.div>\n          </motion.div>\n        );\n      })}\n    </motion.div>\n  );\n}\n\n/**\n * 分享按钮：主钮旋转切换为关闭号，分享动作气泡沿圆弧错峰扇出并避让显示名称，选中完成翻成对勾后整组收回。\n */\nexport function ShareButton({\n  items,\n  shareUrl,\n  onAction,\n  open: controlledOpen,\n  defaultOpen = false,\n  onOpenChange,\n  arcDirection = \"up\",\n  radius = 62,\n  doneDurationMs = 1000,\n  openLabel = \"分享\",\n  closeLabel = \"关闭分享\",\n  disabled = false,\n  sound = true,\n  className,\n}: ShareButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const hoverCapable = useHoverCapable();\n  const tapGuard = useTapGuard();\n\n  const [innerOpen, setInnerOpen] = React.useState(defaultOpen);\n  const isOpen = controlledOpen ?? innerOpen;\n\n  const [activeIndex, setActiveIndex] = React.useState<number | null>(null);\n  const [doneId, setDoneId] = React.useState<string | null>(null);\n  const [busyId, setBusyId] = React.useState<string | null>(null);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const triggerRef = React.useRef<HTMLButtonElement>(null);\n  const bubbleRefs = React.useRef<(HTMLButtonElement | null)[]>([]);\n  const keyboardOpenedRef = React.useRef(false);\n  const closeTimerRef = React.useRef<number | null>(null);\n  const mountedRef = React.useRef(true);\n\n  const actionItems = React.useMemo<ShareActionItem[]>(() => {\n    if (items && items.length > 0) return items;\n    return [\n      {\n        id: \"copy\",\n        label: \"复制链接\",\n        doneLabel: \"已复制\",\n        announcement: \"已复制链接\",\n        icon: <Link2 className=\"size-4\" />,\n      },\n      {\n        id: \"mail\",\n        label: \"邮件\",\n        doneLabel: \"已准备\",\n        announcement: \"已准备邮件分享\",\n        icon: <Mail className=\"size-4\" />,\n      },\n      {\n        id: \"message\",\n        label: \"消息\",\n        doneLabel: \"已分享\",\n        announcement: \"已分享到消息\",\n        icon: <MessageCircle className=\"size-4\" />,\n      },\n    ];\n  }, [items]);\n\n  const setOpen = React.useCallback(\n    (next: boolean) => {\n      if (controlledOpen === undefined) setInnerOpen(next);\n      onOpenChange?.(next);\n      if (!next) {\n        setActiveIndex(null);\n      }\n    },\n    [controlledOpen, onOpenChange]\n  );\n\n  React.useEffect(() => {\n    mountedRef.current = true;\n    return () => {\n      mountedRef.current = false;\n      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);\n    };\n  }, []);\n\n  // 仅在由键盘展开时，把焦点移入首个动作气泡\n  React.useEffect(() => {\n    if (!isOpen) {\n      keyboardOpenedRef.current = false;\n      return;\n    }\n    if (keyboardOpenedRef.current) {\n      keyboardOpenedRef.current = false;\n      bubbleRefs.current[0]?.focus();\n    }\n  }, [isOpen]);\n\n  // 点击外部收起\n  React.useEffect(() => {\n    if (!isOpen) return;\n    const handleOutside = (event: PointerEvent) => {\n      const node = rootRef.current;\n      if (!node || node.contains(event.target as Node)) return;\n      if (closeTimerRef.current !== null) {\n        window.clearTimeout(closeTimerRef.current);\n        closeTimerRef.current = null;\n      }\n      setDoneId(null);\n      setOpen(false);\n    };\n    document.addEventListener(\"pointerdown\", handleOutside);\n    return () => document.removeEventListener(\"pointerdown\", handleOutside);\n  }, [isOpen, setOpen]);\n\n  const toggleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {\n    if (event.defaultPrevented || disabled) return;\n    if (closeTimerRef.current !== null) {\n      window.clearTimeout(closeTimerRef.current);\n      closeTimerRef.current = null;\n    }\n    const next = !isOpen;\n    if (next) {\n      setDoneId(null);\n      keyboardOpenedRef.current = event.detail === 0;\n      if (sound) playSound(\"bubble\");\n    } else {\n      if (sound) playSound(\"tap\", { pitch: 0.85 });\n    }\n    setOpen(next);\n  };\n\n  const triggerAction = async (\n    event: React.MouseEvent<HTMLButtonElement>,\n    item: ShareActionItem\n  ) => {\n    if (event.defaultPrevented || disabled || busyId !== null || doneId !== null) return;\n    const focusWasInside = Boolean(rootRef.current?.contains(document.activeElement));\n    setBusyId(item.id);\n\n    try {\n      if (item.onSelect) {\n        await item.onSelect();\n      } else if (onAction) {\n        await onAction(item);\n      } else if (item.id === \"copy\") {\n        const text =\n          shareUrl ?? (typeof window !== \"undefined\" ? window.location.href : \"https://linyiui.cn\");\n        const ok = await copyFallback(text);\n        if (!ok) throw new Error(\"copy failed\");\n      }\n\n      if (!mountedRef.current) return;\n      setBusyId(null);\n      setDoneId(item.id);\n      if (sound) playSound(\"success\");\n      setAnnouncement(item.announcement ?? item.doneLabel ?? `已完成${item.label}`);\n\n      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);\n      closeTimerRef.current = window.setTimeout(() => {\n        if (!mountedRef.current) return;\n        setDoneId(null);\n        setOpen(false);\n        if (focusWasInside) {\n          triggerRef.current?.focus();\n        }\n      }, doneDurationMs);\n    } catch {\n      if (!mountedRef.current) return;\n      setBusyId(null);\n      setAnnouncement(`${item.label}未完成，请重试`);\n    }\n  };\n\n  const handleGroupKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (!isOpen) return;\n    if (event.key === \"Escape\") {\n      event.preventDefault();\n      event.stopPropagation();\n      if (closeTimerRef.current !== null) {\n        window.clearTimeout(closeTimerRef.current);\n        closeTimerRef.current = null;\n      }\n      setDoneId(null);\n      setOpen(false);\n      triggerRef.current?.focus();\n      return;\n    }\n\n    const focusedIndex = bubbleRefs.current.findIndex((btn) => btn === document.activeElement);\n    if (focusedIndex === -1) return;\n\n    const count = actionItems.length;\n    if (event.key === \"ArrowRight\") {\n      event.preventDefault();\n      bubbleRefs.current[(focusedIndex + 1) % count]?.focus();\n    } else if (event.key === \"ArrowLeft\") {\n      event.preventDefault();\n      bubbleRefs.current[(focusedIndex - 1 + count) % count]?.focus();\n    } else if (event.key === \"Home\") {\n      event.preventDefault();\n      bubbleRefs.current[0]?.focus();\n    } else if (event.key === \"End\") {\n      event.preventDefault();\n      bubbleRefs.current[count - 1]?.focus();\n    }\n  };\n\n  return (\n    <div\n      ref={rootRef}\n      data-slot=\"share-button\"\n      data-state={isOpen ? \"open\" : \"closed\"}\n      data-direction={arcDirection}\n      onKeyDown={handleGroupKeyDown}\n      className={cn(\"relative inline-flex items-center justify-center\", className)}\n      {...tapGuard.handlers}\n    >\n      {/* 圆弧动作气泡层 */}\n      <AnimatePresence>\n        {isOpen ? (\n          <ShareArcLayer\n            key=\"share-arc\"\n            items={actionItems}\n            radius={radius}\n            arcDirection={arcDirection}\n            activeIndex={activeIndex}\n            doneId={doneId}\n            busyId={busyId}\n            disabled={disabled}\n            reduce={reduce}\n            hoverCapable={hoverCapable}\n            bubbleRefs={bubbleRefs}\n            setActiveIndex={setActiveIndex}\n            onSelectItem={triggerAction}\n          />\n        ) : null}\n      </AnimatePresence>\n\n      {/* 居中主触发按钮 */}\n      <motion.button\n        ref={triggerRef}\n        type=\"button\"\n        disabled={disabled}\n        aria-expanded={isOpen}\n        aria-label={isOpen ? closeLabel : openLabel}\n        whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE_SMALL }}\n        transition={SPRING_SNAPPY}\n        onClick={toggleOpen}\n        className={cn(\n          \"relative z-10 inline-flex size-10 touch-manipulation select-none items-center justify-center rounded-full border outline-none transition-[background-color,border-color,color] duration-150\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          \"disabled:pointer-events-none disabled:opacity-45\",\n          isOpen\n            ? \"border-line-strong bg-well text-fg\"\n            : \"border-line bg-surface text-fg hover:bg-surface-hover\"\n        )}\n      >\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          {isOpen ? (\n            <motion.span\n              key=\"close\"\n              aria-hidden=\"true\"\n              initial={reduce ? { opacity: 0 } : { opacity: 0, rotate: -90, scale: 0.6 }}\n              animate={\n                reduce\n                  ? { opacity: 1, transition: FADE_REDUCED_IN }\n                  : { opacity: 1, rotate: 0, scale: 1, transition: SPRING_SNAPPY }\n              }\n              exit={\n                reduce\n                  ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                  : { opacity: 0, rotate: 90, scale: 0.6, transition: EASE_LEAVE }\n              }\n              className=\"inline-flex items-center justify-center\"\n            >\n              <X className=\"size-4\" />\n            </motion.span>\n          ) : (\n            <motion.span\n              key=\"share\"\n              aria-hidden=\"true\"\n              initial={reduce ? { opacity: 0 } : { opacity: 0, rotate: 90, scale: 0.6 }}\n              animate={\n                reduce\n                  ? { opacity: 1, transition: FADE_REDUCED_IN }\n                  : { opacity: 1, rotate: 0, scale: 1, transition: SPRING_SNAPPY }\n              }\n              exit={\n                reduce\n                  ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                  : { opacity: 0, rotate: -90, scale: 0.6, transition: EASE_LEAVE }\n              }\n              className=\"inline-flex items-center justify-center\"\n            >\n              <Share2 className=\"size-4\" />\n            </motion.span>\n          )}\n        </AnimatePresence>\n      </motion.button>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "share-button",
+    "section": "motion",
+    "code": "M.78",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/share-button",
+    "specs": [
+      {
+        "label": "圆弧扇出",
+        "content": "点击主按钮后图标旋转 90 度切为关闭，分享气泡按错峰弹簧沿上方或下方圆弧落位，收起时逆序更快飞回中心并禁用途中点击。"
+      },
+      {
+        "label": "避让浮名与闭环",
+        "content": "悬停或键盘聚焦的气泡抬升置顶，名称胶囊按水平方位落在外侧不遮挡邻居；动作执行成功后翻成对勾并停留片刻再整组收回。"
+      },
+      {
+        "label": "键盘与多端",
+        "content": "仅键盘展开时将焦点移入首个气泡，支持左右键循环与 Home/End 跳转，按 Escape 收起并归还焦点；触屏点击直接触发动作。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ShareButton",
+          "kind": "component"
+        },
+        {
+          "name": "ShareActionItem",
+          "kind": "type"
+        },
+        {
+          "name": "ShareButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ShareButton",
+          "props": [
+            {
+              "name": "items",
+              "type": "ShareActionItem[]",
+              "required": false,
+              "source": "own",
+              "description": "分享动作列表，不传则内置复制链接、邮件与消息三项"
+            },
+            {
+              "name": "shareUrl",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "默认「复制链接」动作要写入剪贴板的文本或链接"
+            },
+            {
+              "name": "onAction",
+              "type": "((item: ShareActionItem) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "任一分享动作执行前调用（若条目自带 onSelect 则先执行条目回调）"
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控展开状态"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "非受控初始展开状态。默认 false"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开或收起状态回调"
+            },
+            {
+              "name": "arcDirection",
+              "type": "\"up\" | \"down\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"up\"",
+              "description": "气泡扇出方向。默认 up"
+            },
+            {
+              "name": "radius",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "62",
+              "description": "圆弧半径（像素）。默认 62"
+            },
+            {
+              "name": "doneDurationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1000",
+              "description": "动作完成后自动收起前的停留时长（毫秒）。默认 1000"
+            },
+            {
+              "name": "openLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"分享\"",
+              "description": "关闭态主按钮读屏名称。默认「分享」"
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"关闭分享\"",
+              "description": "展开态主按钮读屏名称。默认「关闭分享」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "禁用状态。默认 false"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "附加样式类"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "分享按钮：主钮旋转切换为关闭号，分享动作气泡沿圆弧错峰扇出并避让显示名称，选中完成翻成对勾后整组收回。"
+        }
+      ],
+      "primary": "ShareButton",
+      "example": "import { ShareButton } from \"@/components/linyi/share-button\";\n\nexport function Example() {\n  return (\n    <ShareButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

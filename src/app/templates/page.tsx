@@ -12,7 +12,7 @@ import { LazyStage } from "@/components/ui/lazy-stage";
 export default function TemplatesPage() {
   return (
     <>
-      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-12">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="font-mono-num text-xs text-fg-muted">

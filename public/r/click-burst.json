@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "click-burst",
+  "type": "registry:ui",
+  "title": "点击爆点",
+  "description": "包裹任意可点击控件，在点击落点或中心溅出一簇星点，播完自动清理节点。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/click-burst/component.tsx",
+      "target": "components/linyi/click-burst.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nconst DEFAULT_COLORS = [\n  \"var(--accent)\",\n  \"var(--status-success)\",\n  \"var(--status-warning)\",\n  \"var(--status-info)\",\n];\n\nconst STAR_PATH = \"M12 1 L14.8 9.2 L23 12 L14.8 14.8 L12 23 L9.2 14.8 L1 12 L9.2 9.2 Z\";\nconst MAX_ACTIVE_BURSTS = 6;\nconst CLEANUP_MS = 760;\n\ninterface BurstParticle {\n  id: number;\n  dx: number;\n  dy: number;\n  size: number;\n  delay: number;\n  rotate: number;\n  kind: \"star\" | \"dot\";\n  color: string;\n}\n\ninterface BurstGroup {\n  id: number;\n  x: number;\n  y: number;\n  particles: BurstParticle[];\n}\n\nfunction buildParticles(count: number, radius: number, colors: string[]): BurstParticle[] {\n  const palette = colors.length > 0 ? colors : DEFAULT_COLORS;\n  const safeCount = Math.max(4, Math.min(24, Math.round(count)));\n  return Array.from({ length: safeCount }, (_, index) => {\n    const baseAngle = (index * Math.PI * 2) / safeCount;\n    const jitter = ((index % 3) - 1) * 0.14 + (Math.random() - 0.5) * 0.24;\n    const angle = baseAngle + jitter;\n    const distance = radius * (0.55 + Math.random() * 0.55);\n    const kind: \"star\" | \"dot\" = index % 3 === 2 ? \"dot\" : \"star\";\n    return {\n      id: index,\n      dx: Number((Math.cos(angle) * distance).toFixed(2)),\n      dy: Number((Math.sin(angle) * distance).toFixed(2)),\n      size: kind === \"star\" ? 7 + Math.round(Math.random() * 3) : 4 + Math.round(Math.random() * 2),\n      delay: Number((Math.random() * 0.06).toFixed(3)),\n      rotate: Math.round((Math.random() - 0.5) * 140),\n      kind,\n      color: palette[index % palette.length] ?? DEFAULT_COLORS[0],\n    };\n  });\n}\n\nexport interface ClickBurstHandle {\n  /** 手动从指定相对坐标或几何中心补放一次爆点 */\n  burst: (point?: { x: number; y: number }) => void;\n}\n\nexport interface ClickBurstProps {\n  /** 要包裹的任意可点击子元素 */\n  children: React.ReactNode;\n  /** 当前点击是否允许触发爆点（例如仅勾选时触发）。默认 true */\n  enabled?: boolean;\n  /** 单次粒子数量。默认 12 */\n  count?: number;\n  /** 粒子扩散半径（像素）。默认 34 */\n  radius?: number;\n  /** 指针点击起爆位置：跟随落点或强制居中。默认 pointer */\n  origin?: \"pointer\" | \"center\";\n  /** 自定义粒子色组（默认读取本库语义色变量） */\n  colors?: string[];\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n  /** 附加样式类 */\n  className?: string;\n  /** 暴露手动触发句柄 */\n  ref?: React.Ref<ClickBurstHandle>;\n}\n\n/**\n * 点击爆点：无侵入包裹任意可点击控件，在落点或中心溅出四角星与圆点粒子并在播完后自动清理。\n */\nexport function ClickBurst({\n  children,\n  enabled = true,\n  count = 12,\n  radius = 34,\n  origin = \"pointer\",\n  colors = DEFAULT_COLORS,\n  sound = true,\n  className,\n  ref,\n}: ClickBurstProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const wrapperRef = React.useRef<HTMLSpanElement>(null);\n  const nextIdRef = React.useRef(1);\n  const timersRef = React.useRef<Map<number, number>>(new Map());\n  const [bursts, setBursts] = React.useState<BurstGroup[]>([]);\n\n  React.useEffect(() => {\n    const timers = timersRef.current;\n    return () => {\n      for (const id of timers.values()) {\n        window.clearTimeout(id);\n      }\n      timers.clear();\n    };\n  }, []);\n\n  const spawnBurst = React.useCallback(\n    (point?: { x: number; y: number }) => {\n      if (reduce) return;\n      const el = wrapperRef.current;\n      const rect = el?.getBoundingClientRect();\n      const cx = point?.x ?? (rect ? rect.width / 2 : 0);\n      const cy = point?.y ?? (rect ? rect.height / 2 : 0);\n\n      const groupId = nextIdRef.current++;\n      const group: BurstGroup = {\n        id: groupId,\n        x: cx,\n        y: cy,\n        particles: buildParticles(count, radius, colors),\n      };\n\n      setBursts((prev) => {\n        const next = [...prev, group];\n        if (next.length > MAX_ACTIVE_BURSTS) {\n          const evicted = next.splice(0, next.length - MAX_ACTIVE_BURSTS);\n          for (const item of evicted) {\n            const t = timersRef.current.get(item.id);\n            if (t !== undefined) {\n              window.clearTimeout(t);\n              timersRef.current.delete(item.id);\n            }\n          }\n        }\n        return next;\n      });\n\n      if (sound) {\n        playSound(\"pop\");\n      }\n\n      const timer = window.setTimeout(() => {\n        timersRef.current.delete(groupId);\n        setBursts((prev) => prev.filter((item) => item.id !== groupId));\n      }, CLEANUP_MS);\n      timersRef.current.set(groupId, timer);\n    },\n    [colors, count, radius, reduce, sound]\n  );\n\n  React.useImperativeHandle(\n    ref,\n    () => ({\n      burst: (point) => spawnBurst(point),\n    }),\n    [spawnBurst]\n  );\n\n  const handleClick = (event: React.MouseEvent<HTMLSpanElement>) => {\n    if (!enabled || reduce) return;\n    const el = wrapperRef.current;\n    if (!el) return;\n    const rect = el.getBoundingClientRect();\n    // 键盘触发（detail === 0）或强制居中时从几何中心起爆\n    if (event.detail === 0 || origin === \"center\") {\n      spawnBurst({ x: rect.width / 2, y: rect.height / 2 });\n    } else {\n      spawnBurst({\n        x: event.clientX - rect.left,\n        y: event.clientY - rect.top,\n      });\n    }\n  };\n\n  return (\n    <span\n      ref={wrapperRef}\n      data-slot=\"click-burst\"\n      data-active-bursts={bursts.length}\n      className={cn(\"relative inline-flex touch-manipulation items-center\", className)}\n      {...tapGuard.handlers}\n      onClick={handleClick}\n    >\n      {children}\n\n      {/* 粒子爆点覆盖层：穿透指针事件、对读屏隐藏 */}\n      <span\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute inset-0 overflow-visible\"\n      >\n        {bursts.map((group) => (\n          <span\n            key={group.id}\n            data-slot=\"click-burst-group\"\n            style={{ left: group.x, top: group.y }}\n            className=\"absolute\"\n          >\n            {group.particles.map((particle) => (\n              <motion.span\n                key={particle.id}\n                initial={{\n                  x: 0,\n                  y: 0,\n                  scale: 0.4,\n                  opacity: 0,\n                  rotate: 0,\n                }}\n                animate={{\n                  x: particle.dx,\n                  y: particle.dy,\n                  scale: [0.4, 1, 0.5],\n                  opacity: [0, 1, 0],\n                  rotate: particle.rotate,\n                }}\n                transition={{\n                  ...EASE_OUT,\n                  duration: 0.6,\n                  delay: particle.delay,\n                }}\n                style={{\n                  width: particle.size,\n                  height: particle.size,\n                  marginLeft: -particle.size / 2,\n                  marginTop: -particle.size / 2,\n                  color: particle.color,\n                }}\n                className=\"absolute left-0 top-0 inline-flex items-center justify-center\"\n              >\n                {particle.kind === \"star\" ? (\n                  <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" className=\"size-full\">\n                    <path d={STAR_PATH} />\n                  </svg>\n                ) : (\n                  <span className=\"size-full rounded-full bg-current\" />\n                )}\n              </motion.span>\n            ))}\n          </span>\n        ))}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "click-burst",
+    "section": "motion",
+    "code": "M.86",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/click-burst",
+    "specs": [
+      {
+        "label": "无侵入星点反馈",
+        "content": "行内相对包裹任意按钮、复选框或图标，不改动子元素语义也不增加焦点站位；每次触发溅出四角星与圆点混合粒子，约 760ms 后自动移除。"
+      },
+      {
+        "label": "指针与键盘双起爆",
+        "content": "指针点击默认从实际落点起爆，键盘回车或空格触发自动取包裹层几何中心；支持 enabled 条件开关与 ref 手动补放。"
+      },
+      {
+        "label": "并发上限与防误触",
+        "content": "同时保留最多 6 组并发爆点并在卸载时清理定时器；接入触屏点按守卫确保滑屏路过不误放，减弱动效时彻底静默。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ClickBurst",
+          "kind": "component"
+        },
+        {
+          "name": "ClickBurstHandle",
+          "kind": "type"
+        },
+        {
+          "name": "ClickBurstProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ClickBurst",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "source": "own",
+              "description": "要包裹的任意可点击子元素"
+            },
+            {
+              "name": "enabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "当前点击是否允许触发爆点（例如仅勾选时触发）。默认 true"
+            },
+            {
+              "name": "count",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "12",
+              "description": "单次粒子数量。默认 12"
+            },
+            {
+              "name": "radius",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "34",
+              "description": "粒子扩散半径（像素）。默认 34"
+            },
+            {
+              "name": "origin",
+              "type": "\"center\" | \"pointer\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"pointer\"",
+              "description": "指针点击起爆位置：跟随落点或强制居中。默认 pointer"
+            },
+            {
+              "name": "colors",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_COLORS",
+              "description": "自定义粒子色组（默认读取本库语义色变量）"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "附加样式类"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": true,
+          "description": "点击爆点：无侵入包裹任意可点击控件，在落点或中心溅出四角星与圆点粒子并在播完后自动清理。"
+        }
+      ],
+      "primary": "ClickBurst",
+      "example": "import { ClickBurst } from \"@/components/linyi/click-burst\";\n\nexport function Example() {\n  return (\n    <ClickBurst>\"示例\"</ClickBurst>\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -26,16 +26,6 @@ export const meta: RegistryMeta = {
       ],
       defaultValue: "success",
     },
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-      ],
-      defaultValue: "md",
-    },
     { key: "dot", label: "状态圆点", type: "toggle", defaultValue: true },
     { key: "pulse", label: "呼吸动效", type: "toggle", defaultValue: true },
   ],

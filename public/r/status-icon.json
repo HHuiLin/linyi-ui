@@ -1,0 +1,124 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-icon",
+  "type": "registry:ui",
+  "title": "状态图标",
+  "description": "单个圆形图标在空闲、同步、成功、警告与错误五态间按真实角速度惯性过渡。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/status-icon/component.tsx",
+      "target": "components/linyi/status-icon.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  SPRING_SWAP,\n} from \"@/lib/motion\";\n\nexport type StatusIconState = \"idle\" | \"syncing\" | \"success\" | \"warning\" | \"error\";\n\nconst SYNC_TARGET_VELOCITY = 420; // 度/秒\nconst SYNC_ACCEL_MS = 400;\nconst COAST_DURATION_MS = 420;\nconst ARC_CLOSE_DURATION_S = 0.5;\nconst ARC_BREATHE_DURATION_S = 1.4;\nconst ARC_MIN = 0.16;\nconst ARC_MAX = 0.62;\nconst DISK_DELAY_S = 0.1;\nconst SYMBOL_DELAY_S = 0.18;\nconst SYMBOL_DURATION_S = 0.24;\n\nconst DEFAULT_LABELS: Record<StatusIconState, string> = {\n  idle: \"空闲\",\n  syncing: \"同步中\",\n  success: \"已完成\",\n  warning: \"需要注意\",\n  error: \"失败\",\n};\n\nconst STATE_TONE_CLASS: Record<StatusIconState, string> = {\n  idle: \"text-fg-muted\",\n  syncing: \"text-fg\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  error: \"text-danger\",\n};\n\nexport interface StatusIconProps extends Omit<React.ComponentPropsWithRef<\"span\">, \"children\"> {\n  /** 当前状态：空闲、同步中、成功、警告或错误。默认 idle */\n  status?: StatusIconState;\n  /** 图标边长（像素）。默认 20 */\n  size?: number;\n  /** 是否纯装饰（旁有可见文字时设为 true 以隐藏读屏）。默认 false */\n  decorative?: boolean;\n  /** 覆盖当前状态的无障碍名称 */\n  label?: string;\n  /** 按五态批量覆盖默认中文读屏文案 */\n  labels?: Partial<Record<StatusIconState, string>>;\n  /** 作为独立提示使用时开启礼貌状态播报。默认 false */\n  live?: boolean;\n}\n\n/**\n * 状态图标：单一圆形图标在空闲、同步、成功、警告与错误五态间按真实角速度惯性滑行收环并画出符号。\n */\nexport function StatusIcon({\n  status = \"idle\",\n  size = 20,\n  decorative = false,\n  label,\n  labels,\n  live = false,\n  className,\n  style,\n  ref,\n  ...rest\n}: StatusIconProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const angle = useMotionValue(0);\n  const arcLength = useMotionValue(status === \"syncing\" ? 0.45 : status === \"idle\" ? 0 : 1);\n\n  const velocityRef = React.useRef(0);\n  const sessionRef = React.useRef(0);\n  const rafRef = React.useRef<number | null>(null);\n  const arcAnimRef = React.useRef<ReturnType<typeof animate> | null>(null);\n\n  const isTerminal = status === \"success\" || status === \"warning\" || status === \"error\";\n\n  React.useEffect(() => {\n    const session = ++sessionRef.current;\n\n    if (rafRef.current !== null) {\n      cancelAnimationFrame(rafRef.current);\n      rafRef.current = null;\n    }\n    arcAnimRef.current?.stop();\n    arcAnimRef.current = null;\n\n    if (reduce) {\n      velocityRef.current = 0;\n      angle.set(0);\n      arcLength.set(status === \"syncing\" ? 0.55 : isTerminal ? 1 : 0);\n      return;\n    }\n\n    if (status === \"syncing\") {\n      const startVelocity = velocityRef.current;\n      const startTime = performance.now();\n      let lastTime = startTime;\n\n      const tick = (now: number) => {\n        if (sessionRef.current !== session) return;\n        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));\n        lastTime = now;\n\n        const elapsed = now - startTime;\n        const p = Math.min(1, elapsed / SYNC_ACCEL_MS);\n        const eased = 1 - Math.pow(1 - p, 3);\n        const v = startVelocity + (SYNC_TARGET_VELOCITY - startVelocity) * eased;\n        velocityRef.current = v;\n        angle.set((angle.get() + v * dt) % 360000);\n\n        rafRef.current = requestAnimationFrame(tick);\n      };\n      rafRef.current = requestAnimationFrame(tick);\n\n      // 先将弧段收到起点，再进入往复呼吸\n      const pull = animate(arcLength, ARC_MIN, { ...EASE_OUT, duration: 0.24 });\n      arcAnimRef.current = pull;\n      pull.then(() => {\n        if (sessionRef.current !== session) return;\n        arcAnimRef.current = animate(arcLength, [ARC_MIN, ARC_MAX, ARC_MIN], {\n          duration: ARC_BREATHE_DURATION_S,\n          repeat: Infinity,\n          ease: \"easeInOut\",\n        });\n      });\n\n      return () => {\n        if (rafRef.current !== null) {\n          cancelAnimationFrame(rafRef.current);\n          rafRef.current = null;\n        }\n        arcAnimRef.current?.stop();\n        arcAnimRef.current = null;\n      };\n    }\n\n    // 结算态或回到空闲：按当前真实角速度二次缓出滑行至静止\n    const startVelocity = velocityRef.current;\n    if (Math.abs(startVelocity) > 1) {\n      const startTime = performance.now();\n      let lastTime = startTime;\n\n      const coast = (now: number) => {\n        if (sessionRef.current !== session) return;\n        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));\n        lastTime = now;\n\n        const p = Math.min(1, (now - startTime) / COAST_DURATION_MS);\n        const factor = Math.pow(1 - p, 2);\n        const v = startVelocity * factor;\n        velocityRef.current = v;\n        angle.set((angle.get() + v * dt) % 360000);\n\n        if (p < 1) {\n          rafRef.current = requestAnimationFrame(coast);\n        } else {\n          velocityRef.current = 0;\n          rafRef.current = null;\n        }\n      };\n      rafRef.current = requestAnimationFrame(coast);\n    } else {\n      velocityRef.current = 0;\n    }\n\n    if (isTerminal) {\n      arcAnimRef.current = animate(arcLength, 1, {\n        ...EASE_OUT,\n        duration: ARC_CLOSE_DURATION_S,\n      });\n    } else {\n      arcAnimRef.current = animate(arcLength, 0, {\n        ...EASE_LEAVE,\n        duration: 0.22,\n      });\n    }\n\n    return () => {\n      if (rafRef.current !== null) {\n        cancelAnimationFrame(rafRef.current);\n        rafRef.current = null;\n      }\n      arcAnimRef.current?.stop();\n      arcAnimRef.current = null;\n    };\n  }, [angle, arcLength, isTerminal, reduce, status]);\n\n  const resolvedLabel = label ?? labels?.[status] ?? DEFAULT_LABELS[status];\n  const toneClass = STATE_TONE_CLASS[status];\n\n  return (\n    <span\n      ref={ref}\n      data-slot=\"status-icon\"\n      data-status={status}\n      role={decorative ? undefined : \"img\"}\n      aria-label={decorative ? undefined : resolvedLabel}\n      aria-hidden={decorative ? true : undefined}\n      style={{ width: size, height: size, ...style }}\n      className={cn(\n        \"relative inline-flex shrink-0 items-center justify-center transition-colors duration-200\",\n        toneClass,\n        className\n      )}\n      {...rest}\n    >\n      {/* 底层：绕几何中心独立整幅旋转的进度弧 SVG */}\n      <motion.svg\n        aria-hidden=\"true\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        style={{ rotate: angle }}\n        initial={false}\n        animate={{ opacity: status === \"idle\" ? 0 : 1 }}\n        transition={reduce ? FADE_REDUCED_IN : { ...EASE_LEAVE, duration: 0.16 }}\n        className=\"absolute inset-0 size-full\"\n      >\n        <motion.circle\n          cx=\"12\"\n          cy=\"12\"\n          r=\"9\"\n          stroke=\"currentColor\"\n          strokeWidth={2}\n          strokeLinecap=\"round\"\n          style={{ pathLength: arcLength }}\n          transform=\"rotate(-90 12 12)\"\n        />\n      </motion.svg>\n\n      {/* 顶层：空闲淡环、结算实心圆盘与反色符号 */}\n      <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" className=\"relative size-full\">\n        {/* 空闲淡环 */}\n        <motion.circle\n          cx=\"12\"\n          cy=\"12\"\n          r=\"9\"\n          stroke=\"currentColor\"\n          strokeWidth={1.75}\n          strokeOpacity={0.42}\n          initial={false}\n          animate={{\n            opacity: status === \"idle\" ? 1 : 0,\n            scale: reduce ? 1 : status === \"idle\" ? 1 : 0.92,\n          }}\n          style={{ transformBox: \"fill-box\", transformOrigin: \"50% 50%\" }}\n          transition={\n            reduce\n              ? status === \"idle\"\n                ? FADE_REDUCED_IN\n                : FADE_REDUCED_OUT\n              : status === \"idle\"\n                ? { ...EASE_OUT, duration: 0.2 }\n                : { ...EASE_LEAVE, duration: 0.14 }\n          }\n        />\n\n        {/* 结算实心圆盘 + 反色符号 */}\n        <AnimatePresence mode=\"wait\">\n          {isTerminal ? (\n            <motion.g\n              key={status}\n              style={{ transformOrigin: \"12px 12px\" }}\n              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}\n              animate={\n                reduce\n                  ? { opacity: 1, transition: FADE_REDUCED_IN }\n                  : {\n                      opacity: 1,\n                      scale: 1,\n                      transition: { ...SPRING_SWAP, delay: DISK_DELAY_S },\n                    }\n              }\n              exit={\n                reduce\n                  ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                  : {\n                      opacity: 0,\n                      scale: 0.72,\n                      transition: { ...EASE_LEAVE, duration: 0.14 },\n                    }\n              }\n            >\n              <circle cx=\"12\" cy=\"12\" r=\"9.8\" fill=\"currentColor\" />\n\n              {status === \"success\" ? (\n                <motion.path\n                  d=\"M7.8 12.2 10.6 15l5.6-5.8\"\n                  stroke=\"var(--bg-surface)\"\n                  strokeWidth={2.2}\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                  initial={reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}\n                  animate={\n                    reduce\n                      ? { pathLength: 1, opacity: 1 }\n                      : { pathLength: 1, opacity: 1 }\n                  }\n                  transition={\n                    reduce\n                      ? FADE_REDUCED_IN\n                      : { ...EASE_OUT, duration: SYMBOL_DURATION_S, delay: SYMBOL_DELAY_S }\n                  }\n                />\n              ) : null}\n\n              {status === \"warning\" ? (\n                <>\n                  <motion.path\n                    d=\"M12 7.4v5.1\"\n                    stroke=\"var(--bg-surface)\"\n                    strokeWidth={2.2}\n                    strokeLinecap=\"round\"\n                    initial={reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}\n                    animate={{ pathLength: 1, opacity: 1 }}\n                    transition={\n                      reduce\n                        ? FADE_REDUCED_IN\n                        : { ...EASE_OUT, duration: 0.18, delay: SYMBOL_DELAY_S }\n                    }\n                  />\n                  <motion.circle\n                    cx=\"12\"\n                    cy=\"16.1\"\n                    r=\"1.15\"\n                    fill=\"var(--bg-surface)\"\n                    initial={reduce ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}\n                    animate={{ scale: 1, opacity: 1 }}\n                    style={{ transformOrigin: \"12px 16.1px\" }}\n                    transition={\n                      reduce\n                        ? FADE_REDUCED_IN\n                        : { ...SPRING_SWAP, delay: SYMBOL_DELAY_S + 0.1 }\n                    }\n                  />\n                </>\n              ) : null}\n\n              {status === \"error\" ? (\n                <>\n                  <motion.path\n                    d=\"M8.7 8.7 15.3 15.3\"\n                    stroke=\"var(--bg-surface)\"\n                    strokeWidth={2.2}\n                    strokeLinecap=\"round\"\n                    initial={reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}\n                    animate={{ pathLength: 1, opacity: 1 }}\n                    transition={\n                      reduce\n                        ? FADE_REDUCED_IN\n                        : { ...EASE_OUT, duration: 0.18, delay: SYMBOL_DELAY_S }\n                    }\n                  />\n                  <motion.path\n                    d=\"M15.3 8.7 8.7 15.3\"\n                    stroke=\"var(--bg-surface)\"\n                    strokeWidth={2.2}\n                    strokeLinecap=\"round\"\n                    initial={reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}\n                    animate={{ pathLength: 1, opacity: 1 }}\n                    transition={\n                      reduce\n                        ? FADE_REDUCED_IN\n                        : { ...EASE_OUT, duration: 0.18, delay: SYMBOL_DELAY_S + 0.08 }\n                    }\n                  />\n                </>\n              ) : null}\n            </motion.g>\n          ) : null}\n        </AnimatePresence>\n      </svg>\n\n      {live ? (\n        <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n          {resolvedLabel}\n        </span>\n      ) : null}\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "status-icon",
+    "section": "motion",
+    "code": "M.81",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/status-icon",
+    "specs": [
+      {
+        "label": "角速度惯性滑行",
+        "content": "同步中由当前真实转速平滑加速并伴随圆弧呼吸；结算为成功、警告或错误时按当前角速度二次缓出滑行停稳，避免切态跳帧。"
+      },
+      {
+        "label": "闭合填盘与描边符号",
+        "content": "圆弧收拢闭合后语义色实心圆盘弹入，反色对勾、感叹号或叉号沿描边路径画出；快速连续切态通过会话计数即时中止旧动画。"
+      },
+      {
+        "label": "语义色彩与读屏适配",
+        "content": "五态配色全部读取主题语义变量，支持装饰模式隐藏读屏或开启礼貌播报作为独立状态提示，减弱动效时仅做短淡入切换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "StatusIcon",
+          "kind": "component"
+        },
+        {
+          "name": "StatusIconState",
+          "kind": "type"
+        },
+        {
+          "name": "StatusIconProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "StatusIcon",
+          "props": [
+            {
+              "name": "status",
+              "type": "StatusIconState",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"idle\"",
+              "description": "当前状态：空闲、同步中、成功、警告或错误。默认 idle"
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "20",
+              "description": "图标边长（像素）。默认 20"
+            },
+            {
+              "name": "decorative",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "是否纯装饰（旁有可见文字时设为 true 以隐藏读屏）。默认 false"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "覆盖当前状态的无障碍名称"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<Record<StatusIconState, string>>",
+              "required": false,
+              "source": "own",
+              "description": "按五态批量覆盖默认中文读屏文案"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "作为独立提示使用时开启礼貌状态播报。默认 false"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "状态图标：单一圆形图标在空闲、同步、成功、警告与错误五态间按真实角速度惯性滑行收环并画出符号。"
+        }
+      ],
+      "primary": "StatusIcon",
+      "example": "import { StatusIcon } from \"@/components/linyi/status-icon\";\n\nexport function Example() {\n  return (\n    <StatusIcon />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

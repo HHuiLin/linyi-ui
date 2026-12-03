@@ -13,13 +13,11 @@ import {
 import { Kbd } from "@/registry/ui/kbd/component";
 
 export interface InputGroupDemoProps {
-  size?: "sm" | "md" | "lg";
   invalid?: boolean;
   compact?: boolean;
 }
 
 export function InputGroupDemo({
-  size = "md",
   invalid = false,
   compact = false,
 }: InputGroupDemoProps) {
@@ -43,7 +41,7 @@ export function InputGroupDemo({
         <label htmlFor={searchId} className="text-xs font-medium text-fg">
           项目
         </label>
-        <InputGroup size={size} invalid={invalid}>
+        <InputGroup invalid={invalid}>
           <InputGroupAddon>
             <Search className="size-3.5" aria-hidden="true" />
           </InputGroupAddon>

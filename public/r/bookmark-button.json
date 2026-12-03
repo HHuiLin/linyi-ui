@@ -1,0 +1,145 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bookmark-button",
+  "type": "registry:ui",
+  "title": "收藏按钮",
+  "description": "丝带从上方落入书签框并画出反色对勾，取消时先收勾再抽走。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/bookmark-button/component.tsx",
+      "target": "components/linyi/bookmark-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_EXIT,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE_SMALL,\n  SPRING_BOUNCY,\n  SPRING_SWAP,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nconst BOOKMARK_PATH =\n  \"M6.5 4.25h11a1.25 1.25 0 0 1 1.25 1.25v14.2c0 .6-.68.96-1.18.62L12 16.55l-5.57 3.77c-.5.34-1.18-.02-1.18-.62V5.5A1.25 1.25 0 0 1 6.5 4.25Z\";\n\nconst CHECK_PATH = \"M9.3 10.6 11.25 12.55 15 8.8\";\n\nexport interface BookmarkButtonProps\n  extends Omit<React.ComponentPropsWithRef<\"button\">, \"children\" | \"onChange\"> {\n  /** 受控收藏状态 */\n  bookmarked?: boolean;\n  /** 非受控初始收藏状态。默认 false */\n  defaultBookmarked?: boolean;\n  /** 收藏状态变化回调 */\n  onBookmarkedChange?: (bookmarked: boolean) => void;\n  /** 是否显示文字。默认 true */\n  showLabel?: boolean;\n  /** 尺寸。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 未收藏文字。默认「收藏」 */\n  label?: string;\n  /** 已收藏文字。默认「已收藏」 */\n  bookmarkedLabel?: string;\n  /** 被收藏条目名称，传入后自动拼入可读名称 */\n  itemName?: string;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n}\n\n/**\n * 收藏按钮：实心丝带从裁剪视口上方落入书签框并描出反色对勾，取消时先撤勾再抽走。\n */\nexport function BookmarkButton({\n  bookmarked,\n  defaultBookmarked = false,\n  onBookmarkedChange,\n  showLabel = true,\n  size = \"md\",\n  label = \"收藏\",\n  bookmarkedLabel = \"已收藏\",\n  itemName,\n  sound = true,\n  disabled = false,\n  className,\n  onClick,\n  ref,\n  ...rest\n}: BookmarkButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const clipId = React.useId().replace(/:/g, \"\");\n  const [innerBookmarked, setInnerBookmarked] = React.useState(defaultBookmarked);\n  const isBookmarked = bookmarked ?? innerBookmarked;\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const textRecipe = swapTextRecipe(reduce);\n  const accessibleName = itemName ? `${label}${itemName}` : label;\n  const displayLabel = isBookmarked ? bookmarkedLabel : label;\n  const labelMeasureRef = React.useRef<HTMLSpanElement>(null);\n  const [labelWidth, setLabelWidth] = React.useState<number | null>(null);\n\n  React.useLayoutEffect(() => {\n    if (!showLabel) return;\n    const el = labelMeasureRef.current;\n    if (!el) return;\n    const measure = () => {\n      const next = Math.ceil(el.getBoundingClientRect().width || el.offsetWidth);\n      if (next > 0) setLabelWidth(next);\n    };\n    measure();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver(measure);\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, [displayLabel, showLabel, size]);\n\n  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    if (event.defaultPrevented || disabled) return;\n    const next = !isBookmarked;\n    if (bookmarked === undefined) setInnerBookmarked(next);\n    onBookmarkedChange?.(next);\n    if (sound) {\n      if (next) playSound(\"wood\", { pitch: 1.06 });\n      else playSound(\"tap\", { pitch: 0.8 });\n    }\n    if (itemName) {\n      setAnnouncement(next ? `已收藏${itemName}` : `已取消收藏${itemName}`);\n    } else {\n      setAnnouncement(next ? \"已收藏\" : \"已取消收藏\");\n    }\n  };\n\n  return (\n    <span className=\"inline-flex items-center\" {...tapGuard.handlers}>\n      <motion.button\n        ref={ref}\n        type=\"button\"\n        data-slot=\"bookmark-button\"\n        data-state={isBookmarked ? \"bookmarked\" : \"idle\"}\n        data-size={size}\n        disabled={disabled}\n        aria-pressed={isBookmarked}\n        aria-label={accessibleName}\n        whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE_SMALL }}\n        transition={SPRING_SWAP}\n        onClick={handleClick}\n        className={cn(\n          \"relative inline-flex touch-manipulation select-none items-center justify-center rounded-pill border font-medium outline-none transition-[background-color,border-color,color] duration-150\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          \"disabled:pointer-events-none disabled:opacity-45\",\n          size === \"sm\"\n            ? showLabel\n              ? \"h-control-sm gap-1.5 px-3 text-xs\"\n              : \"size-control-sm p-0 text-xs\"\n            : showLabel\n              ? \"h-control-md gap-2 px-3.5 text-xs\"\n              : \"size-control-md p-0 text-xs\",\n          isBookmarked\n            ? \"border-accent-border bg-accent-soft text-accent\"\n            : \"border-line bg-surface text-fg hover:bg-surface-hover\",\n          className\n        )}\n        {...(rest as React.ComponentProps<typeof motion.button>)}\n      >\n        <svg\n          viewBox=\"0 0 24 24\"\n          aria-hidden=\"true\"\n          className=\"size-4 shrink-0 overflow-visible\"\n          fill=\"none\"\n        >\n          <defs>\n            <clipPath id={`bm-${clipId}`}>\n              <path d={BOOKMARK_PATH} />\n            </clipPath>\n          </defs>\n\n          {/* 描边外框 */}\n          <path\n            d={BOOKMARK_PATH}\n            stroke=\"currentColor\"\n            strokeWidth={1.75}\n            strokeLinejoin=\"round\"\n          />\n\n          {/* 裁剪视口内的实心丝带与反色对勾 */}\n          <g clipPath={`url(#bm-${clipId})`}>\n            <motion.g\n              initial={false}\n              animate={\n                reduce\n                  ? { y: 0, opacity: isBookmarked ? 1 : 0 }\n                  : { y: isBookmarked ? 0 : -24, opacity: 1 }\n              }\n              transition={\n                reduce\n                  ? isBookmarked\n                    ? FADE_REDUCED_IN\n                    : FADE_REDUCED_OUT\n                  : isBookmarked\n                    ? SPRING_BOUNCY\n                    : { ...EASE_EXIT, duration: 0.2, delay: 0.08 }\n              }\n            >\n              <path d={BOOKMARK_PATH} fill=\"currentColor\" />\n              <motion.path\n                d={CHECK_PATH}\n                stroke=\"var(--bg-surface)\"\n                strokeWidth={2}\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n                initial={false}\n                animate={\n                  reduce\n                    ? { pathLength: 1, opacity: isBookmarked ? 1 : 0 }\n                    : { pathLength: isBookmarked ? 1 : 0, opacity: isBookmarked ? 1 : 0 }\n                }\n                transition={\n                  reduce\n                    ? { duration: 0.08 }\n                    : isBookmarked\n                      ? { ...EASE_OUT, duration: 0.22, delay: 0.16 }\n                      : { ...EASE_EXIT, duration: 0.1 }\n                }\n              />\n            </motion.g>\n          </g>\n        </svg>\n\n        {showLabel ? (\n          <motion.span\n            aria-hidden=\"true\"\n            initial={false}\n            animate={{ width: labelWidth ?? \"auto\" }}\n            transition={reduce ? { duration: 0 } : SPRING_SWAP}\n            className=\"relative inline-flex h-[1.25em] items-center justify-center overflow-hidden whitespace-nowrap\"\n          >\n            <span ref={labelMeasureRef} className=\"invisible whitespace-nowrap\">\n              {displayLabel}\n            </span>\n            <AnimatePresence initial={false} mode=\"popLayout\">\n              <motion.span\n                key={displayLabel}\n                {...textRecipe}\n                className=\"absolute inset-0 inline-flex items-center justify-center whitespace-nowrap\"\n              >\n                {displayLabel}\n              </motion.span>\n            </AnimatePresence>\n          </motion.span>\n        ) : null}\n      </motion.button>\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "bookmark-button",
+    "section": "motion",
+    "code": "M.72",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/bookmark-button",
+    "specs": [
+      {
+        "label": "丝带落入",
+        "content": "收藏时实心书签丝带从裁剪视口上方弹入外框，落稳后描出反色对勾；取消收藏先收起对勾，再向上抽出视口。"
+      },
+      {
+        "label": "名称稳定",
+        "content": "按钮可读名称固定为收藏或带条目名的收藏短语，由 aria-pressed 传达切换结果，文字槽只作视觉呈现并用礼貌播报区确认。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统要求减少动态效果时，取消丝带坠落与抽出位移，改为短促淡入淡出与原地文字切换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BookmarkButton",
+          "kind": "component"
+        },
+        {
+          "name": "BookmarkButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BookmarkButton",
+          "props": [
+            {
+              "name": "bookmarked",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控收藏状态"
+            },
+            {
+              "name": "defaultBookmarked",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "非受控初始收藏状态。默认 false"
+            },
+            {
+              "name": "onBookmarkedChange",
+              "type": "((bookmarked: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "收藏状态变化回调"
+            },
+            {
+              "name": "showLabel",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否显示文字。默认 true"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸。默认 md"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"收藏\"",
+              "description": "未收藏文字。默认「收藏」"
+            },
+            {
+              "name": "bookmarkedLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已收藏\"",
+              "description": "已收藏文字。默认「已收藏」"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "被收藏条目名称，传入后自动拼入可读名称"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 286
+            }
+          ],
+          "acceptsRef": true,
+          "description": "收藏按钮：实心丝带从裁剪视口上方落入书签框并描出反色对勾，取消时先撤勾再抽走。"
+        }
+      ],
+      "primary": "BookmarkButton",
+      "example": "import { BookmarkButton } from \"@/components/linyi/bookmark-button\";\n\nexport function Example() {\n  return (\n    <BookmarkButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

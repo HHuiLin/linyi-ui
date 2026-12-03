@@ -17,7 +17,6 @@ import {
 
 export interface ToggleGroupDemoProps {
   variant?: ToggleGroupProps["variant"];
-  size?: ToggleGroupProps["size"];
   multiple?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -25,7 +24,6 @@ export interface ToggleGroupDemoProps {
 
 export function ToggleGroupDemo({
   variant = "surface",
-  size = "md",
   multiple = true,
   disabled = false,
   compact = false,
@@ -60,7 +58,6 @@ export function ToggleGroupDemo({
     <div className="flex flex-col items-center gap-3">
       <ToggleGroup
         variant={variant}
-        size={size}
         multiple={multiple}
         disabled={disabled}
         value={formats}

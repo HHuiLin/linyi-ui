@@ -4065,6 +4065,521 @@
       }
     },
     {
+      "name": "like-button",
+      "type": "registry:ui",
+      "title": "点赞按钮",
+      "description": "点下时心形先压低再弹起，圆环与八点火花散开，数字同步向上滚动。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/like-button/component.tsx",
+          "target": "components/linyi/like-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "like-button",
+        "section": "motion",
+        "code": "M.71",
+        "tier": "free",
+        "exports": [
+          "LikeButton"
+        ]
+      }
+    },
+    {
+      "name": "bookmark-button",
+      "type": "registry:ui",
+      "title": "收藏按钮",
+      "description": "丝带从上方落入书签框并画出反色对勾，取消时先收勾再抽走。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/bookmark-button/component.tsx",
+          "target": "components/linyi/bookmark-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "bookmark-button",
+        "section": "motion",
+        "code": "M.72",
+        "tier": "free",
+        "exports": [
+          "BookmarkButton"
+        ]
+      }
+    },
+    {
+      "name": "upvote-button",
+      "type": "registry:ui",
+      "title": "赞同按钮",
+      "description": "底色自下而上升满，箭头沿方向穿越槽位，顶部飘出加一并滚动票数。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/upvote-button/component.tsx",
+          "target": "components/linyi/upvote-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "upvote-button",
+        "section": "motion",
+        "code": "M.73",
+        "tier": "free",
+        "exports": [
+          "UpvoteButton"
+        ]
+      }
+    },
+    {
+      "name": "follow-button",
+      "type": "registry:ui",
+      "title": "关注按钮",
+      "description": "按下后收圆转圈并画勾确认，再展开成已关注；指针移出重入才显示取消关注。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/follow-button/component.tsx",
+          "target": "components/linyi/follow-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "follow-button",
+        "section": "motion",
+        "code": "M.74",
+        "tier": "free",
+        "exports": [
+          "FollowButton"
+        ]
+      }
+    },
+    {
+      "name": "cart-button",
+      "type": "registry:ui",
+      "title": "加购按钮",
+      "description": "数量为零时显示加购主按钮，点下就地变形为步进器，减回零再收拢还原。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/cart-button/component.tsx",
+          "target": "components/linyi/cart-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "cart-button",
+        "section": "motion",
+        "code": "M.75",
+        "tier": "free",
+        "exports": [
+          "CartButton"
+        ]
+      }
+    },
+    {
+      "name": "delete-button",
+      "type": "registry:ui",
+      "title": "删除按钮",
+      "description": "单枚胶囊内展开取消与确认双圆钮，支持异步加载与画勾完成，再自动回到原位。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/delete-button/component.tsx",
+          "target": "components/linyi/delete-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "delete-button",
+        "section": "motion",
+        "code": "M.76",
+        "tier": "free",
+        "exports": [
+          "DeleteButton"
+        ]
+      }
+    },
+    {
+      "name": "refresh-button",
+      "type": "registry:ui",
+      "title": "刷新按钮",
+      "description": "箭头先逆向蓄力再加速旋转，结束时惯性滑行转正并交接对勾与已更新提示。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/refresh-button/component.tsx",
+          "target": "components/linyi/refresh-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "refresh-button",
+        "section": "motion",
+        "code": "M.77",
+        "tier": "free",
+        "exports": [
+          "RefreshButton"
+        ]
+      }
+    },
+    {
+      "name": "share-button",
+      "type": "registry:ui",
+      "title": "分享按钮",
+      "description": "主按钮旋成关闭号，动作气泡沿圆弧错峰扇出并避让显示名称，选中打勾后自动收回。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/share-button/component.tsx",
+          "target": "components/linyi/share-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "share-button",
+        "section": "motion",
+        "code": "M.78",
+        "tier": "free",
+        "exports": [
+          "ShareButton"
+        ]
+      }
+    },
+    {
+      "name": "mute-toggle",
+      "type": "registry:ui",
+      "title": "静音开关",
+      "description": "静音时声波由外向内收回并划下断口斜杠，恢复时声波弹出并荡出余波。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/mute-toggle/component.tsx",
+          "target": "components/linyi/mute-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "mute-toggle",
+        "section": "motion",
+        "code": "M.79",
+        "tier": "free",
+        "exports": [
+          "MuteToggle"
+        ]
+      }
+    },
+    {
+      "name": "lock-toggle",
+      "type": "registry:ui",
+      "title": "锁定开关",
+      "description": "上锁时锁梁落位并带动锁体轻顿与钥匙拧转，解锁时反向弹起摆开。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/lock-toggle/component.tsx",
+          "target": "components/linyi/lock-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "lock-toggle",
+        "section": "motion",
+        "code": "M.80",
+        "tier": "free",
+        "exports": [
+          "LockToggle"
+        ]
+      }
+    },
+    {
+      "name": "status-icon",
+      "type": "registry:ui",
+      "title": "状态图标",
+      "description": "单个圆形图标在空闲、同步、成功、警告与错误五态间按真实角速度惯性过渡。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/status-icon/component.tsx",
+          "target": "components/linyi/status-icon.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "status-icon",
+        "section": "motion",
+        "code": "M.81",
+        "tier": "free",
+        "exports": [
+          "StatusIcon"
+        ]
+      }
+    },
+    {
+      "name": "message-status",
+      "type": "registry:ui",
+      "title": "消息送达状态",
+      "description": "行尾回执微件以进度环、实心单勾、叠层双徽与错峰着色交代消息送达阶段。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/message-status/component.tsx",
+          "target": "components/linyi/message-status.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "message-status",
+        "section": "motion",
+        "code": "M.82",
+        "tier": "free",
+        "exports": [
+          "MessageStatus"
+        ]
+      }
+    },
+    {
+      "name": "reaction-picker",
+      "type": "registry:ui",
+      "title": "表情回应器",
+      "description": "点击展开表情托盘，悬停带速度形变液滴，选中后沿抛物线飞落触发钮并散出火花。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/reaction-picker/component.tsx",
+          "target": "components/linyi/reaction-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "reaction-picker",
+        "section": "motion",
+        "code": "M.83",
+        "tier": "free",
+        "exports": [
+          "ReactionPicker"
+        ]
+      }
+    },
+    {
+      "name": "poll-vote",
+      "type": "registry:ui",
+      "title": "快捷投票",
+      "description": "单选投票卡点击即出结果，选中行比例条领跑波浪展开，占比与总票数连续计数。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/poll-vote/component.tsx",
+          "target": "components/linyi/poll-vote.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "poll-vote",
+        "section": "motion",
+        "code": "M.84",
+        "tier": "free",
+        "exports": [
+          "PollVote"
+        ]
+      }
+    },
+    {
+      "name": "confetti-burst",
+      "type": "registry:ui",
+      "title": "礼花绽放",
+      "description": "支持命令式调用与包裹触发的全屏礼花画布，按需挂载并在纸片落尽后自动卸载。",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/confetti-burst/component.tsx",
+          "target": "components/linyi/confetti-burst.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "confetti-burst",
+        "section": "motion",
+        "code": "M.85",
+        "tier": "free",
+        "exports": [
+          "clearConfetti",
+          "confettiBurst",
+          "ConfettiBurst"
+        ]
+      }
+    },
+    {
+      "name": "click-burst",
+      "type": "registry:ui",
+      "title": "点击爆点",
+      "description": "包裹任意可点击控件，在点击落点或中心溅出一簇星点，播完自动清理节点。",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion/click-burst/component.tsx",
+          "target": "components/linyi/click-burst.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "click-burst",
+        "section": "motion",
+        "code": "M.86",
+        "tier": "free",
+        "exports": [
+          "ClickBurst"
+        ]
+      }
+    },
+    {
       "name": "ru-kiln-surface",
       "type": "registry:ui",
       "title": "宋窑釉面容器",

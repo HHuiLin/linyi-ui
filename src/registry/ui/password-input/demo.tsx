@@ -1,17 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { PasswordInput, type PasswordInputProps, type PasswordStrength } from "./component";
+import { PasswordInput, type PasswordStrength } from "./component";
 
 export interface PasswordInputDemoProps {
-  size?: PasswordInputProps["size"];
   showStrength?: boolean;
   showChecklist?: boolean;
   compact?: boolean;
 }
 
 export function PasswordInputDemo({
-  size = "md",
   showStrength = true,
   showChecklist = true,
   compact = false,
@@ -32,7 +30,6 @@ export function PasswordInputDemo({
         id={inputId}
         name="password"
         placeholder="输入至少 8 个字符"
-        size={size}
         showStrength={showStrength}
         showChecklist={showChecklist && !compact}
         invalid={tooWeak}

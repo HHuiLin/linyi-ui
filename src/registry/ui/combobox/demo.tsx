@@ -57,13 +57,11 @@ const FLAT_MODELS: ModelOption[] = MODEL_GROUPS.flatMap((g) => g.items);
 
 export function ComboboxDemo({
   variant = "surface",
-  size = "md",
   multiple = false,
   disabled = false,
   compact = false,
 }: {
   variant?: ComboboxInputGroupProps["variant"];
-  size?: ComboboxInputGroupProps["size"];
   multiple?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -104,7 +102,6 @@ export function ComboboxDemo({
           <ComboboxChips
             ref={chipsContainerRef}
             variant={variant}
-            size={size}
           >
             <ComboboxValue>
               {(selected: ModelOption[]) => (
@@ -163,7 +160,7 @@ export function ComboboxDemo({
         disabled={disabled}
         autoHighlight
       >
-        <ComboboxInputGroup variant={variant} size={size}>
+        <ComboboxInputGroup variant={variant}>
           <ComboboxInput showSearchIcon placeholder="检索或选择默认模型..." />
           {singleValue && <ComboboxClear />}
           <ComboboxTrigger />

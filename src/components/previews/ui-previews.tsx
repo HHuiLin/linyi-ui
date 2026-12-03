@@ -4,13 +4,8 @@ import { bindDemo } from "./bind-demo";
 import type { ButtonProps } from "@/registry/ui/button/component";
 import type { InputProps } from "@/registry/ui/input/component";
 import type { BadgeProps } from "@/registry/ui/badge/component";
-import type { SwitchProps } from "@/registry/ui/switch/component";
 import type { TabsListProps } from "@/registry/ui/tabs/component";
-import type { CheckboxProps } from "@/registry/ui/checkbox/component";
-import type {
-  RadioGroupItemProps,
-  RadioGroupProps,
-} from "@/registry/ui/radio-group/component";
+import type { RadioGroupProps } from "@/registry/ui/radio-group/component";
 import type { TextareaProps } from "@/registry/ui/textarea/component";
 import type {
   FieldControlProps,
@@ -18,10 +13,7 @@ import type {
 } from "@/registry/ui/field/component";
 import type { NumberFieldGroupProps } from "@/registry/ui/number-field/component";
 import type { PopoverContentProps } from "@/registry/ui/popover/component";
-import type {
-  AlertDialogActionProps,
-  AlertDialogContentProps,
-} from "@/registry/ui/alert-dialog/component";
+import type { AlertDialogActionProps } from "@/registry/ui/alert-dialog/component";
 import type { HoverCardContentProps } from "@/registry/ui/hover-card/component";
 import type { SheetContentProps } from "@/registry/ui/sheet/component";
 import type { AccordionProps } from "@/registry/ui/accordion/component";
@@ -38,16 +30,12 @@ import type { EmptyStateProps } from "@/registry/ui/empty-state/component";
 import type { ComboboxInputGroupProps } from "@/registry/ui/combobox/component";
 import type { TagInputProps } from "@/registry/ui/tag-input/component";
 import type { CalendarProps } from "@/registry/ui/calendar/component";
-import type { DatePickerProps } from "@/registry/ui/date-picker/component";
 import type { ToastPosition } from "@/registry/ui/toast/component";
-import type { NavigationMenuTriggerProps } from "@/registry/ui/navigation-menu/component";
 import type { TreeViewProps } from "@/registry/ui/tree-view/component";
 import type { ResizableDirection } from "@/registry/ui/resizable-panels/component";
-import type { PasswordInputProps } from "@/registry/ui/password-input/component";
 import type { FormattedInputMode } from "@/registry/ui/formatted-input/component";
 import type { RatingProps } from "@/registry/ui/rating/component";
 import type { CopyFieldProps } from "@/registry/ui/copy-field/component";
-import type { MentionInputProps } from "@/registry/ui/mention-input/component";
 import type { ItemProps } from "@/registry/ui/item/component";
 
 // 每个演示独立拆分为按需代码块：详情页只下载当前组件，目录页只下载进入视口的卡片
@@ -122,7 +110,6 @@ export function UiPreview({
       return (
         <ButtonDemo
           variant={(values.variant as ButtonProps["variant"]) ?? "surface"}
-          size={(values.size as ButtonProps["size"]) ?? "md"}
           radius={(values.radius as ButtonProps["radius"]) ?? "rect"}
           loading={Boolean(values.loading)}
           disabled={Boolean(values.disabled)}
@@ -133,7 +120,6 @@ export function UiPreview({
       return (
         <InputDemo
           variant={(values.variant as InputProps["variant"]) ?? "surface"}
-          size={(values.size as InputProps["size"]) ?? "md"}
           invalid={Boolean(values.invalid)}
           success={Boolean(values.success)}
           disabled={Boolean(values.disabled)}
@@ -144,7 +130,6 @@ export function UiPreview({
       return (
         <BadgeDemo
           variant={(values.variant as BadgeProps["variant"]) ?? "success"}
-          size={(values.size as BadgeProps["size"]) ?? "md"}
           dot={values.dot !== false}
           pulse={values.pulse !== false}
           compact={compact}
@@ -153,7 +138,6 @@ export function UiPreview({
     case "switch":
       return (
         <SwitchDemo
-          size={(values.size as SwitchProps["size"]) ?? "md"}
           disabled={Boolean(values.disabled)}
           compact={compact}
         />
@@ -162,7 +146,6 @@ export function UiPreview({
       return (
         <TabsDemo
           variant={(values.variant as TabsListProps["variant"]) ?? "pill"}
-          size={(values.size as "sm" | "md") ?? "md"}
           compact={compact}
         />
       );
@@ -187,7 +170,6 @@ export function UiPreview({
     case "select":
       return (
         <SelectDemo
-          size={(values.size as "sm" | "md" | "lg") ?? "md"}
           disabled={Boolean(values.disabled)}
           compact={compact}
         />
@@ -203,7 +185,6 @@ export function UiPreview({
       return (
         <CheckboxDemo
           variant={(values.variant as "default" | "card") ?? "default"}
-          size={(values.size as CheckboxProps["size"]) ?? "md"}
           invalid={Boolean(values.invalid)}
           disabled={Boolean(values.disabled)}
           compact={compact}
@@ -213,7 +194,6 @@ export function UiPreview({
       return (
         <RadioGroupDemo
           variant={(values.variant as "list" | "card") ?? "card"}
-          size={(values.size as RadioGroupItemProps["size"]) ?? "md"}
           orientation={
             (values.orientation as RadioGroupProps["orientation"]) ?? "vertical"
           }
@@ -226,7 +206,6 @@ export function UiPreview({
       return (
         <TextareaDemo
           variant={(values.variant as TextareaProps["variant"]) ?? "surface"}
-          size={(values.size as TextareaProps["size"]) ?? "md"}
           autoResize={values.autoResize !== false}
           showCount={values.showCount !== false}
           invalid={Boolean(values.invalid)}
@@ -251,7 +230,6 @@ export function UiPreview({
           variant={
             (values.variant as NumberFieldGroupProps["variant"]) ?? "surface"
           }
-          size={(values.size as NumberFieldGroupProps["size"]) ?? "md"}
           invalid={Boolean(values.invalid)}
           disabled={Boolean(values.disabled)}
           compact={compact}
@@ -271,7 +249,6 @@ export function UiPreview({
           intent={
             (values.intent as AlertDialogActionProps["intent"]) ?? "danger"
           }
-          size={(values.size as AlertDialogContentProps["size"]) ?? "sm"}
           compact={compact}
         />
       );
@@ -305,7 +282,6 @@ export function UiPreview({
       return (
         <ToggleGroupDemo
           variant={(values.variant as ToggleGroupProps["variant"]) ?? "surface"}
-          size={(values.size as ToggleGroupProps["size"]) ?? "md"}
           multiple={values.multiple !== false}
           disabled={Boolean(values.disabled)}
           compact={compact}
@@ -332,7 +308,6 @@ export function UiPreview({
     case "avatar":
       return (
         <AvatarDemo
-          size={(values.size as AvatarProps["size"]) ?? "md"}
           shape={(values.shape as AvatarProps["shape"]) ?? "circle"}
           showStatus={values.showStatus !== false}
           compact={compact}
@@ -369,7 +344,6 @@ export function UiPreview({
       return (
         <EmptyStateDemo
           variant={(values.variant as EmptyStateProps["variant"]) ?? "well"}
-          size={(values.size as EmptyStateProps["size"]) ?? "md"}
           compact={compact}
         />
       );
@@ -377,7 +351,6 @@ export function UiPreview({
       return (
         <ComboboxDemo
           variant={(values.variant as ComboboxInputGroupProps["variant"]) ?? "surface"}
-          size={(values.size as ComboboxInputGroupProps["size"]) ?? "md"}
           multiple={Boolean(values.multiple)}
           disabled={Boolean(values.disabled)}
           compact={compact}
@@ -387,7 +360,6 @@ export function UiPreview({
       return (
         <TagInputDemo
           variant={(values.variant as TagInputProps["variant"]) ?? "surface"}
-          size={(values.size as TagInputProps["size"]) ?? "md"}
           invalid={Boolean(values.invalid)}
           disabled={Boolean(values.disabled)}
           compact={compact}
@@ -406,7 +378,6 @@ export function UiPreview({
       return (
         <DatePickerDemo
           mode={(values.mode as "single" | "range") ?? "range"}
-          size={(values.size as DatePickerProps["size"]) ?? "md"}
           showPresets={values.showPresets !== false}
           disabled={Boolean(values.disabled)}
           compact={compact}
@@ -416,7 +387,6 @@ export function UiPreview({
       return (
         <ToastDemo
           position={(values.position as ToastPosition) ?? "bottom-right"}
-          sound={values.sound !== false}
           compact={compact}
         />
       );
@@ -431,7 +401,6 @@ export function UiPreview({
     case "navigation-menu":
       return (
         <NavigationMenuDemo
-          size={(values.size as NavigationMenuTriggerProps["size"]) ?? "sm"}
           align={(values.align as "start" | "center") ?? "start"}
           compact={compact}
         />
@@ -456,34 +425,31 @@ export function UiPreview({
     case "password-input":
       return (
         <PasswordInputDemo
-          size={(values.size as PasswordInputProps["size"]) ?? "md"}
           showStrength={values.showStrength !== false}
           showChecklist={values.showChecklist !== false}
           compact={compact}
         />
       );
     case "formatted-input":
-      return <FormattedInputDemo mode={(values.mode as FormattedInputMode) ?? "phone"} size={(values.size as "sm" | "md" | "lg") ?? "md"} compact={compact} />;
+      return <FormattedInputDemo mode={(values.mode as FormattedInputMode) ?? "phone"} compact={compact} />;
     case "rating":
-      return <RatingDemo allowHalf={values.allowHalf !== false} size={(values.size as RatingProps["size"]) ?? "md"} tone={(values.tone as RatingProps["tone"]) ?? "warning"} readOnly={Boolean(values.readOnly)} compact={compact} />;
+      return <RatingDemo allowHalf={values.allowHalf !== false} tone={(values.tone as RatingProps["tone"]) ?? "warning"} readOnly={Boolean(values.readOnly)} compact={compact} />;
     case "copy-field":
-      return <CopyFieldDemo variant={(values.variant as CopyFieldProps["variant"]) ?? "surface"} size={(values.size as CopyFieldProps["size"]) ?? "md"} maskable={values.maskable !== false} compact={compact} />;
+      return <CopyFieldDemo variant={(values.variant as CopyFieldProps["variant"]) ?? "surface"} maskable={values.maskable !== false} compact={compact} />;
     case "color-picker":
       return <ColorPickerDemo inline={values.inline !== false} showAlpha={values.showAlpha !== false} compact={compact} />;
     case "mention-input":
-      return <MentionInputDemo size={(values.size as MentionInputProps["size"]) ?? "md"} withCommands={values.withCommands !== false} compact={compact} />;
+      return <MentionInputDemo withCommands={values.withCommands !== false} compact={compact} />;
     case "button-group":
       return (
         <ButtonGroupDemo
           orientation={(values.orientation as "horizontal" | "vertical") ?? "horizontal"}
-          size={(values.size as "sm" | "md" | "lg") ?? "md"}
           compact={compact}
         />
       );
     case "input-group":
       return (
         <InputGroupDemo
-          size={(values.size as "sm" | "md" | "lg") ?? "md"}
           invalid={Boolean(values.invalid)}
           compact={compact}
         />
@@ -492,7 +458,6 @@ export function UiPreview({
       return (
         <ItemDemo
           variant={(values.variant as ItemProps["variant"]) ?? "default"}
-          size={(values.size as "default" | "sm" | "xs") ?? "default"}
           compact={compact}
         />
       );
@@ -503,7 +468,6 @@ export function UiPreview({
     case "native-select":
       return (
         <NativeSelectDemo
-          size={(values.size as "sm" | "md" | "lg") ?? "md"}
           invalid={Boolean(values.invalid)}
           compact={compact}
         />

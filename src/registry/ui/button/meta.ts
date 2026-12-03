@@ -27,17 +27,6 @@ export const meta: RegistryMeta = {
       defaultValue: "surface",
     },
     {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-        { value: "lg", label: "大" },
-      ],
-      defaultValue: "md",
-    },
-    {
       key: "radius",
       label: "圆角",
       type: "select",

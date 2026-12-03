@@ -11,10 +11,10 @@
 | 字段 | 当前值 |
 | --- | --- |
 | **当前阶段** | 阶段 19 |
-| **下一待执行任务** | `P19-1` 拆解阶段 19 的参照组件 |
-| **总进度** | `74 / 95` 项已完成（阶段 0 至阶段 18 已完成；还剩 21 项） |
+| **下一待执行任务** | `P19-4` 对照参照并收口阶段 19 |
+| **总进度** | `77 / 95` 项已完成（阶段 0 至阶段 18 已完成，阶段 19 已完成 3 / 4；还剩 18 项） |
 | **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
-| **当前组件总数** | `216`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 70 [M.01–M.70]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 27 [A.01–A.27]` / 业务区块 `blocks: 42 [B.01–B.42]`；其中免费 `179`、Pro `37`，Pro 全部在区块） |
+| **当前组件总数** | `232`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 86 [M.01–M.86]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 27 [A.01–A.27]` / 业务区块 `blocks: 42 [B.01–B.42]`；其中免费 `195`、Pro `37`，Pro 全部在区块） |
 | **最后同步日期** | `2026-12-03` |
 
 标记：`[ ]` 未开始，`[-]` 进行中，`[x]` 已完成，`[!]` 已阻塞。开始改代码前先标成 `[-]`。回填步骤见 [回填说明](docs/规范/09-回填.md)。
@@ -50,7 +50,7 @@
 | [阶段 16](docs/历程/阶段-16.md) | 媒体与舞台 | 按 [参照重写方案](docs/参照重写方案.md) 拆解并重写灯箱、二维码、圆柱轮播等 7 项免费组件 | `4 / 4` | `[x]` |
 | [阶段 17](docs/历程/阶段-17.md) | 变形与手势 | 按 [参照重写方案](docs/参照重写方案.md) 拆解并重写换态按钮、弹跳导航、滑动操作列表等 8 项免费动效 | `4 / 4` | `[x]` |
 | [阶段 18](docs/历程/阶段-18.md) | 动效底座与站点表达 | 动效配方与触控工具对齐 beUI，修触屏误触，首页随更新变，重做详情页代码面板 | `4 / 4` | `[x]` |
-| 阶段 19 | 微交互 | 重写点赞、收藏、投票、礼花等 16 个图标动作 | `0 / 4` | `[ ]` |
+| 阶段 19 | 微交互 | 重写点赞、收藏、投票、礼花等 16 个图标动作 | `3 / 4` | `[-]` |
 | 阶段 20 | 图表 | 重写折线、桑基、K 线、订单簿等 13 项免费图表 | `0 / 4` | `[ ]` |
 | 阶段 21 | AI 代理与音效 | 新增 3 项代理组件，音效补到 40 个左右 | `0 / 4` | `[ ]` |
 | 阶段 22 | 交互区块 | 新增搜索面板、反馈、预测市场、钱包、兑换等 10 个免费区块 | `0 / 4` | `[ ]` |
@@ -66,22 +66,25 @@
 
 ### 阶段 19：微交互
 
-- [ ] **`P19-1` 拆解阶段 19 的参照组件**
+- [x] **`P19-1` 拆解阶段 19 的参照组件**
   - **执行内容**：按 [参照重写方案](docs/参照重写方案.md) 第一章，读 beUI 组件页、演示和原始源码，为 方案第二章阶段 19 表里的 16 个图标动作 各写一张行为卡。标出每项是新增、补表达还是合并；定中文名。
   - **涉及文件**：`docs/参照拆解/阶段-19.md`
   - **验收标准**：每项一张行为卡，「共同规则」「本库改动」两栏都有内容，行为卡里没有贴参照源码；`node scripts/check-writing.mjs docs/参照拆解/阶段-19.md` 零命中。
+  - **完成记录**：`2026-12-03` 完成，产出 [阶段-19.md](docs/参照拆解/阶段-19.md)（16 张微交互行为卡，全部为 `motion` 分区新增，中文名全库唯一，校准 `cart-button`、`delete-button`、`status-icon`、`message-status` 四项形态）。
 
-- [ ] **`P19-2` 重写 `like-button`、`bookmark-button`、`upvote-button`、`follow-button`、`cart-button`、`delete-button`、`refresh-button`、`share-button`**
+- [x] **`P19-2` 重写 `like-button`、`bookmark-button`、`upvote-button`、`follow-button`、`cart-button`、`delete-button`、`refresh-button`、`share-button`**
   - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。图标做完动作后回到静止，可以再点一次。
   - **涉及文件**：`src/registry/motion/` 下对应目录、`src/components/previews/motion-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
+  - **完成记录**：`2026-12-03` 完成，新增 `M.71–M.78` 共 8 项免费微交互组件三件套（均接入 `@/lib/motion` 配方、`@/lib/touch` 点按守卫与悬停判定、语义变量与可选 `@/lib/sound`），完成 `motion-previews.tsx`、`preload-preview.ts`、MCP 场景词、`tests/motion/micro-actions-19.test.tsx` 与本地预览逐项交互走查。
 
-- [ ] **`P19-3` 重写 `mute-toggle`、`lock-toggle`、`status-icon`、`message-status`、`reaction-picker`、`poll-vote`、`confetti-burst`、`click-burst`**
+- [x] **`P19-3` 重写 `mute-toggle`、`lock-toggle`、`status-icon`、`message-status`、`reaction-picker`、`poll-vote`、`confetti-burst`、`click-burst`**
   - **执行内容**：只看行为卡和本库规范实现，不打开参照源码。补三件套、预览、测试和 MCP 场景词。图标做完动作后回到静止，可以再点一次。
   - **涉及文件**：`src/registry/motion/` 下对应目录、`src/components/previews/motion-previews.tsx`、`tests/`
   - **验收标准**：键盘可用，减弱动效有回退；`npm run registry:verify`、`npm test`、`npm run test:a11y` 通过；本地预览逐个走一遍。
+  - **完成记录**：`2026-12-03` 完成，新增 `M.79–M.86` 共 8 项免费微交互组件三件套（全部接入 `@/lib/motion` 配方、`@/lib/touch` 点按守卫与悬停判定、语义变量与可选 `@/lib/sound`），完成 `motion-previews.tsx`、`preload-preview.ts`、MCP 场景词、`tests/motion/micro-actions-19-part2.test.tsx` 与本地预览逐项交互走查，并修复 `poll-vote` 中 `<legend>` 骑压顶边框的排版细节。
 
-- [ ] **`P19-4` 对照参照并收口阶段 19**
+- [-] **`P19-4` 对照参照并收口阶段 19**
   - **执行内容**：本库预览和参照演示并排看，核对行为卡的共同规则和本库改动，结果写进日志。跑全套命令，回填，归档到 `docs/历程/阶段-19.md`。
   - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-19.md`
   - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；四处回填完成。
@@ -186,7 +189,14 @@
 > 已完成阶段的记录在 `docs/历程/`，按阶段分文件保存。本表只追加还没做完的阶段。
 > 过程列写改了什么、遇到什么问题。验证结果列写命令和结果。最后一列用一句话写下一步。长的经过写进该阶段的归档。归档里的旧记录保留。
 
-阶段 19 还没开工。阶段 18 的记录在 [阶段 18](docs/历程/阶段-18.md)。
+阶段 19 进行中（`P19-1`、`P19-2`、`P19-3` 已完成）。阶段 18 的记录在 [阶段 18](docs/历程/阶段-18.md)。
 
 | 日期 | 任务编号 | 当前状态 | 过程性进展与实际改动 | 验证结果 | 下一步衔接 |
 | --- | --- | :---: | --- | --- | --- |
+| 2026-12-03 | `P19-1` | `[-]` | 开工拆解阶段 19 的 16 个微交互参照组件，开始拉取 beUI 目录与原始源码。 | 待验证 | 读完 16 项参照源码并写入 `docs/参照拆解/阶段-19.md`。 |
+| 2026-12-03 | `P19-1` | `[x]` | 完整读取 beUI 16 项微交互文档与原始源码，核对本库已有组件确认均不重合、全部为 `motion` 分区新增；定全库唯一中文名，校准 `cart-button`（参照 `add-to-cart` 步进器形变）、`delete-button`（单胶囊分步确认）、`status-icon`（五态惯性滑行）与 `message-status`（四态叠层圆徽）形态，并写入 `docs/参照拆解/阶段-19.md`。 | `node scripts/check-writing.mjs docs/参照拆解/阶段-19.md` 零命中；16 张行为卡栏目齐全、零参照源码粘贴、中文名零冲突。 | 只看行为卡与本库规范，开工 `P19-2` 重写前 8 个微交互组件。 |
+| 2026-12-03 | `P19-2` | `[-]` | 开工重写阶段 19 前 8 个微交互组件：`like-button`、`bookmark-button`、`upvote-button`、`follow-button`、`cart-button`、`delete-button`、`refresh-button`、`share-button`。 | 待验证 | 完成 8 项组件三件套、预览注册、MCP 场景词与自动化测试，并在本地逐个走查。 |
+| 2026-12-03 | `P19-2` | `[x]` | 仅按行为卡与本库规范实现 `M.71–M.78` 八项微交互组件三件套（全部接入 `@/lib/motion` 配方、`@/lib/touch` 点按守卫与悬停判定、`@/lib/sound` 可选音效与全语义变量）；注册 `motion-previews.tsx` 与 `preload-preview.ts`；在 `packages/mcp/src/server.mjs` 补充点赞、收藏、赞同、关注、加购、删除、同步、分享等场景同义词；新增 `tests/motion/micro-actions-19.test.tsx` 16 条用例，并修复 `cart-button` 触顶禁用加号时的键盘焦点交接与 `share-button` 退场 `inert` 时机。 | `npm run writing:check`（907 文件零命中）、`npm run registry:verify`（224 组件通过）、`npm run lint`（0 错）、`npm test`（30 文件全过含新增 16 条）、`npm run test:a11y`（224/224 通过）、`npm run build`（309 静态页导出通过）、`npm run mcp:smoke` 通过；本地预览逐个走查 8 项均无报错、无裁切且可反复触发。 | 继续开工 `P19-3`，只看行为卡重写后 8 个微交互组件。 |
+| 2026-12-03 | `P19-3` | `[-]` | 开工重写阶段 19 后 8 个微交互组件：`mute-toggle`、`lock-toggle`、`status-icon`、`message-status`、`reaction-picker`、`poll-vote`、`confetti-burst`、`click-burst`。 | 待验证 | 完成 `M.79–M.86` 三件套、预览注册、MCP 场景词、测试校验与本地预览走查。 |
+| 2026-12-03 | `P19-3` | `[x]` | 仅按行为卡与本库规范实现 `M.79–M.86` 八项微交互组件三件套（`mute-toggle`、`lock-toggle`、`status-icon`、`message-status`、`reaction-picker`、`poll-vote`、`confetti-burst`、`click-burst`，全部接入 `@/lib/motion` 配方、`@/lib/touch` 点按守卫与悬停判定、`@/lib/sound` 可选音效与全语义变量）；注册 `motion-previews.tsx` 与 `preload-preview.ts`；在 `packages/mcp/src/server.mjs` 补充静音、锁定、状态图标、消息回执、表情回应、快捷投票、礼花与点击爆点场景同义词；新增 `tests/motion/micro-actions-19-part2.test.tsx` 15 条用例；修复 `LockToggleProps` 与 React 19 原生 `onBeforeToggle` 类型冲突、参数元数据 `range` 类型及本地走查中发现的 `poll-vote` `<legend>` 骑压顶边框排版问题。 | `npm run writing:check`（932 文件零命中）、`npm run registry:verify`（232 组件通过）、`npm run lint`（0 错）、`npm test`（31 文件全过含新增 15 条）、`npm run test:a11y`（232/232 通过）、`npm run build`（317 静态页导出通过）、`npm run mcp:smoke` 通过；本地预览逐项走查 8 个页面均零报错、无裁切且可反复交互。 | 推进 `P19-4`，与参照演示并排核对行为卡并收口归档阶段 19。 |
+| 2026-12-03 | `P19-4` | `[-]` | 开工：核查阶段 19 全部 16 个微交互组件的 `@/lib/motion` 配方与 `@/lib/touch` 接入，与 beUI 演示并排对照并做手机端触屏防误触验证，最后跑全套命令并归档收口。 | 进行中 | 完成 16 项代码合规核查与浏览器并排对照。 |

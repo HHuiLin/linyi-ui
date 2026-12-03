@@ -2,10 +2,9 @@
 
 import * as React from "react";
 import { FileText, ListChecks, Sparkles } from "lucide-react";
-import { MentionInput, type MentionEntity, type MentionInputProps, type MentionTrigger } from "./component";
+import { MentionInput, type MentionEntity, type MentionTrigger } from "./component";
 
 export interface MentionInputDemoProps {
-  size?: MentionInputProps["size"];
   withCommands?: boolean;
   compact?: boolean;
 }
@@ -32,7 +31,7 @@ const COMMANDS: MentionTrigger = {
   ],
 };
 
-export function MentionInputDemo({ size = "md", withCommands = true, compact = false }: MentionInputDemoProps) {
+export function MentionInputDemo({ withCommands = true, compact = false }: MentionInputDemoProps) {
   const [mentions, setMentions] = React.useState<MentionEntity[]>([]);
   const [sent, setSent] = React.useState<string | null>(null);
   const triggers = React.useMemo(() => (withCommands ? [PEOPLE, COMMANDS] : [PEOPLE]), [withCommands]);
@@ -41,7 +40,6 @@ export function MentionInputDemo({ size = "md", withCommands = true, compact = f
     <div className="w-full max-w-[340px] space-y-1.5">
       <MentionInput
         aria-label="评论内容"
-        size={size}
         rows={compact ? 2 : 3}
         triggers={triggers}
         placeholder={withCommands ? "输入 @ 提及成员，输入 / 调用指令" : "输入 @ 提及成员"}

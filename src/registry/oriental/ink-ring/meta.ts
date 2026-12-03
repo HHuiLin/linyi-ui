@@ -10,7 +10,7 @@ export const meta: RegistryMeta = {
   since: "2026-11-27",
   dependencies: ["motion"],
   registryDependencies: ["linyi-theme"],
-  params: [{ key: "size", label: "尺寸", type: "range", min: 24, max: 72, step: 2, unit: "px", defaultValue: 44 }],
+  params: [],
   specs: [
     { label: "笔触", content: "SVG 位移滤镜让圆环边缘带毛笔的粗糙感，墨尾用断续虚线表现飞白。" },
     { label: "性能", content: "只做旋转与虚线偏移动画，滤镜为静态计算，不随帧重算。" },

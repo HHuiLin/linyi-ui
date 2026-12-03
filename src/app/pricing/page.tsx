@@ -77,7 +77,7 @@ export default function PricingPage() {
 
   return (
     <>
-      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-20">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-20">
         {/* 1. HERO + INTERACTIVE DELIVERY PREVIEW */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-6">

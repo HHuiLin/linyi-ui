@@ -191,8 +191,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "variant",
@@ -369,8 +368,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "variant",

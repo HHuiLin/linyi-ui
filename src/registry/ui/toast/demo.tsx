@@ -9,11 +9,9 @@ import {
 
 export function ToastDemo({
   position = "bottom-right",
-  sound = true,
   compact = false,
 }: {
   position?: ToastPosition;
-  sound?: boolean;
   compact?: boolean;
 }) {
   // 预览实例使用独立控制器，避免页面多个卡片共用时产生重复容器
@@ -35,17 +33,14 @@ export function ToastDemo({
         loading: {
           title: "正在同步源码清单...",
           description: "执行类型校验与产物打包",
-          sound,
         },
         success: (msg) => ({
           title: "同步完成",
           description: msg,
-          sound,
         }),
         error: (err) => ({
           title: "同步失败",
           description: err instanceof Error ? err.message : "请稍后重试",
-          sound,
         }),
       })
       .catch(() => {
@@ -61,7 +56,6 @@ export function ToastDemo({
           onClick={() =>
             demoToast.success("配置已保存", {
               description: "东方素宣与中性主题令牌已即时生效。",
-              sound,
             })
           }
           className="ui-btn h-control-sm px-3 text-xs"
@@ -74,11 +68,10 @@ export function ToastDemo({
           onClick={() =>
             demoToast.warning("配额接近上限", {
               description: "当前周期已使用 88% 请求额度。",
-              sound,
               action: {
                 label: "查看用量",
                 onClick: () =>
-                  demoToast.info("已切换至用量面板", { sound }),
+                  demoToast.info("已切换至用量面板"),
               },
             })
           }
@@ -92,7 +85,6 @@ export function ToastDemo({
           onClick={() =>
             demoToast.error("部署校验未通过", {
               description: "缺少必需的环境变量签名密钥。",
-              sound,
             })
           }
           className="ui-btn h-control-sm px-3 text-xs"

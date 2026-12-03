@@ -1,0 +1,150 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mute-toggle",
+  "type": "registry:ui",
+  "title": "静音开关",
+  "description": "静音时声波由外向内收回并划下断口斜杠，恢复时声波弹出并荡出余波。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/mute-toggle/component.tsx",
+      "target": "components/linyi/mute-toggle.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_EXIT,\n  EASE_LEAVE,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE_SMALL,\n  SPRING_SNAPPY,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nconst SPEAKER_PATH = \"M11 5.5 6.8 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.8L11 18.5V5.5Z\";\nconst INNER_WAVE_PATH = \"M14.7 9.2a3.9 3.9 0 0 1 0 5.6\";\nconst OUTER_WAVE_PATH = \"M17.5 6.5a7.6 7.6 0 0 1 0 11\";\nconst SLASH_PATH = \"M3.5 3.5 20.5 20.5\";\n\nconst SIZE_MAP = {\n  sm: { btn: \"size-control-sm\", icon: \"size-4\" },\n  md: { btn: \"size-control-md\", icon: \"size-[18px]\" },\n  lg: { btn: \"size-control-lg\", icon: \"size-5\" },\n} as const;\n\nexport type MuteToggleSize = keyof typeof SIZE_MAP;\nexport type MuteToggleVariant = \"outline\" | \"ghost\";\nexport type MuteToggleSlashTone = \"muted\" | \"accent\" | \"danger\";\n\nexport interface MuteToggleProps\n  extends Omit<React.ComponentPropsWithRef<\"button\">, \"children\" | \"onChange\"> {\n  /** 受控静音状态 */\n  muted?: boolean;\n  /** 非受控初始静音状态。默认 false */\n  defaultMuted?: boolean;\n  /** 静音状态切换回调 */\n  onMutedChange?: (muted: boolean) => void;\n  /** 按钮尺寸。默认 md */\n  size?: MuteToggleSize;\n  /** 外观变体：描边或幽灵。默认 outline */\n  variant?: MuteToggleVariant;\n  /** 静音时斜杠强调色。默认 muted */\n  slashTone?: MuteToggleSlashTone;\n  /** 按钮稳定读屏名称。默认「静音」 */\n  label?: string;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n}\n\n/**\n * 静音开关：静音时声波由外向内折叠并划下带缺口斜杠，恢复时声波由内向外弹出并伴随一道余波。\n */\nexport function MuteToggle({\n  muted,\n  defaultMuted = false,\n  onMutedChange,\n  size = \"md\",\n  variant = \"outline\",\n  slashTone = \"muted\",\n  label = \"静音\",\n  sound = true,\n  disabled = false,\n  className,\n  onClick,\n  ref,\n  ...rest\n}: MuteToggleProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const rawId = React.useId();\n  const maskId = `mute-slash-mask-${rawId.replace(/:/g, \"\")}`;\n\n  const [innerMuted, setInnerMuted] = React.useState(defaultMuted);\n  const isMuted = muted ?? innerMuted;\n\n  const [echoId, setEchoId] = React.useState(0);\n  const [animSeq, setAnimSeq] = React.useState(0);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const prevMutedRef = React.useRef(isMuted);\n\n  React.useEffect(() => {\n    const prev = prevMutedRef.current;\n    prevMutedRef.current = isMuted;\n    if (prev === isMuted) return;\n    setAnimSeq((n) => n + 1);\n    if (!isMuted && !reduce) {\n      setEchoId((n) => n + 1);\n    }\n  }, [isMuted, reduce]);\n\n  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    if (event.defaultPrevented || disabled) return;\n    const next = !isMuted;\n    if (muted === undefined) setInnerMuted(next);\n    onMutedChange?.(next);\n    if (sound) {\n      playSound(\"toggle\", { on: !next });\n    }\n    setAnnouncement(next ? \"已静音\" : \"已取消静音\");\n  };\n\n  const slashColorClass =\n    slashTone === \"accent\"\n      ? \"text-accent\"\n      : slashTone === \"danger\"\n        ? \"text-danger\"\n        : \"text-fg-muted\";\n\n  const sizeTokens = SIZE_MAP[size];\n\n  return (\n    <span className=\"inline-flex items-center\" {...tapGuard.handlers}>\n      <motion.button\n        ref={ref}\n        type=\"button\"\n        data-slot=\"mute-toggle\"\n        data-state={isMuted ? \"muted\" : \"unmuted\"}\n        data-size={size}\n        data-variant={variant}\n        disabled={disabled}\n        aria-pressed={isMuted}\n        aria-label={label}\n        whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE_SMALL }}\n        transition={SPRING_SNAPPY}\n        onClick={handleClick}\n        className={cn(\n          \"relative inline-flex shrink-0 touch-manipulation select-none items-center justify-center rounded-full outline-none transition-[background-color,border-color,color] duration-150\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          \"disabled:pointer-events-none disabled:opacity-45\",\n          sizeTokens.btn,\n          variant === \"outline\"\n            ? isMuted\n              ? \"border border-line bg-well text-fg-muted hover:bg-surface-hover hover:text-fg\"\n              : \"border border-line bg-surface text-fg hover:bg-surface-hover\"\n            : isMuted\n              ? \"border border-transparent bg-transparent text-fg-muted hover:bg-surface-hover hover:text-fg\"\n              : \"border border-transparent bg-transparent text-fg hover:bg-surface-hover\",\n          className\n        )}\n        {...(rest as React.ComponentProps<typeof motion.button>)}\n      >\n        <svg\n          aria-hidden=\"true\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          className={cn(sizeTokens.icon, \"overflow-visible\")}\n        >\n          <defs>\n            <mask id={maskId} maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"24\" height=\"24\">\n              <rect x=\"0\" y=\"0\" width=\"24\" height=\"24\" fill=\"white\" />\n              <motion.path\n                d={SLASH_PATH}\n                stroke=\"black\"\n                strokeWidth={4.4}\n                strokeLinecap=\"round\"\n                initial={false}\n                animate={\n                  reduce\n                    ? { pathLength: isMuted ? 1 : 0, opacity: isMuted ? 1 : 0 }\n                    : { pathLength: isMuted ? 1 : 0, opacity: isMuted ? 1 : 0 }\n                }\n                transition={\n                  reduce\n                    ? isMuted\n                      ? FADE_REDUCED_IN\n                      : FADE_REDUCED_OUT\n                    : isMuted\n                      ? { ...EASE_OUT, duration: 0.22, delay: 0.12 }\n                      : { ...EASE_LEAVE, duration: 0.16 }\n                }\n              />\n            </mask>\n          </defs>\n\n          <g mask={`url(#${maskId})`}>\n            {/* 扬声器主体：静音后坐，恢复鼓动 */}\n            <motion.path\n              key={reduce ? \"speaker-reduced\" : `speaker-${animSeq}`}\n              d={SPEAKER_PATH}\n              stroke=\"currentColor\"\n              strokeWidth={1.85}\n              strokeLinecap=\"round\"\n              strokeLinejoin=\"round\"\n              style={{ transformBox: \"fill-box\", transformOrigin: \"50% 50%\" }}\n              initial={false}\n              animate={\n                reduce || animSeq === 0\n                  ? { x: 0, scale: 1 }\n                  : isMuted\n                    ? { x: [0, -1.5, 0], scale: 1 }\n                    : { x: 0, scale: [1, 1.14, 1] }\n              }\n              transition={\n                reduce\n                  ? { duration: 0.01 }\n                  : isMuted\n                    ? { ...EASE_OUT, duration: 0.3 }\n                    : { ...EASE_OUT, duration: 0.34, delay: 0.12 }\n              }\n            />\n\n            {/* 内声波弧：静音后退，有声先弹 */}\n            <motion.path\n              d={INNER_WAVE_PATH}\n              stroke=\"currentColor\"\n              strokeWidth={1.85}\n              strokeLinecap=\"round\"\n              style={{ transformBox: \"fill-box\", transformOrigin: \"0% 50%\" }}\n              initial={false}\n              animate={\n                reduce\n                  ? { opacity: isMuted ? 0 : 1, scale: 1 }\n                  : isMuted\n                    ? { opacity: 0, scale: 0.3 }\n                    : { opacity: 1, scale: 1 }\n              }\n              transition={\n                reduce\n                  ? isMuted\n                    ? FADE_REDUCED_OUT\n                    : FADE_REDUCED_IN\n                  : isMuted\n                    ? { ...EASE_EXIT, duration: 0.16, delay: 0.07 }\n                    : { ...SPRING_SNAPPY, delay: 0.12 }\n              }\n            />\n\n            {/* 外声波弧：静音先退，有声后弹 */}\n            <motion.path\n              d={OUTER_WAVE_PATH}\n              stroke=\"currentColor\"\n              strokeWidth={1.85}\n              strokeLinecap=\"round\"\n              style={{ transformBox: \"fill-box\", transformOrigin: \"0% 50%\" }}\n              initial={false}\n              animate={\n                reduce\n                  ? { opacity: isMuted ? 0 : 1, scale: 1 }\n                  : isMuted\n                    ? { opacity: 0, scale: 0.3 }\n                    : { opacity: 1, scale: 1 }\n              }\n              transition={\n                reduce\n                  ? isMuted\n                    ? FADE_REDUCED_OUT\n                    : FADE_REDUCED_IN\n                  : isMuted\n                    ? { ...EASE_EXIT, duration: 0.16, delay: 0 }\n                    : { ...SPRING_SNAPPY, delay: 0.19 }\n              }\n            />\n\n            {/* 取消静音时荡出的一道余波 */}\n            {!reduce && echoId > 0 && !isMuted ? (\n              <motion.path\n                key={echoId}\n                d={OUTER_WAVE_PATH}\n                stroke=\"currentColor\"\n                strokeWidth={1.4}\n                strokeLinecap=\"round\"\n                style={{ transformBox: \"fill-box\", transformOrigin: \"0% 50%\" }}\n                initial={{ opacity: 0, x: 0, scale: 1 }}\n                animate={{ opacity: [0, 0.55, 0], x: 4, scale: 1.18 }}\n                transition={{ ...EASE_OUT, duration: 0.6, delay: 0.18 }}\n              />\n            ) : null}\n          </g>\n\n          {/* 对角斜杠 */}\n          <motion.path\n            d={SLASH_PATH}\n            stroke=\"currentColor\"\n            strokeWidth={1.9}\n            strokeLinecap=\"round\"\n            className={slashColorClass}\n            initial={false}\n            animate={\n              reduce\n                ? { pathLength: 1, opacity: isMuted ? 1 : 0 }\n                : { pathLength: isMuted ? 1 : 0, opacity: isMuted ? 1 : 0 }\n            }\n            transition={\n              reduce\n                ? isMuted\n                  ? FADE_REDUCED_IN\n                  : FADE_REDUCED_OUT\n                : isMuted\n                  ? { ...EASE_OUT, duration: 0.22, delay: 0.12 }\n                  : { ...EASE_LEAVE, duration: 0.16 }\n            }\n          />\n        </svg>\n      </motion.button>\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "mute-toggle",
+    "section": "motion",
+    "code": "M.79",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/mute-toggle",
+    "specs": [
+      {
+        "label": "声波折叠与余波",
+        "content": "静音时外声波先于内声波向喇叭口缩回，扬声器轻震后坐；取消静音时斜杠退回、喇叭鼓动，声波由内向外弹开并荡出一道外扩余波。"
+      },
+      {
+        "label": "遮罩断口斜杠",
+        "content": "使用独立生成的 SVG 遮罩在喇叭轮廓上切出清爽缝隙，多实例同屏渲染互不串罩，可选中性、朱砂或警示色提醒静音状态。"
+      },
+      {
+        "label": "防误触与无障碍",
+        "content": "接入触屏点按守卫与稳定按钮名称，状态通过 aria-pressed 与礼貌播报区传达，减弱动效时直接切换显隐。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MuteToggle",
+          "kind": "component"
+        },
+        {
+          "name": "MuteToggleSize",
+          "kind": "type"
+        },
+        {
+          "name": "MuteToggleVariant",
+          "kind": "type"
+        },
+        {
+          "name": "MuteToggleSlashTone",
+          "kind": "type"
+        },
+        {
+          "name": "MuteToggleProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MuteToggle",
+          "props": [
+            {
+              "name": "muted",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控静音状态"
+            },
+            {
+              "name": "defaultMuted",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "非受控初始静音状态。默认 false"
+            },
+            {
+              "name": "onMutedChange",
+              "type": "((muted: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "静音状态切换回调"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "按钮尺寸。默认 md"
+            },
+            {
+              "name": "variant",
+              "type": "MuteToggleVariant",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"outline\"",
+              "description": "外观变体：描边或幽灵。默认 outline"
+            },
+            {
+              "name": "slashTone",
+              "type": "MuteToggleSlashTone",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"muted\"",
+              "description": "静音时斜杠强调色。默认 muted"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"静音\"",
+              "description": "按钮稳定读屏名称。默认「静音」"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 286
+            }
+          ],
+          "acceptsRef": true,
+          "description": "静音开关：静音时声波由外向内折叠并划下带缺口斜杠，恢复时声波由内向外弹出并伴随一道余波。"
+        }
+      ],
+      "primary": "MuteToggle",
+      "example": "import { MuteToggle } from \"@/components/linyi/mute-toggle\";\n\nexport function Example() {\n  return (\n    <MuteToggle />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

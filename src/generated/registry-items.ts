@@ -53,26 +53,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": "surface"
       },
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "radius",
         "label": "圆角",
         "type": "select",
@@ -150,26 +130,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "surface"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "invalid",
@@ -252,22 +212,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": "success"
       },
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "dot",
         "label": "状态圆点",
         "type": "toggle",
@@ -311,22 +255,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [],
     "params": [
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          }
-        ],
-        "defaultValue": "md"
-      },
       {
         "key": "disabled",
         "label": "禁用",
@@ -384,22 +312,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "pill"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          }
-        ],
-        "defaultValue": "md"
       }
     ],
     "specs": [
@@ -578,26 +490,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "registryDependencies": [],
     "params": [
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "disabled",
         "label": "禁用",
         "type": "toggle",
@@ -705,26 +597,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": "default"
       },
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "invalid",
         "label": "校验错误",
         "type": "toggle",
@@ -783,26 +655,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "card"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "orientation",
@@ -881,26 +733,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "surface"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "autoResize",
@@ -1048,26 +880,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": "surface"
       },
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "invalid",
         "label": "校验错误",
         "type": "toggle",
@@ -1190,22 +1002,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "danger"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "紧凑"
-          },
-          {
-            "value": "md",
-            "label": "标准"
-          }
-        ],
-        "defaultValue": "sm"
       }
     ],
     "specs": [
@@ -1471,26 +1267,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": "surface"
       },
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "multiple",
         "label": "支持多选",
         "type": "toggle",
@@ -1671,34 +1447,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [],
     "params": [
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "xs",
-            "label": "超小"
-          },
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          },
-          {
-            "value": "xl",
-            "label": "超大"
-          }
-        ],
-        "defaultValue": "md"
-      },
       {
         "key": "shape",
         "label": "形状",
@@ -1964,26 +1712,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "well"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "紧凑"
-          },
-          {
-            "value": "md",
-            "label": "标准"
-          },
-          {
-            "value": "lg",
-            "label": "宽松"
-          }
-        ],
-        "defaultValue": "md"
       }
     ],
     "specs": [
@@ -2034,26 +1762,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "surface"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小 (32px)"
-          },
-          {
-            "value": "md",
-            "label": "中 (36px)"
-          },
-          {
-            "value": "lg",
-            "label": "大 (42px)"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "multiple",
@@ -2115,26 +1823,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "surface"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "invalid",
@@ -2281,26 +1969,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "defaultValue": "range"
       },
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小 (32px)"
-          },
-          {
-            "value": "md",
-            "label": "中 (36px)"
-          },
-          {
-            "value": "lg",
-            "label": "大 (42px)"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "showPresets",
         "label": "快捷区间",
         "type": "toggle",
@@ -2370,12 +2038,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "bottom-right"
-      },
-      {
-        "key": "sound",
-        "label": "轻触音效",
-        "type": "toggle",
-        "defaultValue": true
       }
     ],
     "specs": [
@@ -2466,22 +2128,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [],
     "params": [
-      {
-        "key": "size",
-        "label": "触发器尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          }
-        ],
-        "defaultValue": "sm"
-      },
       {
         "key": "align",
         "label": "面板对齐",
@@ -2653,26 +2299,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "registryDependencies": [],
     "params": [
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "showStrength",
         "label": "强度条",
         "type": "toggle",
@@ -2733,26 +2359,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "phone"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       }
     ],
     "specs": [
@@ -2790,26 +2396,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "label": "半星",
         "type": "toggle",
         "defaultValue": true
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "tone",
@@ -2886,26 +2472,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "surface"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       },
       {
         "key": "maskable",
@@ -2989,22 +2555,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "registryDependencies": [],
     "params": [
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          }
-        ],
-        "defaultValue": "md"
-      },
-      {
         "key": "withCommands",
         "label": "斜杠指令",
         "type": "toggle",
@@ -3061,26 +2611,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           }
         ],
         "defaultValue": "horizontal"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       }
     ],
     "specs": [
@@ -3117,26 +2647,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       "linyi-theme"
     ],
     "params": [
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
       {
         "key": "invalid",
         "label": "错误",
@@ -3194,26 +2704,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
           {
             "value": "muted",
             "label": "浅底"
-          }
-        ],
-        "defaultValue": "default"
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "default",
-            "label": "标准"
-          },
-          {
-            "value": "sm",
-            "label": "紧凑"
-          },
-          {
-            "value": "xs",
-            "label": "更小"
           }
         ],
         "defaultValue": "default"
@@ -3319,26 +2809,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       "linyi-theme"
     ],
     "params": [
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
-      },
       {
         "key": "invalid",
         "label": "错误",
@@ -4686,12 +4156,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "params": [
       {
-        "key": "sound",
-        "label": "交互音效",
-        "type": "toggle",
-        "defaultValue": true
-      },
-      {
         "key": "durationMs",
         "label": "下载时长",
         "type": "range",
@@ -5539,14 +5003,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       "sound",
       "linyi-theme"
     ],
-    "params": [
-      {
-        "key": "sound",
-        "label": "刻度音",
-        "type": "toggle",
-        "defaultValue": false
-      }
-    ],
+    "params": [],
     "specs": [
       {
         "label": "惯性与吸附",
@@ -6233,22 +5690,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "params": [
       {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "lg",
-            "label": "大"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          }
-        ],
-        "defaultValue": "lg"
-      },
-      {
         "key": "tone",
         "label": "小块颜色",
         "type": "select",
@@ -6454,22 +5895,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "label": "按宽度收起",
         "type": "toggle",
         "defaultValue": true
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "sm",
-            "label": "小"
-          }
-        ],
-        "defaultValue": "md"
       }
     ],
     "specs": [
@@ -6528,6 +5953,787 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       {
         "label": "键盘与读屏",
         "content": "传入选牌回调后手牌每张是按钮，按扇形顺序排，左右方向键在牌之间移动；发牌、出牌后播报张数。牌堆和弃牌堆对读屏隐藏。减弱动效时直接到位。"
+      }
+    ]
+  },
+  {
+    "slug": "like-button",
+    "section": "motion",
+    "code": "M.71",
+    "name": "点赞按钮",
+    "summary": "点下时心形先压低再弹起，圆环与八点火花散开，数字同步向上滚动。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showCount",
+        "label": "显示计数",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "心形绽开",
+        "content": "点赞瞬间心形下压再回弹，实心层由中心偏下向外圆弧裁切绽开，同步抛出扩张光环与八颗远近错落的圆点火花；取消时更快向心收回。"
+      },
+      {
+        "label": "按位滚数",
+        "content": "外部传入他人点赞数，已赞时自动加一并按增减方向逐位滚动，可选英文或中文大数缩写，等宽数字避免按钮抖动。"
+      },
+      {
+        "label": "防误触与无障碍",
+        "content": "接入触屏点按守卫，竖向滑过不误赞不发声；按钮名称保持稳定，由 aria-pressed 表达状态，减弱动效时直接切换。"
+      }
+    ]
+  },
+  {
+    "slug": "bookmark-button",
+    "section": "motion",
+    "code": "M.72",
+    "name": "收藏按钮",
+    "summary": "丝带从上方落入书签框并画出反色对勾，取消时先收勾再抽走。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showLabel",
+        "label": "显示文字",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "丝带落入",
+        "content": "收藏时实心书签丝带从裁剪视口上方弹入外框，落稳后描出反色对勾；取消收藏先收起对勾，再向上抽出视口。"
+      },
+      {
+        "label": "名称稳定",
+        "content": "按钮可读名称固定为收藏或带条目名的收藏短语，由 aria-pressed 传达切换结果，文字槽只作视觉呈现并用礼貌播报区确认。"
+      },
+      {
+        "label": "减弱动效",
+        "content": "系统要求减少动态效果时，取消丝带坠落与抽出位移，改为短促淡入淡出与原地文字切换。"
+      }
+    ]
+  },
+  {
+    "slug": "upvote-button",
+    "section": "motion",
+    "code": "M.73",
+    "name": "赞同按钮",
+    "summary": "底色自下而上升满，箭头沿方向穿越槽位，顶部飘出加一并滚动票数。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "orientation",
+        "label": "排布方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "横排"
+          },
+          {
+            "value": "vertical",
+            "label": "竖排"
+          }
+        ],
+        "defaultValue": "horizontal"
+      }
+    ],
+    "specs": [
+      {
+        "label": "底色升满",
+        "content": "投票时强调底色通过裁剪区域自底向上铺满胶囊，撤销时更快回落到底部；箭头按增减方向一出一进穿越裁切框。"
+      },
+      {
+        "label": "浮标与滚数",
+        "content": "投票瞬间按钮顶缘飘出一枚加一提示，每次重投独立生成互不打架，票数按位同步向上或向下滚动。"
+      },
+      {
+        "label": "横竖双排",
+        "content": "支持横排胶囊与竖排圆角方块两种形态，节点带 data-orientation 标识，接入触屏守卫与减弱动效回退。"
+      }
+    ]
+  },
+  {
+    "slug": "follow-button",
+    "section": "motion",
+    "code": "M.74",
+    "name": "关注按钮",
+    "summary": "按下后收圆转圈并画勾确认，再展开成已关注；指针移出重入才显示取消关注。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [],
+    "specs": [
+      {
+        "label": "三拍节奏",
+        "content": "点击关注后胶囊收拢成正圆并旋转圆弧，确认拍依次描出两笔对勾，最后舒展为描边已关注；若回调返回 Promise 则等请求结束再推进。"
+      },
+      {
+        "label": "同拓扑路径",
+        "content": "加号、对勾与叉号共用两条线段直接形变，无闪烁硬切；首次关注完成后需指针移出再移入才会切换为取消关注。"
+      },
+      {
+        "label": "多端与键盘",
+        "content": "悬停取消仅在精确指针设备上生效，触屏点击已关注直接取消；键盘聚焦保持中性样式，按回车即可切换并播报结果。"
+      }
+    ]
+  },
+  {
+    "slug": "cart-button",
+    "section": "motion",
+    "code": "M.75",
+    "name": "加购按钮",
+    "summary": "数量为零时显示加购主按钮，点下就地变形为步进器，减回零再收拢还原。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "tone",
+        "label": "配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "accent",
+            "label": "朱砂"
+          },
+          {
+            "value": "ink",
+            "label": "墨色"
+          }
+        ],
+        "defaultValue": "accent"
+      },
+      {
+        "key": "fullWidth",
+        "label": "撑满定宽",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "就地变形",
+        "content": "零态展示加入购物车主按钮，点下后外层胶囊按实测宽度弹簧过渡为步进器，减号与加号从中心向两侧展开；清零时反向合拢还原。"
+      },
+      {
+        "label": "语义切换",
+        "content": "数量为 1 时左侧按钮翻换为垃圾桶移出图标，大于 1 时切换为减号，中间等宽数字按增减方向逐位滚动。"
+      },
+      {
+        "label": "焦点衔接",
+        "content": "由用户触发切面时自动把焦点移到加号或还回加购按钮，并支持方向键、Home 与 End 快捷增减；减弱动效时只做短促淡换。"
+      }
+    ]
+  },
+  {
+    "slug": "delete-button",
+    "section": "motion",
+    "code": "M.76",
+    "name": "删除按钮",
+    "summary": "单枚胶囊内展开取消与确认双圆钮，支持异步加载与画勾完成，再自动回到原位。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [],
+    "specs": [
+      {
+        "label": "四态胶囊",
+        "content": "在原位依次走垃圾桶、取消与确认双圆钮、危险色旋转弧、画勾已删除四个阶段，容器按当前面实测宽度弹簧伸缩，完成后自动复位。"
+      },
+      {
+        "label": "防误删护栏",
+        "content": "展开确认态默认把焦点放到更安全的取消钮上；按 Escape、焦点移出胶囊或点击外部空白都自动收起，异步回调拒绝时退回静止并播报失败。"
+      },
+      {
+        "label": "触控与回退",
+        "content": "挂点按守卫与防误失焦处理，手机端竖滑不触发；减弱动效时跳过宽度弹簧、圆钮张开与旋转，直接以短促淡入呈现各阶段。"
+      }
+    ]
+  },
+  {
+    "slug": "refresh-button",
+    "section": "motion",
+    "code": "M.77",
+    "name": "刷新按钮",
+    "summary": "箭头先逆向蓄力再加速旋转，结束时惯性滑行转正并交接对勾与已更新提示。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showLabel",
+        "label": "显示文字",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "蓄力与滑行",
+        "content": "角度由独立运动值驱动：点击先逆时针回拉蓄力再加速起转，旋转中箭尖藏起、圆弧呼吸；结束时计算下一个整圈目标角惯性减速停正。"
+      },
+      {
+        "label": "异步与受控",
+        "content": "回调返回 Promise 时保持旋转直至完成，并保底可读时长；同时支持外部受控加载态，供轮询或列表同步共用同一套转正动画。"
+      },
+      {
+        "label": "纯图标与回退",
+        "content": "支持关闭文字槽转为紧凑圆形按钮并保留读屏播报；减弱动效时跳过回拉、旋转与滑行，直接切换刷新中与已更新。"
+      }
+    ]
+  },
+  {
+    "slug": "share-button",
+    "section": "motion",
+    "code": "M.78",
+    "name": "分享按钮",
+    "summary": "主按钮旋成关闭号，动作气泡沿圆弧错峰扇出并避让显示名称，选中打勾后自动收回。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "arcDirection",
+        "label": "展开方向",
+        "type": "select",
+        "options": [
+          {
+            "value": "up",
+            "label": "向上扇出"
+          },
+          {
+            "value": "down",
+            "label": "向下扇出"
+          }
+        ],
+        "defaultValue": "up"
+      }
+    ],
+    "specs": [
+      {
+        "label": "圆弧扇出",
+        "content": "点击主按钮后图标旋转 90 度切为关闭，分享气泡按错峰弹簧沿上方或下方圆弧落位，收起时逆序更快飞回中心并禁用途中点击。"
+      },
+      {
+        "label": "避让浮名与闭环",
+        "content": "悬停或键盘聚焦的气泡抬升置顶，名称胶囊按水平方位落在外侧不遮挡邻居；动作执行成功后翻成对勾并停留片刻再整组收回。"
+      },
+      {
+        "label": "键盘与多端",
+        "content": "仅键盘展开时将焦点移入首个气泡，支持左右键循环与 Home/End 跳转，按 Escape 收起并归还焦点；触屏点击直接触发动作。"
+      }
+    ]
+  },
+  {
+    "slug": "mute-toggle",
+    "section": "motion",
+    "code": "M.79",
+    "name": "静音开关",
+    "summary": "静音时声波由外向内收回并划下断口斜杠，恢复时声波弹出并荡出余波。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "variant",
+        "label": "外观",
+        "type": "select",
+        "options": [
+          {
+            "value": "outline",
+            "label": "描边"
+          },
+          {
+            "value": "ghost",
+            "label": "幽灵"
+          }
+        ],
+        "defaultValue": "outline"
+      },
+      {
+        "key": "slashTone",
+        "label": "斜杠配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "muted",
+            "label": "中性"
+          },
+          {
+            "value": "accent",
+            "label": "朱砂"
+          },
+          {
+            "value": "danger",
+            "label": "警示"
+          }
+        ],
+        "defaultValue": "accent"
+      }
+    ],
+    "specs": [
+      {
+        "label": "声波折叠与余波",
+        "content": "静音时外声波先于内声波向喇叭口缩回，扬声器轻震后坐；取消静音时斜杠退回、喇叭鼓动，声波由内向外弹开并荡出一道外扩余波。"
+      },
+      {
+        "label": "遮罩断口斜杠",
+        "content": "使用独立生成的 SVG 遮罩在喇叭轮廓上切出清爽缝隙，多实例同屏渲染互不串罩，可选中性、朱砂或警示色提醒静音状态。"
+      },
+      {
+        "label": "防误触与无障碍",
+        "content": "接入触屏点按守卫与稳定按钮名称，状态通过 aria-pressed 与礼貌播报区传达，减弱动效时直接切换显隐。"
+      }
+    ]
+  },
+  {
+    "slug": "lock-toggle",
+    "section": "motion",
+    "code": "M.80",
+    "name": "锁定开关",
+    "summary": "上锁时锁梁落位并带动锁体轻顿与钥匙拧转，解锁时反向弹起摆开。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showLabel",
+        "label": "显示文字",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "锁梁起落与锁体轻顿",
+        "content": "上锁时锁梁回正下落并微过冲，落位瞬间带动锁体轻顿回弹，同时锁体填满实色并让钥匙孔拧转回正；解锁时按相反顺序弹出摆开。"
+      },
+      {
+        "label": "独立遮罩与前校验",
+        "content": "钥匙孔通过带唯一编号的 SVG 遮罩镂空，多实例并排不串罩；支持传入同步或异步切换前校验，拒绝时保持原态。"
+      },
+      {
+        "label": "防误触与无障碍",
+        "content": "按钮名称固定为锁定并通过 aria-pressed 报态，支持纯图标与带文字两态，接入点按守卫与减弱动效回退。"
+      }
+    ]
+  },
+  {
+    "slug": "status-icon",
+    "section": "motion",
+    "code": "M.81",
+    "name": "状态图标",
+    "summary": "单个圆形图标在空闲、同步、成功、警告与错误五态间按真实角速度惯性过渡。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "live",
+        "label": "状态播报",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "角速度惯性滑行",
+        "content": "同步中由当前真实转速平滑加速并伴随圆弧呼吸；结算为成功、警告或错误时按当前角速度二次缓出滑行停稳，避免切态跳帧。"
+      },
+      {
+        "label": "闭合填盘与描边符号",
+        "content": "圆弧收拢闭合后语义色实心圆盘弹入，反色对勾、感叹号或叉号沿描边路径画出；快速连续切态通过会话计数即时中止旧动画。"
+      },
+      {
+        "label": "语义色彩与读屏适配",
+        "content": "五态配色全部读取主题语义变量，支持装饰模式隐藏读屏或开启礼貌播报作为独立状态提示，减弱动效时仅做短淡入切换。"
+      }
+    ]
+  },
+  {
+    "slug": "message-status",
+    "section": "motion",
+    "code": "M.82",
+    "name": "消息送达状态",
+    "summary": "行尾回执微件以进度环、实心单勾、叠层双徽与错峰着色交代消息送达阶段。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showLabel",
+        "label": "显示文字",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "readTone",
+        "label": "已读配色",
+        "type": "select",
+        "options": [
+          {
+            "value": "accent",
+            "label": "朱砂"
+          },
+          {
+            "value": "info",
+            "label": "青蓝"
+          }
+        ],
+        "defaultValue": "accent"
+      }
+    ],
+    "specs": [
+      {
+        "label": "四态叠层回执",
+        "content": "发送中进度环渐进至 85% 保持传输感；已发送闭环并弹出实心圆勾；已送达前徽右让、后徽展开成半叠双徽；已读按先后顺序着色轻弹。"
+      },
+      {
+        "label": "气泡底色光晕",
+        "content": "前徽外圈描边默认跟随表面色并支持传入自定义气泡底色，嵌入浅色、深色或强调色消息气泡中叠放依然轮廓分明。"
+      },
+      {
+        "label": "轻量读屏语义",
+        "content": "带文字时隐藏图形层避免重复朗读，纯图标模式下通过 role=img 与中文标签清晰传达回执阶段，减弱动效时直接切换。"
+      }
+    ]
+  },
+  {
+    "slug": "reaction-picker",
+    "section": "motion",
+    "code": "M.83",
+    "name": "表情回应器",
+    "summary": "点击展开表情托盘，悬停带速度形变液滴，选中后沿抛物线飞落触发钮并散出火花。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "showCount",
+        "label": "显示计数",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "托盘液滴与波浪抬升",
+        "content": "表情托盘由触发钮上方展开，精确指针扫过时背景液滴按水平速度拉伸形变，当前项与相邻两项形成轻微波浪抬升并浮出名称胶囊。"
+      },
+      {
+        "label": "抛物线飞落与接住回弹",
+        "content": "选中回应后飞行副本沿抛物线落向触发钮，落定瞬间才接棒切换图标，触发钮压扁回弹并散出八颗该回应主题色火花与滚数。"
+      },
+      {
+        "label": "键盘漫游与窄屏避让",
+        "content": "展开前检测视口边距避免托盘溢出；支持方向键、Home 与 End 漫游及 Escape 归还焦点，触屏点击直接选择且竖滑不误触。"
+      }
+    ]
+  },
+  {
+    "slug": "poll-vote",
+    "section": "motion",
+    "code": "M.84",
+    "name": "快捷投票",
+    "summary": "单选投票卡点击即出结果，选中行比例条领跑波浪展开，占比与总票数连续计数。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "allowChange",
+        "label": "允许改投",
+        "type": "toggle",
+        "defaultValue": true
+      },
+      {
+        "key": "allowClear",
+        "label": "再点撤销",
+        "type": "toggle",
+        "defaultValue": false
+      }
+    ],
+    "specs": [
+      {
+        "label": "领跑波浪与同步改投",
+        "content": "首次点击选项后该行圆环填满画勾且比例条率先展开，其余行依次波浪跟进；改投他项时全组比例条与占比同步平滑过渡，清零时快退归零。"
+      },
+      {
+        "label": "仅缩放零重排",
+        "content": "所有底条均通过 scaleX 左对齐展开而不改动宽度布局，右侧整数百分比与底部总票数同步连续计数，零票场景安全避免异常值。"
+      },
+      {
+        "label": "键盘导航与防误触",
+        "content": "支持上下方向键与 Home/End 在选项间移动焦点，投票后动态更新可读占比与状态播报，接入点按守卫与减弱动效回退。"
+      }
+    ]
+  },
+  {
+    "slug": "confetti-burst",
+    "section": "motion",
+    "code": "M.85",
+    "name": "礼花绽放",
+    "summary": "支持命令式调用与包裹触发的全屏礼花画布，按需挂载并在纸片落尽后自动卸载。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "count",
+        "label": "纸片数量",
+        "type": "range",
+        "min": 30,
+        "max": 140,
+        "step": 10,
+        "defaultValue": 80,
+        "unit": "片"
+      },
+      {
+        "key": "spread",
+        "label": "扇形张角",
+        "type": "range",
+        "min": 35,
+        "max": 140,
+        "step": 5,
+        "defaultValue": 70,
+        "unit": "°"
+      }
+    ],
+    "specs": [
+      {
+        "label": "单例按需画布",
+        "content": "命令式函数与声明式触发件共用同一全屏画布，首次发射时挂载、最后一片淡出后自动卸载并兑现 Promise，连续连点共享画布互不打断。"
+      },
+      {
+        "label": "阻尼飘落与性能上限",
+        "content": "纸片在 70ms 内错峰生成，初段炸开后受空气阻力减速并按重力摇摆翻滚飘落；内设最大并发纸片数、2x 像素比封顶与切屏暂停。"
+      },
+      {
+        "label": "主题色板与减弱回退",
+        "content": "默认色板实时读取根元素的强调色与图表色变量，自动贴合深浅预设；检测到减弱动效时跳过绘制、不挂载画布并直接返回完成态。"
+      }
+    ]
+  },
+  {
+    "slug": "click-burst",
+    "section": "motion",
+    "code": "M.86",
+    "name": "点击爆点",
+    "summary": "包裹任意可点击控件，在点击落点或中心溅出一簇星点，播完自动清理节点。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "narrow",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "origin",
+        "label": "起爆位置",
+        "type": "select",
+        "options": [
+          {
+            "value": "pointer",
+            "label": "跟随落点"
+          },
+          {
+            "value": "center",
+            "label": "始终居中"
+          }
+        ],
+        "defaultValue": "pointer"
+      },
+      {
+        "key": "radius",
+        "label": "扩散半径",
+        "type": "range",
+        "min": 20,
+        "max": 56,
+        "step": 2,
+        "defaultValue": 34,
+        "unit": "px"
+      }
+    ],
+    "specs": [
+      {
+        "label": "无侵入星点反馈",
+        "content": "行内相对包裹任意按钮、复选框或图标，不改动子元素语义也不增加焦点站位；每次触发溅出四角星与圆点混合粒子，约 760ms 后自动移除。"
+      },
+      {
+        "label": "指针与键盘双起爆",
+        "content": "指针点击默认从实际落点起爆，键盘回车或空格触发自动取包裹层几何中心；支持 enabled 条件开关与 ref 手动补放。"
+      },
+      {
+        "label": "并发上限与防误触",
+        "content": "同时保留最多 6 组并发爆点并在卸载时清理定时器；接入触屏点按守卫确保滑屏路过不误放，减弱动效时彻底静默。"
       }
     ]
   },
@@ -7546,26 +7752,6 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "label": "边缘积墨",
         "type": "toggle",
         "defaultValue": true
-      },
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "select",
-        "options": [
-          {
-            "value": "sm",
-            "label": "小"
-          },
-          {
-            "value": "md",
-            "label": "中"
-          },
-          {
-            "value": "lg",
-            "label": "大"
-          }
-        ],
-        "defaultValue": "md"
       }
     ],
     "specs": [
@@ -7683,18 +7869,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "registryDependencies": [
       "linyi-theme"
     ],
-    "params": [
-      {
-        "key": "size",
-        "label": "尺寸",
-        "type": "range",
-        "min": 24,
-        "max": 72,
-        "step": 2,
-        "unit": "px",
-        "defaultValue": 44
-      }
-    ],
+    "params": [],
     "specs": [
       {
         "label": "笔触",

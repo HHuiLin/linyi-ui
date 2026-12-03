@@ -95,8 +95,7 @@
               "type": "boolean",
               "required": false,
               "source": "own",
-              "defaultValue": "true",
-              "description": "交互音效"
+              "defaultValue": "true"
             },
             {
               "name": "onComplete",

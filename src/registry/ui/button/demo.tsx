@@ -6,7 +6,6 @@ import { Button, type ButtonProps } from "./component";
 
 export interface ButtonDemoProps {
   variant?: ButtonProps["variant"];
-  size?: ButtonProps["size"];
   radius?: ButtonProps["radius"];
   loading?: boolean;
   disabled?: boolean;
@@ -15,7 +14,6 @@ export interface ButtonDemoProps {
 
 export function ButtonDemo({
   variant = "surface",
-  size = "md",
   radius = "rect",
   loading = false,
   disabled = false,
@@ -44,7 +42,6 @@ export function ButtonDemo({
       <div className="w-full rounded-well border border-line bg-surface p-6 flex flex-col items-center gap-4">
         <Button
           variant={variant}
-          size={size}
           radius={radius}
           loading={loading}
           disabled={disabled}

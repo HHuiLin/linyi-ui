@@ -13,18 +13,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   type AlertDialogActionProps,
-  type AlertDialogContentProps,
 } from "./component";
 
 export interface AlertDialogDemoProps {
   intent?: AlertDialogActionProps["intent"];
-  size?: AlertDialogContentProps["size"];
   compact?: boolean;
 }
 
 export function AlertDialogDemo({
   intent = "danger",
-  size = "sm",
   compact = false,
 }: AlertDialogDemoProps) {
   const [status, setStatus] = useState<string | null>(null);
@@ -36,7 +33,7 @@ export function AlertDialogDemo({
           <Trash2 className="size-3.5" aria-hidden="true" />
           <span>{compact ? "清空缓存" : "删除环境快照"}</span>
         </AlertDialogTrigger>
-        <AlertDialogContent size={size}>
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>确认删除该环境快照？</AlertDialogTitle>
             <AlertDialogDescription>

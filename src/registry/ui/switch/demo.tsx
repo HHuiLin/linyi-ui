@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Switch, type SwitchProps } from "./component";
+import { Switch } from "./component";
 
 export interface SwitchDemoProps {
-  size?: SwitchProps["size"];
   disabled?: boolean;
   compact?: boolean;
 }
 
-export function SwitchDemo({ size = "md", disabled = false, compact = false }: SwitchDemoProps) {
+export function SwitchDemo({ disabled = false, compact = false }: SwitchDemoProps) {
   const [glassEnabled, setGlassEnabled] = useState(true);
   const [motionEnabled, setMotionEnabled] = useState(false);
 
@@ -34,7 +33,6 @@ export function SwitchDemo({ size = "md", disabled = false, compact = false }: S
       <label className="flex items-center justify-between gap-3 rounded-well border border-line bg-surface px-3.5 py-2.5 cursor-pointer">
         <span className="text-xs font-medium text-fg">边缘菲涅尔高光</span>
         <Switch
-          size={size}
           disabled={disabled}
           checked={glassEnabled}
           onCheckedChange={setGlassEnabled}
@@ -44,7 +42,6 @@ export function SwitchDemo({ size = "md", disabled = false, compact = false }: S
       <label className="flex items-center justify-between gap-3 rounded-well border border-line bg-surface px-3.5 py-2.5 cursor-pointer">
         <span className="text-xs font-medium text-fg">减弱动态效果</span>
         <Switch
-          size={size}
           disabled={disabled}
           checked={motionEnabled}
           onCheckedChange={setMotionEnabled}

@@ -6,7 +6,6 @@ import { Input, type InputProps } from "./component";
 
 export interface InputDemoProps {
   variant?: InputProps["variant"];
-  size?: InputProps["size"];
   invalid?: boolean;
   success?: boolean;
   disabled?: boolean;
@@ -15,7 +14,6 @@ export interface InputDemoProps {
 
 export function InputDemo({
   variant = "surface",
-  size = "md",
   invalid = false,
   success = false,
   disabled = false,
@@ -61,7 +59,6 @@ export function InputDemo({
         <Input
           id="demo-project-slug"
           variant={variant}
-          size={size}
           invalid={invalid}
           success={success}
           disabled={disabled}

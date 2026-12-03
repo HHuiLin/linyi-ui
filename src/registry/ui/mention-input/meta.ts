@@ -11,16 +11,6 @@ export const meta: RegistryMeta = {
   dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   registryDependencies: [],
   params: [
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-      ],
-      defaultValue: "md",
-    },
     { key: "withCommands", label: "斜杠指令", type: "toggle", defaultValue: true },
   ],
   specs: [

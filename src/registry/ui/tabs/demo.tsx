@@ -4,7 +4,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsListProps } from "./
 
 export interface TabsDemoProps {
   variant?: TabsListProps["variant"];
-  size?: "sm" | "md";
   compact?: boolean;
 }
 
@@ -14,7 +13,7 @@ const PANELS = [
   { id: "a11y", label: "无障碍", content: "内置方向键循环切换、Home/End 跳转与面板自动关联。" },
 ] as const;
 
-export function TabsDemo({ variant = "pill", size = "md", compact = false }: TabsDemoProps) {
+export function TabsDemo({ variant = "pill", compact = false }: TabsDemoProps) {
   if (compact) {
     return (
       <div className="w-full max-w-[240px]">
@@ -43,7 +42,7 @@ export function TabsDemo({ variant = "pill", size = "md", compact = false }: Tab
       <Tabs defaultValue="overview">
         <TabsList variant={variant} fullWidth={variant !== "line"}>
           {PANELS.map((p) => (
-            <TabsTrigger key={p.id} value={p.id} size={size}>
+            <TabsTrigger key={p.id} value={p.id}>
               {p.label}
             </TabsTrigger>
           ))}

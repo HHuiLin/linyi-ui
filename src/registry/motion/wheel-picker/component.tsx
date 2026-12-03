@@ -23,7 +23,7 @@ export interface WheelPickerProps {
   itemHeight?: number;
   /** 关掉拖拽、滚轮和键盘 */
   disabled?: boolean;
-  /** 每经过一行播放一声短音。默认关闭 */
+  /** 每经过一行播放一声短音。默认开启 */
   sound?: boolean;
   /** 加在外框上的类名 */
   className?: string;
@@ -62,7 +62,7 @@ export function WheelPicker({
   visibleCount = 5,
   itemHeight = 36,
   disabled = false,
-  sound = false,
+  sound = true,
   className,
   "aria-label": ariaLabel,
 }: WheelPickerProps) {

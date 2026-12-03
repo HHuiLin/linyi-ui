@@ -13,12 +13,6 @@ export const meta: RegistryMeta = {
   registryDependencies: ["cn", "motion", "sound"],
   params: [
     {
-      key: "sound",
-      label: "交互音效",
-      type: "toggle",
-      defaultValue: true,
-    },
-    {
       key: "durationMs",
       label: "下载时长",
       type: "range",

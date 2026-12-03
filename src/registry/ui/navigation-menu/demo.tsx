@@ -10,12 +10,10 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   NavigationMenuViewport,
-  type NavigationMenuTriggerProps,
   type NavigationMenuViewportProps,
 } from "./component";
 
 export interface NavigationMenuDemoProps {
-  size?: NavigationMenuTriggerProps["size"];
   align?: NavigationMenuViewportProps["align"];
   compact?: boolean;
 }
@@ -47,7 +45,7 @@ function useDemoActive() {
   return bind;
 }
 
-export function NavigationMenuDemo({ size = "sm", align = "start", compact = false }: NavigationMenuDemoProps) {
+export function NavigationMenuDemo({ align = "start", compact = false }: NavigationMenuDemoProps) {
   const bind = useDemoActive();
 
   return (
@@ -55,7 +53,7 @@ export function NavigationMenuDemo({ size = "sm", align = "start", compact = fal
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem value="product">
-            <NavigationMenuTrigger size={size}>组件</NavigationMenuTrigger>
+            <NavigationMenuTrigger>组件</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className={compact ? "grid w-full gap-1" : "grid w-full gap-1 sm:w-[440px] sm:grid-cols-2"}>
                 {PRODUCT_LINKS.map((link) => (
@@ -72,7 +70,7 @@ export function NavigationMenuDemo({ size = "sm", align = "start", compact = fal
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem value="docs">
-            <NavigationMenuTrigger size={size}>文档</NavigationMenuTrigger>
+            <NavigationMenuTrigger>文档</NavigationMenuTrigger>
             <NavigationMenuContent>
               <div className="flex w-full flex-col gap-2 sm:w-[360px] sm:flex-row">
                 <div className="flex shrink-0 flex-col justify-end gap-1 rounded-[10px] border border-line bg-well p-3 sm:w-32">

@@ -23,12 +23,6 @@ export const meta: RegistryMeta = {
       ],
       defaultValue: "bottom-right",
     },
-    {
-      key: "sound",
-      label: "轻触音效",
-      type: "toggle",
-      defaultValue: true,
-    },
   ],
   specs: [
     {

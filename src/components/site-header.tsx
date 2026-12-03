@@ -82,13 +82,6 @@ export function SiteHeader() {
     pathname === "/sounds" ||
     pathname === "/blocks";
 
-  // 页头版心跟随页面主体版心，超宽屏下品牌标识与正文左边缘对齐
-  const headerMaxWidth = isCatalogRoute
-    ? "max-w-[1440px]"
-    : /^\/(templates|pages)\/[^/]+/.test(pathname)
-      ? "max-w-[1360px]"
-      : "max-w-[1160px]";
-
   const isBlocksActive =
     pathname === "/blocks" || isPathActive(pathname, "/components/blocks") || isPathActive(pathname, "/pages");
   const isComponentsActive =
@@ -222,7 +215,7 @@ export function SiteHeader() {
         borderBottom: showGlass ? "1px solid var(--line-subtle)" : "1px solid transparent",
       }}
     >
-      <div className={`${headerMaxWidth} mx-auto h-full px-3.5 sm:px-6 ${isCatalogRoute ? "lg:px-8" : ""} flex items-center justify-between gap-2 sm:gap-3 lg:gap-4`}>
+      <div className="w-full h-full px-4 md:px-6 xl:px-8 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
         {/* Left: Mobile Menu + Brand + Desktop Nav */}
         <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-5 min-w-0">
           <button

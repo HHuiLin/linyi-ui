@@ -1,0 +1,181 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cart-button",
+  "type": "registry:ui",
+  "title": "加购按钮",
+  "description": "数量为零时显示加购主按钮，点下就地变形为步进器，减回零再收拢还原。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/cart-button/component.tsx",
+      "target": "components/linyi/cart-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Minus, Plus, ShoppingCart, Trash2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  BLUR,\n  EASE_LEAVE,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE,\n  PRESS_SCALE_SMALL,\n  SPRING_SWAP,\n  rollRecipe,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nfunction RollingQuantity({\n  value,\n  direction,\n  reduce,\n}: {\n  value: number;\n  direction: 1 | -1;\n  reduce: boolean;\n}) {\n  const chars = React.useMemo(() => Array.from(String(Math.max(0, Math.round(value)))), [value]);\n  const recipe = rollRecipe(reduce, \"%\", direction);\n\n  return (\n    <span aria-hidden=\"true\" className=\"inline-flex items-center font-mono-num tabular-nums leading-none\">\n      {chars.map((char, idx) => (\n        <span\n          key={`${chars.length - idx}`}\n          className=\"relative inline-flex h-[1.15em] items-center justify-center overflow-hidden\"\n        >\n          <span className=\"invisible\">{char}</span>\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            <motion.span\n              key={`${char}-${idx}`}\n              {...recipe}\n              className=\"absolute inset-0 inline-flex items-center justify-center\"\n            >\n              {char}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      ))}\n    </span>\n  );\n}\n\nexport interface CartButtonProps {\n  /** 受控加购数量，0 表示未加入购物车 */\n  quantity?: number;\n  /** 非受控初始数量。默认 0 */\n  defaultQuantity?: number;\n  /** 数量变更回调 */\n  onQuantityChange?: (quantity: number) => void;\n  /** 单品最大可购数量。默认 99 */\n  max?: number;\n  /** 尺寸。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 主色调：朱砂强调或墨色主钮。默认 accent */\n  tone?: \"accent\" | \"ink\";\n  /** 撑满父容器定宽，不做胶囊宽度伸缩。默认 false */\n  fullWidth?: boolean;\n  /** 零态按钮文字。默认「加入购物车」 */\n  addLabel?: string;\n  /** 数量为 1 时左侧按钮读屏名。默认「移出购物车」 */\n  removeLabel?: string;\n  /** 数量大于 1 时左侧按钮读屏名。默认「减少一件」 */\n  decrementLabel?: string;\n  /** 右侧加号按钮读屏名。默认「增加一件」 */\n  incrementLabel?: string;\n  /** 禁用状态。默认 false */\n  disabled?: boolean;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n  /** 附加样式类 */\n  className?: string;\n}\n\n/**\n * 加购按钮：数量为零时展示加购主按钮，点下就地变形为步进器，减回零再收拢回主按钮。\n */\nexport function CartButton({\n  quantity,\n  defaultQuantity = 0,\n  onQuantityChange,\n  max = 99,\n  size = \"md\",\n  tone = \"accent\",\n  fullWidth = false,\n  addLabel = \"加入购物车\",\n  removeLabel = \"移出购物车\",\n  decrementLabel = \"减少一件\",\n  incrementLabel = \"增加一件\",\n  disabled = false,\n  sound = true,\n  className,\n}: CartButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const safeMax = Math.max(1, Math.floor(max));\n\n  const [innerQty, setInnerQty] = React.useState(Math.max(0, Math.min(safeMax, defaultQuantity)));\n  const currentQty = Math.max(0, Math.min(safeMax, quantity ?? innerQty));\n  const inCart = currentQty > 0;\n\n  const [direction, setDirection] = React.useState<1 | -1>(1);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const prevQtyRef = React.useRef(currentQty);\n  const focusTargetRef = React.useRef<\"add\" | \"inc\" | \"dec\" | null>(null);\n\n  const addBtnRef = React.useRef<HTMLButtonElement>(null);\n  const decBtnRef = React.useRef<HTMLButtonElement>(null);\n  const incBtnRef = React.useRef<HTMLButtonElement>(null);\n  const addMeasureRef = React.useRef<HTMLSpanElement>(null);\n  const stepperMeasureRef = React.useRef<HTMLSpanElement>(null);\n  const [measuredWidth, setMeasuredWidth] = React.useState<number | null>(null);\n\n  React.useEffect(() => {\n    const prev = prevQtyRef.current;\n    prevQtyRef.current = currentQty;\n    if (prev !== currentQty) {\n      setDirection(currentQty > prev ? 1 : -1);\n    }\n    const target = focusTargetRef.current;\n    if (target === \"inc\" && currentQty > 0) {\n      focusTargetRef.current = null;\n      if (currentQty >= safeMax) decBtnRef.current?.focus();\n      else incBtnRef.current?.focus();\n      return;\n    }\n    if (target === \"add\" && currentQty === 0) {\n      focusTargetRef.current = null;\n      addBtnRef.current?.focus();\n      return;\n    }\n    if (target === \"dec\" && currentQty > 0) {\n      focusTargetRef.current = null;\n      decBtnRef.current?.focus();\n    }\n  }, [currentQty, safeMax]);\n\n  React.useLayoutEffect(() => {\n    if (fullWidth) {\n      setMeasuredWidth(null);\n      return;\n    }\n    const el = inCart ? stepperMeasureRef.current : addMeasureRef.current;\n    if (!el) return;\n    const update = () => {\n      const next = Math.ceil(el.getBoundingClientRect().width || el.offsetWidth);\n      if (next > 0) setMeasuredWidth(next);\n    };\n    update();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver(update);\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, [addLabel, currentQty, fullWidth, inCart, size]);\n\n  const commit = (nextRaw: number, userTriggered = true) => {\n    if (disabled) return;\n    const next = Math.max(0, Math.min(safeMax, nextRaw));\n    if (next === currentQty) return;\n\n    if (userTriggered) {\n      if (currentQty === 0 && next > 0) focusTargetRef.current = \"inc\";\n      else if (currentQty > 0 && next === 0) focusTargetRef.current = \"add\";\n      else if (next >= safeMax && document.activeElement === incBtnRef.current) {\n        focusTargetRef.current = \"dec\";\n      }\n    }\n\n    setDirection(next > currentQty ? 1 : -1);\n    if (quantity === undefined) setInnerQty(next);\n    onQuantityChange?.(next);\n\n    if (sound) {\n      if (currentQty === 0 && next > 0) playSound(\"pop\");\n      else if (next === 0) playSound(\"wood\", { pitch: 0.9 });\n      else if (next > currentQty) playSound(\"tap\", { pitch: 1.15 });\n      else playSound(\"tap\", { pitch: 0.88 });\n    }\n\n    setAnnouncement(next === 0 ? \"已移出购物车\" : `购物车中 ${next} 件`);\n  };\n\n  const handleStepperKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (disabled) return;\n    if (event.key === \"ArrowUp\" || event.key === \"ArrowRight\") {\n      event.preventDefault();\n      commit(currentQty + 1);\n    } else if (event.key === \"ArrowDown\" || event.key === \"ArrowLeft\") {\n      event.preventDefault();\n      commit(currentQty - 1);\n    } else if (event.key === \"Home\") {\n      event.preventDefault();\n      commit(1);\n    } else if (event.key === \"End\") {\n      event.preventDefault();\n      commit(safeMax);\n    }\n  };\n\n  const addRecipe = swapTextRecipe(reduce);\n  const leftIconRecipe = rollRecipe(reduce, \"px\", currentQty === 1 ? -1 : 1);\n  const isSm = size === \"sm\";\n  const heightCls = isSm ? \"h-control-sm text-xs\" : \"h-control-md text-xs\";\n  const stepBtnCls = isSm ? \"size-7\" : \"size-8\";\n\n  const toneCls =\n    tone === \"ink\"\n      ? \"bg-inverse text-fg-inverse border-inverse\"\n      : \"bg-accent text-accent-fg border-accent\";\n\n  const stepBtnHoverCls =\n    tone === \"ink\"\n      ? \"hover:bg-fg-inverse/15 focus-visible:ring-fg-inverse/70\"\n      : \"hover:bg-accent-fg/15 focus-visible:ring-accent-fg/70\";\n\n  return (\n    <span\n      className={cn(\"relative inline-flex items-center\", fullWidth && \"w-full\", className)}\n      {...tapGuard.handlers}\n    >\n      {/* 隐形尺子：分别测量主按钮与步进器的自然宽度 */}\n      {!fullWidth ? (\n        <>\n          <span\n            ref={addMeasureRef}\n            aria-hidden=\"true\"\n            className={cn(\n              \"pointer-events-none invisible absolute inline-flex items-center gap-1.5 whitespace-nowrap font-medium\",\n              isSm ? \"px-3.5 text-xs\" : \"px-4 text-xs\"\n            )}\n          >\n            <span className=\"size-4 shrink-0\" />\n            <span>{addLabel}</span>\n          </span>\n          <span\n            ref={stepperMeasureRef}\n            aria-hidden=\"true\"\n            className={cn(\n              \"pointer-events-none invisible absolute inline-flex items-center gap-1 whitespace-nowrap font-medium\",\n              isSm ? \"px-1 text-xs\" : \"px-1 text-xs\"\n            )}\n          >\n            <span className={stepBtnCls} />\n            <span className=\"min-w-7 px-1 text-center font-mono-num\">{Math.max(1, currentQty)}</span>\n            <span className={stepBtnCls} />\n          </span>\n        </>\n      ) : null}\n\n      <motion.div\n        data-slot=\"cart-button\"\n        data-state={inCart ? \"in-cart\" : \"idle\"}\n        data-size={size}\n        data-tone={tone}\n        initial={false}\n        animate={fullWidth ? undefined : { width: measuredWidth ?? \"auto\" }}\n        transition={reduce ? { duration: 0 } : SPRING_SWAP}\n        className={cn(\n          \"relative inline-flex select-none items-center justify-center overflow-hidden rounded-pill border font-medium transition-[background-color,border-color,color] duration-150\",\n          heightCls,\n          toneCls,\n          fullWidth && \"w-full\",\n          disabled && \"opacity-45\"\n        )}\n      >\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          {!inCart ? (\n            <motion.button\n              key=\"add-face\"\n              ref={addBtnRef}\n              type=\"button\"\n              disabled={disabled}\n              {...addRecipe}\n              whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE }}\n              onClick={(event) => {\n                if (event.defaultPrevented || disabled) return;\n                commit(1);\n              }}\n              className={cn(\n                \"inline-flex h-full w-full touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-pill outline-none\",\n                isSm ? \"px-3.5\" : \"px-4\",\n                \"focus-visible:ring-2 focus-visible:ring-inset\",\n                tone === \"ink\" ? \"focus-visible:ring-fg-inverse/75\" : \"focus-visible:ring-accent-fg/75\",\n                \"disabled:pointer-events-none\"\n              )}\n            >\n              <ShoppingCart className=\"size-3.5 shrink-0\" aria-hidden=\"true\" />\n              <span>{addLabel}</span>\n            </motion.button>\n          ) : (\n            <motion.div\n              key=\"stepper-face\"\n              role=\"group\"\n              aria-label={`已选 ${currentQty} 件`}\n              onKeyDown={handleStepperKeyDown}\n              initial={{ opacity: 0 }}\n              animate={{ opacity: 1, transition: reduce ? FADE_REDUCED_IN : SPRING_SWAP }}\n              exit={{\n                opacity: 0,\n                transition: reduce ? FADE_REDUCED_OUT : { ...EASE_LEAVE, duration: 0.14 },\n              }}\n              className=\"inline-flex h-full w-full items-center justify-between gap-1 px-1\"\n            >\n              <motion.button\n                ref={decBtnRef}\n                type=\"button\"\n                disabled={disabled}\n                aria-label={currentQty === 1 ? removeLabel : decrementLabel}\n                initial={reduce ? { opacity: 0 } : { x: 10, opacity: 0, scale: 0.85 }}\n                animate={\n                  reduce\n                    ? { opacity: 1, transition: FADE_REDUCED_IN }\n                    : { x: 0, opacity: 1, scale: 1, transition: SPRING_SWAP }\n                }\n                exit={\n                  reduce\n                    ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                    : { x: 10, opacity: 0, scale: 0.85, transition: { ...EASE_LEAVE, duration: 0.14 } }\n                }\n                whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE_SMALL }}\n                onClick={(event) => {\n                  if (event.defaultPrevented || disabled) return;\n                  commit(currentQty - 1);\n                }}\n                className={cn(\n                  \"inline-grid shrink-0 touch-manipulation place-items-center overflow-hidden rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset disabled:pointer-events-none\",\n                  stepBtnCls,\n                  stepBtnHoverCls\n                )}\n              >\n                <AnimatePresence initial={false} mode=\"popLayout\">\n                  <motion.span\n                    key={currentQty === 1 ? \"trash\" : \"minus\"}\n                    aria-hidden=\"true\"\n                    {...leftIconRecipe}\n                    className=\"col-start-1 row-start-1 inline-flex items-center justify-center\"\n                  >\n                    {currentQty === 1 ? (\n                      <Trash2 className=\"size-3.5\" />\n                    ) : (\n                      <Minus className=\"size-3.5\" />\n                    )}\n                  </motion.span>\n                </AnimatePresence>\n              </motion.button>\n\n              <motion.span\n                initial={\n                  reduce ? { opacity: 0 } : { opacity: 0, filter: `blur(${BLUR.roll}px)` }\n                }\n                animate={\n                  reduce\n                    ? { opacity: 1, transition: FADE_REDUCED_IN }\n                    : { opacity: 1, filter: \"blur(0px)\", transition: SPRING_SWAP }\n                }\n                exit={{ opacity: 0, transition: reduce ? FADE_REDUCED_OUT : EASE_LEAVE }}\n                className=\"inline-flex min-w-7 items-center justify-center px-1 text-center font-semibold\"\n              >\n                <RollingQuantity value={currentQty} direction={direction} reduce={reduce} />\n              </motion.span>\n\n              <motion.button\n                ref={incBtnRef}\n                type=\"button\"\n                disabled={disabled || currentQty >= safeMax}\n                aria-label={incrementLabel}\n                initial={reduce ? { opacity: 0 } : { x: -10, opacity: 0, scale: 0.85 }}\n                animate={\n                  reduce\n                    ? { opacity: 1, transition: FADE_REDUCED_IN }\n                    : { x: 0, opacity: 1, scale: 1, transition: SPRING_SWAP }\n                }\n                exit={\n                  reduce\n                    ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                    : { x: -10, opacity: 0, scale: 0.85, transition: { ...EASE_LEAVE, duration: 0.14 } }\n                }\n                whileTap={\n                  reduce || disabled || currentQty >= safeMax\n                    ? undefined\n                    : { scale: PRESS_SCALE_SMALL }\n                }\n                onClick={(event) => {\n                  if (event.defaultPrevented || disabled) return;\n                  commit(currentQty + 1);\n                }}\n                className={cn(\n                  \"inline-grid shrink-0 touch-manipulation place-items-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-40\",\n                  stepBtnCls,\n                  stepBtnHoverCls\n                )}\n              >\n                <Plus className=\"size-3.5\" aria-hidden=\"true\" />\n              </motion.button>\n            </motion.div>\n          )}\n        </AnimatePresence>\n      </motion.div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "cart-button",
+    "section": "motion",
+    "code": "M.75",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/cart-button",
+    "specs": [
+      {
+        "label": "就地变形",
+        "content": "零态展示加入购物车主按钮，点下后外层胶囊按实测宽度弹簧过渡为步进器，减号与加号从中心向两侧展开；清零时反向合拢还原。"
+      },
+      {
+        "label": "语义切换",
+        "content": "数量为 1 时左侧按钮翻换为垃圾桶移出图标，大于 1 时切换为减号，中间等宽数字按增减方向逐位滚动。"
+      },
+      {
+        "label": "焦点衔接",
+        "content": "由用户触发切面时自动把焦点移到加号或还回加购按钮，并支持方向键、Home 与 End 快捷增减；减弱动效时只做短促淡换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "CartButton",
+          "kind": "component"
+        },
+        {
+          "name": "CartButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CartButton",
+          "props": [
+            {
+              "name": "quantity",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控加购数量，0 表示未加入购物车"
+            },
+            {
+              "name": "defaultQuantity",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0",
+              "description": "非受控初始数量。默认 0"
+            },
+            {
+              "name": "onQuantityChange",
+              "type": "((quantity: number) => void)",
+              "required": false,
+              "source": "own",
+              "description": "数量变更回调"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "99",
+              "description": "单品最大可购数量。默认 99"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸。默认 md"
+            },
+            {
+              "name": "tone",
+              "type": "\"accent\" | \"ink\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"accent\"",
+              "description": "主色调：朱砂强调或墨色主钮。默认 accent"
+            },
+            {
+              "name": "fullWidth",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "撑满父容器定宽，不做胶囊宽度伸缩。默认 false"
+            },
+            {
+              "name": "addLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"加入购物车\"",
+              "description": "零态按钮文字。默认「加入购物车」"
+            },
+            {
+              "name": "removeLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"移出购物车\"",
+              "description": "数量为 1 时左侧按钮读屏名。默认「移出购物车」"
+            },
+            {
+              "name": "decrementLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"减少一件\"",
+              "description": "数量大于 1 时左侧按钮读屏名。默认「减少一件」"
+            },
+            {
+              "name": "incrementLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"增加一件\"",
+              "description": "右侧加号按钮读屏名。默认「增加一件」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "禁用状态。默认 false"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "附加样式类"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "加购按钮：数量为零时展示加购主按钮，点下就地变形为步进器，减回零再收拢回主按钮。"
+        }
+      ],
+      "primary": "CartButton",
+      "example": "import { CartButton } from \"@/components/linyi/cart-button\";\n\nexport function Example() {\n  return (\n    <CartButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

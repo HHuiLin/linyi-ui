@@ -22,17 +22,6 @@ export const meta: RegistryMeta = {
       defaultValue: "surface",
     },
     {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小 (32px)" },
-        { value: "md", label: "中 (36px)" },
-        { value: "lg", label: "大 (42px)" },
-      ],
-      defaultValue: "md",
-    },
-    {
       key: "multiple",
       label: "多选模式",
       type: "toggle",

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "refresh-button",
+  "type": "registry:ui",
+  "title": "刷新按钮",
+  "description": "箭头先逆向蓄力再加速旋转，结束时惯性滑行转正并交接对勾与已更新提示。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/refresh-button/component.tsx",
+      "target": "components/linyi/refresh-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AnimatePresence,\n  animate,\n  motion,\n  useMotionValue,\n  useReducedMotionConfig,\n} from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_OUT,\n  PRESS_SCALE_SMALL,\n  SPRING_SWAP,\n  swapIconRecipe,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\ntype RefreshPhase = \"idle\" | \"refreshing\" | \"settling\" | \"updated\";\n\nconst RING_PATH = \"M12 4.25a7.75 7.75 0 1 1-6.56 3.63\";\nconst ARROW_HEAD_PATH = \"M11.6 1.9 14.3 4.35 11.45 6.65\";\nconst CHECK_PATH = \"M4.5 12.2 9.5 17.1 19.5 7.1\";\n\nexport interface RefreshButtonProps\n  extends Omit<React.ComponentPropsWithRef<\"button\">, \"children\" | \"onChange\"> {\n  /** 点击刷新时触发，可返回 Promise；拒绝时退回静止并播报失败 */\n  onRefresh?: () => void | Promise<void>;\n  /** 外部受控加载态，由 true 变为 false 时自动执行滑行转正与已更新提示 */\n  refreshing?: boolean;\n  /** 是否显示文字槽。默认 true */\n  showLabel?: boolean;\n  /** 静止态文字。默认「刷新」 */\n  idleLabel?: string;\n  /** 刷新中文字。默认「刷新中」 */\n  refreshingLabel?: string;\n  /** 已更新文字。默认「已更新」 */\n  updatedLabel?: string;\n  /** 最短可读刷新时长（毫秒）。默认 1100 */\n  minRefreshMs?: number;\n  /** 已更新停留时长（毫秒）。默认 1600 */\n  updatedDurationMs?: number;\n  /** 尺寸。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n}\n\n/**\n * 刷新按钮：点击先逆向蓄力再加速起转，旋转时箭尖收起、圆弧呼吸，结束时惯性滑行转正并翻成对勾。\n */\nexport function RefreshButton({\n  onRefresh,\n  refreshing: controlledRefreshing,\n  showLabel = true,\n  idleLabel = \"刷新\",\n  refreshingLabel = \"刷新中\",\n  updatedLabel = \"已更新\",\n  minRefreshMs = 1100,\n  updatedDurationMs = 1600,\n  size = \"md\",\n  sound = true,\n  disabled = false,\n  className,\n  onClick,\n  ref,\n  ...rest\n}: RefreshButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const [phase, setPhase] = React.useState<RefreshPhase>(\n    controlledRefreshing ? \"refreshing\" : \"idle\"\n  );\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const rotate = useMotionValue(0);\n  const animRef = React.useRef<ReturnType<typeof animate> | null>(null);\n  const timersRef = React.useRef<number[]>([]);\n  const sessionRef = React.useRef(0);\n  const mountedRef = React.useRef(true);\n  const prevControlledRef = React.useRef<boolean | undefined>(controlledRefreshing);\n\n  const labelMeasureRef = React.useRef<HTMLSpanElement>(null);\n  const [labelWidth, setLabelWidth] = React.useState<number | null>(null);\n\n  const stopMotion = React.useCallback(() => {\n    animRef.current?.stop();\n    animRef.current = null;\n  }, []);\n\n  const clearTimers = React.useCallback(() => {\n    for (const id of timersRef.current) window.clearTimeout(id);\n    timersRef.current = [];\n  }, []);\n\n  const schedule = React.useCallback((fn: () => void, ms: number) => {\n    const id = window.setTimeout(fn, ms);\n    timersRef.current.push(id);\n    return id;\n  }, []);\n\n  const waitMs = React.useCallback(\n    (ms: number) =>\n      new Promise<void>((resolve) => {\n        schedule(resolve, ms);\n      }),\n    [schedule]\n  );\n\n  React.useEffect(() => {\n    mountedRef.current = true;\n    return () => {\n      mountedRef.current = false;\n      stopMotion();\n      clearTimers();\n    };\n  }, [clearTimers, stopMotion]);\n\n  const startSpinSequence = React.useCallback(\n    (session: number) => {\n      stopMotion();\n      if (reduce) return;\n      rotate.set(0);\n      // 1. 逆时针回拉 -40° 蓄力\n      animRef.current = animate(rotate, -40, { ...EASE_OUT, duration: 0.18 });\n      schedule(() => {\n        if (!mountedRef.current || sessionRef.current !== session) return;\n        // 2. 加速转完第一圈\n        stopMotion();\n        animRef.current = animate(rotate, 320, { duration: 0.5, ease: [0.4, 0, 1, 1] });\n        schedule(() => {\n          if (!mountedRef.current || sessionRef.current !== session) return;\n          // 3. 每圈 600ms 线性匀速循环\n          stopMotion();\n          const base = rotate.get();\n          animRef.current = animate(rotate, base + 360, {\n            duration: 0.6,\n            ease: \"linear\",\n            repeat: Infinity,\n          });\n        }, 500);\n      }, 180);\n    },\n    [reduce, rotate, schedule, stopMotion]\n  );\n\n  const settleToUpdated = React.useCallback(\n    async (session: number) => {\n      if (!mountedRef.current || sessionRef.current !== session) return;\n\n      if (!reduce) {\n        setPhase(\"settling\");\n        stopMotion();\n        const currentAngle = rotate.get();\n        const targetAngle = Math.ceil((currentAngle + 180) / 360) * 360;\n        animRef.current = animate(rotate, targetAngle, { ...EASE_OUT, duration: 0.65 });\n        await waitMs(650);\n        if (!mountedRef.current || sessionRef.current !== session) return;\n      }\n\n      setPhase(\"updated\");\n      if (sound) playSound(\"success\");\n      setAnnouncement(updatedLabel);\n\n      await waitMs(updatedDurationMs);\n      if (!mountedRef.current || sessionRef.current !== session) return;\n\n      stopMotion();\n      rotate.set(0);\n      setPhase(\"idle\");\n    },\n    [reduce, rotate, sound, stopMotion, updatedDurationMs, updatedLabel, waitMs]\n  );\n\n  // 响应外部受控 refreshing 属性变化\n  React.useEffect(() => {\n    const prev = prevControlledRef.current;\n    prevControlledRef.current = controlledRefreshing;\n    if (controlledRefreshing === undefined || prev === controlledRefreshing) return;\n\n    sessionRef.current += 1;\n    const session = sessionRef.current;\n    clearTimers();\n\n    if (controlledRefreshing) {\n      setPhase(\"refreshing\");\n      setAnnouncement(\"正在刷新\");\n      startSpinSequence(session);\n    } else if (prev === true) {\n      void settleToUpdated(session);\n    }\n  }, [clearTimers, controlledRefreshing, settleToUpdated, startSpinSequence]);\n\n  const currentLabel =\n    phase === \"refreshing\" || phase === \"settling\"\n      ? refreshingLabel\n      : phase === \"updated\"\n        ? updatedLabel\n        : idleLabel;\n\n  React.useLayoutEffect(() => {\n    if (!showLabel) return;\n    const el = labelMeasureRef.current;\n    if (!el) return;\n    const measure = () => {\n      const w = Math.ceil(el.getBoundingClientRect().width || el.offsetWidth);\n      if (w > 0) setLabelWidth(w);\n    };\n    measure();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver(measure);\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, [currentLabel, showLabel, size]);\n\n  const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    if (event.defaultPrevented || disabled || phase === \"refreshing\" || phase === \"settling\") {\n      return;\n    }\n\n    // 外部受控时只通知回调，动画由 controlledRefreshing 驱动\n    if (controlledRefreshing !== undefined) {\n      if (sound) playSound(\"tap\", { pitch: 1.05 });\n      onRefresh?.();\n      return;\n    }\n\n    sessionRef.current += 1;\n    const session = sessionRef.current;\n    clearTimers();\n    stopMotion();\n\n    setPhase(\"refreshing\");\n    setAnnouncement(\"正在刷新\");\n    if (sound) playSound(\"tap\", { pitch: 1.05 });\n    startSpinSequence(session);\n\n    try {\n      const maybePromise = onRefresh?.();\n      const floorMs = reduce ? Math.min(minRefreshMs, 240) : minRefreshMs;\n      if (maybePromise && typeof (maybePromise as Promise<void>).then === \"function\") {\n        await Promise.all([maybePromise, waitMs(floorMs)]);\n      } else {\n        await waitMs(floorMs);\n      }\n      if (!mountedRef.current || sessionRef.current !== session) return;\n      await settleToUpdated(session);\n    } catch {\n      if (!mountedRef.current || sessionRef.current !== session) return;\n      stopMotion();\n      rotate.set(0);\n      setPhase(\"idle\");\n      setAnnouncement(\"刷新失败，请重试\");\n    }\n  };\n\n  const iconRecipe = swapIconRecipe(reduce);\n  const textRecipe = swapTextRecipe(reduce);\n  const isBusy = phase === \"refreshing\" || phase === \"settling\";\n  const isSpinning = phase === \"refreshing\";\n\n  return (\n    <span className=\"inline-flex items-center\" {...tapGuard.handlers}>\n      <motion.button\n        ref={ref}\n        type=\"button\"\n        data-slot=\"refresh-button\"\n        data-state={phase}\n        data-size={size}\n        disabled={disabled}\n        aria-busy={isBusy || undefined}\n        aria-label={showLabel ? undefined : currentLabel}\n        whileTap={reduce || disabled || isBusy ? undefined : { scale: PRESS_SCALE_SMALL }}\n        transition={SPRING_SWAP}\n        onClick={handleClick}\n        className={cn(\n          \"relative inline-flex touch-manipulation select-none items-center justify-center rounded-pill border font-medium outline-none transition-[background-color,border-color,color] duration-150\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          \"disabled:pointer-events-none disabled:opacity-45\",\n          size === \"sm\"\n            ? showLabel\n              ? \"h-control-sm gap-1.5 px-3 text-xs\"\n              : \"size-control-sm p-0 text-xs\"\n            : showLabel\n              ? \"h-control-md gap-2 px-3.5 text-xs\"\n              : \"size-control-md p-0 text-xs\",\n          phase === \"updated\"\n            ? \"border-accent-border bg-accent-soft text-accent\"\n            : \"border-line bg-surface text-fg hover:bg-surface-hover\",\n          className\n        )}\n        {...(rest as React.ComponentProps<typeof motion.button>)}\n      >\n        <span\n          aria-hidden=\"true\"\n          className=\"relative inline-grid size-4 shrink-0 place-items-center\"\n        >\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            {phase === \"updated\" ? (\n              <motion.span\n                key=\"updated-check\"\n                {...iconRecipe}\n                className=\"col-start-1 row-start-1 inline-flex size-4 items-center justify-center\"\n              >\n                <svg viewBox=\"0 0 24 24\" fill=\"none\" className=\"size-4\">\n                  <motion.path\n                    d={CHECK_PATH}\n                    stroke=\"currentColor\"\n                    strokeWidth={2.2}\n                    strokeLinecap=\"round\"\n                    strokeLinejoin=\"round\"\n                    initial={reduce ? false : { pathLength: 0 }}\n                    animate={{ pathLength: 1 }}\n                    transition={reduce ? { duration: 0.08 } : { ...EASE_OUT, duration: 0.24 }}\n                  />\n                </svg>\n              </motion.span>\n            ) : (\n              <motion.span\n                key=\"refresh-glyph\"\n                {...iconRecipe}\n                className=\"col-start-1 row-start-1 inline-flex size-4 items-center justify-center\"\n              >\n                <motion.svg\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  style={{ rotate }}\n                  className=\"size-4 overflow-visible\"\n                >\n                  <motion.path\n                    d={RING_PATH}\n                    stroke=\"currentColor\"\n                    strokeWidth={2}\n                    strokeLinecap=\"round\"\n                    initial={false}\n                    animate={\n                      reduce\n                        ? { pathLength: 1 }\n                        : isSpinning\n                          ? { pathLength: [0.9, 0.3, 0.9] }\n                          : { pathLength: 1 }\n                    }\n                    transition={\n                      reduce\n                        ? { duration: 0.08 }\n                        : isSpinning\n                          ? { duration: 1.1, repeat: Infinity, ease: \"easeInOut\" }\n                          : { ...EASE_OUT, duration: 0.3 }\n                    }\n                  />\n                  <motion.path\n                    d={ARROW_HEAD_PATH}\n                    stroke=\"currentColor\"\n                    strokeWidth={2}\n                    strokeLinecap=\"round\"\n                    strokeLinejoin=\"round\"\n                    style={{ transformOrigin: \"12.5px 4.3px\" }}\n                    initial={false}\n                    animate={\n                      reduce\n                        ? { opacity: 1, scale: 1 }\n                        : isSpinning\n                          ? { opacity: 0, scale: 0.4 }\n                          : { opacity: 1, scale: 1 }\n                    }\n                    transition={\n                      reduce\n                        ? { duration: 0.08 }\n                        : phase === \"settling\"\n                          ? { ...EASE_OUT, duration: 0.24, delay: 0.3 }\n                          : { ...EASE_OUT, duration: 0.16 }\n                    }\n                  />\n                </motion.svg>\n              </motion.span>\n            )}\n          </AnimatePresence>\n        </span>\n\n        {showLabel ? (\n          <motion.span\n            initial={false}\n            animate={{ width: labelWidth ?? \"auto\" }}\n            transition={reduce ? { duration: 0 } : SPRING_SWAP}\n            className=\"relative inline-flex h-[1.25em] items-center justify-center overflow-hidden whitespace-nowrap\"\n          >\n            <span ref={labelMeasureRef} aria-hidden=\"true\" className=\"invisible whitespace-nowrap\">\n              {currentLabel}\n            </span>\n            <AnimatePresence initial={false} mode=\"popLayout\">\n              <motion.span\n                key={currentLabel}\n                {...textRecipe}\n                className=\"absolute inset-0 inline-flex items-center justify-center whitespace-nowrap\"\n              >\n                {currentLabel}\n              </motion.span>\n            </AnimatePresence>\n          </motion.span>\n        ) : null}\n      </motion.button>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "refresh-button",
+    "section": "motion",
+    "code": "M.77",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/refresh-button",
+    "specs": [
+      {
+        "label": "蓄力与滑行",
+        "content": "角度由独立运动值驱动：点击先逆时针回拉蓄力再加速起转，旋转中箭尖藏起、圆弧呼吸；结束时计算下一个整圈目标角惯性减速停正。"
+      },
+      {
+        "label": "异步与受控",
+        "content": "回调返回 Promise 时保持旋转直至完成，并保底可读时长；同时支持外部受控加载态，供轮询或列表同步共用同一套转正动画。"
+      },
+      {
+        "label": "纯图标与回退",
+        "content": "支持关闭文字槽转为紧凑圆形按钮并保留读屏播报；减弱动效时跳过回拉、旋转与滑行，直接切换刷新中与已更新。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "RefreshButton",
+          "kind": "component"
+        },
+        {
+          "name": "RefreshButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "RefreshButton",
+          "props": [
+            {
+              "name": "onRefresh",
+              "type": "(() => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "点击刷新时触发，可返回 Promise；拒绝时退回静止并播报失败"
+            },
+            {
+              "name": "refreshing",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "外部受控加载态，由 true 变为 false 时自动执行滑行转正与已更新提示"
+            },
+            {
+              "name": "showLabel",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否显示文字槽。默认 true"
+            },
+            {
+              "name": "idleLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"刷新\"",
+              "description": "静止态文字。默认「刷新」"
+            },
+            {
+              "name": "refreshingLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"刷新中\"",
+              "description": "刷新中文字。默认「刷新中」"
+            },
+            {
+              "name": "updatedLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已更新\"",
+              "description": "已更新文字。默认「已更新」"
+            },
+            {
+              "name": "minRefreshMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1100",
+              "description": "最短可读刷新时长（毫秒）。默认 1100"
+            },
+            {
+              "name": "updatedDurationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1600",
+              "description": "已更新停留时长（毫秒）。默认 1600"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸。默认 md"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 286
+            }
+          ],
+          "acceptsRef": true,
+          "description": "刷新按钮：点击先逆向蓄力再加速起转，旋转时箭尖收起、圆弧呼吸，结束时惯性滑行转正并翻成对勾。"
+        }
+      ],
+      "primary": "RefreshButton",
+      "example": "import { RefreshButton } from \"@/components/linyi/refresh-button\";\n\nexport function Example() {\n  return (\n    <RefreshButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

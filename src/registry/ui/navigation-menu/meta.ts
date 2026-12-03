@@ -12,16 +12,6 @@ export const meta: RegistryMeta = {
   registryDependencies: [],
   params: [
     {
-      key: "size",
-      label: "触发器尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-      ],
-      defaultValue: "sm",
-    },
-    {
       key: "align",
       label: "面板对齐",
       type: "select",

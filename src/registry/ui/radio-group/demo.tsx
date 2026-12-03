@@ -5,13 +5,11 @@ import {
   RadioGroup,
   RadioGroupCard,
   RadioGroupItem,
-  type RadioGroupItemProps,
   type RadioGroupProps,
 } from "./component";
 
 export interface RadioGroupDemoProps {
   variant?: "list" | "card";
-  size?: RadioGroupItemProps["size"];
   orientation?: RadioGroupProps["orientation"];
   invalid?: boolean;
   disabled?: boolean;
@@ -41,7 +39,6 @@ const PRESET_OPTIONS = [
 
 export function RadioGroupDemo({
   variant = "card",
-  size = "md",
   orientation = "vertical",
   invalid = false,
   disabled = false,
@@ -86,7 +83,6 @@ export function RadioGroupDemo({
               <RadioGroupCard
                 key={opt.value}
                 value={opt.value}
-                size={size}
                 label={opt.label}
                 description={orientation === "vertical" ? opt.description : undefined}
                 trailing={opt.tag}
@@ -100,7 +96,6 @@ export function RadioGroupDemo({
               >
                 <RadioGroupItem
                   value={opt.value}
-                  size={size}
                   className="mt-0.5"
                 />
                 <span className="min-w-0">

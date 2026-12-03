@@ -4,7 +4,6 @@ import { Badge, type BadgeProps } from "./component";
 
 export interface BadgeDemoProps {
   variant?: BadgeProps["variant"];
-  size?: BadgeProps["size"];
   dot?: boolean;
   pulse?: boolean;
   compact?: boolean;
@@ -12,7 +11,6 @@ export interface BadgeDemoProps {
 
 export function BadgeDemo({
   variant = "success",
-  size = "md",
   dot = true,
   pulse = true,
   compact = false,
@@ -34,30 +32,30 @@ export function BadgeDemo({
 
   return (
     <div className="flex flex-col items-center gap-5 py-4">
-      <Badge variant={variant} size={size} dot={dot} pulse={pulse}>
+      <Badge variant={variant} dot={dot} pulse={pulse}>
         服务已就绪
       </Badge>
 
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Badge variant="neutral" size={size}>
+        <Badge variant="neutral">
           中性
         </Badge>
-        <Badge variant="accent" size={size} dot={dot}>
+        <Badge variant="accent" dot={dot}>
           强调
         </Badge>
-        <Badge variant="success" size={size} dot={dot}>
+        <Badge variant="success" dot={dot}>
           通过
         </Badge>
-        <Badge variant="warning" size={size} dot={dot}>
+        <Badge variant="warning" dot={dot}>
           注意
         </Badge>
-        <Badge variant="danger" size={size} dot={dot}>
+        <Badge variant="danger" dot={dot}>
           异常
         </Badge>
-        <Badge variant="info" size={size} dot={dot}>
+        <Badge variant="info" dot={dot}>
           信息
         </Badge>
-        <Badge variant="outline" size={size}>
+        <Badge variant="outline">
           描边
         </Badge>
       </div>

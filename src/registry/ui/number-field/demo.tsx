@@ -13,7 +13,6 @@ import {
 
 export interface NumberFieldDemoProps {
   variant?: NumberFieldGroupProps["variant"];
-  size?: NumberFieldGroupProps["size"];
   invalid?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -21,7 +20,6 @@ export interface NumberFieldDemoProps {
 
 export function NumberFieldDemo({
   variant = "surface",
-  size = "md",
   invalid = false,
   disabled = false,
   compact = false,
@@ -67,7 +65,7 @@ export function NumberFieldDemo({
           </label>
         </NumberFieldScrubArea>
 
-        <NumberFieldGroup variant={variant} size={size} invalid={invalid}>
+        <NumberFieldGroup variant={variant} invalid={invalid}>
           <NumberFieldDecrement />
           <NumberFieldInput />
           <NumberFieldIncrement />

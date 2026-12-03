@@ -1,0 +1,161 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "follow-button",
+  "type": "registry:ui",
+  "title": "关注按钮",
+  "description": "按下后收圆转圈并画勾确认，再展开成已关注；指针移出重入才显示取消关注。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/follow-button/component.tsx",
+      "target": "components/linyi/follow-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_OUT,\n  PRESS_SCALE_SMALL,\n  SPRING_SWAP,\n  swapIconRecipe,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useHoverCapable, useTapGuard } from \"@/lib/touch\";\n\ntype FollowPhase = \"idle\" | \"loading\" | \"confirmed\" | \"following\";\ntype GlyphKind = \"plus\" | \"check\" | \"cross\";\n\nconst GLYPH_LINES: Record<\n  GlyphKind,\n  [{ x1: number; y1: number; x2: number; y2: number }, { x1: number; y1: number; x2: number; y2: number }]\n> = {\n  plus: [\n    { x1: 3.25, y1: 8, x2: 12.75, y2: 8 },\n    { x1: 8, y1: 3.25, x2: 8, y2: 12.75 },\n  ],\n  check: [\n    { x1: 3.3, y1: 8.35, x2: 6.65, y2: 11.65 },\n    { x1: 6.65, y1: 11.65, x2: 12.9, y2: 4.85 },\n  ],\n  cross: [\n    { x1: 4.2, y1: 4.2, x2: 11.8, y2: 11.8 },\n    { x1: 11.8, y1: 4.2, x2: 4.2, y2: 11.8 },\n  ],\n};\n\nfunction MorphGlyph({\n  kind,\n  drawCheck,\n  reduce,\n}: {\n  kind: GlyphKind;\n  drawCheck: boolean;\n  reduce: boolean;\n}) {\n  const [line1, line2] = GLYPH_LINES[kind];\n  const transition = reduce ? { duration: 0.08 } : SPRING_SWAP;\n\n  return (\n    <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n      <motion.line\n        initial={drawCheck && !reduce ? { ...line1, pathLength: 0 } : false}\n        animate={{ ...line1, pathLength: 1 }}\n        transition={\n          drawCheck && !reduce\n            ? {\n                ...transition,\n                pathLength: { ...EASE_OUT, duration: 0.18, delay: 0 },\n              }\n            : transition\n        }\n        stroke=\"currentColor\"\n        strokeWidth={1.85}\n        strokeLinecap=\"round\"\n      />\n      <motion.line\n        initial={drawCheck && !reduce ? { ...line2, pathLength: 0 } : false}\n        animate={{ ...line2, pathLength: 1 }}\n        transition={\n          drawCheck && !reduce\n            ? {\n                ...transition,\n                pathLength: { ...EASE_OUT, duration: 0.2, delay: 0.08 },\n              }\n            : transition\n        }\n        stroke=\"currentColor\"\n        strokeWidth={1.85}\n        strokeLinecap=\"round\"\n      />\n    </svg>\n  );\n}\n\nexport interface FollowButtonProps\n  extends Omit<React.ComponentPropsWithRef<\"button\">, \"children\" | \"onChange\"> {\n  /** 受控关注状态 */\n  followed?: boolean;\n  /** 非受控初始关注状态。默认 false */\n  defaultFollowed?: boolean;\n  /** 关注状态变化回调，可返回 Promise；拒绝时自动回退并播报失败 */\n  onFollowedChange?: (followed: boolean) => void | Promise<void>;\n  /** 被关注对象名称，传入后拼入按钮读屏名称 */\n  username?: string;\n  /** 未关注文字。默认「关注」 */\n  followLabel?: string;\n  /** 已关注文字。默认「已关注」 */\n  followingLabel?: string;\n  /** 悬停取消文字。默认「取消关注」 */\n  unfollowLabel?: string;\n  /** 加载拍最短可读时长（毫秒）。默认 700 */\n  loadingDurationMs?: number;\n  /** 画勾确认拍停留时长（毫秒）。默认 480 */\n  confirmedDurationMs?: number;\n  /** 尺寸。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n}\n\n/**\n * 关注按钮：点击后依次走收圆转圈、画勾确认与展开已关注三拍节奏，两笔路径在加号、对勾与叉号间直接形变。\n */\nexport function FollowButton({\n  followed,\n  defaultFollowed = false,\n  onFollowedChange,\n  username,\n  followLabel = \"关注\",\n  followingLabel = \"已关注\",\n  unfollowLabel = \"取消关注\",\n  loadingDurationMs = 700,\n  confirmedDurationMs = 480,\n  size = \"md\",\n  sound = true,\n  disabled = false,\n  className,\n  onClick,\n  ref,\n  ...rest\n}: FollowButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const hoverCapable = useHoverCapable();\n  const tapGuard = useTapGuard();\n\n  const [innerFollowed, setInnerFollowed] = React.useState(defaultFollowed);\n  const isFollowed = followed ?? innerFollowed;\n\n  const [phase, setPhase] = React.useState<FollowPhase>(isFollowed ? \"following\" : \"idle\");\n  const [hovered, setHovered] = React.useState(false);\n  const [hoverArmed, setHoverArmed] = React.useState(isFollowed);\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const sessionRef = React.useRef(0);\n  const timersRef = React.useRef<number[]>([]);\n  const mountedRef = React.useRef(true);\n  const contentMeasureRef = React.useRef<HTMLSpanElement>(null);\n  const [measuredWidth, setMeasuredWidth] = React.useState<number | null>(null);\n\n  const clearTimers = React.useCallback(() => {\n    for (const id of timersRef.current) window.clearTimeout(id);\n    timersRef.current = [];\n  }, []);\n\n  React.useEffect(() => {\n    mountedRef.current = true;\n    return () => {\n      mountedRef.current = false;\n      clearTimers();\n    };\n  }, [clearTimers]);\n\n  // 外部受控状态变化时同步阶段（避免打断正在进行的三拍动画）\n  React.useEffect(() => {\n    if (followed === undefined) return;\n    if (followed && phase === \"idle\") {\n      setPhase(\"following\");\n      setHoverArmed(true);\n    } else if (!followed && phase === \"following\") {\n      setPhase(\"idle\");\n      setHoverArmed(false);\n    }\n  }, [followed, phase]);\n\n  const showUnfollow = phase === \"following\" && hoverCapable && hoverArmed && hovered && !disabled;\n  const isCircle = phase === \"loading\" || phase === \"confirmed\";\n  const currentLabel = showUnfollow\n    ? unfollowLabel\n    : phase === \"following\"\n      ? followingLabel\n      : phase === \"idle\"\n        ? followLabel\n        : \"\";\n\n  const circlePx = size === \"sm\" ? 32 : 36;\n  const padX = size === \"sm\" ? 24 : 28;\n\n  React.useLayoutEffect(() => {\n    if (isCircle) {\n      setMeasuredWidth(circlePx);\n      return;\n    }\n    const el = contentMeasureRef.current;\n    if (!el) return;\n    const update = () => {\n      const w = Math.ceil(el.getBoundingClientRect().width || el.offsetWidth);\n      if (w > 0) setMeasuredWidth(Math.max(circlePx, w + padX));\n    };\n    update();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver(update);\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, [circlePx, currentLabel, isCircle, padX, size]);\n\n  const waitMs = (ms: number) =>\n    new Promise<void>((resolve) => {\n      const id = window.setTimeout(resolve, ms);\n      timersRef.current.push(id);\n    });\n\n  const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    if (event.defaultPrevented || disabled || phase === \"loading\" || phase === \"confirmed\") return;\n\n    sessionRef.current += 1;\n    const session = sessionRef.current;\n    clearTimers();\n\n    // 已关注 -> 取消关注\n    if (phase === \"following\") {\n      try {\n        const result = onFollowedChange?.(false);\n        if (result && typeof (result as Promise<void>).then === \"function\") {\n          await result;\n        }\n        if (!mountedRef.current || sessionRef.current !== session) return;\n        if (followed === undefined) setInnerFollowed(false);\n        setPhase(\"idle\");\n        setHoverArmed(false);\n        if (sound) playSound(\"tap\", { pitch: 0.85 });\n        setAnnouncement(\"已取消关注\");\n      } catch {\n        if (!mountedRef.current || sessionRef.current !== session) return;\n        setAnnouncement(\"取消关注未完成，请重试\");\n      }\n      return;\n    }\n\n    // 未关注 -> 关注\n    if (reduce) {\n      try {\n        const result = onFollowedChange?.(true);\n        if (result && typeof (result as Promise<void>).then === \"function\") {\n          setPhase(\"loading\");\n          await result;\n        }\n        if (!mountedRef.current || sessionRef.current !== session) return;\n        if (followed === undefined) setInnerFollowed(true);\n        setPhase(\"following\");\n        setHoverArmed(false);\n        if (sound) playSound(\"toggle\", { on: true });\n        setAnnouncement(\"已关注\");\n      } catch {\n        if (!mountedRef.current || sessionRef.current !== session) return;\n        setPhase(\"idle\");\n        setAnnouncement(\"关注未完成，请重试\");\n      }\n      return;\n    }\n\n    // 三拍节奏：收圆转圈 -> 画勾确认 -> 展开已关注\n    setPhase(\"loading\");\n    if (sound) playSound(\"tap\", { pitch: 1.1 });\n\n    try {\n      const maybePromise = onFollowedChange?.(true);\n      if (maybePromise && typeof (maybePromise as Promise<void>).then === \"function\") {\n        await Promise.all([maybePromise, waitMs(loadingDurationMs)]);\n      } else {\n        await waitMs(loadingDurationMs);\n      }\n      if (!mountedRef.current || sessionRef.current !== session) return;\n\n      if (followed === undefined) setInnerFollowed(true);\n      setPhase(\"confirmed\");\n      if (sound) playSound(\"toggle\", { on: true });\n\n      await waitMs(confirmedDurationMs);\n      if (!mountedRef.current || sessionRef.current !== session) return;\n\n      setPhase(\"following\");\n      setHoverArmed(false);\n      setAnnouncement(\"已关注\");\n    } catch {\n      if (!mountedRef.current || sessionRef.current !== session) return;\n      setPhase(\"idle\");\n      setAnnouncement(\"关注未完成，请重试\");\n    }\n  };\n\n  const iconRecipe = swapIconRecipe(reduce);\n  const textRecipe = swapTextRecipe(reduce);\n  const glyphKind: GlyphKind = showUnfollow\n    ? \"cross\"\n    : phase === \"confirmed\" || phase === \"following\"\n      ? \"check\"\n      : \"plus\";\n\n  const accessibleName = username ? `${followLabel}${username}` : followLabel;\n  const pressedState = phase === \"following\" || phase === \"confirmed\" || isFollowed;\n\n  return (\n    <span className=\"inline-flex items-center\" {...tapGuard.handlers}>\n      <motion.button\n        ref={ref}\n        type=\"button\"\n        data-slot=\"follow-button\"\n        data-state={showUnfollow ? \"unfollow\" : phase}\n        data-size={size}\n        disabled={disabled}\n        aria-label={accessibleName}\n        aria-pressed={pressedState}\n        aria-busy={phase === \"loading\" || undefined}\n        initial={false}\n        animate={{ width: measuredWidth ?? \"auto\" }}\n        whileTap={reduce || disabled || isCircle ? undefined : { scale: PRESS_SCALE_SMALL }}\n        transition={reduce ? { duration: 0 } : SPRING_SWAP}\n        onClick={handleClick}\n        onPointerEnter={() => setHovered(true)}\n        onPointerLeave={() => {\n          setHovered(false);\n          if (phase === \"following\") setHoverArmed(true);\n        }}\n        className={cn(\n          \"relative inline-flex touch-manipulation select-none items-center justify-center overflow-hidden rounded-pill border font-medium outline-none transition-[background-color,border-color,color] duration-150\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          \"disabled:pointer-events-none disabled:opacity-45\",\n          size === \"sm\" ? \"h-control-sm text-xs\" : \"h-control-md text-xs\",\n          showUnfollow\n            ? \"border-danger-border bg-danger-soft text-danger\"\n            : phase === \"following\"\n              ? \"border-line-strong bg-surface text-fg hover:bg-surface-hover\"\n              : \"border-accent bg-accent text-accent-fg hover:bg-accent-hover\",\n          className\n        )}\n        {...(rest as React.ComponentProps<typeof motion.button>)}\n      >\n        {/* 隐形测量副本，计算非圆形阶段精确宽度 */}\n        <span\n          ref={contentMeasureRef}\n          aria-hidden=\"true\"\n          className=\"pointer-events-none invisible absolute inline-flex items-center gap-1.5 whitespace-nowrap\"\n        >\n          <span className=\"size-4 shrink-0\" />\n          {currentLabel ? <span>{currentLabel}</span> : null}\n        </span>\n\n        <span\n          aria-hidden=\"true\"\n          className={cn(\"inline-flex items-center justify-center whitespace-nowrap\", !isCircle && \"gap-1.5\")}\n        >\n          {/* 16px 图标槽 */}\n          <span className=\"relative inline-grid size-4 shrink-0 place-items-center\">\n            <AnimatePresence initial={false} mode=\"popLayout\">\n              {phase === \"loading\" ? (\n                <motion.span\n                  key=\"spinner\"\n                  {...iconRecipe}\n                  className=\"col-start-1 row-start-1 inline-flex size-4 items-center justify-center\"\n                >\n                  <motion.svg\n                    viewBox=\"0 0 16 16\"\n                    fill=\"none\"\n                    className=\"size-4\"\n                    animate={reduce ? undefined : { rotate: 360 }}\n                    transition={\n                      reduce ? undefined : { repeat: Infinity, duration: 0.8, ease: \"linear\" }\n                    }\n                  >\n                    <circle\n                      cx=\"8\"\n                      cy=\"8\"\n                      r=\"5.5\"\n                      stroke=\"currentColor\"\n                      strokeOpacity={0.28}\n                      strokeWidth={1.75}\n                    />\n                    <path\n                      d=\"M8 2.5A5.5 5.5 0 0 1 13.5 8\"\n                      stroke=\"currentColor\"\n                      strokeWidth={1.75}\n                      strokeLinecap=\"round\"\n                    />\n                  </motion.svg>\n                </motion.span>\n              ) : (\n                <motion.span\n                  key=\"morph-glyph\"\n                  {...iconRecipe}\n                  className=\"col-start-1 row-start-1 inline-flex size-4 items-center justify-center\"\n                >\n                  <MorphGlyph\n                    kind={glyphKind}\n                    drawCheck={phase === \"confirmed\"}\n                    reduce={reduce}\n                  />\n                </motion.span>\n              )}\n            </AnimatePresence>\n          </span>\n\n          {/* 可收折文字槽 */}\n          {!isCircle ? (\n            <span className=\"relative inline-grid place-items-center overflow-hidden whitespace-nowrap\">\n              <span className=\"invisible col-start-1 row-start-1\">{currentLabel}</span>\n              <AnimatePresence initial={false} mode=\"popLayout\">\n                <motion.span\n                  key={currentLabel}\n                  {...textRecipe}\n                  className=\"col-start-1 row-start-1 inline-block whitespace-nowrap\"\n                >\n                  {currentLabel}\n                </motion.span>\n              </AnimatePresence>\n            </span>\n          ) : null}\n        </span>\n      </motion.button>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "follow-button",
+    "section": "motion",
+    "code": "M.74",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/follow-button",
+    "specs": [
+      {
+        "label": "三拍节奏",
+        "content": "点击关注后胶囊收拢成正圆并旋转圆弧，确认拍依次描出两笔对勾，最后舒展为描边已关注；若回调返回 Promise 则等请求结束再推进。"
+      },
+      {
+        "label": "同拓扑路径",
+        "content": "加号、对勾与叉号共用两条线段直接形变，无闪烁硬切；首次关注完成后需指针移出再移入才会切换为取消关注。"
+      },
+      {
+        "label": "多端与键盘",
+        "content": "悬停取消仅在精确指针设备上生效，触屏点击已关注直接取消；键盘聚焦保持中性样式，按回车即可切换并播报结果。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "FollowButton",
+          "kind": "component"
+        },
+        {
+          "name": "FollowButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "FollowButton",
+          "props": [
+            {
+              "name": "followed",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控关注状态"
+            },
+            {
+              "name": "defaultFollowed",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "非受控初始关注状态。默认 false"
+            },
+            {
+              "name": "onFollowedChange",
+              "type": "((followed: boolean) => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "关注状态变化回调，可返回 Promise；拒绝时自动回退并播报失败"
+            },
+            {
+              "name": "username",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "被关注对象名称，传入后拼入按钮读屏名称"
+            },
+            {
+              "name": "followLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"关注\"",
+              "description": "未关注文字。默认「关注」"
+            },
+            {
+              "name": "followingLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已关注\"",
+              "description": "已关注文字。默认「已关注」"
+            },
+            {
+              "name": "unfollowLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"取消关注\"",
+              "description": "悬停取消文字。默认「取消关注」"
+            },
+            {
+              "name": "loadingDurationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "700",
+              "description": "加载拍最短可读时长（毫秒）。默认 700"
+            },
+            {
+              "name": "confirmedDurationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "480",
+              "description": "画勾确认拍停留时长（毫秒）。默认 480"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸。默认 md"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 286
+            }
+          ],
+          "acceptsRef": true,
+          "description": "关注按钮：点击后依次走收圆转圈、画勾确认与展开已关注三拍节奏，两笔路径在加号、对勾与叉号间直接形变。"
+        }
+      ],
+      "primary": "FollowButton",
+      "example": "import { FollowButton } from \"@/components/linyi/follow-button\";\n\nexport function Example() {\n  return (\n    <FollowButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

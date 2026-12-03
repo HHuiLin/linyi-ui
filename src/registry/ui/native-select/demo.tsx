@@ -8,13 +8,11 @@ import {
 } from "./component";
 
 export interface NativeSelectDemoProps {
-  size?: "sm" | "md" | "lg";
   invalid?: boolean;
   compact?: boolean;
 }
 
 export function NativeSelectDemo({
-  size = "md",
   invalid = false,
   compact = false,
 }: NativeSelectDemoProps) {
@@ -37,7 +35,6 @@ export function NativeSelectDemo({
       </label>
       <NativeSelect
         id={id}
-        size={size}
         invalid={invalid}
         value={value}
         onChange={(event) => setValue(event.target.value)}

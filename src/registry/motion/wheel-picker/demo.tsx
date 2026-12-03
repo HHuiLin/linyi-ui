@@ -10,11 +10,10 @@ function daysIn(monthIndex: number, year: number) {
 }
 
 export interface WheelPickerDemoProps {
-  sound?: boolean;
   compact?: boolean;
 }
 
-export function WheelPickerDemo({ sound = false, compact = false }: WheelPickerDemoProps) {
+export function WheelPickerDemo({ compact = false }: WheelPickerDemoProps) {
   const [month, setMonth] = React.useState("六月");
   const [year, setYear] = React.useState("2004");
   const [day, setDay] = React.useState("9");
@@ -54,7 +53,6 @@ export function WheelPickerDemo({ sound = false, compact = false }: WheelPickerD
           value={year}
           onValueChange={setYear}
           visibleCount={5}
-          sound={sound}
           className="w-[4.5rem] border-0 bg-transparent"
         />
         <WheelPicker
@@ -63,7 +61,6 @@ export function WheelPickerDemo({ sound = false, compact = false }: WheelPickerD
           value={month}
           onValueChange={setMonth}
           visibleCount={5}
-          sound={sound}
           className="w-24 border-0 bg-transparent"
         />
         <WheelPicker
@@ -72,7 +69,6 @@ export function WheelPickerDemo({ sound = false, compact = false }: WheelPickerD
           value={day}
           onValueChange={setDay}
           visibleCount={5}
-          sound={sound}
           className="w-14 border-0 bg-transparent"
         />
       </div>

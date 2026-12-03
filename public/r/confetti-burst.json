@@ -1,0 +1,175 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confetti-burst",
+  "type": "registry:ui",
+  "title": "礼花绽放",
+  "description": "支持命令式调用与包裹触发的全屏礼花画布，按需挂载并在纸片落尽后自动卸载。",
+  "dependencies": [
+    "motion",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/confetti-burst/component.tsx",
+      "target": "components/linyi/confetti-burst.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotionConfig } from \"motion/react\";\nimport { PartyPopper } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { PRESS_SCALE, SPRING_SNAPPY } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\nconst MAX_CONCURRENT_PARTICLES = 320;\nconst SPAWN_WINDOW_MS = 70;\nconst FADE_TAIL_MS = 600;\nconst GRAVITY = 680;\nconst DRAG_PER_60FPS = 0.935;\nconst FALLBACK_COLORS = [\n  \"rgb(194, 59, 38)\",\n  \"rgb(44, 107, 94)\",\n  \"rgb(200, 145, 58)\",\n  \"rgb(76, 107, 138)\",\n  \"rgb(156, 94, 122)\",\n];\n\nexport interface ConfettiBurstOptions {\n  /** 发射点：可传 DOM 元素取其几何中心，或视口像素坐标；默认视口中心 */\n  origin?: HTMLElement | { x: number; y: number } | null;\n  /** 本次发射纸片数量。默认 80 */\n  count?: number;\n  /** 颜色数组；不传则运行时读取主题强调色与图表色令牌 */\n  colors?: string[];\n  /** 发射中心角度（度），90 为垂直向上。默认 90 */\n  angle?: number;\n  /** 扇形张角（度）。默认 70 */\n  spread?: number;\n  /** 初速度倍率。默认 1 */\n  velocity?: number;\n  /** 强制开启减弱动效跳过绘制 */\n  reducedMotion?: boolean;\n}\n\ninterface ConfettiParticle {\n  x: number;\n  y: number;\n  vx: number;\n  vy: number;\n  size: number;\n  aspect: number;\n  shape: \"rect\" | \"circle\";\n  color: string;\n  rotation: number;\n  rotationSpeed: number;\n  flip: number;\n  flipSpeed: number;\n  wobble: number;\n  wobbleSpeed: number;\n  wobbleAmp: number;\n  bornAt: number;\n  lifeMs: number;\n  terminalVy: number;\n}\n\ninterface ConfettiEngine {\n  canvas: HTMLCanvasElement | null;\n  ctx: CanvasRenderingContext2D | null;\n  particles: ConfettiParticle[];\n  rafId: number | null;\n  lastTime: number;\n  paused: boolean;\n  width: number;\n  height: number;\n  resolvers: Array<() => void>;\n}\n\nconst engine: ConfettiEngine = {\n  canvas: null,\n  ctx: null,\n  particles: [],\n  rafId: null,\n  lastTime: 0,\n  paused: false,\n  width: 0,\n  height: 0,\n  resolvers: [],\n};\n\nfunction readThemePalette(): string[] {\n  if (typeof window === \"undefined\") return FALLBACK_COLORS;\n  try {\n    const styles = window.getComputedStyle(document.documentElement);\n    const vars = [\"--accent\", \"--chart-1\", \"--chart-2\", \"--chart-3\", \"--chart-4\", \"--chart-5\"];\n    const resolved = vars\n      .map((name) => styles.getPropertyValue(name).trim())\n      .filter((v) => v.length > 0);\n    return resolved.length > 0 ? resolved : FALLBACK_COLORS;\n  } catch {\n    return FALLBACK_COLORS;\n  }\n}\n\nfunction prefersReducedMotion(): boolean {\n  if (typeof window === \"undefined\" || typeof window.matchMedia !== \"function\") return false;\n  return window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n}\n\nfunction resolveOrigin(origin?: ConfettiBurstOptions[\"origin\"]): { x: number; y: number } {\n  if (typeof window === \"undefined\") return { x: 0, y: 0 };\n  if (origin && typeof HTMLElement !== \"undefined\" && origin instanceof HTMLElement) {\n    const rect = origin.getBoundingClientRect();\n    if (rect.width > 0 || rect.height > 0) {\n      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };\n    }\n  } else if (origin && typeof origin === \"object\" && \"x\" in origin && \"y\" in origin) {\n    return { x: origin.x, y: origin.y };\n  }\n  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };\n}\n\nfunction resizeCanvas() {\n  if (!engine.canvas || typeof window === \"undefined\") return;\n  const dpr = Math.min(window.devicePixelRatio || 1, 2);\n  const w = window.innerWidth;\n  const h = window.innerHeight;\n  engine.width = w;\n  engine.height = h;\n  engine.canvas.width = Math.max(1, Math.floor(w * dpr));\n  engine.canvas.height = Math.max(1, Math.floor(h * dpr));\n  engine.canvas.style.width = `${w}px`;\n  engine.canvas.style.height = `${h}px`;\n  if (engine.ctx) {\n    engine.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n  }\n}\n\nfunction handleVisibilityChange() {\n  if (typeof document === \"undefined\") return;\n  engine.paused = document.hidden;\n  if (!engine.paused) {\n    engine.lastTime = performance.now();\n  }\n}\n\nfunction teardownCanvas() {\n  if (engine.rafId !== null) {\n    cancelAnimationFrame(engine.rafId);\n    engine.rafId = null;\n  }\n  if (typeof window !== \"undefined\") {\n    window.removeEventListener(\"resize\", resizeCanvas);\n  }\n  if (typeof document !== \"undefined\") {\n    document.removeEventListener(\"visibilitychange\", handleVisibilityChange);\n  }\n  if (engine.canvas) {\n    engine.canvas.remove();\n    engine.canvas = null;\n    engine.ctx = null;\n  }\n  engine.particles = [];\n  const pending = engine.resolvers.splice(0);\n  for (const resolve of pending) resolve();\n}\n\nfunction ensureCanvas(): boolean {\n  if (typeof document === \"undefined\" || typeof window === \"undefined\") return false;\n  if (!engine.canvas) {\n    const canvas = document.createElement(\"canvas\");\n    canvas.setAttribute(\"aria-hidden\", \"true\");\n    canvas.setAttribute(\"data-slot\", \"confetti-canvas\");\n    canvas.style.position = \"fixed\";\n    canvas.style.inset = \"0\";\n    canvas.style.pointerEvents = \"none\";\n    canvas.style.zIndex = \"calc(var(--z-toast, 100) + 10)\";\n    document.body.appendChild(canvas);\n    engine.canvas = canvas;\n    engine.ctx = canvas.getContext(\"2d\");\n    engine.paused = document.hidden;\n    resizeCanvas();\n    window.addEventListener(\"resize\", resizeCanvas);\n    document.addEventListener(\"visibilitychange\", handleVisibilityChange);\n  }\n  return true;\n}\n\nfunction stepFrame(now: number) {\n  if (engine.particles.length === 0) {\n    teardownCanvas();\n    return;\n  }\n\n  if (engine.paused) {\n    engine.lastTime = now;\n    engine.rafId = requestAnimationFrame(stepFrame);\n    return;\n  }\n\n  const dt = Math.min(0.05, Math.max(0.001, (now - engine.lastTime) / 1000));\n  engine.lastTime = now;\n\n  const ctx = engine.ctx;\n  if (ctx) {\n    ctx.clearRect(0, 0, engine.width, engine.height);\n  }\n\n  const drag = Math.pow(DRAG_PER_60FPS, dt * 60);\n  const nextParticles: ConfettiParticle[] = [];\n\n  for (const p of engine.particles) {\n    const age = now - p.bornAt;\n    if (age < 0) {\n      nextParticles.push(p);\n      continue;\n    }\n    if (age >= p.lifeMs || p.y > engine.height + 48) {\n      continue;\n    }\n\n    p.vx *= drag;\n    p.vy = p.vy * drag + GRAVITY * dt;\n    if (p.vy > p.terminalVy) {\n      p.vy += (p.terminalVy - p.vy) * Math.min(1, dt * 4.5);\n    }\n\n    p.wobble += p.wobbleSpeed * dt;\n    p.x += (p.vx + Math.sin(p.wobble) * p.wobbleAmp) * dt;\n    p.y += p.vy * dt;\n    p.rotation += p.rotationSpeed * dt;\n    p.flip += p.flipSpeed * dt;\n\n    const remaining = p.lifeMs - age;\n    const alpha = remaining < FADE_TAIL_MS ? Math.max(0, remaining / FADE_TAIL_MS) : 1;\n\n    if (ctx && alpha > 0.01) {\n      ctx.save();\n      ctx.globalAlpha = alpha;\n      ctx.translate(p.x, p.y);\n      ctx.rotate(p.rotation);\n      ctx.fillStyle = p.color;\n      if (p.shape === \"circle\") {\n        ctx.beginPath();\n        ctx.arc(0, 0, p.size * 0.48, 0, Math.PI * 2);\n        ctx.fill();\n      } else {\n        const flipScale = Math.max(0.18, Math.abs(Math.cos(p.flip)));\n        const w = p.size;\n        const h = p.size * p.aspect * flipScale;\n        ctx.fillRect(-w / 2, -h / 2, w, h);\n      }\n      ctx.restore();\n    }\n\n    nextParticles.push(p);\n  }\n\n  engine.particles = nextParticles;\n\n  if (engine.particles.length === 0) {\n    teardownCanvas();\n    return;\n  }\n\n  engine.rafId = requestAnimationFrame(stepFrame);\n}\n\n/**\n * 清理当前活跃的礼花画布与全部纸片，用于路由切换或测试重置。\n */\nexport function clearConfetti(): void {\n  teardownCanvas();\n}\n\n/**\n * 命令式触发一次全屏礼花绽放，画布按需挂载、纸片落尽后自动卸载并兑现 Promise。\n */\nexport function confettiBurst(options: ConfettiBurstOptions = {}): Promise<void> {\n  if (typeof window === \"undefined\") return Promise.resolve();\n  if (options.reducedMotion || prefersReducedMotion()) {\n    return Promise.resolve();\n  }\n\n  if (!ensureCanvas()) return Promise.resolve();\n\n  const count = Math.max(1, Math.min(200, Math.round(options.count ?? 80)));\n  const spreadDeg = options.spread ?? 70;\n  const centerAngleDeg = options.angle ?? 90;\n  const velocityScale = Math.max(0.25, options.velocity ?? 1);\n  const colors = options.colors && options.colors.length > 0 ? options.colors : readThemePalette();\n  const origin = resolveOrigin(options.origin);\n  const now = performance.now();\n\n  for (let i = 0; i < count; i++) {\n    const angleDeg = centerAngleDeg + (Math.random() - 0.5) * spreadDeg;\n    const rad = (angleDeg * Math.PI) / 180;\n    const speed = (360 + Math.random() * 440) * velocityScale;\n\n    engine.particles.push({\n      x: origin.x + (Math.random() - 0.5) * 6,\n      y: origin.y + (Math.random() - 0.5) * 6,\n      vx: Math.cos(rad) * speed,\n      vy: -Math.sin(rad) * speed,\n      size: 6 + Math.random() * 4.5,\n      aspect: 0.52 + Math.random() * 0.38,\n      shape: i % 4 === 0 ? \"circle\" : \"rect\",\n      color: colors[i % colors.length] ?? FALLBACK_COLORS[0],\n      rotation: Math.random() * Math.PI * 2,\n      rotationSpeed: (Math.random() - 0.5) * 9,\n      flip: Math.random() * Math.PI * 2,\n      flipSpeed: 4 + Math.random() * 7,\n      wobble: Math.random() * Math.PI * 2,\n      wobbleSpeed: 3 + Math.random() * 4,\n      wobbleAmp: 24 + Math.random() * 42,\n      bornAt: now + Math.random() * SPAWN_WINDOW_MS,\n      lifeMs: 2400 + Math.random() * 1000,\n      terminalVy: 170 + Math.random() * 90,\n    });\n  }\n\n  if (engine.particles.length > MAX_CONCURRENT_PARTICLES) {\n    engine.particles.splice(0, engine.particles.length - MAX_CONCURRENT_PARTICLES);\n  }\n\n  const promise = new Promise<void>((resolve) => {\n    engine.resolvers.push(resolve);\n  });\n\n  if (engine.rafId === null) {\n    engine.lastTime = now;\n    engine.rafId = requestAnimationFrame(stepFrame);\n  }\n\n  return promise;\n}\n\nexport interface ConfettiBurstProps {\n  /** 自定义触发子元素；省略时渲染默认庆祝按钮 */\n  children?: React.ReactNode;\n  /** 受控触发信号，从 false 变为 true 时从组件中心发射礼花 */\n  trigger?: boolean;\n  /** 每次发射纸片数量。默认 80 */\n  count?: number;\n  /** 发射中心角度（度）。默认 90 */\n  angle?: number;\n  /** 扇形张角（度）。默认 70 */\n  spread?: number;\n  /** 初速度倍率。默认 1 */\n  velocity?: number;\n  /** 自定义颜色数组 */\n  colors?: string[];\n  /** 默认按钮文案（未传 children 时生效）。默认「庆祝礼花」 */\n  label?: string;\n  /** 禁用触发。默认 false */\n  disabled?: boolean;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n  /** 触发礼花时的回调 */\n  onBurst?: () => void;\n  /** 附加样式类 */\n  className?: string;\n}\n\n/**\n * 礼花绽放：提供声明式包裹或默认触发按钮，与命令式 `confettiBurst()` 共用同一按需全屏画布。\n */\nexport function ConfettiBurst({\n  children,\n  trigger,\n  count = 80,\n  angle = 90,\n  spread = 70,\n  velocity = 1,\n  colors,\n  label = \"庆祝礼花\",\n  disabled = false,\n  sound = true,\n  onBurst,\n  className,\n}: ConfettiBurstProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const hostRef = React.useRef<HTMLElement>(null);\n  const prevTriggerRef = React.useRef(Boolean(trigger));\n\n  const fireFromHost = React.useCallback(() => {\n    if (disabled) return;\n    if (sound) playSound(\"success\");\n    onBurst?.();\n    void confettiBurst({\n      origin: hostRef.current,\n      count,\n      angle,\n      spread,\n      velocity,\n      colors,\n      reducedMotion: reduce,\n    });\n  }, [angle, colors, count, disabled, onBurst, reduce, sound, spread, velocity]);\n\n  React.useEffect(() => {\n    const next = Boolean(trigger);\n    const prev = prevTriggerRef.current;\n    prevTriggerRef.current = next;\n    if (next && !prev) {\n      fireFromHost();\n    }\n  }, [fireFromHost, trigger]);\n\n  if (children) {\n    return (\n      <span\n        ref={(node) => {\n          hostRef.current = node;\n        }}\n        data-slot=\"confetti-burst\"\n        className={cn(\"inline-flex touch-manipulation\", className)}\n        {...tapGuard.handlers}\n        onClick={(event) => {\n          if (event.defaultPrevented || disabled) return;\n          fireFromHost();\n        }}\n      >\n        {children}\n      </span>\n    );\n  }\n\n  return (\n    <span className=\"inline-flex items-center\" {...tapGuard.handlers}>\n      <motion.button\n        ref={(node) => {\n          hostRef.current = node;\n        }}\n        type=\"button\"\n        data-slot=\"confetti-burst\"\n        disabled={disabled}\n        whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE }}\n        transition={SPRING_SNAPPY}\n        onClick={fireFromHost}\n        className={cn(\n          \"inline-flex h-control-md touch-manipulation select-none items-center justify-center gap-2 rounded-pill border border-accent-border bg-accent-soft px-4 text-xs font-medium text-accent outline-none transition-[background-color,border-color,color] duration-150\",\n          \"hover:bg-accent hover:text-accent-fg\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          \"disabled:pointer-events-none disabled:opacity-45\",\n          className\n        )}\n      >\n        <PartyPopper aria-hidden=\"true\" className=\"size-4\" />\n        <span>{label}</span>\n      </motion.button>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "confetti-burst",
+    "section": "motion",
+    "code": "M.85",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/confetti-burst",
+    "specs": [
+      {
+        "label": "单例按需画布",
+        "content": "命令式函数与声明式触发件共用同一全屏画布，首次发射时挂载、最后一片淡出后自动卸载并兑现 Promise，连续连点共享画布互不打断。"
+      },
+      {
+        "label": "阻尼飘落与性能上限",
+        "content": "纸片在 70ms 内错峰生成，初段炸开后受空气阻力减速并按重力摇摆翻滚飘落；内设最大并发纸片数、2x 像素比封顶与切屏暂停。"
+      },
+      {
+        "label": "主题色板与减弱回退",
+        "content": "默认色板实时读取根元素的强调色与图表色变量，自动贴合深浅预设；检测到减弱动效时跳过绘制、不挂载画布并直接返回完成态。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "clearConfetti",
+          "kind": "function"
+        },
+        {
+          "name": "confettiBurst",
+          "kind": "function"
+        },
+        {
+          "name": "ConfettiBurst",
+          "kind": "component"
+        },
+        {
+          "name": "ConfettiBurstOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ConfettiBurstProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ConfettiBurst",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "自定义触发子元素；省略时渲染默认庆祝按钮"
+            },
+            {
+              "name": "trigger",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "受控触发信号，从 false 变为 true 时从组件中心发射礼花"
+            },
+            {
+              "name": "count",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "80",
+              "description": "每次发射纸片数量。默认 80"
+            },
+            {
+              "name": "angle",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "90",
+              "description": "发射中心角度（度）。默认 90"
+            },
+            {
+              "name": "spread",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "70",
+              "description": "扇形张角（度）。默认 70"
+            },
+            {
+              "name": "velocity",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1",
+              "description": "初速度倍率。默认 1"
+            },
+            {
+              "name": "colors",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "自定义颜色数组"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"庆祝礼花\"",
+              "description": "默认按钮文案（未传 children 时生效）。默认「庆祝礼花」"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "禁用触发。默认 false"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            },
+            {
+              "name": "onBurst",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "触发礼花时的回调"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "附加样式类"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "礼花绽放：提供声明式包裹或默认触发按钮，与命令式 `confettiBurst()` 共用同一按需全屏画布。"
+        }
+      ],
+      "primary": "ConfettiBurst",
+      "example": "import { ConfettiBurst } from \"@/components/linyi/confetti-burst\";\n\nexport function Example() {\n  return (\n    <ConfettiBurst />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

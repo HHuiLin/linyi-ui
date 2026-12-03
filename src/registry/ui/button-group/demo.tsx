@@ -10,13 +10,11 @@ import { Button } from "@/registry/ui/button/component";
 
 export interface ButtonGroupDemoProps {
   orientation?: "horizontal" | "vertical";
-  size?: "sm" | "md" | "lg";
   compact?: boolean;
 }
 
 export function ButtonGroupDemo({
   orientation = "horizontal",
-  size = "md",
   compact = false,
 }: ButtonGroupDemoProps) {
   if (compact) {
@@ -31,7 +29,7 @@ export function ButtonGroupDemo({
 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-6 py-4">
-      <ButtonGroup aria-label="时间范围" orientation={orientation} size={size}>
+      <ButtonGroup aria-label="时间范围" orientation={orientation}>
         <Button>日</Button>
         <Button>周</Button>
         <Button>月</Button>

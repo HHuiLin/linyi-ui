@@ -110,6 +110,22 @@ const BounceSidebarDemo = bindDemo(() => import("@/registry/motion/bounce-sideba
 const SwipeableListDemo = bindDemo(() => import("@/registry/motion/swipeable-list/demo").then((m) => ({ default: m.SwipeableListDemo })));
 const OverflowActionsDemo = bindDemo(() => import("@/registry/motion/overflow-actions/demo").then((m) => ({ default: m.OverflowActionsDemo })));
 const CardDealerDemo = bindDemo(() => import("@/registry/motion/card-dealer/demo").then((m) => ({ default: m.CardDealerDemo })));
+const LikeButtonDemo = bindDemo(() => import("@/registry/motion/like-button/demo").then((m) => ({ default: m.LikeButtonDemo })));
+const BookmarkButtonDemo = bindDemo(() => import("@/registry/motion/bookmark-button/demo").then((m) => ({ default: m.BookmarkButtonDemo })));
+const UpvoteButtonDemo = bindDemo(() => import("@/registry/motion/upvote-button/demo").then((m) => ({ default: m.UpvoteButtonDemo })));
+const FollowButtonDemo = bindDemo(() => import("@/registry/motion/follow-button/demo").then((m) => ({ default: m.FollowButtonDemo })));
+const CartButtonDemo = bindDemo(() => import("@/registry/motion/cart-button/demo").then((m) => ({ default: m.CartButtonDemo })));
+const DeleteButtonDemo = bindDemo(() => import("@/registry/motion/delete-button/demo").then((m) => ({ default: m.DeleteButtonDemo })));
+const RefreshButtonDemo = bindDemo(() => import("@/registry/motion/refresh-button/demo").then((m) => ({ default: m.RefreshButtonDemo })));
+const ShareButtonDemo = bindDemo(() => import("@/registry/motion/share-button/demo").then((m) => ({ default: m.ShareButtonDemo })));
+const MuteToggleDemo = bindDemo(() => import("@/registry/motion/mute-toggle/demo").then((m) => ({ default: m.MuteToggleDemo })));
+const LockToggleDemo = bindDemo(() => import("@/registry/motion/lock-toggle/demo").then((m) => ({ default: m.LockToggleDemo })));
+const StatusIconDemo = bindDemo(() => import("@/registry/motion/status-icon/demo").then((m) => ({ default: m.StatusIconDemo })));
+const MessageStatusDemo = bindDemo(() => import("@/registry/motion/message-status/demo").then((m) => ({ default: m.MessageStatusDemo })));
+const ReactionPickerDemo = bindDemo(() => import("@/registry/motion/reaction-picker/demo").then((m) => ({ default: m.ReactionPickerDemo })));
+const PollVoteDemo = bindDemo(() => import("@/registry/motion/poll-vote/demo").then((m) => ({ default: m.PollVoteDemo })));
+const ConfettiBurstDemo = bindDemo(() => import("@/registry/motion/confetti-burst/demo").then((m) => ({ default: m.ConfettiBurstDemo })));
+const ClickBurstDemo = bindDemo(() => import("@/registry/motion/click-burst/demo").then((m) => ({ default: m.ClickBurstDemo })));
 
 const ImageViewerDemo = bindDemo(() => import("@/registry/motion/image-viewer/demo").then((m) => ({ default: m.ImageViewerDemo })));
 
@@ -222,7 +238,6 @@ export function MotionPreview({
     case "download-button":
       return (
         <DownloadButtonDemo
-          sound={values.sound !== false}
           durationMs={values.durationMs !== undefined ? Number(values.durationMs) : 2000}
           compact={compact}
         />
@@ -322,7 +337,7 @@ export function MotionPreview({
     case "funnel-chart":
       return <FunnelChartDemo variant={(values.variant as "surface" | "well") ?? "surface"} rowHeight={Number(values.rowHeight ?? 44)} compact={compact} />;
     case "wheel-picker":
-      return <WheelPickerDemo sound={Boolean(values.sound)} compact={compact} />;
+      return <WheelPickerDemo compact={compact} />;
     case "sortable-stack":
       return <SortableStackDemo compact={compact} />;
     case "pull-to-refresh":
@@ -352,7 +367,7 @@ export function MotionPreview({
     case "expandable-control":
       return <ExpandableControlDemo collapseOnAction={values.collapseOnAction !== false} compact={compact} />;
     case "arrow-cta-button":
-      return <ArrowCtaButtonDemo size={(values.size as "md" | "lg") ?? "lg"} tone={(values.tone as "ink" | "seal") ?? "ink"} compact={compact} />;
+      return <ArrowCtaButtonDemo tone={(values.tone as "ink" | "seal") ?? "ink"} compact={compact} />;
     case "morphing-tabs":
       return <MorphingTabsDemo closable={values.closable !== false} compact={compact} />;
     case "bounce-sidebar":
@@ -360,9 +375,125 @@ export function MotionPreview({
     case "swipeable-list":
       return <SwipeableListDemo fullSwipe={values.fullSwipe !== false} compact={compact} />;
     case "overflow-actions":
-      return <OverflowActionsDemo autoCollapse={values.autoCollapse !== false} size={(values.size as "sm" | "md") ?? "md"} compact={compact} />;
+      return <OverflowActionsDemo autoCollapse={values.autoCollapse !== false} compact={compact} />;
     case "card-dealer":
       return <CardDealerDemo spread={Number(values.spread ?? 46)} compact={compact} />;
+    case "like-button":
+      return (
+        <LikeButtonDemo
+          showCount={values.showCount !== false}
+          compact={compact}
+        />
+      );
+    case "bookmark-button":
+      return (
+        <BookmarkButtonDemo
+          showLabel={values.showLabel !== false}
+          compact={compact}
+        />
+      );
+    case "upvote-button":
+      return (
+        <UpvoteButtonDemo
+          orientation={(values.orientation as "horizontal" | "vertical") ?? "horizontal"}
+          compact={compact}
+        />
+      );
+    case "follow-button":
+      return (
+        <FollowButtonDemo
+          compact={compact}
+        />
+      );
+    case "cart-button":
+      return (
+        <CartButtonDemo
+          tone={(values.tone as "accent" | "ink") ?? "accent"}
+          fullWidth={Boolean(values.fullWidth)}
+          compact={compact}
+        />
+      );
+    case "delete-button":
+      return (
+        <DeleteButtonDemo
+          compact={compact}
+        />
+      );
+    case "refresh-button":
+      return (
+        <RefreshButtonDemo
+          showLabel={values.showLabel !== false}
+          compact={compact}
+        />
+      );
+    case "share-button":
+      return (
+        <ShareButtonDemo
+          arcDirection={(values.arcDirection as "up" | "down") ?? "up"}
+          compact={compact}
+        />
+      );
+    case "mute-toggle":
+      return (
+        <MuteToggleDemo
+          variant={(values.variant as "outline" | "ghost") ?? "outline"}
+          slashTone={(values.slashTone as "muted" | "accent" | "danger") ?? "accent"}
+          compact={compact}
+        />
+      );
+    case "lock-toggle":
+      return (
+        <LockToggleDemo
+          showLabel={values.showLabel !== false}
+          compact={compact}
+        />
+      );
+    case "status-icon":
+      return (
+        <StatusIconDemo
+          live={Boolean(values.live)}
+          compact={compact}
+        />
+      );
+    case "message-status":
+      return (
+        <MessageStatusDemo
+          showLabel={values.showLabel !== false}
+          readTone={(values.readTone as "accent" | "info") ?? "accent"}
+          compact={compact}
+        />
+      );
+    case "reaction-picker":
+      return (
+        <ReactionPickerDemo
+          showCount={values.showCount !== false}
+          compact={compact}
+        />
+      );
+    case "poll-vote":
+      return (
+        <PollVoteDemo
+          allowChange={values.allowChange !== false}
+          allowClear={Boolean(values.allowClear)}
+          compact={compact}
+        />
+      );
+    case "confetti-burst":
+      return (
+        <ConfettiBurstDemo
+          count={Number(values.count ?? 80)}
+          spread={Number(values.spread ?? 70)}
+          compact={compact}
+        />
+      );
+    case "click-burst":
+      return (
+        <ClickBurstDemo
+          origin={(values.origin as "pointer" | "center") ?? "pointer"}
+          radius={Number(values.radius ?? 34)}
+          compact={compact}
+        />
+      );
     default:
       return null;
   }

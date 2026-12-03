@@ -3,15 +3,14 @@
 import { ArrowCtaButton } from "./component";
 
 export interface ArrowCtaButtonDemoProps {
-  size?: "md" | "lg";
   tone?: "ink" | "seal";
   compact?: boolean;
 }
 
-export function ArrowCtaButtonDemo({ size = "lg", tone = "ink", compact = false }: ArrowCtaButtonDemoProps) {
+export function ArrowCtaButtonDemo({ tone = "ink", compact = false }: ArrowCtaButtonDemoProps) {
   return (
     <div className="flex flex-col items-center gap-4">
-      <ArrowCtaButton size={compact ? "md" : size} tone={tone}>
+      <ArrowCtaButton size={compact ? "md" : "lg"} tone={tone}>
         预约演示
       </ArrowCtaButton>
       {!compact ? (

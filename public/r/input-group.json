@@ -105,8 +105,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             }
           ],
           "inherited": [
@@ -163,8 +162,7 @@
               "type": "\"sm\" | \"xs\" | \"icon-sm\" | \"icon-xs\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"xs\"",
-              "description": "尺寸"
+              "defaultValue": "\"xs\""
             },
             {
               "name": "render",

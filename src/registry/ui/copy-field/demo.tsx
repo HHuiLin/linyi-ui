@@ -4,12 +4,11 @@ import { CopyField, type CopyFieldProps } from "./component";
 
 export interface CopyFieldDemoProps {
   variant?: CopyFieldProps["variant"];
-  size?: CopyFieldProps["size"];
   maskable?: boolean;
   compact?: boolean;
 }
 
-export function CopyFieldDemo({ variant = "surface", size = "md", maskable = true, compact = false }: CopyFieldDemoProps) {
+export function CopyFieldDemo({ variant = "surface", maskable = true, compact = false }: CopyFieldDemoProps) {
   return (
     <div className="w-full max-w-[340px] space-y-3">
       <div className="space-y-1.5">
@@ -19,7 +18,6 @@ export function CopyFieldDemo({ variant = "surface", size = "md", maskable = tru
           value="lyui_demo_7Fq2c9KxR4mT8vNw3pZs"
           maskable={maskable}
           variant={variant}
-          size={size}
         />
       </div>
       {!compact && (
@@ -30,7 +28,6 @@ export function CopyFieldDemo({ variant = "surface", size = "md", maskable = tru
             prefix="$"
             value="npx shadcn@latest add @linyi-ui/copy-field"
             variant={variant === "surface" ? "ink" : variant}
-            size={size}
           />
         </div>
       )}

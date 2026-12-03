@@ -20,12 +20,11 @@ const FRAMEWORKS = [
 ];
 
 export interface SelectDemoProps {
-  size?: "sm" | "md" | "lg";
   disabled?: boolean;
   compact?: boolean;
 }
 
-export function SelectDemo({ size = "md", disabled = false, compact = false }: SelectDemoProps) {
+export function SelectDemo({ disabled = false, compact = false }: SelectDemoProps) {
   const [value, setValue] = React.useState<string>("nextjs");
 
   const activeLabel = FRAMEWORKS.find((f) => f.value === value)?.label ?? "选择框架";
@@ -56,7 +55,7 @@ export function SelectDemo({ size = "md", disabled = false, compact = false }: S
         <span className="font-mono-num text-[11px] text-fg-muted">{value}</span>
       </div>
       <Select value={value} onValueChange={(v) => v && setValue(String(v))} disabled={disabled}>
-        <SelectTrigger id="linyi-select-demo" size={size} aria-label="目标运行框架">
+        <SelectTrigger id="linyi-select-demo" aria-label="目标运行框架">
           <SelectValue>{activeLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>

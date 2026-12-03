@@ -28,7 +28,7 @@ export default function ProPage() {
 
   return (
     <>
-      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-20">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-20">
         {/* 1. PRO HERO */}
         <section className="space-y-5">
           <div className="inline-flex items-center gap-2">

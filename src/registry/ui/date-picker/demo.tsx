@@ -7,17 +7,15 @@ import {
   normalizeDate,
   type DateRange,
 } from "@/registry/ui/calendar/component";
-import { DatePicker, type DatePickerProps } from "./component";
+import { DatePicker } from "./component";
 
 export function DatePickerDemo({
   mode = "range",
-  size = "md",
   showPresets = true,
   disabled = false,
   compact = false,
 }: {
   mode?: "single" | "range";
-  size?: DatePickerProps["size"];
   showPresets?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -33,7 +31,6 @@ export function DatePickerDemo({
     <div className={compact ? "w-full max-w-[260px]" : "w-full max-w-[320px]"}>
       <DatePicker
         mode={mode}
-        size={size}
         showPresets={showPresets}
         disabled={disabled}
         value={singleDate}

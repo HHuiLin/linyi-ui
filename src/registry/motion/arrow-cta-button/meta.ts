@@ -13,16 +13,6 @@ export const meta: RegistryMeta = {
   registryDependencies: ["cn", "linyi-theme"],
   params: [
     {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "lg", label: "大" },
-        { value: "md", label: "中" },
-      ],
-      defaultValue: "lg",
-    },
-    {
       key: "tone",
       label: "小块颜色",
       type: "select",

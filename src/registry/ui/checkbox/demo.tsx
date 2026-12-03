@@ -5,12 +5,10 @@ import {
   Checkbox,
   CheckboxCard,
   CheckboxGroup,
-  type CheckboxProps,
 } from "./component";
 
 export interface CheckboxDemoProps {
   variant?: "default" | "card";
-  size?: CheckboxProps["size"];
   invalid?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -41,7 +39,6 @@ const MODULE_ITEMS = [
 
 export function CheckboxDemo({
   variant = "default",
-  size = "md",
   invalid = false,
   disabled = false,
   compact = false,
@@ -91,7 +88,6 @@ export function CheckboxDemo({
             <CheckboxCard
               key={item.value}
               value={item.value}
-              size={size}
               invalid={invalid}
               disabled={disabled}
               label={item.label}
@@ -124,7 +120,7 @@ export function CheckboxDemo({
         className="rounded-well border border-line bg-surface p-3.5"
       >
         <label className="flex items-center gap-2.5 pb-2.5 border-b border-line cursor-pointer has-[[data-disabled]]:cursor-not-allowed">
-          <Checkbox parent size={size} invalid={invalid} />
+          <Checkbox parent invalid={invalid} />
           <span className="text-xs font-medium text-fg">导出全部核心模块</span>
           <span className="ml-auto font-mono-num text-[11px] text-fg-muted">
             {selected.length}/{ALL_MODULES.length}
@@ -139,7 +135,6 @@ export function CheckboxDemo({
             >
               <Checkbox
                 value={item.value}
-                size={size}
                 invalid={invalid}
                 className="mt-0.5"
               />

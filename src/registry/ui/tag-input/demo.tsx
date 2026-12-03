@@ -7,13 +7,11 @@ const SUGGESTED_TAGS = ["设计系统", "无障碍", "东方美学", "数据看�
 
 export function TagInputDemo({
   variant = "surface",
-  size = "md",
   invalid = false,
   disabled = false,
   compact = false,
 }: {
   variant?: TagInputProps["variant"];
-  size?: TagInputProps["size"];
   invalid?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -35,7 +33,6 @@ export function TagInputDemo({
         value={tags}
         onValueChange={setTags}
         variant={variant}
-        size={size}
         invalid={invalid}
         disabled={disabled}
         maxTags={6}

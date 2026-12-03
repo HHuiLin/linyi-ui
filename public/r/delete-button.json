@@ -1,0 +1,158 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "delete-button",
+  "type": "registry:ui",
+  "title": "删除按钮",
+  "description": "单枚胶囊内展开取消与确认双圆钮，支持异步加载与画勾完成，再自动回到原位。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/delete-button/component.tsx",
+      "target": "components/linyi/delete-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotionConfig } from \"motion/react\";\nimport { Check, Trash2, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_LEAVE,\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  PRESS_SCALE_SMALL,\n  SPRING_SWAP,\n  swapIconRecipe,\n  swapTextRecipe,\n} from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useTapGuard } from \"@/lib/touch\";\n\ntype DeletePhase = \"idle\" | \"confirm\" | \"deleting\" | \"deleted\";\n\nexport interface DeleteButtonProps {\n  /** 确认删除时触发，支持返回 Promise；拒绝时自动回退静止并播报失败 */\n  onDelete?: () => void | Promise<void>;\n  /** 静止态按钮读屏名称。默认「删除」 */\n  label?: string;\n  /** 取消圆钮读屏名称。默认「取消删除」 */\n  cancelLabel?: string;\n  /** 确认圆钮读屏名称。默认「确认删除」 */\n  confirmLabel?: string;\n  /** 删除完成提示文字。默认「已删除」 */\n  deletedLabel?: string;\n  /** 删除中保底最短展示时长（毫秒）。默认 900 */\n  minDeletingMs?: number;\n  /** 已删除态停留后复位时长（毫秒）。默认 1500 */\n  deletedDurationMs?: number;\n  /** 尺寸。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 禁用状态。默认 false */\n  disabled?: boolean;\n  /** 开启交互音效。默认 true */\n  sound?: boolean;\n  /** 附加样式类 */\n  className?: string;\n}\n\n/**\n * 删除按钮：单枚胶囊内原位展开取消与确认双圆钮，确认后走异步转圈与画勾已删除，短停后自动回静止。\n */\nexport function DeleteButton({\n  onDelete,\n  label = \"删除\",\n  cancelLabel = \"取消删除\",\n  confirmLabel = \"确认删除\",\n  deletedLabel = \"已删除\",\n  minDeletingMs = 900,\n  deletedDurationMs = 1500,\n  size = \"md\",\n  disabled = false,\n  sound = true,\n  className,\n}: DeleteButtonProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const tapGuard = useTapGuard();\n  const [phase, setPhase] = React.useState<DeletePhase>(\"idle\");\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const containerRef = React.useRef<HTMLDivElement>(null);\n  const idleBtnRef = React.useRef<HTMLButtonElement>(null);\n  const cancelBtnRef = React.useRef<HTMLButtonElement>(null);\n  const deletedMeasureRef = React.useRef<HTMLSpanElement>(null);\n\n  const sessionRef = React.useRef(0);\n  const timersRef = React.useRef<number[]>([]);\n  const mountedRef = React.useRef(true);\n  const pointerInsideRef = React.useRef(false);\n  const shouldManageFocusRef = React.useRef(false);\n\n  const [deletedWidth, setDeletedWidth] = React.useState<number | null>(null);\n\n  const clearTimers = React.useCallback(() => {\n    for (const id of timersRef.current) window.clearTimeout(id);\n    timersRef.current = [];\n  }, []);\n\n  React.useEffect(() => {\n    mountedRef.current = true;\n    return () => {\n      mountedRef.current = false;\n      clearTimers();\n    };\n  }, [clearTimers]);\n\n  // 确认态点击胶囊外部自动取消（补齐触屏不触发 blur 的场景）\n  React.useEffect(() => {\n    if (phase !== \"confirm\") return;\n    const handleOutside = (event: PointerEvent) => {\n      const node = containerRef.current;\n      if (!node) return;\n      if (!node.contains(event.target as Node)) {\n        shouldManageFocusRef.current = false;\n        setPhase(\"idle\");\n        setAnnouncement(\"已取消删除\");\n      }\n    };\n    document.addEventListener(\"pointerdown\", handleOutside);\n    return () => document.removeEventListener(\"pointerdown\", handleOutside);\n  }, [phase]);\n\n  // 测量「已删除」阶段自然宽度\n  React.useLayoutEffect(() => {\n    const el = deletedMeasureRef.current;\n    if (!el) return;\n    const measure = () => {\n      const next = Math.ceil(el.getBoundingClientRect().width || el.offsetWidth);\n      if (next > 0) setDeletedWidth(next);\n    };\n    measure();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver(measure);\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, [deletedLabel, size]);\n\n  // 仅当焦点本来在胶囊内时，按阶段衔接焦点\n  React.useEffect(() => {\n    if (!shouldManageFocusRef.current) return;\n    if (phase === \"confirm\") {\n      cancelBtnRef.current?.focus();\n    } else if (phase === \"deleting\" || phase === \"deleted\") {\n      containerRef.current?.focus();\n    } else if (phase === \"idle\") {\n      shouldManageFocusRef.current = false;\n      idleBtnRef.current?.focus();\n    }\n  }, [phase]);\n\n  const waitMs = (ms: number) =>\n    new Promise<void>((resolve) => {\n      const id = window.setTimeout(resolve, ms);\n      timersRef.current.push(id);\n    });\n\n  const openConfirm = (event: React.MouseEvent<HTMLButtonElement>) => {\n    if (event.defaultPrevented || disabled || phase !== \"idle\") return;\n    shouldManageFocusRef.current = Boolean(\n      containerRef.current?.contains(document.activeElement)\n    );\n    setPhase(\"confirm\");\n    if (sound) playSound(\"tap\", { pitch: 1.05 });\n    setAnnouncement(\"确认要删除吗\");\n  };\n\n  const cancelConfirm = (fromKeyboardOrClick = true) => {\n    if (phase !== \"confirm\") return;\n    shouldManageFocusRef.current =\n      fromKeyboardOrClick && Boolean(containerRef.current?.contains(document.activeElement));\n    setPhase(\"idle\");\n    if (sound) playSound(\"tap\", { pitch: 0.8 });\n    setAnnouncement(\"已取消删除\");\n  };\n\n  const runDelete = async (event: React.MouseEvent<HTMLButtonElement>) => {\n    if (event.defaultPrevented || disabled || phase !== \"confirm\") return;\n    shouldManageFocusRef.current = Boolean(\n      containerRef.current?.contains(document.activeElement)\n    );\n    sessionRef.current += 1;\n    const session = sessionRef.current;\n    clearTimers();\n\n    setPhase(\"deleting\");\n    setAnnouncement(\"正在删除\");\n\n    try {\n      const result = onDelete?.();\n      const waitFloor = reduce ? Math.min(minDeletingMs, 180) : minDeletingMs;\n      if (result && typeof (result as Promise<void>).then === \"function\") {\n        await Promise.all([result, waitMs(waitFloor)]);\n      } else {\n        await waitMs(waitFloor);\n      }\n      if (!mountedRef.current || sessionRef.current !== session) return;\n\n      setPhase(\"deleted\");\n      if (sound) playSound(\"wood\", { pitch: 0.96 });\n      setAnnouncement(deletedLabel);\n\n      await waitMs(deletedDurationMs);\n      if (!mountedRef.current || sessionRef.current !== session) return;\n\n      shouldManageFocusRef.current = Boolean(\n        containerRef.current?.contains(document.activeElement)\n      );\n      setPhase(\"idle\");\n    } catch {\n      if (!mountedRef.current || sessionRef.current !== session) return;\n      shouldManageFocusRef.current = Boolean(\n        containerRef.current?.contains(document.activeElement)\n      );\n      setPhase(\"idle\");\n      setAnnouncement(\"删除未完成，请重试\");\n    }\n  };\n\n  const isSm = size === \"sm\";\n  const circlePx = isSm ? 32 : 36;\n  const confirmPx = isSm ? 68 : 76;\n  const roundBtnCls = isSm ? \"size-7\" : \"size-8\";\n\n  const targetWidth: number | \"auto\" =\n    phase === \"idle\" || phase === \"deleting\"\n      ? circlePx\n      : phase === \"confirm\"\n        ? confirmPx\n        : deletedWidth ?? \"auto\";\n\n  const iconRecipe = swapIconRecipe(reduce);\n  const textRecipe = swapTextRecipe(reduce);\n\n  return (\n    <span className={cn(\"inline-flex items-center\", className)} {...tapGuard.handlers}>\n      {/* 隐形测量「已删除」态自然宽度 */}\n      <span\n        ref={deletedMeasureRef}\n        aria-hidden=\"true\"\n        className={cn(\n          \"pointer-events-none invisible absolute inline-flex items-center gap-1.5 whitespace-nowrap font-medium\",\n          isSm ? \"px-3 text-xs\" : \"px-3.5 text-xs\"\n        )}\n      >\n        <span className=\"size-3.5 shrink-0\" />\n        <span>{deletedLabel}</span>\n      </span>\n\n      <motion.div\n        ref={containerRef}\n        tabIndex={phase === \"deleting\" || phase === \"deleted\" ? -1 : undefined}\n        data-slot=\"delete-button\"\n        data-state={phase}\n        data-size={size}\n        initial={false}\n        animate={{ width: targetWidth }}\n        transition={reduce ? { duration: 0 } : SPRING_SWAP}\n        onPointerDownCapture={() => {\n          pointerInsideRef.current = true;\n        }}\n        onPointerUpCapture={() => {\n          pointerInsideRef.current = false;\n        }}\n        onPointerCancelCapture={() => {\n          pointerInsideRef.current = false;\n        }}\n        onBlur={(event) => {\n          if (phase !== \"confirm\") return;\n          if (pointerInsideRef.current) return;\n          const nextFocus = event.relatedTarget as Node | null;\n          if (nextFocus && event.currentTarget.contains(nextFocus)) return;\n          cancelConfirm(false);\n        }}\n        onKeyDown={(event) => {\n          if (event.key === \"Escape\" && phase === \"confirm\") {\n            event.preventDefault();\n            event.stopPropagation();\n            cancelConfirm(true);\n          }\n        }}\n        className={cn(\n          \"relative inline-flex select-none items-center justify-center overflow-hidden rounded-pill border outline-none transition-[background-color,border-color,color] duration-150\",\n          \"focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas\",\n          isSm ? \"h-control-sm text-xs\" : \"h-control-md text-xs\",\n          phase === \"confirm\"\n            ? \"border-danger-border bg-surface\"\n            : phase === \"deleting\"\n              ? \"border-danger-border bg-danger-soft text-danger\"\n              : phase === \"deleted\"\n                ? \"border-line bg-surface text-fg-secondary\"\n                : \"border-line bg-surface text-fg-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger\",\n          disabled && \"opacity-45\"\n        )}\n      >\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          {phase === \"idle\" ? (\n            <motion.button\n              key=\"idle\"\n              ref={idleBtnRef}\n              type=\"button\"\n              disabled={disabled}\n              aria-label={label}\n              {...iconRecipe}\n              whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE_SMALL }}\n              onClick={openConfirm}\n              className=\"inline-flex size-full touch-manipulation items-center justify-center rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:pointer-events-none\"\n            >\n              <Trash2 className=\"size-4\" aria-hidden=\"true\" />\n            </motion.button>\n          ) : null}\n\n          {phase === \"confirm\" ? (\n            <motion.div\n              key=\"confirm\"\n              initial={{ opacity: 0 }}\n              animate={{ opacity: 1, transition: reduce ? FADE_REDUCED_IN : SPRING_SWAP }}\n              exit={{\n                opacity: 0,\n                transition: reduce ? FADE_REDUCED_OUT : { ...EASE_LEAVE, duration: 0.12 },\n              }}\n              className=\"inline-flex size-full items-center justify-between px-0.5\"\n            >\n              <motion.button\n                ref={cancelBtnRef}\n                type=\"button\"\n                aria-label={cancelLabel}\n                initial={reduce ? { opacity: 0 } : { x: 10, scale: 0.7, opacity: 0 }}\n                animate={\n                  reduce\n                    ? { opacity: 1, transition: FADE_REDUCED_IN }\n                    : { x: 0, scale: 1, opacity: 1, transition: SPRING_SWAP }\n                }\n                exit={\n                  reduce\n                    ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                    : { x: 10, scale: 0.7, opacity: 0, transition: { ...EASE_LEAVE, duration: 0.12 } }\n                }\n                whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n                onClick={(event) => {\n                  if (event.defaultPrevented) return;\n                  cancelConfirm(true);\n                }}\n                className={cn(\n                  \"inline-flex shrink-0 touch-manipulation items-center justify-center rounded-full bg-well text-fg-secondary outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent\",\n                  roundBtnCls\n                )}\n              >\n                <X className=\"size-3.5\" aria-hidden=\"true\" />\n              </motion.button>\n\n              <motion.button\n                type=\"button\"\n                aria-label={confirmLabel}\n                initial={reduce ? { opacity: 0 } : { x: -10, scale: 0.7, opacity: 0 }}\n                animate={\n                  reduce\n                    ? { opacity: 1, transition: FADE_REDUCED_IN }\n                    : { x: 0, scale: 1, opacity: 1, transition: SPRING_SWAP }\n                }\n                exit={\n                  reduce\n                    ? { opacity: 0, transition: FADE_REDUCED_OUT }\n                    : { x: -10, scale: 0.7, opacity: 0, transition: { ...EASE_LEAVE, duration: 0.12 } }\n                }\n                whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}\n                onClick={runDelete}\n                className={cn(\n                  \"inline-flex shrink-0 touch-manipulation items-center justify-center rounded-full bg-danger text-accent-fg outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-fg/75\",\n                  roundBtnCls\n                )}\n              >\n                <Check className=\"size-3.5\" aria-hidden=\"true\" />\n              </motion.button>\n            </motion.div>\n          ) : null}\n\n          {phase === \"deleting\" ? (\n            <motion.span\n              key=\"deleting\"\n              {...iconRecipe}\n              aria-hidden=\"true\"\n              className=\"inline-flex size-full items-center justify-center\"\n            >\n              {reduce ? (\n                <span className=\"inline-flex items-center gap-0.5\">\n                  <span className=\"size-1 rounded-full bg-danger\" />\n                  <span className=\"size-1 rounded-full bg-danger opacity-65\" />\n                  <span className=\"size-1 rounded-full bg-danger opacity-35\" />\n                </span>\n              ) : (\n                <motion.svg\n                  viewBox=\"0 0 16 16\"\n                  fill=\"none\"\n                  className=\"size-4 text-danger\"\n                  animate={{ rotate: 360 }}\n                  transition={{ repeat: Infinity, duration: 0.8, ease: \"linear\" }}\n                >\n                  <circle\n                    cx=\"8\"\n                    cy=\"8\"\n                    r=\"5.5\"\n                    stroke=\"currentColor\"\n                    strokeOpacity={0.25}\n                    strokeWidth={1.75}\n                  />\n                  <path\n                    d=\"M8 2.5A5.5 5.5 0 0 1 13.5 8\"\n                    stroke=\"currentColor\"\n                    strokeWidth={1.75}\n                    strokeLinecap=\"round\"\n                  />\n                </motion.svg>\n              )}\n            </motion.span>\n          ) : null}\n\n          {phase === \"deleted\" ? (\n            <motion.span\n              key=\"deleted\"\n              {...textRecipe}\n              className={cn(\n                \"inline-flex size-full items-center justify-center gap-1.5 whitespace-nowrap font-medium\",\n                isSm ? \"px-3\" : \"px-3.5\"\n              )}\n            >\n              <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-3.5 shrink-0 text-success\">\n                <motion.path\n                  d=\"M3.2 8.3 6.5 11.5 12.8 4.7\"\n                  stroke=\"currentColor\"\n                  strokeWidth={2}\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                  initial={reduce ? false : { pathLength: 0 }}\n                  animate={{ pathLength: 1 }}\n                  transition={reduce ? { duration: 0.08 } : { ...EASE_OUT, duration: 0.3 }}\n                />\n              </svg>\n              <span>{deletedLabel}</span>\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </motion.div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "delete-button",
+    "section": "motion",
+    "code": "M.76",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/delete-button",
+    "specs": [
+      {
+        "label": "四态胶囊",
+        "content": "在原位依次走垃圾桶、取消与确认双圆钮、危险色旋转弧、画勾已删除四个阶段，容器按当前面实测宽度弹簧伸缩，完成后自动复位。"
+      },
+      {
+        "label": "防误删护栏",
+        "content": "展开确认态默认把焦点放到更安全的取消钮上；按 Escape、焦点移出胶囊或点击外部空白都自动收起，异步回调拒绝时退回静止并播报失败。"
+      },
+      {
+        "label": "触控与回退",
+        "content": "挂点按守卫与防误失焦处理，手机端竖滑不触发；减弱动效时跳过宽度弹簧、圆钮张开与旋转，直接以短促淡入呈现各阶段。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "DeleteButton",
+          "kind": "component"
+        },
+        {
+          "name": "DeleteButtonProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DeleteButton",
+          "props": [
+            {
+              "name": "onDelete",
+              "type": "(() => void | Promise<void>)",
+              "required": false,
+              "source": "own",
+              "description": "确认删除时触发，支持返回 Promise；拒绝时自动回退静止并播报失败"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"删除\"",
+              "description": "静止态按钮读屏名称。默认「删除」"
+            },
+            {
+              "name": "cancelLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"取消删除\"",
+              "description": "取消圆钮读屏名称。默认「取消删除」"
+            },
+            {
+              "name": "confirmLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"确认删除\"",
+              "description": "确认圆钮读屏名称。默认「确认删除」"
+            },
+            {
+              "name": "deletedLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"已删除\"",
+              "description": "删除完成提示文字。默认「已删除」"
+            },
+            {
+              "name": "minDeletingMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "900",
+              "description": "删除中保底最短展示时长（毫秒）。默认 900"
+            },
+            {
+              "name": "deletedDurationMs",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1500",
+              "description": "已删除态停留后复位时长（毫秒）。默认 1500"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸。默认 md"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "禁用状态。默认 false"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "开启交互音效。默认 true"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "附加样式类"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "删除按钮：单枚胶囊内原位展开取消与确认双圆钮，确认后走异步转圈与画勾已删除，短停后自动回静止。"
+        }
+      ],
+      "primary": "DeleteButton",
+      "example": "import { DeleteButton } from \"@/components/linyi/delete-button\";\n\nexport function Example() {\n  return (\n    <DeleteButton />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

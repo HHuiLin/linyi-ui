@@ -13,16 +13,6 @@ export const meta: RegistryMeta = {
   registryDependencies: ["cn", "motion", "linyi-theme", "tooltip"],
   params: [
     { key: "autoCollapse", label: "按宽度收起", type: "toggle", defaultValue: true },
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "md", label: "中" },
-        { value: "sm", label: "小" },
-      ],
-      defaultValue: "md",
-    },
   ],
   specs: [
     {

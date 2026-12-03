@@ -13,19 +13,6 @@ export const meta: RegistryMeta = {
   registryDependencies: [],
   params: [
     {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "xs", label: "超小" },
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-        { value: "lg", label: "大" },
-        { value: "xl", label: "超大" },
-      ],
-      defaultValue: "md",
-    },
-    {
       key: "shape",
       label: "形状",
       type: "select",

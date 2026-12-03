@@ -12,17 +12,6 @@ export const meta: RegistryMeta = {
   registryDependencies: ["linyi-theme"],
   params: [
     { key: "deposition", label: "边缘积墨", type: "toggle", defaultValue: true },
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-        { value: "lg", label: "大" },
-      ],
-      defaultValue: "md",
-    },
   ],
   specs: [
     { label: "边缘积墨", content: "中心略透、边缘更深，模拟墨干后在边缘沉积；可关闭作平涂对照。" },

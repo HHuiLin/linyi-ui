@@ -91,7 +91,7 @@ function FooterColumn({
 }
 
 export function SiteFooter({
-  maxWidthClass = "max-w-[1160px]",
+  maxWidthClass = "max-w-6xl",
   showKeycaps = false,
 }: {
   maxWidthClass?: string;

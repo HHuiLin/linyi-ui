@@ -98,8 +98,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "tone",
@@ -213,8 +212,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "status",

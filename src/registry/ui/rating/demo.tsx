@@ -5,7 +5,6 @@ import { Rating, type RatingProps } from "./component";
 
 export interface RatingDemoProps {
   allowHalf?: boolean;
-  size?: RatingProps["size"];
   tone?: RatingProps["tone"];
   readOnly?: boolean;
   compact?: boolean;
@@ -15,7 +14,6 @@ const LABELS = ["未评分", "很不满意", "不太满意", "一般", "满意",
 
 export function RatingDemo({
   allowHalf = true,
-  size = "md",
   tone = "warning",
   readOnly = false,
   compact = false,
@@ -33,7 +31,6 @@ export function RatingDemo({
         value={value}
         onValueChange={setValue}
         allowHalf={allowHalf}
-        size={size}
         tone={tone}
         readOnly={readOnly}
       />

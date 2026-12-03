@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { FormattedInput, formatValue, type FormattedInputMode, type FormattedInputProps } from "./component";
+import { FormattedInput, formatValue, type FormattedInputMode } from "./component";
 
 export interface FormattedInputDemoProps {
   mode?: FormattedInputMode;
-  size?: FormattedInputProps["size"];
   compact?: boolean;
 }
 
@@ -20,7 +19,7 @@ export function FormattedInputDemo(props: FormattedInputDemoProps) {
   return <FormattedInputDemoInner key={props.mode ?? "phone"} {...props} />;
 }
 
-function FormattedInputDemoInner({ mode = "phone", size = "md", compact = false }: FormattedInputDemoProps) {
+function FormattedInputDemoInner({ mode = "phone", compact = false }: FormattedInputDemoProps) {
   const id = React.useId();
   const [raw, setRaw] = React.useState(COPY[mode].sample);
   const [shown, setShown] = React.useState(() => formatValue(mode, COPY[mode].sample));
@@ -35,7 +34,6 @@ function FormattedInputDemoInner({ mode = "phone", size = "md", compact = false 
       <FormattedInput
         id={id}
         mode={mode}
-        size={size}
         placeholder={copy.placeholder}
         defaultValue={copy.sample}
         onValueChange={(nextRaw, formatted) => {

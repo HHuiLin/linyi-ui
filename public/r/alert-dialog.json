@@ -110,8 +110,7 @@
               "type": "\"sm\" | \"md\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"sm\"",
-              "description": "尺寸"
+              "defaultValue": "\"sm\""
             },
             {
               "name": "finalFocus",

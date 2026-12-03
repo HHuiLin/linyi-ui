@@ -23,17 +23,6 @@ export const meta: RegistryMeta = {
       defaultValue: "card",
     },
     {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-        { value: "lg", label: "大" },
-      ],
-      defaultValue: "md",
-    },
-    {
       key: "orientation",
       label: "排列",
       type: "select",

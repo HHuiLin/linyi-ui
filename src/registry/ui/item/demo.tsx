@@ -16,13 +16,11 @@ import { Kbd, KbdGroup } from "@/registry/ui/kbd/component";
 
 export interface ItemDemoProps {
   variant?: "default" | "outline" | "muted";
-  size?: "default" | "sm" | "xs";
   compact?: boolean;
 }
 
 export function ItemDemo({
   variant = "default",
-  size = "default",
   compact = false,
 }: ItemDemoProps) {
   if (compact) {
@@ -42,7 +40,7 @@ export function ItemDemo({
 
   return (
     <ItemGroup aria-label="文档" className="w-full max-w-sm">
-      <Item variant={variant} size={size}>
+      <Item variant={variant}>
         <ItemMedia variant="icon">
           <FileText aria-hidden="true" />
         </ItemMedia>
@@ -57,7 +55,7 @@ export function ItemDemo({
         </ItemActions>
       </Item>
       <ItemSeparator />
-      <Item variant={variant} size={size} render={<a href="#review" />}>
+      <Item variant={variant} render={<a href="#review" />}>
         <ItemMedia variant="icon">
           <FileText aria-hidden="true" />
         </ItemMedia>

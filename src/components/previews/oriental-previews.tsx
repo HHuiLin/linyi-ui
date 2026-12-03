@@ -16,7 +16,6 @@ import type { SilkFabric } from "@/registry/oriental/silk-brocade-card/component
 import type { LacquerCraft } from "@/registry/oriental/carved-lacquer-card/component";
 import type { CabinetTone } from "@/registry/oriental/duobaoge-bento/component";
 import type { DynastyKey } from "@/registry/oriental/dynasty-palette-studio/component";
-import type { InkButtonSize } from "@/registry/oriental/ink-button/component";
 import type { SealVariant } from "@/registry/oriental/seal-badge/component";
 import type { InkPaperBrush, InkPaperInk } from "@/registry/oriental/ink-paper/component";
 
@@ -199,7 +198,6 @@ export function OrientalPreview({
       return (
         <InkButtonDemo
           deposition={values.deposition !== false}
-          size={(values.size as InkButtonSize) ?? "md"}
           compact={compact}
         />
       );
@@ -208,7 +206,7 @@ export function OrientalPreview({
     case "seal-badge":
       return <SealBadgeDemo variant={(values.variant as SealVariant) ?? "bai"} compact={compact} />;
     case "ink-ring":
-      return <InkRingDemo size={Number(values.size ?? 44)} compact={compact} />;
+      return <InkRingDemo compact={compact} />;
     case "ink-paper":
       return (
         <InkPaperDemo

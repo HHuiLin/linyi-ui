@@ -79,7 +79,7 @@ export default function HomePage() {
 
   return (
     <>
-      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-20 flex flex-col gap-[var(--site-section-gap)]">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-20 flex flex-col gap-[var(--site-section-gap)]">
         <div className="flex flex-col gap-8 sm:gap-10">
         {/* 1. ASYMMETRIC EDITORIAL HERO — 首帧 HTML 直接可见，不包裹 opacity: 0 门禁 */}
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-10">

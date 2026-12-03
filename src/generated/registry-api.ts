@@ -8069,8 +8069,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"lg\"",
-            "description": "尺寸"
+            "defaultValue": "\"lg\""
           },
           {
             "name": "tone",
@@ -8447,6 +8446,105 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "BloomMenu",
     "example": "import { BloomMenu } from \"@/components/linyi/bloom-menu\";\n\nexport function Example() {\n  return (\n    <BloomMenu items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/bookmark-button": {
+    "exports": [
+      {
+        "name": "BookmarkButton",
+        "kind": "component"
+      },
+      {
+        "name": "BookmarkButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "BookmarkButton",
+        "props": [
+          {
+            "name": "bookmarked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控收藏状态"
+          },
+          {
+            "name": "defaultBookmarked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始收藏状态。默认 false"
+          },
+          {
+            "name": "onBookmarkedChange",
+            "type": "((bookmarked: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "收藏状态变化回调"
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否显示文字。默认 true"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"收藏\"",
+            "description": "未收藏文字。默认「收藏」"
+          },
+          {
+            "name": "bookmarkedLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"已收藏\"",
+            "description": "已收藏文字。默认「已收藏」"
+          },
+          {
+            "name": "itemName",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "被收藏条目名称，传入后自动拼入可读名称"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 286
+          }
+        ],
+        "acceptsRef": true,
+        "description": "收藏按钮：实心丝带从裁剪视口上方落入书签框并描出反色对勾，取消时先撤勾再抽走。"
+      }
+    ],
+    "primary": "BookmarkButton",
+    "example": "import { BookmarkButton } from \"@/components/linyi/bookmark-button\";\n\nexport function Example() {\n  return (\n    <BookmarkButton />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/bookshelf": {
@@ -8970,6 +9068,231 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { CardDealer } from \"@/components/linyi/card-dealer\";\n\nexport function Example() {\n  return (\n    <CardDealer cards={[]} renderFace={() => null} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/cart-button": {
+    "exports": [
+      {
+        "name": "CartButton",
+        "kind": "component"
+      },
+      {
+        "name": "CartButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "CartButton",
+        "props": [
+          {
+            "name": "quantity",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "受控加购数量，0 表示未加入购物车"
+          },
+          {
+            "name": "defaultQuantity",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0",
+            "description": "非受控初始数量。默认 0"
+          },
+          {
+            "name": "onQuantityChange",
+            "type": "((quantity: number) => void)",
+            "required": false,
+            "source": "own",
+            "description": "数量变更回调"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "99",
+            "description": "单品最大可购数量。默认 99"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "tone",
+            "type": "\"accent\" | \"ink\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"accent\"",
+            "description": "主色调：朱砂强调或墨色主钮。默认 accent"
+          },
+          {
+            "name": "fullWidth",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "撑满父容器定宽，不做胶囊宽度伸缩。默认 false"
+          },
+          {
+            "name": "addLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"加入购物车\"",
+            "description": "零态按钮文字。默认「加入购物车」"
+          },
+          {
+            "name": "removeLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"移出购物车\"",
+            "description": "数量为 1 时左侧按钮读屏名。默认「移出购物车」"
+          },
+          {
+            "name": "decrementLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"减少一件\"",
+            "description": "数量大于 1 时左侧按钮读屏名。默认「减少一件」"
+          },
+          {
+            "name": "incrementLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"增加一件\"",
+            "description": "右侧加号按钮读屏名。默认「增加一件」"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "禁用状态。默认 false"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "加购按钮：数量为零时展示加购主按钮，点下就地变形为步进器，减回零再收拢回主按钮。"
+      }
+    ],
+    "primary": "CartButton",
+    "example": "import { CartButton } from \"@/components/linyi/cart-button\";\n\nexport function Example() {\n  return (\n    <CartButton />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/click-burst": {
+    "exports": [
+      {
+        "name": "ClickBurst",
+        "kind": "component"
+      },
+      {
+        "name": "ClickBurstHandle",
+        "kind": "type"
+      },
+      {
+        "name": "ClickBurstProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ClickBurst",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "source": "own",
+            "description": "要包裹的任意可点击子元素"
+          },
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "当前点击是否允许触发爆点（例如仅勾选时触发）。默认 true"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "12",
+            "description": "单次粒子数量。默认 12"
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "34",
+            "description": "粒子扩散半径（像素）。默认 34"
+          },
+          {
+            "name": "origin",
+            "type": "\"center\" | \"pointer\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"pointer\"",
+            "description": "指针点击起爆位置：跟随落点或强制居中。默认 pointer"
+          },
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_COLORS",
+            "description": "自定义粒子色组（默认读取本库语义色变量）"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": true,
+        "description": "点击爆点：无侵入包裹任意可点击控件，在落点或中心溅出四角星与圆点粒子并在播完后自动清理。"
+      }
+    ],
+    "primary": "ClickBurst",
+    "example": "import { ClickBurst } from \"@/components/linyi/click-burst\";\n\nexport function Example() {\n  return (\n    <ClickBurst>\"示例\"</ClickBurst>\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/collapsible": {
     "exports": [
       {
@@ -9126,6 +9449,134 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "ColorSelector",
     "example": "import { ColorSelector } from \"@/components/linyi/color-selector\";\n\nexport function Example() {\n  return (\n    <ColorSelector />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/confetti-burst": {
+    "exports": [
+      {
+        "name": "clearConfetti",
+        "kind": "function"
+      },
+      {
+        "name": "confettiBurst",
+        "kind": "function"
+      },
+      {
+        "name": "ConfettiBurst",
+        "kind": "component"
+      },
+      {
+        "name": "ConfettiBurstOptions",
+        "kind": "type"
+      },
+      {
+        "name": "ConfettiBurstProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ConfettiBurst",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "自定义触发子元素；省略时渲染默认庆祝按钮"
+          },
+          {
+            "name": "trigger",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控触发信号，从 false 变为 true 时从组件中心发射礼花"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "80",
+            "description": "每次发射纸片数量。默认 80"
+          },
+          {
+            "name": "angle",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "90",
+            "description": "发射中心角度（度）。默认 90"
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "70",
+            "description": "扇形张角（度）。默认 70"
+          },
+          {
+            "name": "velocity",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1",
+            "description": "初速度倍率。默认 1"
+          },
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "description": "自定义颜色数组"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"庆祝礼花\"",
+            "description": "默认按钮文案（未传 children 时生效）。默认「庆祝礼花」"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "禁用触发。默认 false"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "onBurst",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "触发礼花时的回调"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "礼花绽放：提供声明式包裹或默认触发按钮，与命令式 `confettiBurst()` 共用同一按需全屏画布。"
+      }
+    ],
+    "primary": "ConfettiBurst",
+    "example": "import { ConfettiBurst } from \"@/components/linyi/confetti-burst\";\n\nexport function Example() {\n  return (\n    <ConfettiBurst />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/copy-button": {
@@ -9343,6 +9794,117 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "CylinderCarousel",
     "example": "import { CylinderCarousel } from \"@/components/linyi/cylinder-carousel\";\n\nexport function Example() {\n  return (\n    <CylinderCarousel items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/delete-button": {
+    "exports": [
+      {
+        "name": "DeleteButton",
+        "kind": "component"
+      },
+      {
+        "name": "DeleteButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "DeleteButton",
+        "props": [
+          {
+            "name": "onDelete",
+            "type": "(() => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "确认删除时触发，支持返回 Promise；拒绝时自动回退静止并播报失败"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"删除\"",
+            "description": "静止态按钮读屏名称。默认「删除」"
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"取消删除\"",
+            "description": "取消圆钮读屏名称。默认「取消删除」"
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"确认删除\"",
+            "description": "确认圆钮读屏名称。默认「确认删除」"
+          },
+          {
+            "name": "deletedLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"已删除\"",
+            "description": "删除完成提示文字。默认「已删除」"
+          },
+          {
+            "name": "minDeletingMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "900",
+            "description": "删除中保底最短展示时长（毫秒）。默认 900"
+          },
+          {
+            "name": "deletedDurationMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1500",
+            "description": "已删除态停留后复位时长（毫秒）。默认 1500"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "禁用状态。默认 false"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "删除按钮：单枚胶囊内原位展开取消与确认双圆钮，确认后走异步转圈与画勾已删除，短停后自动回静止。"
+      }
+    ],
+    "primary": "DeleteButton",
+    "example": "import { DeleteButton } from \"@/components/linyi/delete-button\";\n\nexport function Example() {\n  return (\n    <DeleteButton />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/device-mockup": {
@@ -9567,8 +10129,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "boolean",
             "required": false,
             "source": "own",
-            "defaultValue": "true",
-            "description": "交互音效"
+            "defaultValue": "true"
           },
           {
             "name": "onComplete",
@@ -9817,6 +10378,121 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "ExpandableControl",
     "example": "import { ExpandableControl } from \"@/components/linyi/expandable-control\";\n\nexport function Example() {\n  return (\n    <ExpandableControl label=\"示例\" />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/follow-button": {
+    "exports": [
+      {
+        "name": "FollowButton",
+        "kind": "component"
+      },
+      {
+        "name": "FollowButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "FollowButton",
+        "props": [
+          {
+            "name": "followed",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控关注状态"
+          },
+          {
+            "name": "defaultFollowed",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始关注状态。默认 false"
+          },
+          {
+            "name": "onFollowedChange",
+            "type": "((followed: boolean) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "关注状态变化回调，可返回 Promise；拒绝时自动回退并播报失败"
+          },
+          {
+            "name": "username",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "被关注对象名称，传入后拼入按钮读屏名称"
+          },
+          {
+            "name": "followLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"关注\"",
+            "description": "未关注文字。默认「关注」"
+          },
+          {
+            "name": "followingLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"已关注\"",
+            "description": "已关注文字。默认「已关注」"
+          },
+          {
+            "name": "unfollowLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"取消关注\"",
+            "description": "悬停取消文字。默认「取消关注」"
+          },
+          {
+            "name": "loadingDurationMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "700",
+            "description": "加载拍最短可读时长（毫秒）。默认 700"
+          },
+          {
+            "name": "confirmedDurationMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "480",
+            "description": "画勾确认拍停留时长（毫秒）。默认 480"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 286
+          }
+        ],
+        "acceptsRef": true,
+        "description": "关注按钮：点击后依次走收圆转圈、画勾确认与展开已关注三拍节奏，两笔路径在加号、对勾与叉号间直接形变。"
+      }
+    ],
+    "primary": "FollowButton",
+    "example": "import { FollowButton } from \"@/components/linyi/follow-button\";\n\nexport function Example() {\n  return (\n    <FollowButton />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/funnel-chart": {
@@ -10199,6 +10875,104 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { KanbanBoard } from \"@/components/linyi/kanban-board\";\n\nexport function Example() {\n  return (\n    <KanbanBoard getCardId={() => \"示例\"} getCardLabel={() => \"示例\"} renderCard={() => null} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/like-button": {
+    "exports": [
+      {
+        "name": "LikeButton",
+        "kind": "component"
+      },
+      {
+        "name": "LikeButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "LikeButton",
+        "props": [
+          {
+            "name": "liked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控点赞状态"
+          },
+          {
+            "name": "defaultLiked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始点赞状态。默认 false"
+          },
+          {
+            "name": "onLikedChange",
+            "type": "((liked: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "点赞状态变更回调"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "他人点赞基础计数，已点赞时自动加一"
+          },
+          {
+            "name": "showCount",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否显示计数。传入 count 时默认显示"
+          },
+          {
+            "name": "compactNumber",
+            "type": "boolean | \"en\" | \"zh\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "大数缩写模式：true 或 \"en\" 显示 1.2k，\"zh\" 显示 1.2万"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"点赞\"",
+            "description": "按钮可读名称。默认「点赞」"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 286
+          }
+        ],
+        "acceptsRef": true,
+        "description": "点赞按钮：点下时心形下压弹起，实心层由中心偏下向外绽开并抛出光环与八点火花，计数按位滚动。"
+      }
+    ],
+    "primary": "LikeButton",
+    "example": "import { LikeButton } from \"@/components/linyi/like-button\";\n\nexport function Example() {\n  return (\n    <LikeButton />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/liquid-glass-button": {
     "exports": [
       {
@@ -10463,6 +11237,113 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { LiquidSwitch } from \"@/components/linyi/liquid-switch\";\n\nexport function Example() {\n  return (\n    <LiquidSwitch />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/lock-toggle": {
+    "exports": [
+      {
+        "name": "LockToggle",
+        "kind": "component"
+      },
+      {
+        "name": "LockToggleProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "LockToggle",
+        "props": [
+          {
+            "name": "locked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控锁定状态"
+          },
+          {
+            "name": "defaultLocked",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "非受控初始锁定状态。默认 true"
+          },
+          {
+            "name": "onLockedChange",
+            "type": "((locked: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "锁定状态切换回调"
+          },
+          {
+            "name": "onBeforeToggle",
+            "type": "((nextLocked: boolean) => boolean | Promise<boolean>)",
+            "required": false,
+            "source": "own",
+            "description": "切换前校验回调，返回 false 或拒绝 Promise 时阻止切换"
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否显示右侧状态文字。默认 true"
+          },
+          {
+            "name": "lockedLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"已锁定\"",
+            "description": "已锁定文案。默认「已锁定」"
+          },
+          {
+            "name": "unlockedLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"未锁定\"",
+            "description": "未锁定文案。默认「未锁定」"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"锁定\"",
+            "description": "按钮稳定读屏名称。默认「锁定」"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 285
+          }
+        ],
+        "acceptsRef": true,
+        "description": "锁定开关：上锁时锁梁合回下压并带动锁体轻顿、填实与钥匙孔拧转，解锁时反向弹起摆开。"
+      }
+    ],
+    "primary": "LockToggle",
+    "example": "import { LockToggle } from \"@/components/linyi/lock-toggle\";\n\nexport function Example() {\n  return (\n    <LockToggle />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/magnetic-button": {
     "exports": [
       {
@@ -10614,6 +11495,86 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "Marquee",
     "example": "import { Marquee } from \"@/components/linyi/marquee\";\n\nexport function Example() {\n  return (\n    <Marquee />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/message-status": {
+    "exports": [
+      {
+        "name": "MessageStatus",
+        "kind": "component"
+      },
+      {
+        "name": "MessageStatusValue",
+        "kind": "type"
+      },
+      {
+        "name": "MessageStatusProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "MessageStatus",
+        "props": [
+          {
+            "name": "status",
+            "type": "MessageStatusValue",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"sent\"",
+            "description": "消息回执阶段。默认 sent"
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "是否在右侧展示状态文字。默认 false"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸档位，对齐消息气泡元数据槽。默认 md"
+          },
+          {
+            "name": "readTone",
+            "type": "\"accent\" | \"info\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"accent\"",
+            "description": "已读高亮色。默认 accent"
+          },
+          {
+            "name": "surfaceColor",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "双徽叠放时的隔断光晕底色（默认跟随 --bg-surface，可传气泡底色变量）"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<Record<MessageStatusValue, string>>",
+            "required": false,
+            "source": "own",
+            "description": "覆盖各阶段中文文案"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "消息送达状态：以发送中进度环、已发送单圆勾、已送达叠层双徽与已读错峰轻弹表达对话回执。"
+      }
+    ],
+    "primary": "MessageStatus",
+    "example": "import { MessageStatus } from \"@/components/linyi/message-status\";\n\nexport function Example() {\n  return (\n    <MessageStatus />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/morphing-dialog": {
@@ -15869,6 +16830,110 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { MorphingText } from \"@/components/linyi/morphing-text\";\n\nexport function Example() {\n  return (\n    <MorphingText text=\"示例\" />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/mute-toggle": {
+    "exports": [
+      {
+        "name": "MuteToggle",
+        "kind": "component"
+      },
+      {
+        "name": "MuteToggleSize",
+        "kind": "type"
+      },
+      {
+        "name": "MuteToggleVariant",
+        "kind": "type"
+      },
+      {
+        "name": "MuteToggleSlashTone",
+        "kind": "type"
+      },
+      {
+        "name": "MuteToggleProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "MuteToggle",
+        "props": [
+          {
+            "name": "muted",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控静音状态"
+          },
+          {
+            "name": "defaultMuted",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始静音状态。默认 false"
+          },
+          {
+            "name": "onMutedChange",
+            "type": "((muted: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "静音状态切换回调"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "按钮尺寸。默认 md"
+          },
+          {
+            "name": "variant",
+            "type": "MuteToggleVariant",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"outline\"",
+            "description": "外观变体：描边或幽灵。默认 outline"
+          },
+          {
+            "name": "slashTone",
+            "type": "MuteToggleSlashTone",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"muted\"",
+            "description": "静音时斜杠强调色。默认 muted"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"静音\"",
+            "description": "按钮稳定读屏名称。默认「静音」"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 286
+          }
+        ],
+        "acceptsRef": true,
+        "description": "静音开关：静音时声波由外向内折叠并划下带缺口斜杠，恢复时声波由内向外弹出并伴随一道余波。"
+      }
+    ],
+    "primary": "MuteToggle",
+    "example": "import { MuteToggle } from \"@/components/linyi/mute-toggle\";\n\nexport function Example() {\n  return (\n    <MuteToggle />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/notification-bell": {
     "exports": [
       {
@@ -16209,6 +17274,110 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "Pagination",
     "example": "import { Pagination } from \"@/components/linyi/pagination\";\n\nexport function Example() {\n  return (\n    <Pagination totalPages={0} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/poll-vote": {
+    "exports": [
+      {
+        "name": "PollVote",
+        "kind": "component"
+      },
+      {
+        "name": "PollVoteOption",
+        "kind": "type"
+      },
+      {
+        "name": "PollVoteProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "PollVote",
+        "props": [
+          {
+            "name": "question",
+            "type": "string",
+            "required": true,
+            "source": "own",
+            "description": "投票问题标题，同时作为 fieldset 读屏名称"
+          },
+          {
+            "name": "options",
+            "type": "PollVoteOption[]",
+            "required": true,
+            "source": "own",
+            "description": "投票选项列表"
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "受控当前已选选项 ID（null 表示未投票）"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "null",
+            "description": "非受控初始已选选项 ID。默认 null"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((id: string | null) => void)",
+            "required": false,
+            "source": "own",
+            "description": "投票变更回调"
+          },
+          {
+            "name": "allowChange",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "已投票后是否允许改投其他选项。默认 true"
+          },
+          {
+            "name": "allowClear",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "再次点击已选选项是否允许撤销投票。默认 false"
+          },
+          {
+            "name": "showQuestion",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否显示顶部问题文案。默认 true"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "快捷投票：点击即完成投票，选中行比例条领跑波浪展开，占比与总票数连续计数，支持改投与清空重投。"
+      }
+    ],
+    "primary": "PollVote",
+    "example": "import { PollVote } from \"@/components/linyi/poll-vote\";\n\nexport function Example() {\n  return (\n    <PollVote question=\"示例\" options={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/preview-rail": {
@@ -16672,6 +17841,148 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { RangeSlider } from \"@/components/linyi/range-slider\";\n\nexport function Example() {\n  return (\n    <RangeSlider />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/reaction-picker": {
+    "exports": [
+      {
+        "name": "ReactionPicker",
+        "kind": "component"
+      },
+      {
+        "name": "ReactionOption",
+        "kind": "type"
+      },
+      {
+        "name": "ReactionPickerProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ReactionPicker",
+        "props": [
+          {
+            "name": "options",
+            "type": "ReactionOption[]",
+            "required": false,
+            "source": "own",
+            "description": "可选表情列表，不传则内置赞、喜欢、大笑、热火、庆祝五项"
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "受控当前已选回应 ID（null 表示未选）"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "null",
+            "description": "非受控初始已选回应 ID。默认 null"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string | null) => void)",
+            "required": false,
+            "source": "own",
+            "description": "回应变更回调"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控托盘展开状态"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始托盘展开状态。默认 false"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "托盘展开状态变更回调"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0",
+            "description": "他人回应基础计数，选中时自动加一。默认 0"
+          },
+          {
+            "name": "showCount",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否显示计数。默认 true"
+          },
+          {
+            "name": "showZeroCount",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "计数为零且未回应时是否仍显示 0。默认 true"
+          },
+          {
+            "name": "idleIcon",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "未回应时的默认触发钮图标"
+          },
+          {
+            "name": "idleLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"添加表情回应\"",
+            "description": "未回应时的读屏名称。默认「添加表情回应」"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "禁用状态。默认 false"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "表情回应器：展开带速度拉伸液滴的表情托盘，点选后表情沿抛物线飞落触发钮，落定瞬间接住压扁回弹并散出火花。"
+      }
+    ],
+    "primary": "ReactionPicker",
+    "example": "import { ReactionPicker } from \"@/components/linyi/reaction-picker\";\n\nexport function Example() {\n  return (\n    <ReactionPicker />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/refraction-dock": {
     "exports": [
       {
@@ -16764,6 +18075,114 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "RefractionDock",
     "example": "import { RefractionDock } from \"@/components/linyi/refraction-dock\";\n\nexport function Example() {\n  return (\n    <RefractionDock items={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/refresh-button": {
+    "exports": [
+      {
+        "name": "RefreshButton",
+        "kind": "component"
+      },
+      {
+        "name": "RefreshButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "RefreshButton",
+        "props": [
+          {
+            "name": "onRefresh",
+            "type": "(() => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "点击刷新时触发，可返回 Promise；拒绝时退回静止并播报失败"
+          },
+          {
+            "name": "refreshing",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "外部受控加载态，由 true 变为 false 时自动执行滑行转正与已更新提示"
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否显示文字槽。默认 true"
+          },
+          {
+            "name": "idleLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"刷新\"",
+            "description": "静止态文字。默认「刷新」"
+          },
+          {
+            "name": "refreshingLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"刷新中\"",
+            "description": "刷新中文字。默认「刷新中」"
+          },
+          {
+            "name": "updatedLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"已更新\"",
+            "description": "已更新文字。默认「已更新」"
+          },
+          {
+            "name": "minRefreshMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1100",
+            "description": "最短可读刷新时长（毫秒）。默认 1100"
+          },
+          {
+            "name": "updatedDurationMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1600",
+            "description": "已更新停留时长（毫秒）。默认 1600"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\"",
+            "description": "尺寸。默认 md"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 286
+          }
+        ],
+        "acceptsRef": true,
+        "description": "刷新按钮：点击先逆向蓄力再加速起转，旋转时箭尖收起、圆弧呼吸，结束时惯性滑行转正并翻成对勾。"
+      }
+    ],
+    "primary": "RefreshButton",
+    "example": "import { RefreshButton } from \"@/components/linyi/refresh-button\";\n\nexport function Example() {\n  return (\n    <RefreshButton />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/scroll-progress": {
@@ -17163,6 +18582,141 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "ShaderBackground",
     "example": "import { ShaderBackground } from \"@/components/linyi/shader-background\";\n\nexport function Example() {\n  return (\n    <ShaderBackground />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "motion/share-button": {
+    "exports": [
+      {
+        "name": "ShareButton",
+        "kind": "component"
+      },
+      {
+        "name": "ShareActionItem",
+        "kind": "type"
+      },
+      {
+        "name": "ShareButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ShareButton",
+        "props": [
+          {
+            "name": "items",
+            "type": "ShareActionItem[]",
+            "required": false,
+            "source": "own",
+            "description": "分享动作列表，不传则内置复制链接、邮件与消息三项"
+          },
+          {
+            "name": "shareUrl",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "默认「复制链接」动作要写入剪贴板的文本或链接"
+          },
+          {
+            "name": "onAction",
+            "type": "((item: ShareActionItem) => void | Promise<void>)",
+            "required": false,
+            "source": "own",
+            "description": "任一分享动作执行前调用（若条目自带 onSelect 则先执行条目回调）"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控展开状态"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始展开状态。默认 false"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "展开或收起状态回调"
+          },
+          {
+            "name": "arcDirection",
+            "type": "\"up\" | \"down\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"up\"",
+            "description": "气泡扇出方向。默认 up"
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "62",
+            "description": "圆弧半径（像素）。默认 62"
+          },
+          {
+            "name": "doneDurationMs",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1000",
+            "description": "动作完成后自动收起前的停留时长（毫秒）。默认 1000"
+          },
+          {
+            "name": "openLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"分享\"",
+            "description": "关闭态主按钮读屏名称。默认「分享」"
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"关闭分享\"",
+            "description": "展开态主按钮读屏名称。默认「关闭分享」"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "禁用状态。默认 false"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "附加样式类"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "分享按钮：主钮旋转切换为关闭号，分享动作气泡沿圆弧错峰扇出并避让显示名称，选中完成翻成对勾后整组收回。"
+      }
+    ],
+    "primary": "ShareButton",
+    "example": "import { ShareButton } from \"@/components/linyi/share-button\";\n\nexport function Example() {\n  return (\n    <ShareButton />\n  );\n}\n",
     "exampleVerified": true
   },
   "motion/sortable-stack": {
@@ -20845,6 +22399,86 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { SpotlightCard } from \"@/components/linyi/spotlight-card\";\n\nexport function Example() {\n  return (\n    <SpotlightCard />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/status-icon": {
+    "exports": [
+      {
+        "name": "StatusIcon",
+        "kind": "component"
+      },
+      {
+        "name": "StatusIconState",
+        "kind": "type"
+      },
+      {
+        "name": "StatusIconProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "StatusIcon",
+        "props": [
+          {
+            "name": "status",
+            "type": "StatusIconState",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"idle\"",
+            "description": "当前状态：空闲、同步中、成功、警告或错误。默认 idle"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "20",
+            "description": "图标边长（像素）。默认 20"
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "是否纯装饰（旁有可见文字时设为 true 以隐藏读屏）。默认 false"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "覆盖当前状态的无障碍名称"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<Record<StatusIconState, string>>",
+            "required": false,
+            "source": "own",
+            "description": "按五态批量覆盖默认中文读屏文案"
+          },
+          {
+            "name": "live",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "作为独立提示使用时开启礼貌状态播报。默认 false"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "状态图标：单一圆形图标在空闲、同步、成功、警告与错误五态间按真实角速度惯性滑行收环并画出符号。"
+      }
+    ],
+    "primary": "StatusIcon",
+    "example": "import { StatusIcon } from \"@/components/linyi/status-icon\";\n\nexport function Example() {\n  return (\n    <StatusIcon />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/stepper": {
     "exports": [
       {
@@ -23272,6 +24906,90 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { ToastStack } from \"@/components/linyi/toast-stack\";\n\nexport function Example() {\n  return (\n    <ToastStack items={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "motion/upvote-button": {
+    "exports": [
+      {
+        "name": "UpvoteButton",
+        "kind": "component"
+      },
+      {
+        "name": "UpvoteButtonProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "UpvoteButton",
+        "props": [
+          {
+            "name": "upvoted",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "受控赞同状态"
+          },
+          {
+            "name": "defaultUpvoted",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "非受控初始赞同状态。默认 false"
+          },
+          {
+            "name": "onUpvotedChange",
+            "type": "((upvoted: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "赞同状态变更回调"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "0",
+            "description": "基础票数，已赞同时自动加一。默认 0"
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"horizontal\"",
+            "description": "排布方向：横排胶囊或竖排方块。默认 horizontal"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"赞同\"",
+            "description": "按钮可读名称。默认「赞同」"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "开启交互音效。默认 true"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 286
+          }
+        ],
+        "acceptsRef": true,
+        "description": "赞同按钮：点击时底色自下而上升满，箭头沿方向穿越槽位，顶部飘出 +1 且票数按位滚动。"
+      }
+    ],
+    "primary": "UpvoteButton",
+    "example": "import { UpvoteButton } from \"@/components/linyi/upvote-button\";\n\nexport function Example() {\n  return (\n    <UpvoteButton />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "motion/wave-reveal": {
     "exports": [
       {
@@ -23452,8 +25170,8 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "boolean",
             "required": false,
             "source": "own",
-            "defaultValue": "false",
-            "description": "每经过一行播放一声短音。默认关闭"
+            "defaultValue": "true",
+            "description": "每经过一行播放一声短音。默认开启"
           },
           {
             "name": "className",
@@ -24176,8 +25894,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "InkButtonSize",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "deposition",
@@ -25823,8 +27540,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"sm\"",
-            "description": "尺寸"
+            "defaultValue": "\"sm\""
           },
           {
             "name": "finalFocus",
@@ -26291,8 +28007,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "tone",
@@ -26406,8 +28121,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "status",
@@ -26470,12 +28184,11 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
-            "type": "\"success\" | \"accent\" | \"info\" | \"warning\" | \"danger\" | \"neutral\" | \"outline\" | null",
+            "type": "\"success\" | \"accent\" | \"info\" | \"warning\" | \"danger\" | \"outline\" | \"neutral\" | null",
             "required": false,
             "source": "own",
             "defaultValue": "\"neutral\"",
@@ -26667,8 +28380,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-sm\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -27103,8 +28815,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "invalid",
@@ -27350,8 +29061,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "invalid",
@@ -27859,8 +29569,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -28037,8 +29746,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -29739,8 +31447,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -29904,8 +31611,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -31222,8 +32928,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -31844,8 +33549,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -32160,8 +33864,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           }
         ],
         "inherited": [
@@ -32218,8 +33921,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"xs\" | \"icon-sm\" | \"icon-xs\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"xs\"",
-            "description": "尺寸"
+            "defaultValue": "\"xs\""
           },
           {
             "name": "render",
@@ -32354,8 +34056,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -32533,8 +34234,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"default\" | \"xs\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"default\"",
-            "description": "尺寸"
+            "defaultValue": "\"default\""
           },
           {
             "name": "variant",
@@ -32792,8 +34492,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -33074,8 +34773,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"sm\"",
-            "description": "触发器尺寸"
+            "defaultValue": "\"sm\""
           },
           {
             "name": "className",
@@ -33588,8 +35286,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -33846,8 +35543,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -34627,8 +36323,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "invalid",
@@ -34735,8 +36430,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "invalid",
@@ -34925,8 +36619,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "tone",
@@ -35318,8 +37011,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "children",
@@ -36500,8 +38192,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "checked",
@@ -36771,8 +38462,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "disabled",
@@ -36958,8 +38648,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -37068,8 +38757,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -37250,8 +38938,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -37336,8 +39023,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ToggleSize",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",
@@ -37429,8 +39115,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "\"sm\" | \"md\" | \"lg\" | null",
             "required": false,
             "source": "own",
-            "defaultValue": "\"md\"",
-            "description": "尺寸"
+            "defaultValue": "\"md\""
           },
           {
             "name": "variant",

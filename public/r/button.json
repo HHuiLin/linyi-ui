@@ -77,8 +77,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-sm\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "variant",

@@ -23,16 +23,6 @@ export const meta: RegistryMeta = {
       ],
       defaultValue: "pill",
     },
-    {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-      ],
-      defaultValue: "md",
-    },
   ],
   specs: [
     { label: "指示条", content: "当前标签上的指示条用共享布局滑到下一项，位置和宽窄一起过去。系统开启减少动态效果时直接到位。" },

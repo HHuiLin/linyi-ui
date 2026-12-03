@@ -13,13 +13,11 @@ import {
 
 export interface EmptyStateDemoProps {
   variant?: EmptyStateProps["variant"];
-  size?: EmptyStateProps["size"];
   compact?: boolean;
 }
 
 export function EmptyStateDemo({
   variant = "well",
-  size = "md",
   compact = false,
 }: EmptyStateDemoProps) {
   const [notice, setNotice] = useState<string | null>(null);
@@ -40,7 +38,7 @@ export function EmptyStateDemo({
 
   return (
     <div className="w-full max-w-md space-y-2">
-      <EmptyState variant={variant} size={size}>
+      <EmptyState variant={variant}>
         <EmptyStateIcon>
           <Inbox className="size-4" />
         </EmptyStateIcon>

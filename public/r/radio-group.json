@@ -207,8 +207,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "invalid",
@@ -315,8 +314,7 @@
               "type": "\"sm\" | \"md\" | \"lg\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "invalid",

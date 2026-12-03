@@ -1,0 +1,124 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-status",
+  "type": "registry:ui",
+  "title": "消息送达状态",
+  "description": "行尾回执微件以进度环、实心单勾、叠层双徽与错峰着色交代消息送达阶段。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/message-status/component.tsx",
+      "target": "components/linyi/message-status.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_OUT,\n  FADE_REDUCED_IN,\n  FADE_REDUCED_OUT,\n  SPRING_SNAPPY,\n  SPRING_SWAP,\n  swapTextRecipe,\n} from \"@/lib/motion\";\n\nexport type MessageStatusValue = \"sending\" | \"sent\" | \"delivered\" | \"read\";\n\nconst DEFAULT_STATUS_LABELS: Record<MessageStatusValue, string> = {\n  sending: \"发送中\",\n  sent: \"已发送\",\n  delivered: \"已送达\",\n  read: \"已读\",\n};\n\nconst CHECK_PATH = \"M7.2 10.2 9.2 12.2 13 8.1\";\n\nexport interface MessageStatusProps\n  extends Omit<React.ComponentPropsWithRef<\"span\">, \"children\"> {\n  /** 消息回执阶段。默认 sent */\n  status?: MessageStatusValue;\n  /** 是否在右侧展示状态文字。默认 false */\n  showLabel?: boolean;\n  /** 尺寸档位，对齐消息气泡元数据槽。默认 md */\n  size?: \"sm\" | \"md\";\n  /** 已读高亮色。默认 accent */\n  readTone?: \"accent\" | \"info\";\n  /** 双徽叠放时的隔断光晕底色（默认跟随 --bg-surface，可传气泡底色变量） */\n  surfaceColor?: string;\n  /** 覆盖各阶段中文文案 */\n  labels?: Partial<Record<MessageStatusValue, string>>;\n}\n\n/**\n * 消息送达状态：以发送中进度环、已发送单圆勾、已送达叠层双徽与已读错峰轻弹表达对话回执。\n */\nexport function MessageStatus({\n  status = \"sent\",\n  showLabel = false,\n  size = \"md\",\n  readTone = \"accent\",\n  surfaceColor,\n  labels,\n  className,\n  style,\n  ref,\n  ...rest\n}: MessageStatusProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const ringProgress = useMotionValue(status === \"sending\" ? 0.08 : 1);\n  const [readPulseSeq, setReadPulseSeq] = React.useState(0);\n  const prevStatusRef = React.useRef<MessageStatusValue>(status);\n\n  const isSentOrLater = status !== \"sending\";\n  const isDeliveredOrRead = status === \"delivered\" || status === \"read\";\n  const isRead = status === \"read\";\n\n  React.useEffect(() => {\n    const prev = prevStatusRef.current;\n    prevStatusRef.current = status;\n    if (status === \"read\" && prev !== \"read\" && !reduce) {\n      setReadPulseSeq((n) => n + 1);\n    }\n  }, [reduce, status]);\n\n  React.useEffect(() => {\n    if (reduce) {\n      ringProgress.set(status === \"sending\" ? 0.65 : 1);\n      return;\n    }\n    if (status === \"sending\") {\n      ringProgress.set(0.05);\n      const controls = animate(ringProgress, 0.85, { ...EASE_OUT, duration: 2.4 });\n      return () => controls.stop();\n    }\n    const controls = animate(ringProgress, 1, { ...EASE_OUT, duration: 0.18 });\n    return () => controls.stop();\n  }, [reduce, ringProgress, status]);\n\n  const resolvedLabel = labels?.[status] ?? DEFAULT_STATUS_LABELS[status];\n  const textRecipe = swapTextRecipe(reduce);\n  const readColorClass = readTone === \"info\" ? \"text-info\" : \"text-accent\";\n  const haloColor = surfaceColor ?? \"var(--bg-surface)\";\n  const stageClass = size === \"sm\" ? \"h-[18px] w-[26px]\" : \"h-5 w-[30px]\";\n\n  return (\n    <span\n      ref={ref}\n      data-slot=\"message-status\"\n      data-status={status}\n      data-size={size}\n      role={showLabel ? undefined : \"img\"}\n      aria-label={showLabel ? undefined : resolvedLabel}\n      style={\n        {\n          \"--message-status-halo\": haloColor,\n          ...style,\n        } as React.CSSProperties\n      }\n      className={cn(\n        \"inline-flex items-center gap-1.5 select-none leading-none\",\n        isRead ? readColorClass : \"text-fg-muted\",\n        className\n      )}\n      {...rest}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\"relative inline-flex shrink-0 items-center justify-center\", stageClass)}\n      >\n        <svg viewBox=\"0 0 30 20\" fill=\"none\" className=\"size-full overflow-visible\">\n          {/* 后徽：已送达时从中央展开到左侧，已读先着色轻弹 */}\n          <motion.g\n            style={{ transformOrigin: \"10px 10px\" }}\n            initial={false}\n            animate={\n              reduce\n                ? {\n                    x: isDeliveredOrRead ? -4.5 : 0,\n                    scale: 1,\n                    opacity: isDeliveredOrRead ? 1 : 0,\n                  }\n                : isDeliveredOrRead\n                  ? {\n                      x: -4.5,\n                      scale: isRead && readPulseSeq > 0 ? [1, 1.16, 1] : 1,\n                      opacity: 1,\n                    }\n                  : {\n                      x: 0,\n                      scale: 0.6,\n                      opacity: 0,\n                    }\n            }\n            transition={\n              reduce\n                ? isDeliveredOrRead\n                  ? FADE_REDUCED_IN\n                  : FADE_REDUCED_OUT\n                : isRead && readPulseSeq > 0\n                  ? {\n                      x: SPRING_SWAP,\n                      opacity: { duration: 0.16 },\n                      scale: { ...EASE_OUT, duration: 0.34, delay: 0 },\n                    }\n                  : SPRING_SWAP\n            }\n          >\n            <g transform=\"translate(5, 0)\">\n              <circle cx=\"10\" cy=\"10\" r=\"6.8\" fill=\"currentColor\" className=\"transition-colors duration-200\" />\n              <path\n                d={CHECK_PATH}\n                stroke=\"var(--message-status-halo, var(--bg-surface))\"\n                strokeWidth={1.75}\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n              />\n            </g>\n          </motion.g>\n\n          {/* 前徽：发送中居中，已送达向右让位，已读滞后 100ms 跟弹 */}\n          <motion.g\n            style={{ transformOrigin: \"15px 10px\" }}\n            initial={false}\n            animate={\n              reduce\n                ? {\n                    x: isDeliveredOrRead ? 4.5 : 0,\n                    scale: 1,\n                  }\n                : {\n                    x: isDeliveredOrRead ? 4.5 : 0,\n                    scale: isRead && readPulseSeq > 0 ? [1, 1.16, 1] : 1,\n                  }\n            }\n            transition={\n              reduce\n                ? FADE_REDUCED_IN\n                : isRead && readPulseSeq > 0\n                  ? {\n                      x: SPRING_SWAP,\n                      scale: { ...EASE_OUT, duration: 0.34, delay: 0.1 },\n                    }\n                  : SPRING_SWAP\n            }\n          >\n            <g transform=\"translate(5, 0)\">\n              {/* 叠层页面色光晕描边，避免双徽重叠粘连 */}\n              <circle\n                cx=\"10\"\n                cy=\"10\"\n                r=\"7.4\"\n                fill=\"none\"\n                stroke=\"var(--message-status-halo, var(--bg-surface))\"\n                strokeWidth={2.2}\n                opacity={isDeliveredOrRead ? 1 : 0}\n              />\n\n              {/* 发送中背景淡轨 */}\n              <motion.circle\n                cx=\"10\"\n                cy=\"10\"\n                r=\"6.2\"\n                stroke=\"currentColor\"\n                strokeOpacity={0.25}\n                strokeWidth={1.6}\n                initial={false}\n                animate={{ opacity: status === \"sending\" ? 1 : 0 }}\n                transition={reduce ? FADE_REDUCED_OUT : { duration: 0.16 }}\n              />\n\n              {/* 发送进度环 */}\n              <motion.circle\n                cx=\"10\"\n                cy=\"10\"\n                r=\"6.2\"\n                stroke=\"currentColor\"\n                strokeWidth={1.6}\n                strokeLinecap=\"round\"\n                transform=\"rotate(-90 10 10)\"\n                style={{ pathLength: ringProgress }}\n                initial={false}\n                animate={{ opacity: isSentOrLater ? 0 : 1 }}\n                transition={reduce ? FADE_REDUCED_OUT : { duration: 0.16, delay: isSentOrLater ? 0.14 : 0 }}\n              />\n\n              {/* 已发送及之后实心圆盘 */}\n              <motion.circle\n                cx=\"10\"\n                cy=\"10\"\n                r=\"6.8\"\n                fill=\"currentColor\"\n                className=\"transition-colors duration-200\"\n                style={{ transformOrigin: \"10px 10px\" }}\n                initial={false}\n                animate={\n                  reduce\n                    ? { opacity: isSentOrLater ? 1 : 0, scale: 1 }\n                    : isSentOrLater\n                      ? { opacity: 1, scale: 1 }\n                      : { opacity: 0, scale: 0.4 }\n                }\n                transition={\n                  reduce\n                    ? isSentOrLater\n                      ? FADE_REDUCED_IN\n                      : FADE_REDUCED_OUT\n                    : isSentOrLater\n                      ? { ...SPRING_SNAPPY, delay: 0.14 }\n                      : { duration: 0.12 }\n                }\n              />\n\n              {/* 反色对勾 */}\n              <motion.path\n                d={CHECK_PATH}\n                stroke=\"var(--message-status-halo, var(--bg-surface))\"\n                strokeWidth={1.75}\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n                initial={false}\n                animate={\n                  reduce\n                    ? { pathLength: 1, opacity: isSentOrLater ? 1 : 0 }\n                    : { pathLength: isSentOrLater ? 1 : 0, opacity: isSentOrLater ? 1 : 0 }\n                }\n                transition={\n                  reduce\n                    ? isSentOrLater\n                      ? FADE_REDUCED_IN\n                      : FADE_REDUCED_OUT\n                    : isSentOrLater\n                      ? { ...EASE_OUT, duration: 0.22, delay: 0.24 }\n                      : { duration: 0.1 }\n                }\n              />\n            </g>\n          </motion.g>\n        </svg>\n      </span>\n\n      {showLabel ? (\n        <span className=\"relative inline-flex overflow-hidden text-[11px] font-medium\">\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            <motion.span key={status} {...textRecipe} className=\"inline-block whitespace-nowrap\">\n              {resolvedLabel}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      ) : null}\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "message-status",
+    "section": "motion",
+    "code": "M.82",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/message-status",
+    "specs": [
+      {
+        "label": "四态叠层回执",
+        "content": "发送中进度环渐进至 85% 保持传输感；已发送闭环并弹出实心圆勾；已送达前徽右让、后徽展开成半叠双徽；已读按先后顺序着色轻弹。"
+      },
+      {
+        "label": "气泡底色光晕",
+        "content": "前徽外圈描边默认跟随表面色并支持传入自定义气泡底色，嵌入浅色、深色或强调色消息气泡中叠放依然轮廓分明。"
+      },
+      {
+        "label": "轻量读屏语义",
+        "content": "带文字时隐藏图形层避免重复朗读，纯图标模式下通过 role=img 与中文标签清晰传达回执阶段，减弱动效时直接切换。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "MessageStatus",
+          "kind": "component"
+        },
+        {
+          "name": "MessageStatusValue",
+          "kind": "type"
+        },
+        {
+          "name": "MessageStatusProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "MessageStatus",
+          "props": [
+            {
+              "name": "status",
+              "type": "MessageStatusValue",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"sent\"",
+              "description": "消息回执阶段。默认 sent"
+            },
+            {
+              "name": "showLabel",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "是否在右侧展示状态文字。默认 false"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\"",
+              "description": "尺寸档位，对齐消息气泡元数据槽。默认 md"
+            },
+            {
+              "name": "readTone",
+              "type": "\"accent\" | \"info\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"accent\"",
+              "description": "已读高亮色。默认 accent"
+            },
+            {
+              "name": "surfaceColor",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "双徽叠放时的隔断光晕底色（默认跟随 --bg-surface，可传气泡底色变量）"
+            },
+            {
+              "name": "labels",
+              "type": "Partial<Record<MessageStatusValue, string>>",
+              "required": false,
+              "source": "own",
+              "description": "覆盖各阶段中文文案"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "消息送达状态：以发送中进度环、已发送单圆勾、已送达叠层双徽与已读错峰轻弹表达对话回执。"
+        }
+      ],
+      "primary": "MessageStatus",
+      "example": "import { MessageStatus } from \"@/components/linyi/message-status\";\n\nexport function Example() {\n  return (\n    <MessageStatus />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -10,8 +10,8 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
   const { proUnlocked } = useApp();
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
-      <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_260px] gap-6 xl:gap-8 items-start">
+    <div className="w-full px-4 md:px-6 xl:px-8 pt-6 pb-20">
+      <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_240px] gap-6 xl:gap-8 items-start">
         <aside
           aria-label="侧边组件目录"
           className="hidden md:block sticky top-[76px] max-h-[calc(100vh-88px)] supports-[height:100dvh]:max-h-[calc(100dvh-88px)] overflow-y-auto no-scrollbar overscroll-contain pr-1"

@@ -11,7 +11,7 @@ export const meta: RegistryMeta = {
   stageWidth: "card",
   dependencies: ["motion"],
   registryDependencies: ["cn", "motion", "sound", "linyi-theme"],
-  params: [{ key: "sound", label: "刻度音", type: "toggle", defaultValue: false }],
+  params: [],
   specs: [
     {
       label: "惯性与吸附",

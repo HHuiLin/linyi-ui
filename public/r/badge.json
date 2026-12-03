@@ -79,12 +79,11 @@
               "type": "\"sm\" | \"md\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"md\"",
-              "description": "尺寸"
+              "defaultValue": "\"md\""
             },
             {
               "name": "variant",
-              "type": "\"success\" | \"accent\" | \"info\" | \"warning\" | \"danger\" | \"neutral\" | \"outline\" | null",
+              "type": "\"success\" | \"accent\" | \"info\" | \"warning\" | \"danger\" | \"outline\" | \"neutral\" | null",
               "required": false,
               "source": "own",
               "defaultValue": "\"neutral\"",

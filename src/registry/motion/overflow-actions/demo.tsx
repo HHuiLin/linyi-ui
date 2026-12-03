@@ -18,11 +18,10 @@ const OVERFLOW: OverflowActionItem[] = [
 
 export interface OverflowActionsDemoProps {
   autoCollapse?: boolean;
-  size?: "sm" | "md";
   compact?: boolean;
 }
 
-export function OverflowActionsDemo({ autoCollapse = true, size = "md", compact = false }: OverflowActionsDemoProps) {
+export function OverflowActionsDemo({ autoCollapse = true, compact = false }: OverflowActionsDemoProps) {
   const [last, setLast] = React.useState<string | null>(null);
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-3">
@@ -30,7 +29,7 @@ export function OverflowActionsDemo({ autoCollapse = true, size = "md", compact 
         primaryActions={PRIMARY}
         overflowActions={OVERFLOW}
         autoCollapse={autoCollapse}
-        size={compact ? "sm" : size}
+        size={compact ? "sm" : "md"}
         aria-label="文档操作"
         onAction={(item) => setLast(typeof item.label === "string" ? item.label : item.id)}
         className="flex justify-center"

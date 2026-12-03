@@ -78,8 +78,7 @@
               "type": "\"md\" | \"lg\" | null",
               "required": false,
               "source": "own",
-              "defaultValue": "\"lg\"",
-              "description": "尺寸"
+              "defaultValue": "\"lg\""
             },
             {
               "name": "tone",

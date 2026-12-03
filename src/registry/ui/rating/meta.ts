@@ -14,17 +14,6 @@ export const meta: RegistryMeta = {
   params: [
     { key: "allowHalf", label: "半星", type: "toggle", defaultValue: true },
     {
-      key: "size",
-      label: "尺寸",
-      type: "select",
-      options: [
-        { value: "sm", label: "小" },
-        { value: "md", label: "中" },
-        { value: "lg", label: "大" },
-      ],
-      defaultValue: "md",
-    },
-    {
       key: "tone",
       label: "填充色",
       type: "select",

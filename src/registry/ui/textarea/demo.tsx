@@ -5,7 +5,6 @@ import { Textarea, type TextareaProps } from "./component";
 
 export interface TextareaDemoProps {
   variant?: TextareaProps["variant"];
-  size?: TextareaProps["size"];
   autoResize?: boolean;
   showCount?: boolean;
   invalid?: boolean;
@@ -15,7 +14,6 @@ export interface TextareaDemoProps {
 
 export function TextareaDemo({
   variant = "surface",
-  size = "md",
   autoResize = true,
   showCount = true,
   invalid = false,
@@ -59,7 +57,6 @@ export function TextareaDemo({
       <Textarea
         id="demo-release-notes"
         variant={variant}
-        size={size}
         autoResize={autoResize}
         minRows={3}
         maxRows={7}
