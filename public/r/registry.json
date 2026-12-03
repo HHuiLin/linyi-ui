@@ -37,6 +37,20 @@
       ]
     },
     {
+      "name": "touch",
+      "type": "registry:lib",
+      "title": "touch",
+      "description": "Linyi UI gesture helpers: drag slop, axis lock, tap guard, velocity tracking and hover capability.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/lib/touch.ts",
+          "target": "lib/touch.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "sound",
       "type": "registry:lib",
       "title": "sound",
@@ -2007,6 +2021,7 @@
       "dependencies": [],
       "registryDependencies": [
         "cn",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -2037,6 +2052,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -2249,6 +2265,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -3202,7 +3219,8 @@
       ],
       "registryDependencies": [
         "cn",
-        "motion"
+        "motion",
+        "touch"
       ],
       "files": [
         {
@@ -3892,6 +3910,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -3953,6 +3972,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [

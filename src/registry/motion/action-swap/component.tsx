@@ -4,7 +4,17 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotionConfig, type Variants } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT, SPRING_SMOOTH, SPRING_SWAP } from "@/lib/motion";
+import {
+  BLUR,
+  EASE_LEAVE,
+  PRESS_SCALE,
+  SPRING_SMOOTH,
+  SPRING_SWAP,
+  rollRecipe,
+  staggerDelay,
+  swapIconRecipe,
+  swapTextRecipe,
+} from "@/lib/motion";
 
 export type ActionSwapAnimation = "blur" | "roll" | "cascade";
 
@@ -42,43 +52,27 @@ export const actionSwapVariants = cva(
   }
 );
 
-const SWAP_BLUR = "blur(2px)";
-const ROLL_BLUR = "blur(3px)";
 const LETTER_GAP = 0.025;
 
-const TEXT_MOTION: Record<"blur" | "roll", Variants> = {
-  blur: {
-    enter: { opacity: 0, scale: 0.9, filter: SWAP_BLUR },
-    rest: { opacity: 1, scale: 1, y: "0%", filter: "blur(0px)", transition: SPRING_SWAP },
-    leave: { opacity: 0, scale: 0.96, filter: SWAP_BLUR, transition: EASE_EXIT },
-  },
-  roll: {
-    enter: { opacity: 0, y: "90%", filter: ROLL_BLUR },
-    rest: { opacity: 1, scale: 1, y: "0%", filter: "blur(0px)", transition: SPRING_SWAP },
-    leave: { opacity: 0, y: "-90%", filter: ROLL_BLUR, transition: EASE_EXIT },
-  },
-};
-
-const ICON_MOTION: Record<"blur" | "roll", Variants> = {
-  blur: {
-    enter: { opacity: 0, scale: 0.3, filter: SWAP_BLUR },
-    rest: { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", transition: SPRING_SWAP },
-    leave: { opacity: 0, scale: 0.3, filter: SWAP_BLUR, transition: EASE_EXIT },
-  },
-  roll: {
-    enter: { opacity: 0, y: 12, filter: ROLL_BLUR },
-    rest: { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", transition: SPRING_SWAP },
-    leave: { opacity: 0, y: -12, filter: ROLL_BLUR, transition: EASE_EXIT },
-  },
-};
-
+/** 逐字：每个字按封顶的错峰卷上来，离场间隔减半 */
 const LETTER_MOTION: Variants = {
-  enter: { opacity: 0, y: "105%", filter: ROLL_BLUR },
+  enter: { opacity: 0, y: "105%", filter: `blur(${BLUR.roll}px)` },
   rest: (delay: number) => ({ opacity: 1, y: "0%", filter: "blur(0px)", transition: { ...SPRING_SWAP, delay } }),
-  leave: (delay: number) => ({ opacity: 0, y: "-105%", filter: ROLL_BLUR, transition: { ...EASE_EXIT, delay: delay / 2 } }),
+  leave: (delay: number) => ({
+    opacity: 0,
+    y: "-105%",
+    filter: `blur(${BLUR.roll}px)`,
+    transition: { ...EASE_LEAVE, duration: 0.14, delay: delay / 2 },
+  }),
 };
 
-const STILL = { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" };
+function textRecipe(animation: "blur" | "roll", reduce: boolean) {
+  return animation === "roll" ? rollRecipe(reduce, "%") : swapTextRecipe(reduce);
+}
+
+function iconRecipe(animation: "blur" | "roll", reduce: boolean) {
+  return animation === "roll" ? rollRecipe(reduce, "px") : swapIconRecipe(reduce);
+}
 
 /** 按用户看到的字切分，表情和组合字不会被拆开 */
 export function splitGraphemes(text: string): string[] {
@@ -131,7 +125,7 @@ export function ActionSwapText({ value, children, animation = "blur", className 
               {letters.map((char, index) => (
                 <motion.span
                   key={index}
-                  custom={index * LETTER_GAP}
+                  custom={staggerDelay(index, letters.length, LETTER_GAP)}
                   variants={LETTER_MOTION}
                   initial="enter"
                   animate="rest"
@@ -148,10 +142,7 @@ export function ActionSwapText({ value, children, animation = "blur", className 
         <AnimatePresence initial={false}>
           <motion.span
             key={value}
-            variants={TEXT_MOTION[core]}
-            initial={reduce ? false : "enter"}
-            animate={reduce ? STILL : "rest"}
-            exit={reduce ? undefined : "leave"}
+            {...textRecipe(core, reduce)}
             className="absolute left-0 top-[0.1em] inline-block max-w-full truncate"
           >
             {children}
@@ -183,10 +174,7 @@ export function ActionSwapIcon({ value, children, animation = "blur", className 
         <motion.span
           key={value}
           aria-hidden="true"
-          variants={ICON_MOTION[core]}
-          initial={reduce ? false : "enter"}
-          animate={reduce ? STILL : "rest"}
-          exit={reduce ? undefined : "leave"}
+          {...iconRecipe(core, reduce)}
           className="col-start-1 row-start-1 inline-flex items-center justify-center [&_svg]:size-4"
         >
           {children}
@@ -285,7 +273,7 @@ export function ActionSwap({
         aria-label={accessibleName}
         layout
         layoutDependency={active.id}
-        whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
+        whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE }}
         transition={{ ...SPRING_SWAP, layout: glide }}
         style={{ borderRadius: 9999, ...style }}
         className={cn(actionSwapVariants({ variant, size }), className)}

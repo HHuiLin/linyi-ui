@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
-import { isFinePointer } from "@/lib/fine-pointer";
+import { isFinePointer } from "@/lib/touch";
 
 export interface RefractionDockItem {
   id: string;

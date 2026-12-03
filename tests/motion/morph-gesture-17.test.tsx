@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MotionConfig } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
@@ -250,6 +250,30 @@ describe("SwipeableList 滑动操作列表", () => {
     await user.click(screen.getByRole("button", { name: "标为已读" }));
     expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ side: "left", item: ROWS[0], action: ROWS[0].leftActions?.[0] }));
     expect(onValueChange).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe("SwipeableList 触屏", () => {
+  it("竖向滑过页面不打开行，横向拖过阈值才打开", () => {
+    const onValueChange = vi.fn();
+    render(
+      <MotionConfig reducedMotion="always">
+        <SwipeableList items={ROWS} onValueChange={onValueChange} />
+      </MotionConfig>
+    );
+    const card = screen.getByText("沈砚秋").closest("[style]") as HTMLElement;
+    expect(card.style.touchAction).toBe("pan-y");
+
+    fireEvent.pointerDown(card, { pointerId: 1, button: 0, clientX: 100, clientY: 100, timeStamp: 0 });
+    fireEvent.pointerMove(card, { pointerId: 1, clientX: 104, clientY: 160, timeStamp: 30 });
+    fireEvent.pointerUp(card, { pointerId: 1, clientX: 104, clientY: 160, timeStamp: 60 });
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(card, { pointerId: 2, button: 0, clientX: 200, clientY: 100, timeStamp: 100 });
+    fireEvent.pointerMove(card, { pointerId: 2, clientX: 190, clientY: 101, timeStamp: 120 });
+    fireEvent.pointerMove(card, { pointerId: 2, clientX: 120, clientY: 102, timeStamp: 400 });
+    fireEvent.pointerUp(card, { pointerId: 2, clientX: 120, clientY: 102, timeStamp: 420 });
+    expect(onValueChange).toHaveBeenLastCalledWith({ id: "r1", side: "right" });
   });
 });
 

@@ -10,7 +10,7 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 import { cn } from "@/lib/cn";
-import { isFinePointer } from "@/lib/fine-pointer";
+import { isFinePointer } from "@/lib/touch";
 
 export interface TiltCardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   /** Maximum tilt angle in degrees along X and Y axes. */

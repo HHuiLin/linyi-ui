@@ -9,10 +9,12 @@ import {
   useSpring,
   useTransform,
   type MotionValue,
+  type Variants,
 } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT, SPRING_SMOOTH } from "@/lib/motion";
+import { SPRING_SMOOTH, panelRecipe } from "@/lib/motion";
+import { DRAG_SLOP, LONG_PRESS_MS, capturePointer, isTapMove } from "@/lib/touch";
 
 export interface MorphingTabsItem {
   /** 唯一标识，用在 value 和顺序里 */
@@ -74,8 +76,6 @@ const INSET = 22;
 const GAP = 6;
 const MIN_TAB = 124;
 const MAX_TAB = 176;
-const DRAG_START = 5;
-const TOUCH_HOLD = 280;
 
 const GLIDE = {
   stiffness: (SPRING_SMOOTH as { stiffness: number }).stiffness,
@@ -106,14 +106,14 @@ function joinedTabPath(left: number, width: number) {
 }
 
 
-/** 指针已经被浏览器取消时，捕获和释放会抛错，这里吞掉 */
-function capture(element: Element, pointerId: number, on: boolean) {
-  try {
-    if (on) element.setPointerCapture?.(pointerId);
-    else if (element.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
-  } catch {
-    // 没有活动指针时不处理
-  }
+/** 面板换内容：按切换方向左右进出。离场读的是离场那一刻的方向，所以写成按 custom 取值的变体 */
+function panelVariants(reduce: boolean): Variants {
+  const pick = (direction: number) => panelRecipe(reduce, "x", direction < 0 ? -1 : 1);
+  return {
+    enter: (direction: number) => pick(direction).initial,
+    rest: (direction: number) => pick(direction).animate,
+    leave: (direction: number) => pick(direction).exit,
+  } as Variants;
 }
 
 const IGNORE_POSITION = () => undefined;
@@ -253,6 +253,7 @@ export function MorphingTabs({
     id: string;
     pointerId: number;
     originX: number;
+    originY: number;
     from: number;
     to: number;
     moved: boolean;
@@ -352,6 +353,7 @@ export function MorphingTabs({
       id: item.id,
       pointerId: event.pointerId,
       originX: event.clientX,
+      originY: event.clientY,
       from: index,
       to: index,
       moved: false,
@@ -364,10 +366,10 @@ export function MorphingTabs({
         session.touchReady = true;
         session.holdTimer = null;
         if (drag.current === session) beginDrag(session);
-      }, TOUCH_HOLD);
+      }, LONG_PRESS_MS);
     }
     drag.current = session;
-    capture(event.currentTarget, event.pointerId, true);
+    capturePointer(event.currentTarget, event.pointerId, true);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -376,10 +378,11 @@ export function MorphingTabs({
     const dx = event.clientX - session.originX;
     if (!session.moved) {
       if (!session.touchReady) {
-        if (Math.abs(dx) > DRAG_START) finishDrag(true);
+        // 长按还没到就动了：这是在滑页面，放手不管
+        if (!isTapMove(dx, event.clientY - session.originY, DRAG_SLOP)) finishDrag(true);
         return;
       }
-      if (Math.abs(dx) < DRAG_START) return;
+      if (Math.abs(dx) < DRAG_SLOP) return;
       beginDrag(session);
     }
     const maxLeft = slotOf(order.length - 1);
@@ -586,9 +589,10 @@ export function MorphingTabs({
             <motion.div
               key={activeItem.id}
               custom={direction}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, x: direction * 14, filter: "blur(4px)" }}
-              animate={reduce ? { opacity: 1, transition: { duration: 0.12 } } : { opacity: 1, x: 0, filter: "blur(0px)", transition: SPRING_SMOOTH }}
-              exit={reduce ? { opacity: 0, transition: { duration: 0.08 } } : { opacity: 0, x: direction * -10, filter: "blur(4px)", transition: EASE_EXIT }}
+              variants={panelVariants(reduce)}
+              initial="enter"
+              animate="rest"
+              exit="leave"
             >
               {activeItem.content}
             </motion.div>

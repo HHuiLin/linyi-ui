@@ -1,19 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotionConfig, type Variants } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_MORPH, SPRING_SWAP } from "@/lib/motion";
-
-const REVEAL: Variants = {
-  hidden: { opacity: 0, filter: "blur(4px)" },
-  shown: { opacity: 1, filter: "blur(0px)" },
-};
-
-const REVEAL_REDUCED: Variants = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1 },
-};
+import { BLUR, FADE_REDUCED_IN, PRESS_SCALE, PRESS_SCALE_SMALL, SPRING_CONTINUITY, revealLabelRecipe } from "@/lib/motion";
 
 function useExpanded(expanded: boolean | undefined, defaultExpanded: boolean, onExpandedChange?: (next: boolean) => void) {
   const [inner, setInner] = React.useState(defaultExpanded);
@@ -82,7 +72,7 @@ function ExpandableButton({
   const reduce = useReducedMotionConfig() ?? false;
   const [open, setOpen] = useExpanded(expanded, defaultExpanded, onExpandedChange);
   const rootRef = React.useRef<HTMLButtonElement>(null);
-  const transition = reduce ? { duration: 0 } : SPRING_MORPH;
+  const transition = reduce ? { duration: 0 } : SPRING_CONTINUITY;
 
   React.useEffect(() => {
     if (!open || !dismissible) return;
@@ -101,8 +91,8 @@ function ExpandableButton({
       disabled={disabled}
       aria-expanded={open}
       aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
-      transition={{ ...SPRING_SWAP, layout: transition }}
-      whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
+      transition={{ ...SPRING_CONTINUITY, layout: transition }}
+      whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE }}
       style={{ borderRadius: 9999 }}
       onClick={() => setOpen(!open)}
       onKeyDown={(event) => {
@@ -125,11 +115,7 @@ function ExpandableButton({
             key="label"
             aria-hidden="true"
             layout="position"
-            variants={reduce ? REVEAL_REDUCED : REVEAL}
-            initial="hidden"
-            animate="shown"
-            exit="hidden"
-            transition={reduce ? { duration: 0.12 } : transition}
+            {...revealLabelRecipe(reduce)}
             className="whitespace-nowrap pr-3.5 pl-0.5"
           >
             {label}
@@ -158,7 +144,7 @@ function ExpandableChip({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const actionId = React.useId();
   const [message, setMessage] = React.useState("");
-  const transition = reduce ? { duration: 0 } : SPRING_MORPH;
+  const transition = reduce ? { duration: 0 } : SPRING_CONTINUITY;
 
   const runAction = () => {
     onAction?.();
@@ -205,9 +191,9 @@ function ExpandableChip({
           animate={
             reduce
               ? { opacity: open ? 1 : 0, width: open ? 32 : 0 }
-              : { opacity: open ? 1 : 0, filter: open ? "blur(0px)" : "blur(4px)", width: open ? 32 : 0 }
+              : { opacity: open ? 1 : 0, filter: open ? "blur(0px)" : `blur(${BLUR.label}px)`, width: open ? 32 : 0 }
           }
-          transition={reduce ? { duration: 0, opacity: { duration: 0.12 } } : transition}
+          transition={reduce ? { duration: 0, opacity: FADE_REDUCED_IN } : transition}
           aria-hidden={!open}
           className="inline-flex h-full shrink-0 items-center overflow-hidden"
         >
@@ -218,7 +204,7 @@ function ExpandableChip({
             disabled={disabled || !open}
             tabIndex={open ? undefined : -1}
             onClick={runAction}
-            whileTap={reduce || disabled ? undefined : { scale: 0.9 }}
+            whileTap={reduce || disabled ? undefined : { scale: PRESS_SCALE_SMALL }}
             className="grid size-7 shrink-0 place-items-center rounded-pill text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg disabled:pointer-events-none [&_svg]:size-3.5"
           >
             <span aria-hidden="true">{actionIcon}</span>

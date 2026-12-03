@@ -4,7 +4,8 @@ import * as React from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotionConfig, useTransform, type MotionValue } from "motion/react";
 import { Ellipsis } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT } from "@/lib/motion";
+import { EASE_LEAVE, SPRING_SETTLE } from "@/lib/motion";
+import { DRAG_SLOP, capturePointer, clampVelocity, createVelocityTracker, lockAxis } from "@/lib/touch";
 
 export type SwipeSide = "left" | "right";
 export type SwipeActionTone = "neutral" | "accent" | "danger";
@@ -93,24 +94,15 @@ const TONE: Record<SwipeActionTone, string> = {
   danger: "bg-danger text-accent-fg",
 };
 
-const SETTLE = { type: "spring" as const, stiffness: 520, damping: 44, mass: 0.6 };
-const DIRECTION_LOCK = 8;
-const OPEN_RATIO = 0.5;
-const OPEN_VELOCITY = 600;
-const CLOSE_VELOCITY = 300;
+/** 拉开超过这么多才停在打开位置：至少 34px，或操作轨道宽度的 46% */
+const OPEN_MIN = 34;
+const OPEN_RATIO = 0.46;
+/** 已经打开时，推回到轨道宽度的 72% 以内就收起 */
+const KEEP_RATIO = 0.72;
+const OPEN_VELOCITY = 720;
+const CLOSE_VELOCITY = 320;
 const FLING_MIN = 14;
 const ARM_RATIO = 0.6;
-
-
-/** 指针已经被浏览器取消时，捕获和释放会抛错，这里吞掉 */
-function capture(element: Element, pointerId: number, on: boolean) {
-  try {
-    if (on) element.setPointerCapture?.(pointerId);
-    else if (element.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
-  } catch {
-    // 没有活动指针时不处理
-  }
-}
 
 function sideActions(item: SwipeableListItem, side: SwipeSide) {
   return (side === "left" ? item.leftActions : item.rightActions) ?? [];
@@ -165,7 +157,7 @@ function ActionRail({
             className="flex items-center justify-center"
             initial={false}
             animate={{ flexGrow: armed && outermost ? 1 : 0, width: armed && !outermost ? 0 : actionWidth, opacity: armed && !outermost ? 0 : 1 }}
-            transition={SETTLE}
+            transition={SPRING_SETTLE}
             style={{ flexBasis: actionWidth }}
           >
             <button
@@ -206,8 +198,8 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
     startY: number;
     origin: number;
     locked: "x" | "y" | null;
-    samples: { t: number; x: number }[];
   } | null>(null);
+  const tracker = React.useRef(createVelocityTracker()).current;
 
   const widthOf = (side: SwipeSide) => sideActions(item, side).length * actionWidth;
   const targetOf = React.useCallback(
@@ -221,7 +213,7 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
         x.jump(target);
         return;
       }
-      animate(x, target, { ...SETTLE, velocity: Math.max(-1500, Math.min(1500, velocity)) });
+      animate(x, target, { ...SPRING_SETTLE, velocity: clampVelocity(velocity) });
     },
     [reduce, x]
   );
@@ -249,8 +241,8 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
       startY: event.clientY,
       origin: x.get(),
       locked: null,
-      samples: [{ t: event.timeStamp, x: event.clientX }],
     };
+    tracker.reset(event.timeStamp, event.clientX);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -259,17 +251,16 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
     const dx = event.clientX - g.startX;
     const dy = event.clientY - g.startY;
     if (!g.locked) {
-      if (Math.abs(dx) < DIRECTION_LOCK && Math.abs(dy) < DIRECTION_LOCK) return;
       // 只接管明显横向的拖动，纵向交给页面滚动
-      g.locked = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+      g.locked = lockAxis(dx, dy, DRAG_SLOP);
+      if (!g.locked) return;
       if (g.locked === "x") {
         dragged.current = true;
-        capture(event.currentTarget, event.pointerId, true);
+        capturePointer(event.currentTarget, event.pointerId, true);
       }
     }
     if (g.locked !== "x") return;
-    g.samples.push({ t: event.timeStamp, x: event.clientX });
-    if (g.samples.length > 5) g.samples.shift();
+    tracker.push(event.timeStamp, event.clientX);
     const rowWidth = rowRef.current?.offsetWidth ?? 320;
     let next = g.origin + dx;
     const side: SwipeSide | null = next > 0 ? "left" : next < 0 ? "right" : null;
@@ -290,10 +281,7 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
     const g = gesture.current;
     gesture.current = null;
     if (!g || g.locked !== "x") return;
-    const first = g.samples[0];
-    const last = g.samples[g.samples.length - 1];
-    const dt = first && last ? Math.max(1, last.t - first.t) : 1;
-    const velocity = first && last ? ((last.x - first.x) / dt) * 1000 : 0;
+    const velocity = tracker.velocity();
     const position = x.get();
     if (armed) {
       const actions = sideActions(item, armed);
@@ -309,19 +297,19 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
     let side: SwipeSide | null = null;
     if (open) {
       const sign = open === "left" ? 1 : -1;
-      const keep = Math.abs(position) > widthOf(open) * (1 - OPEN_RATIO) && velocity * sign > -CLOSE_VELOCITY;
+      const keep = Math.abs(position) >= widthOf(open) * KEEP_RATIO && velocity * sign > -CLOSE_VELOCITY;
       side = keep ? open : null;
     } else if (position > 0 && left.length) {
-      side = position > widthOf("left") * OPEN_RATIO || (velocity > OPEN_VELOCITY && position > FLING_MIN) ? "left" : null;
+      side = position > Math.max(OPEN_MIN, widthOf("left") * OPEN_RATIO) || (velocity > OPEN_VELOCITY && position > FLING_MIN) ? "left" : null;
     } else if (position < 0 && right.length) {
-      side = -position > widthOf("right") * OPEN_RATIO || (velocity < -OPEN_VELOCITY && position < -FLING_MIN) ? "right" : null;
+      side = -position > Math.max(OPEN_MIN, widthOf("right") * OPEN_RATIO) || (velocity < -OPEN_VELOCITY && position < -FLING_MIN) ? "right" : null;
     }
     settle(targetOf(side), velocity);
     if (side !== open) {
       settledBySwipe.current = side;
       setOpen(side);
     }
-    capture(event.currentTarget, event.pointerId, false);
+    capturePointer(event.currentTarget, event.pointerId, false);
   };
 
   const onToggleKey = (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -340,7 +328,7 @@ function SwipeRow({ item, open, setOpen, runAction, actionWidth, fullSwipe, redu
     <motion.li
       ref={rowRef}
       initial={false}
-      exit={reduce ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 0, height: 0, transition: EASE_EXIT }}
+      exit={reduce ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 0, height: 0, transition: EASE_LEAVE }}
       className="group/swipe relative overflow-hidden"
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {

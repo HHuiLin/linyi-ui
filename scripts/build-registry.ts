@@ -194,6 +194,9 @@ async function main() {
   const motionPath = path.join(ROOT, "src", "lib", "motion.ts");
   const motionSource = await fs.readFile(motionPath, "utf8");
 
+  const touchPath = path.join(ROOT, "src", "lib", "touch.ts");
+  const touchSource = await fs.readFile(touchPath, "utf8");
+
   const soundPath = path.join(ROOT, "src", "lib", "sound.ts");
   const soundSource = await fs.readFile(soundPath, "utf8");
 
@@ -247,6 +250,29 @@ async function main() {
   await fs.writeFile(
     path.join(PUBLIC_R_DIR, "motion.json"),
     JSON.stringify(motionRegistryItem, null, 2) + "\n",
+    "utf8"
+  );
+
+  // 触控工具：手势起手、方向锁定、点按判定和悬停能力
+  const touchRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "touch",
+    type: "registry:lib",
+    title: "touch",
+    description: "Linyi UI gesture helpers: drag slop, axis lock, tap guard, velocity tracking and hover capability.",
+    dependencies: [],
+    files: [
+      {
+        path: "src/lib/touch.ts",
+        target: "lib/touch.ts",
+        type: "registry:lib",
+        content: touchSource,
+      },
+    ],
+  };
+  await fs.writeFile(
+    path.join(PUBLIC_R_DIR, "touch.json"),
+    JSON.stringify(touchRegistryItem, null, 2) + "\n",
     "utf8"
   );
 
@@ -321,7 +347,7 @@ async function main() {
     "utf8"
   );
 
-  const seenRegistryNames = new Set<string>(["cn", "motion", "sound", "linyi-theme"]);
+  const seenRegistryNames = new Set<string>(["cn", "motion", "touch", "sound", "linyi-theme"]);
   const collected: Array<{
     meta: RegistryMeta;
     registryName: string;
@@ -365,6 +391,9 @@ async function main() {
     }
     if (componentCode.includes(`@/lib/motion`)) {
       autoRegistryDeps.push("motion");
+    }
+    if (componentCode.includes(`@/lib/touch`)) {
+      autoRegistryDeps.push("touch");
     }
     if (componentCode.includes(`@/lib/sound`)) {
       autoRegistryDeps.push("sound");
@@ -505,6 +534,14 @@ async function main() {
         description: motionRegistryItem.description,
         dependencies: motionRegistryItem.dependencies,
         files: [{ path: "src/lib/motion.ts", target: "lib/motion.ts", type: "registry:lib" }],
+      },
+      {
+        name: "touch",
+        type: "registry:lib",
+        title: "touch",
+        description: touchRegistryItem.description,
+        dependencies: touchRegistryItem.dependencies,
+        files: [{ path: "src/lib/touch.ts", target: "lib/touch.ts", type: "registry:lib" }],
       },
       {
         name: "sound",

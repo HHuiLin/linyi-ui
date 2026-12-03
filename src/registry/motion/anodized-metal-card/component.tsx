@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
-import { isFinePointer } from "@/lib/fine-pointer";
+import { isFinePointer } from "@/lib/touch";
 
 export interface AnodizedMetalCardProps {
   maxTilt?: number;
