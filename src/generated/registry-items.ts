@@ -9765,6 +9765,204 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ]
   },
   {
+    "slug": "agent-wait-states",
+    "section": "agents",
+    "code": "A.28",
+    "name": "代理等待态",
+    "summary": "思考、检索、调用工具、写作四种等待，各有一种节奏，带状态文字和已用时。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "class-variance-authority",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "text-scramble",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "phase",
+        "label": "等待状态",
+        "type": "select",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动轮播"
+          },
+          {
+            "value": "thinking",
+            "label": "思考"
+          },
+          {
+            "value": "searching",
+            "label": "检索"
+          },
+          {
+            "value": "calling",
+            "label": "调用工具"
+          },
+          {
+            "value": "writing",
+            "label": "写作"
+          }
+        ],
+        "defaultValue": "auto"
+      },
+      {
+        "key": "transition",
+        "label": "换字方式",
+        "type": "select",
+        "options": [
+          {
+            "value": "swap",
+            "label": "淡换"
+          },
+          {
+            "value": "scramble",
+            "label": "逐字乱码"
+          },
+          {
+            "value": "cascade",
+            "label": "逐字弹入"
+          }
+        ],
+        "defaultValue": "swap"
+      }
+    ],
+    "specs": [
+      {
+        "label": "四种节奏",
+        "content": "思考是扫光文字加呼吸圆点，检索是来回扫的五根竖条，调用工具是错开起伏的点阵加计时，写作是依次伸长的横线加闪烁插入符。"
+      },
+      {
+        "label": "只在换状态时播报",
+        "content": "外层是礼貌播报区，切换状态时读一次「正在检索，已找到 3 个来源」。同一状态里轮换短语、计时跳秒都不播报。"
+      },
+      {
+        "label": "离屏暂停与减弱动效",
+        "content": "离开视口或页面隐藏时停掉循环和计时，回来按时间戳接着算。减弱动效时扫光停掉，点阵和横线只留透明度起伏，换字只淡入。"
+      }
+    ]
+  },
+  {
+    "slug": "image-generation",
+    "section": "agents",
+    "code": "A.29",
+    "name": "生图进度",
+    "summary": "画面从噪点慢慢清晰，排队、生成、细化一路看得见，可以取消，失败可以重试。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "card",
+    "dependencies": [
+      "class-variance-authority",
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "outcome",
+        "label": "演示结果",
+        "type": "select",
+        "options": [
+          {
+            "value": "success",
+            "label": "生成成功"
+          },
+          {
+            "value": "failure",
+            "label": "中途失败"
+          }
+        ],
+        "defaultValue": "success"
+      },
+      {
+        "key": "showSteps",
+        "label": "显示步数",
+        "type": "toggle",
+        "defaultValue": true
+      }
+    ],
+    "specs": [
+      {
+        "label": "从噪点到清晰",
+        "content": "画布画低分辨率颗粒，清晰度随进度上升；底下的图片从重度虚化、低饱和慢慢变清。完成时噪点淡出、虚化归零，画面从略大缩回原样。"
+      },
+      {
+        "label": "取消与重试",
+        "content": "生成中可以取消，画面停在取消那一刻并转灰，焦点移到「重新生成」。失败时画面压暗、写出原因，按「重试」后焦点留在画框上。"
+      },
+      {
+        "label": "不造假进度",
+        "content": "只有传了真实步数才出现进度条和步数，读屏每过四分之一播报一次。减弱动效时噪点只画一帧静止颗粒，完成时只淡入。"
+      }
+    ]
+  },
+  {
+    "slug": "assistant-sidebar",
+    "section": "agents",
+    "code": "A.30",
+    "name": "助手侧栏",
+    "summary": "贴在页面一侧、能收起的助手栏，自动带上当前页面和所选文字作为上下文。",
+    "tier": "free",
+    "since": "2026-12-03",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "motion",
+      "touch",
+      "sound",
+      "agent-wait-states",
+      "linyi-theme"
+    ],
+    "params": [
+      {
+        "key": "mode",
+        "label": "宽屏形态",
+        "type": "select",
+        "options": [
+          {
+            "value": "push",
+            "label": "页面让位"
+          },
+          {
+            "value": "overlay",
+            "label": "覆盖页面"
+          }
+        ],
+        "defaultValue": "push"
+      }
+    ],
+    "specs": [
+      {
+        "label": "知道你在看什么",
+        "content": "上下文条显示当前页面和附件，每个胶囊可以单独移除。传入监听范围后，在页面里选中一段字，「所选文字」胶囊会自动出现并带上字数。"
+      },
+      {
+        "label": "收起与改宽",
+        "content": "⌘ J 或 Ctrl J 切换展开和收起，收起后留一条窄栏和未读圆点。拖动内侧边缘改宽度，方向键每次 16px；拖动时直接写样式，松手才回写。"
+      },
+      {
+        "label": "窄屏与读屏",
+        "content": "容器窄于 768px 时改为覆盖层，锁焦点，Escape 或往右划关闭，竖滑照常滚动消息。流式输出不逐字播报，一条回复完成后读一次。"
+      }
+    ]
+  },
+  {
     "slug": "ai-workspace",
     "section": "blocks",
     "code": "B.01",

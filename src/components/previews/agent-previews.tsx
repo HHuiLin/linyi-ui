@@ -40,6 +40,9 @@ const McpServerCardDemo = bindDemo(() => import("@/registry/agents/mcp-server-ca
 const MessageScrollerDemo = bindDemo(() => import("@/registry/agents/message-scroller/demo").then((m) => ({ default: m.MessageScrollerDemo })));
 
 const VoiceNoteDemo = bindDemo(() => import("@/registry/agents/voice-note/demo").then((m) => ({ default: m.VoiceNoteDemo })));
+const AgentWaitStatesDemo = bindDemo(() => import("@/registry/agents/agent-wait-states/demo").then((m) => ({ default: m.AgentWaitStatesDemo })));
+const AssistantSidebarDemo = bindDemo(() => import("@/registry/agents/assistant-sidebar/demo").then((m) => ({ default: m.AssistantSidebarDemo })));
+const ImageGenerationDemo = bindDemo(() => import("@/registry/agents/image-generation/demo").then((m) => ({ default: m.ImageGenerationDemo })));
 
 export function AgentPreview({
   slug,
@@ -129,6 +132,18 @@ export function AgentPreview({
       return <MessageScrollerDemo compact={compact} />;
     case "voice-note":
       return <VoiceNoteDemo compact={compact} />;
+    case "agent-wait-states":
+      return (
+        <AgentWaitStatesDemo
+          phase={(values.phase as "auto" | "thinking" | "searching" | "calling" | "writing") ?? "auto"}
+          transition={(values.transition as "swap" | "scramble" | "cascade") ?? "swap"}
+          compact={compact}
+        />
+      );
+    case "assistant-sidebar":
+      return <AssistantSidebarDemo mode={(values.mode as "push" | "overlay") ?? "push"} compact={compact} />;
+    case "image-generation":
+      return <ImageGenerationDemo outcome={(values.outcome as "success" | "failure") ?? "success"} showSteps={values.showSteps !== false} compact={compact} />;
     default:
       return null;
   }

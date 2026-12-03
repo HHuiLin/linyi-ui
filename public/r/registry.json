@@ -6585,6 +6585,108 @@
       }
     },
     {
+      "name": "agent-wait-states",
+      "type": "registry:ui",
+      "title": "代理等待态",
+      "description": "思考、检索、调用工具、写作四种等待，各有一种节奏，带状态文字和已用时。",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "linyi-theme",
+        "text-scramble"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/agent-wait-states/component.tsx",
+          "target": "components/linyi/agent-wait-states.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "agent-wait-states",
+        "section": "agents",
+        "code": "A.28",
+        "tier": "free",
+        "exports": [
+          "AgentWaitStates",
+          "agentWaitStatesVariants"
+        ]
+      }
+    },
+    {
+      "name": "image-generation",
+      "type": "registry:ui",
+      "title": "生图进度",
+      "description": "画面从噪点慢慢清晰，排队、生成、细化一路看得见，可以取消，失败可以重试。",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/image-generation/component.tsx",
+          "target": "components/linyi/image-generation.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "image-generation",
+        "section": "agents",
+        "code": "A.29",
+        "tier": "free",
+        "exports": [
+          "ImageGeneration",
+          "imageGenerationVariants"
+        ]
+      }
+    },
+    {
+      "name": "assistant-sidebar",
+      "type": "registry:ui",
+      "title": "助手侧栏",
+      "description": "贴在页面一侧、能收起的助手栏，自动带上当前页面和所选文字作为上下文。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "touch",
+        "sound",
+        "linyi-theme",
+        "agent-wait-states"
+      ],
+      "files": [
+        {
+          "path": "src/registry/agents/assistant-sidebar/component.tsx",
+          "target": "components/linyi/assistant-sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "slug": "assistant-sidebar",
+        "section": "agents",
+        "code": "A.30",
+        "tier": "free",
+        "exports": [
+          "AssistantSidebar"
+        ]
+      }
+    },
+    {
       "name": "ai-workspace",
       "type": "registry:block",
       "title": "AI 对话工作台",

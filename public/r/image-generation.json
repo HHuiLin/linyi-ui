@@ -1,0 +1,217 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "image-generation",
+  "type": "registry:ui",
+  "title": "生图进度",
+  "description": "画面从噪点慢慢清晰，排队、生成、细化一路看得见，可以取消，失败可以重试。",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/image-generation/component.tsx",
+      "target": "components/linyi/image-generation.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AnimatePresence,\n  animate,\n  motion,\n  useInView,\n  useMotionValue,\n  useMotionValueEvent,\n  useReducedMotionConfig,\n  useTransform,\n} from \"motion/react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { RotateCcw, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_PROGRESS, SPRING_SMOOTH, swapTextRecipe } from \"@/lib/motion\";\nimport { isFinePointer } from \"@/lib/touch\";\nimport { playSound } from \"@/lib/sound\";\n\nexport type ImageGenerationStatus = \"queued\" | \"generating\" | \"refining\" | \"done\" | \"cancelled\" | \"failed\";\n\nconst STATUS_TEXT: Record<ImageGenerationStatus, string> = {\n  queued: \"排队中\",\n  generating: \"正在生成\",\n  refining: \"正在细化\",\n  done: \"已完成\",\n  cancelled: \"已取消\",\n  failed: \"生成失败\",\n};\n\n/** 没给真实进度时，按阶段估一个清晰度，只用来驱动噪点和虚化，不显示成数字 */\nconst STATUS_LEVEL: Record<ImageGenerationStatus, number> = {\n  queued: 0,\n  generating: 0.35,\n  refining: 0.82,\n  done: 1,\n  cancelled: 0,\n  failed: 0,\n};\n\nconst ACTIVE: ImageGenerationStatus[] = [\"queued\", \"generating\", \"refining\"];\nconst GRID = 72;\nconst FPS = 24;\n\nexport const imageGenerationVariants = cva(\"flex w-full flex-col gap-2.5\", {\n  variants: {\n    size: {\n      sm: \"max-w-[240px]\",\n      md: \"max-w-[420px]\",\n      fluid: \"\",\n    },\n  },\n  defaultVariants: { size: \"md\" },\n});\n\nexport interface ImageGenerationProps\n  extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">,\n    VariantProps<typeof imageGenerationVariants> {\n  /** 生成阶段，由调用方控制 */\n  status?: ImageGenerationStatus;\n  /** 真实进度，0 到 1。不传时按阶段估算清晰度，但不显示百分比 */\n  progress?: number;\n  /** 当前步数，和 totalSteps 一起给时显示步数和进度条 */\n  step?: number;\n  /** 总步数 */\n  totalSteps?: number;\n  /** 排队位次，排队时显示「前面还有 N 个」 */\n  queuePosition?: number;\n  /** 提示词，显示在画框下方，也用作读屏名称 */\n  prompt?: string;\n  /** 完成后的图片描述，读屏用；不传时用提示词 */\n  alt?: string;\n  /** 右上角分辨率角标，传 null 不显示 */\n  resolution?: string | null;\n  /** 画框宽高比，例如 1、4 / 3、\"16 / 9\" */\n  aspectRatio?: number | string;\n  /** 换中间预览时改这个值，新旧两张会交叉淡换 */\n  mediaKey?: string | number;\n  /** 失败原因 */\n  error?: string;\n  /** 生成中按下取消 */\n  onCancel?: () => void;\n  /** 失败后按下重试 */\n  onRetry?: () => void;\n  /** 取消或完成后按下重新生成 */\n  onRegenerate?: () => void;\n  /** 精确指针悬停时噪点在指针附近散开 */\n  interactive?: boolean;\n  /** 完成时放快门音 */\n  sound?: boolean;\n  /** 图片插槽：中间预览或最终图，铺满画框 */\n  children?: React.ReactNode;\n}\n\nfunction usePageVisible() {\n  const [visible, setVisible] = React.useState(true);\n  React.useEffect(() => {\n    const update = () => setVisible(document.visibilityState !== \"hidden\");\n    update();\n    document.addEventListener(\"visibilitychange\", update);\n    return () => document.removeEventListener(\"visibilitychange\", update);\n  }, []);\n  return visible;\n}\n\n/** 把任意 CSS 颜色（含 oklch）读成 rgb 三元组 */\nfunction readColor(probe: HTMLElement, variable: string): [number, number, number] {\n  const value = getComputedStyle(probe).getPropertyValue(variable).trim() || \"gray\";\n  const c = document.createElement(\"canvas\");\n  c.width = c.height = 1;\n  const ctx = c.getContext(\"2d\");\n  if (!ctx) return [136, 136, 136];\n  ctx.fillStyle = value;\n  ctx.fillRect(0, 0, 1, 1);\n  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;\n  return [r, g, b];\n}\n\n/**\n * 生图进度：画面从噪点慢慢清晰，可以取消，失败可以重试。\n * 阶段由调用方控制；最终图放进插槽，完成时不重新挂载。\n */\nexport function ImageGeneration({\n  status = \"generating\",\n  progress,\n  step,\n  totalSteps,\n  queuePosition,\n  prompt,\n  alt,\n  resolution = \"1024 × 1024\",\n  aspectRatio = 1,\n  mediaKey,\n  error,\n  onCancel,\n  onRetry,\n  onRegenerate,\n  interactive = true,\n  sound = true,\n  size,\n  className,\n  children,\n  ...props\n}: ImageGenerationProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const frameRef = React.useRef<HTMLDivElement>(null);\n  const canvasRef = React.useRef<HTMLCanvasElement>(null);\n  const regenerateRef = React.useRef<HTMLButtonElement>(null);\n  const inView = useInView(frameRef, { margin: \"80px\" });\n  const pageVisible = usePageVisible();\n  const active = ACTIVE.includes(status);\n  const hasSteps = typeof step === \"number\" && typeof totalSteps === \"number\" && totalSteps > 0;\n  const realProgress =\n    typeof progress === \"number\" ? Math.min(1, Math.max(0, progress)) : hasSteps ? Math.min(1, step! / totalSteps!) : undefined;\n\n  // 目标清晰度：有真实进度时按进度，否则按阶段估\n  const target = React.useMemo(() => {\n    if (status === \"done\") return 1;\n    if (status === \"queued\") return 0;\n    if (status === \"cancelled\" || status === \"failed\") return undefined;\n    if (realProgress !== undefined) return status === \"refining\" ? Math.max(0.82, realProgress) : realProgress * 0.9;\n    return STATUS_LEVEL[status];\n  }, [status, realProgress]);\n\n  const level = useMotionValue(target ?? 0);\n  React.useEffect(() => {\n    if (target === undefined) return; // 取消和失败时画面停在原处\n    if (reduce) {\n      level.set(target);\n      return;\n    }\n    const controls = animate(level, target, status === \"done\" ? { ...EASE_OUT, duration: 0.6 } : SPRING_PROGRESS);\n    return () => controls.stop();\n  }, [target, status, reduce, level]);\n\n  const blur = useTransform(level, (v) => `blur(${(1 - v) * 24}px) saturate(${0.3 + v * 0.7})`);\n\n  // 噪点画布\n  const colors = React.useRef<{ well: [number, number, number]; ink: [number, number, number] } | null>(null);\n  const pointer = React.useRef<{ x: number; y: number } | null>(null);\n  const dims = React.useMemo(() => {\n    const ratio =\n      typeof aspectRatio === \"number\"\n        ? aspectRatio\n        : (() => {\n            const [w, h] = String(aspectRatio).split(\"/\").map((n) => Number(n.trim()));\n            return w && h ? w / h : 1;\n          })();\n    return ratio >= 1 ? { w: GRID, h: Math.max(8, Math.round(GRID / ratio)) } : { w: Math.max(8, Math.round(GRID * ratio)), h: GRID };\n  }, [aspectRatio]);\n\n  const drawFrame = React.useCallback(() => {\n    const canvas = canvasRef.current;\n    const ctx = canvas?.getContext(\"2d\");\n    if (!canvas || !ctx) return;\n    if (!colors.current && frameRef.current) {\n      colors.current = { well: readColor(frameRef.current, \"--color-well\"), ink: readColor(frameRef.current, \"--color-fg-muted\") };\n    }\n    const palette = colors.current;\n    if (!palette) return;\n    const { w, h } = dims;\n    const image = ctx.createImageData(w, h);\n    const data = image.data;\n    const v = level.get();\n    const density = Math.max(0, 1 - v * 1.05);\n    const p = pointer.current;\n    const radius = w * 0.22;\n    for (let y = 0; y < h; y++) {\n      for (let x = 0; x < w; x++) {\n        const i = (y * w + x) * 4;\n        const t = Math.random();\n        let alpha = density * (0.55 + 0.45 * Math.random());\n        if (p) {\n          const d = Math.hypot(x - p.x, y - p.y);\n          if (d < radius) alpha *= 0.25 + 0.75 * (d / radius);\n        }\n        data[i] = palette.well[0] + (palette.ink[0] - palette.well[0]) * t;\n        data[i + 1] = palette.well[1] + (palette.ink[1] - palette.well[1]) * t;\n        data[i + 2] = palette.well[2] + (palette.ink[2] - palette.well[2]) * t;\n        data[i + 3] = alpha * 255;\n      }\n    }\n    ctx.putImageData(image, 0, 0);\n  }, [dims, level]);\n\n  // 换主题时重读颜色\n  React.useEffect(() => {\n    const observer = new MutationObserver(() => {\n      colors.current = null;\n      drawFrame();\n    });\n    observer.observe(document.documentElement, { attributes: true, attributeFilter: [\"class\", \"data-theme\", \"style\"] });\n    return () => observer.disconnect();\n  }, [drawFrame]);\n\n  const looping = active && inView && pageVisible && !reduce;\n  React.useEffect(() => {\n    drawFrame();\n    if (!looping) return;\n    let raf = 0;\n    let last = 0;\n    const gap = 1000 / (status === \"queued\" ? FPS / 2 : FPS);\n    const tick = (now: number) => {\n      if (now - last >= gap) {\n        last = now;\n        drawFrame();\n      }\n      raf = requestAnimationFrame(tick);\n    };\n    raf = requestAnimationFrame(tick);\n    return () => cancelAnimationFrame(raf);\n  }, [looping, status, drawFrame]);\n\n  // 减弱动效：清晰度变了就重画一帧静止颗粒\n  useMotionValueEvent(level, \"change\", () => {\n    if (reduce) drawFrame();\n  });\n\n  // 完成时放快门音；取消后焦点移到重新生成\n  const prevStatus = React.useRef(status);\n  React.useEffect(() => {\n    const prev = prevStatus.current;\n    prevStatus.current = status;\n    if (prev === status) return;\n    if (status === \"done\" && sound) playSound(\"shutter\");\n    if (status === \"cancelled\") requestAnimationFrame(() => regenerateRef.current?.focus({ preventScroll: true }));\n  }, [status, sound]);\n\n  // 播报：阶段变化和进度每过四分之一\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const quarter = realProgress === undefined ? -1 : Math.floor(realProgress * 4);\n  React.useEffect(() => {\n    let text: string = STATUS_TEXT[status];\n    if (status === \"failed\" && error) text = `${text}：${error}`;\n    setAnnouncement(text);\n  }, [status, error]);\n  React.useEffect(() => {\n    if (status !== \"generating\" || quarter <= 0 || quarter >= 4) return;\n    setAnnouncement(`正在生成，已完成 ${quarter * 25}%`);\n  }, [quarter, status]);\n\n  const statusLine = (() => {\n    if (status === \"queued\" && queuePosition && queuePosition > 0) return `排队中，前面还有 ${queuePosition} 个`;\n    if (status === \"failed\" && error) return `生成失败：${error}`;\n    return STATUS_TEXT[status];\n  })();\n\n  const frameLabel =\n    status === \"done\" ? alt ?? prompt ?? \"生成的图片\" : `${STATUS_TEXT[status]}${prompt ? `：${prompt}` : \"\"}`;\n\n  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (!interactive || !active || reduce || !isFinePointer() || event.pointerType !== \"mouse\") return;\n    const rect = event.currentTarget.getBoundingClientRect();\n    pointer.current = {\n      x: ((event.clientX - rect.left) / rect.width) * dims.w,\n      y: ((event.clientY - rect.top) / rect.height) * dims.h,\n    };\n  };\n\n  const textRecipe = swapTextRecipe(reduce);\n  const ratioStyle = typeof aspectRatio === \"number\" ? String(aspectRatio) : aspectRatio;\n  const regenerate = onRegenerate ?? onRetry;\n\n  return (\n    <div\n      data-status={status}\n      aria-busy={active || undefined}\n      className={cn(imageGenerationVariants({ size }), className)}\n      {...props}\n    >\n      <motion.div\n        ref={frameRef}\n        role=\"img\"\n        aria-label={frameLabel}\n        tabIndex={-1}\n        onPointerMove={onPointerMove}\n        onPointerLeave={() => (pointer.current = null)}\n        animate={{ filter: status === \"cancelled\" ? \"grayscale(1)\" : \"grayscale(0)\" }}\n        transition={reduce ? { duration: 0 } : EASE_OUT}\n        className=\"relative w-full overflow-hidden rounded-panel border border-line bg-well outline-none focus-visible:ring-2 focus-visible:ring-accent/35\"\n        style={{ aspectRatio: ratioStyle }}\n      >\n        {/* 图片插槽 */}\n        <motion.div\n          aria-hidden=\"true\"\n          className=\"absolute inset-0 [&>*]:size-full [&_img]:size-full [&_img]:object-cover\"\n          style={{ filter: status === \"done\" && reduce ? \"none\" : blur }}\n          initial={false}\n          animate={{ scale: reduce || status === \"done\" ? 1 : 1.02 }}\n          transition={SPRING_SMOOTH}\n        >\n          <AnimatePresence initial={false}>\n            <motion.div\n              key={mediaKey ?? \"media\"}\n              className=\"absolute inset-0 [&>*]:size-full\"\n              initial={{ opacity: 0 }}\n              animate={{ opacity: 1 }}\n              exit={{ opacity: 0 }}\n              transition={reduce ? { duration: 0.12 } : EASE_OUT}\n            >\n              {children}\n            </motion.div>\n          </AnimatePresence>\n        </motion.div>\n\n        {/* 噪点层 */}\n        <motion.canvas\n          ref={canvasRef}\n          aria-hidden=\"true\"\n          width={dims.w}\n          height={dims.h}\n          className=\"pointer-events-none absolute inset-0 size-full\"\n          initial={false}\n          animate={{ opacity: status === \"done\" ? 0 : 1 }}\n          transition={reduce ? { duration: 0.12 } : { ...EASE_OUT, duration: 0.6 }}\n        />\n\n        {/* 排队时最暗；失败时压暗 */}\n        <motion.div\n          aria-hidden=\"true\"\n          className=\"pointer-events-none absolute inset-0 bg-inverse\"\n          initial={false}\n          animate={{ opacity: status === \"failed\" ? 0.45 : status === \"queued\" ? 0.18 : 0 }}\n          transition={reduce ? { duration: 0 } : EASE_OUT}\n        />\n\n        {resolution ? (\n          <span className=\"absolute right-2 top-2 rounded-badge bg-surface/80 px-1.5 py-0.5 font-mono-num text-[11px] text-fg-secondary backdrop-blur-sm\">\n            {resolution}\n          </span>\n        ) : null}\n\n        <AnimatePresence>\n          {status === \"failed\" ? (\n            <motion.div\n              key=\"failed\"\n              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}\n              animate={{ opacity: 1, y: 0 }}\n              exit={{ opacity: 0 }}\n              transition={reduce ? { duration: 0.12 } : SPRING_SMOOTH}\n              className=\"absolute inset-x-3 bottom-3 rounded-control bg-surface/90 px-3 py-2 text-xs text-danger backdrop-blur-sm\"\n            >\n              {error ?? \"生成没有完成，可以再试一次。\"}\n            </motion.div>\n          ) : null}\n        </AnimatePresence>\n      </motion.div>\n\n      {hasSteps && active && status !== \"queued\" ? (\n        <div\n          role=\"progressbar\"\n          aria-label=\"生成进度\"\n          aria-valuemin={0}\n          aria-valuemax={totalSteps}\n          aria-valuenow={step}\n          aria-valuetext={`第 ${step} 步，共 ${totalSteps} 步`}\n          className=\"h-1 w-full overflow-hidden rounded-pill bg-well\"\n        >\n          <motion.div\n            className=\"h-full origin-left rounded-pill bg-accent\"\n            initial={false}\n            animate={{ scaleX: Math.min(1, step! / totalSteps!) }}\n            transition={reduce ? { duration: 0 } : SPRING_PROGRESS}\n          />\n        </div>\n      ) : null}\n\n      <div className=\"flex min-h-8 items-center justify-between gap-3\">\n        <div className=\"min-w-0 flex-1\">\n          <div className=\"flex items-center gap-2 text-sm text-fg\">\n            <span className=\"relative inline-flex min-w-0 overflow-hidden\">\n              <AnimatePresence mode=\"popLayout\" initial={false}>\n                <motion.span key={statusLine} className=\"truncate\" {...textRecipe}>\n                  {statusLine}\n                </motion.span>\n              </AnimatePresence>\n            </span>\n            {hasSteps && active && status !== \"queued\" ? (\n              <span className=\"shrink-0 font-mono-num text-xs text-fg-muted tabular-nums\">\n                {step}/{totalSteps}\n              </span>\n            ) : null}\n          </div>\n          {prompt ? <p className=\"mt-0.5 truncate text-xs text-fg-muted\">「{prompt}」</p> : null}\n        </div>\n\n        <div className=\"flex shrink-0 items-center gap-1.5\">\n          {active && onCancel ? (\n            <button\n              type=\"button\"\n              onClick={onCancel}\n              className=\"inline-flex h-8 items-center gap-1 rounded-control border border-line bg-surface px-2.5 text-xs text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 pointer-coarse:h-11\"\n            >\n              <X className=\"size-3.5\" aria-hidden=\"true\" />\n              取消\n            </button>\n          ) : null}\n          {status === \"failed\" && onRetry ? (\n            <button\n              type=\"button\"\n              onClick={() => {\n                onRetry();\n                requestAnimationFrame(() => frameRef.current?.focus({ preventScroll: true }));\n              }}\n              className=\"inline-flex h-8 items-center gap-1 rounded-control bg-accent px-2.5 text-xs text-accent-fg outline-none hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent/35 pointer-coarse:h-11\"\n            >\n              <RotateCcw className=\"size-3.5\" aria-hidden=\"true\" />\n              重试\n            </button>\n          ) : null}\n          {(status === \"cancelled\" || (status === \"done\" && onRegenerate)) && regenerate ? (\n            <button\n              ref={regenerateRef}\n              type=\"button\"\n              onClick={regenerate}\n              className=\"inline-flex h-8 items-center gap-1 rounded-control border border-line bg-surface px-2.5 text-xs text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35 pointer-coarse:h-11\"\n            >\n              <RotateCcw className=\"size-3.5\" aria-hidden=\"true\" />\n              重新生成\n            </button>\n          ) : null}\n        </div>\n      </div>\n\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "image-generation",
+    "section": "agents",
+    "code": "A.29",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/image-generation",
+    "specs": [
+      {
+        "label": "从噪点到清晰",
+        "content": "画布画低分辨率颗粒，清晰度随进度上升；底下的图片从重度虚化、低饱和慢慢变清。完成时噪点淡出、虚化归零，画面从略大缩回原样。"
+      },
+      {
+        "label": "取消与重试",
+        "content": "生成中可以取消，画面停在取消那一刻并转灰，焦点移到「重新生成」。失败时画面压暗、写出原因，按「重试」后焦点留在画框上。"
+      },
+      {
+        "label": "不造假进度",
+        "content": "只有传了真实步数才出现进度条和步数，读屏每过四分之一播报一次。减弱动效时噪点只画一帧静止颗粒，完成时只淡入。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ImageGeneration",
+          "kind": "component"
+        },
+        {
+          "name": "ImageGenerationStatus",
+          "kind": "type"
+        },
+        {
+          "name": "imageGenerationVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "ImageGenerationProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "ImageGeneration",
+          "props": [
+            {
+              "name": "status",
+              "type": "ImageGenerationStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"generating\"",
+              "description": "生成阶段，由调用方控制"
+            },
+            {
+              "name": "progress",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "真实进度，0 到 1。不传时按阶段估算清晰度，但不显示百分比"
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "当前步数，和 totalSteps 一起给时显示步数和进度条"
+            },
+            {
+              "name": "totalSteps",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "总步数"
+            },
+            {
+              "name": "queuePosition",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "排队位次，排队时显示「前面还有 N 个」"
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "提示词，显示在画框下方，也用作读屏名称"
+            },
+            {
+              "name": "alt",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "完成后的图片描述，读屏用；不传时用提示词"
+            },
+            {
+              "name": "resolution",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"1024 × 1024\"",
+              "description": "右上角分辨率角标，传 null 不显示"
+            },
+            {
+              "name": "aspectRatio",
+              "type": "string | number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1",
+              "description": "画框宽高比，例如 1、4 / 3、\"16 / 9\""
+            },
+            {
+              "name": "mediaKey",
+              "type": "string | number",
+              "required": false,
+              "source": "own",
+              "description": "换中间预览时改这个值，新旧两张会交叉淡换"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "失败原因"
+            },
+            {
+              "name": "onCancel",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "生成中按下取消"
+            },
+            {
+              "name": "onRetry",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "失败后按下重试"
+            },
+            {
+              "name": "onRegenerate",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "取消或完成后按下重新生成"
+            },
+            {
+              "name": "interactive",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "精确指针悬停时噪点在指针附近散开"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "完成时放快门音"
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "description": "图片插槽：中间预览或最终图，铺满画框"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"fluid\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "生图进度：画面从噪点慢慢清晰，可以取消，失败可以重试。"
+        }
+      ],
+      "primary": "ImageGeneration",
+      "example": "import { ImageGeneration } from \"@/components/linyi/image-generation\";\n\nexport function Example() {\n  return (\n    <ImageGeneration />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-wait-states",
+  "type": "registry:ui",
+  "title": "代理等待态",
+  "description": "思考、检索、调用工具、写作四种等待，各有一种节奏，带状态文字和已用时。",
+  "dependencies": [
+    "class-variance-authority",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "linyi-theme",
+    "text-scramble"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/agent-wait-states/component.tsx",
+      "target": "components/linyi/agent-wait-states.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\nimport { SPRING_SMOOTH, SPRING_SNAPPY, rollRecipe, staggerDelay, swapIconRecipe, swapTextRecipe } from \"@/lib/motion\";\nimport { TextScramble } from \"@/components/linyi/text-scramble\";\n\nexport type AgentWaitPhase = \"idle\" | \"thinking\" | \"searching\" | \"calling\" | \"writing\";\nexport type AgentWaitTransition = \"swap\" | \"scramble\" | \"cascade\";\n\nconst DEFAULT_LABELS: Record<Exclude<AgentWaitPhase, \"idle\">, string> = {\n  thinking: \"正在思考\",\n  searching: \"正在检索\",\n  calling: \"正在调用工具\",\n  writing: \"正在撰写\",\n};\n\nconst MIN_INTERVAL = 600;\n\nexport const agentWaitStatesVariants = cva(\n  \"relative inline-flex max-w-full items-center text-fg-secondary\",\n  {\n    variants: {\n      size: {\n        sm: \"h-6 gap-2 text-xs\",\n        md: \"h-8 gap-2.5 text-sm\",\n      },\n    },\n    defaultVariants: { size: \"md\" },\n  }\n);\n\nexport interface AgentWaitStatesProps\n  extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">,\n    VariantProps<typeof agentWaitStatesVariants> {\n  /** 当前在等什么：思考、检索、调用工具、写作；idle 时只占位不动 */\n  phase?: AgentWaitPhase;\n  /** 覆盖当前状态的默认文案 */\n  label?: string;\n  /** 同一状态内轮换的短语，传了就盖过 label */\n  phrases?: string[];\n  /** 短语轮换间隔，毫秒，最小 600 */\n  interval?: number;\n  /** 补充说明，例如工具名；调用工具时显示在文案后面 */\n  detail?: string;\n  /** 计数：检索时是来源数，写作时是已写字数 */\n  count?: number;\n  /** 计时起点（毫秒时间戳）。不传时每次换状态从零算 */\n  startedAt?: number;\n  /** 是否显示已用时；默认只在调用工具时显示 */\n  showElapsed?: boolean;\n  /** 换文案的方式：淡换、逐字乱码、逐字弹入 */\n  transition?: AgentWaitTransition;\n}\n\nfunction formatElapsed(ms: number) {\n  const seconds = Math.max(0, ms) / 1000;\n  if (seconds < 60) return `${seconds.toFixed(1)} 秒`;\n  const minutes = Math.floor(seconds / 60);\n  return `${minutes} 分 ${String(Math.floor(seconds % 60)).padStart(2, \"0\")} 秒`;\n}\n\nfunction countText(phase: AgentWaitPhase, count: number | undefined) {\n  if (count === undefined) return \"\";\n  if (phase === \"searching\") return `已找到 ${count} 个来源`;\n  if (phase === \"writing\") return `已写 ${count} 字`;\n  return \"\";\n}\n\n/** 页面切到后台时返回 false，回来再变 true */\nfunction usePageVisible() {\n  const [visible, setVisible] = React.useState(true);\n  React.useEffect(() => {\n    const update = () => setVisible(document.visibilityState !== \"hidden\");\n    update();\n    document.addEventListener(\"visibilitychange\", update);\n    return () => document.removeEventListener(\"visibilitychange\", update);\n  }, []);\n  return visible;\n}\n\n/* ---------- 指示器：每种等待一种节奏 ---------- */\n\nfunction ThinkingDot({ running, reduce }: { running: boolean; reduce: boolean }) {\n  return (\n    <motion.span\n      className=\"block size-2 rounded-full bg-accent\"\n      animate={\n        running\n          ? reduce\n            ? { opacity: [0.4, 1, 0.4] }\n            : { opacity: [0.4, 1, 0.4], scale: [0.7, 1, 0.7] }\n          : { opacity: 0.7, scale: 1 }\n      }\n      transition={running ? { duration: 1.8, repeat: Infinity, ease: \"easeInOut\" } : { duration: 0 }}\n    />\n  );\n}\n\n/** 五根竖条，亮点从左扫到右再扫回来 */\nfunction SearchBars({ running, reduce }: { running: boolean; reduce: boolean }) {\n  const STEPS = 8;\n  const times = Array.from({ length: STEPS + 1 }, (_, k) => k / STEPS);\n  return (\n    <span className=\"flex h-3.5 items-center gap-[2px]\">\n      {Array.from({ length: 5 }, (_, i) => {\n        const values = times.map((_, k) => {\n          const pos = k <= 4 ? k : STEPS - k;\n          const gap = Math.abs(pos - i);\n          return gap === 0 ? 1 : gap === 1 ? 0.55 : 0.25;\n        });\n        return (\n          <motion.span\n            key={i}\n            className=\"block h-full w-[2px] rounded-pill bg-accent\"\n            animate={running ? { opacity: values } : { opacity: reduce ? 0.6 : 0.35 }}\n            transition={running ? { duration: 1.2, times, repeat: Infinity, ease: \"linear\" } : { duration: 0 }}\n          />\n        );\n      })}\n    </span>\n  );\n}\n\n/** 三乘三点阵，按阅读顺序错开起伏 */\nfunction ToolGrid({ running, reduce }: { running: boolean; reduce: boolean }) {\n  return (\n    <span className=\"grid size-3.5 grid-cols-3 gap-[1.5px]\">\n      {Array.from({ length: 9 }, (_, i) => (\n        <motion.span\n          key={i}\n          className=\"block rounded-[1px] bg-accent\"\n          animate={\n            running\n              ? reduce\n                ? { opacity: [0.35, 0.85, 0.35] }\n                : { opacity: [0.28, 1, 0.28], scale: [0.72, 1, 0.72] }\n              : { opacity: 0.45, scale: 1 }\n          }\n          transition={\n            running ? { duration: 1.55, repeat: Infinity, ease: \"easeInOut\", delay: i * 0.14 } : { duration: 0 }\n          }\n        />\n      ))}\n    </span>\n  );\n}\n\n/** 三条横线依次伸长再收回，像在落笔 */\nfunction WritingStrokes({ running, reduce }: { running: boolean; reduce: boolean }) {\n  return (\n    <span className=\"flex w-3.5 flex-col gap-[2.5px]\">\n      {[1, 0.75, 0.55].map((width, i) => (\n        <motion.span\n          key={i}\n          className=\"block h-[2px] origin-left rounded-pill bg-accent\"\n          style={{ width: `${width * 100}%` }}\n          animate={\n            running\n              ? reduce\n                ? { opacity: [0.35, 1, 0.35] }\n                : { scaleX: [0.2, 1, 0.2], opacity: [0.5, 1, 0.5] }\n              : { scaleX: 1, opacity: 0.6 }\n          }\n          transition={running ? { duration: 1.2, repeat: Infinity, ease: \"easeInOut\", delay: i * 0.2 } : { duration: 0 }}\n        />\n      ))}\n    </span>\n  );\n}\n\n/* ---------- 文字 ---------- */\n\nfunction ShimmerText({ text, running }: { text: string; running: boolean }) {\n  return (\n    <motion.span\n      className=\"whitespace-nowrap bg-clip-text font-medium text-transparent\"\n      style={{\n        backgroundImage:\n          \"linear-gradient(110deg, var(--color-fg-muted) 30%, var(--color-fg) 50%, var(--color-fg-muted) 70%)\",\n        backgroundSize: \"200% 100%\",\n        WebkitBackgroundClip: \"text\",\n      }}\n      initial={{ backgroundPosition: \"200% 0\" }}\n      animate={running ? { backgroundPosition: [\"200% 0\", \"-200% 0\"] } : { backgroundPosition: \"0% 0\" }}\n      transition={running ? { duration: 1.8, repeat: Infinity, ease: \"linear\" } : { duration: 0 }}\n    >\n      {text}\n    </motion.span>\n  );\n}\n\nfunction CascadeText({ text, reduce }: { text: string; reduce: boolean }) {\n  const chars = [...text];\n  if (reduce) return <span className=\"whitespace-nowrap font-medium\">{text}</span>;\n  return (\n    <span className=\"inline-flex overflow-hidden whitespace-nowrap font-medium\">\n      {chars.map((ch, i) => (\n        <motion.span\n          key={`${i}-${ch}`}\n          className=\"inline-block whitespace-pre\"\n          initial={{ y: \"100%\", opacity: 0 }}\n          animate={{ y: \"0%\", opacity: 1, transition: { ...SPRING_SNAPPY, delay: staggerDelay(i, chars.length, 0.025, 0.4) } }}\n        >\n          {ch}\n        </motion.span>\n      ))}\n    </span>\n  );\n}\n\n/** 数字按位上卷 */\nfunction RollingNumber({ value, reduce }: { value: number; reduce: boolean }) {\n  const digits = String(value).split(\"\");\n  const recipe = rollRecipe(reduce);\n  return (\n    <span className=\"inline-flex font-mono-num tabular-nums\">\n      {digits.map((digit, i) => (\n        <span key={digits.length - i} className=\"relative inline-flex overflow-hidden\">\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.span key={digit} className=\"inline-block\" {...recipe}>\n              {digit}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      ))}\n    </span>\n  );\n}\n\n/**\n * 代理等待态：还没有真实内容时，告诉用户代理在做哪一类事、等了多久。\n * 只在换状态时播报一次；离开视口或页面隐藏时停掉循环。\n */\nexport function AgentWaitStates({\n  phase = \"thinking\",\n  label,\n  phrases,\n  interval = 1800,\n  detail,\n  count,\n  startedAt,\n  showElapsed,\n  transition = \"swap\",\n  size,\n  className,\n  ...props\n}: AgentWaitStatesProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const inView = useInView(rootRef, { margin: \"80px\" });\n  const pageVisible = usePageVisible();\n  const active = phase !== \"idle\";\n  const running = active && inView && pageVisible;\n\n  // 同一状态内的短语轮换\n  const list = React.useMemo(() => {\n    if (phrases && phrases.length > 0) return phrases;\n    if (!active) return [\"\"];\n    return [label ?? DEFAULT_LABELS[phase as Exclude<AgentWaitPhase, \"idle\">]];\n  }, [phrases, label, phase, active]);\n  const [phraseIndex, setPhraseIndex] = React.useState(0);\n  React.useEffect(() => setPhraseIndex(0), [phase, list]);\n  React.useEffect(() => {\n    if (!running || list.length < 2) return;\n    const timer = window.setInterval(\n      () => setPhraseIndex((i) => (i + 1) % list.length),\n      Math.max(MIN_INTERVAL, interval)\n    );\n    return () => window.clearInterval(timer);\n  }, [running, list, interval]);\n  const text = list[phraseIndex % list.length] ?? \"\";\n  const longest = React.useMemo(() => list.reduce((a, b) => ([...b].length > [...a].length ? b : a), \"\"), [list]);\n\n  // 已用时：按时间戳算，后台回来不会少算\n  const [phaseStart, setPhaseStart] = React.useState(() => Date.now());\n  const [now, setNow] = React.useState(phaseStart);\n  React.useEffect(() => {\n    const at = Date.now();\n    setPhaseStart(at);\n    setNow(at);\n  }, [phase]);\n  const timerOn = active && (showElapsed ?? phase === \"calling\");\n  React.useEffect(() => {\n    if (!timerOn || !running) return;\n    setNow(Date.now());\n    const timer = window.setInterval(() => setNow(Date.now()), 100);\n    return () => window.clearInterval(timer);\n  }, [timerOn, running]);\n  const elapsed = now - (startedAt ?? phaseStart);\n\n  // 只在换状态时播报\n  const [announcement, setAnnouncement] = React.useState(\"\");\n  const detailRef = React.useRef({ detail, count, text });\n  detailRef.current = { detail, count, text };\n  React.useEffect(() => {\n    if (!active) {\n      setAnnouncement(\"\");\n      return;\n    }\n    const { detail: d, count: c, text: t } = detailRef.current;\n    const parts = [t || DEFAULT_LABELS[phase as Exclude<AgentWaitPhase, \"idle\">]];\n    if (d) parts.push(d);\n    const counted = countText(phase, c);\n    if (counted) parts.push(counted);\n    setAnnouncement(parts.join(\"，\"));\n  }, [phase, active]);\n\n  const textRecipe = swapTextRecipe(reduce);\n  const iconRecipe = swapIconRecipe(reduce);\n  const counted = countText(phase, count);\n\n  const renderText = () => {\n    if (transition === \"scramble\" && !reduce) {\n      return (\n        <TextScramble trigger=\"mount\" duration={Math.min(760, Math.max(420, [...text].length * 32))} className=\"whitespace-nowrap font-medium\">\n          {text}\n        </TextScramble>\n      );\n    }\n    if (transition === \"cascade\") return <CascadeText text={text} reduce={reduce} />;\n    return <ShimmerText text={text} running={running && phase === \"thinking\" && !reduce} />;\n  };\n\n  return (\n    <div\n      ref={rootRef}\n      data-phase={phase}\n      className={cn(agentWaitStatesVariants({ size }), className)}\n      {...props}\n    >\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n\n      <span aria-hidden=\"true\" className=\"relative flex size-4 shrink-0 items-center justify-center\">\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          {active ? (\n            <motion.span key={phase} className=\"flex items-center justify-center\" {...iconRecipe}>\n              {phase === \"thinking\" ? <ThinkingDot running={running} reduce={reduce} /> : null}\n              {phase === \"searching\" ? <SearchBars running={running} reduce={reduce} /> : null}\n              {phase === \"calling\" ? <ToolGrid running={running} reduce={reduce} /> : null}\n              {phase === \"writing\" ? <WritingStrokes running={running} reduce={reduce} /> : null}\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </span>\n\n      <motion.span\n        aria-hidden=\"true\"\n        layout={reduce ? false : \"size\"}\n        transition={SPRING_SMOOTH}\n        className=\"flex min-w-0 items-center gap-1.5 overflow-hidden\"\n      >\n        {/* 按最长短语预留宽度，轮换时不左右抖 */}\n        <span className=\"grid min-w-0\">\n          <span className=\"invisible col-start-1 row-start-1 whitespace-nowrap font-medium\">{longest}</span>\n          <span className=\"col-start-1 row-start-1 flex min-w-0\">\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              {active ? (\n                <motion.span key={`${phase}-${text}`} className=\"inline-flex\" {...(transition === \"swap\" ? textRecipe : { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: textRecipe.exit })}>\n                  {renderText()}\n                </motion.span>\n              ) : null}\n            </AnimatePresence>\n          </span>\n        </span>\n        {active && phase === \"writing\" ? (\n          <motion.span\n            className=\"-ml-1 inline-block h-[1em] w-[1.5px] bg-fg-secondary\"\n            animate={running ? { opacity: [1, 1, 0, 0] } : { opacity: 1 }}\n            transition={running ? { duration: 1, times: [0, 0.5, 0.5, 1], repeat: Infinity, ease: \"linear\" } : { duration: 0 }}\n          />\n        ) : null}\n        {active && detail && phase === \"calling\" ? (\n          <span className=\"truncate rounded-badge bg-well px-1.5 font-mono text-[0.92em] text-fg\">{detail}</span>\n        ) : null}\n        {active && detail && phase !== \"calling\" ? <span className=\"truncate text-fg-muted\">{detail}</span> : null}\n        {active && counted ? (\n          <span className=\"inline-flex shrink-0 items-center gap-1 text-fg-muted\">\n            <span>{phase === \"searching\" ? \"已找到\" : \"已写\"}</span>\n            <RollingNumber value={count ?? 0} reduce={reduce} />\n            <span>{phase === \"searching\" ? \"个来源\" : \"字\"}</span>\n          </span>\n        ) : null}\n        {timerOn ? (\n          <span className=\"shrink-0 font-mono-num text-fg-muted tabular-nums\">{formatElapsed(elapsed)}</span>\n        ) : null}\n      </motion.span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "agent-wait-states",
+    "section": "agents",
+    "code": "A.28",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/agent-wait-states",
+    "specs": [
+      {
+        "label": "四种节奏",
+        "content": "思考是扫光文字加呼吸圆点，检索是来回扫的五根竖条，调用工具是错开起伏的点阵加计时，写作是依次伸长的横线加闪烁插入符。"
+      },
+      {
+        "label": "只在换状态时播报",
+        "content": "外层是礼貌播报区，切换状态时读一次「正在检索，已找到 3 个来源」。同一状态里轮换短语、计时跳秒都不播报。"
+      },
+      {
+        "label": "离屏暂停与减弱动效",
+        "content": "离开视口或页面隐藏时停掉循环和计时，回来按时间戳接着算。减弱动效时扫光停掉，点阵和横线只留透明度起伏，换字只淡入。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AgentWaitStates",
+          "kind": "component"
+        },
+        {
+          "name": "AgentWaitPhase",
+          "kind": "type"
+        },
+        {
+          "name": "AgentWaitTransition",
+          "kind": "type"
+        },
+        {
+          "name": "agentWaitStatesVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "AgentWaitStatesProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AgentWaitStates",
+          "props": [
+            {
+              "name": "phase",
+              "type": "AgentWaitPhase",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"thinking\"",
+              "description": "当前在等什么：思考、检索、调用工具、写作；idle 时只占位不动"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "覆盖当前状态的默认文案"
+            },
+            {
+              "name": "phrases",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "同一状态内轮换的短语，传了就盖过 label"
+            },
+            {
+              "name": "interval",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "1800",
+              "description": "短语轮换间隔，毫秒，最小 600"
+            },
+            {
+              "name": "detail",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "补充说明，例如工具名；调用工具时显示在文案后面"
+            },
+            {
+              "name": "count",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "计数：检索时是来源数，写作时是已写字数"
+            },
+            {
+              "name": "startedAt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "计时起点（毫秒时间戳）。不传时每次换状态从零算"
+            },
+            {
+              "name": "showElapsed",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "是否显示已用时；默认只在调用工具时显示"
+            },
+            {
+              "name": "transition",
+              "type": "AgentWaitTransition",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"swap\"",
+              "description": "换文案的方式：淡换、逐字乱码、逐字弹入"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": false,
+          "description": "代理等待态：还没有真实内容时，告诉用户代理在做哪一类事、等了多久。"
+        }
+      ],
+      "primary": "AgentWaitStates",
+      "example": "import { AgentWaitStates } from \"@/components/linyi/agent-wait-states\";\n\nexport function Example() {\n  return (\n    <AgentWaitStates />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

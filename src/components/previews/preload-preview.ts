@@ -222,6 +222,9 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "agents/mcp-server-card": () => import("@/registry/agents/mcp-server-card/demo"),
   "agents/message-scroller": () => import("@/registry/agents/message-scroller/demo"),
   "agents/voice-note": () => import("@/registry/agents/voice-note/demo"),
+  "agents/agent-wait-states": () => import("@/registry/agents/agent-wait-states/demo"),
+  "agents/assistant-sidebar": () => import("@/registry/agents/assistant-sidebar/demo"),
+  "agents/image-generation": () => import("@/registry/agents/image-generation/demo"),
   // blocks
   "blocks/ai-workspace": () => import("@/registry/blocks/ai-workspace/demo"),
   "blocks/dual-pricing": () => import("@/registry/blocks/dual-pricing/demo"),
