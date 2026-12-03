@@ -45,10 +45,10 @@ describe("上线日期 since", () => {
     }
   });
 
-  it("「新」只给最近两个上线日，且不超过 30 天", () => {
+  it("「新」只给最近一个上线日，且不超过 30 天", () => {
     const items = [item("a", "2026-12-03"), item("b", "2026-12-02"), item("c", "2026-12-01")];
     expect(isNewItem(items[0], items, "2026-12-03")).toBe(true);
-    expect(isNewItem(items[1], items, "2026-12-03")).toBe(true);
+    expect(isNewItem(items[1], items, "2026-12-03")).toBe(false);
     expect(isNewItem(items[2], items, "2026-12-03")).toBe(false);
     expect(isNewItem(items[0], items, "2027-01-10")).toBe(false);
   });

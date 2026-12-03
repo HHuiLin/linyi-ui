@@ -117,8 +117,8 @@ export const SOUND_COLLECTION = {
 
 export const CATALOG_ITEMS: CatalogItem[] = REGISTRY_ITEMS;
 
-/** 「新」只看最近几个上线日，且距构建日不超过这么多天 */
-export const NEW_RELEASE_DAYS = 2;
+/** 「新」只看最近一个上线日（一天常会上好几个阶段，两天会让新组件超过全库四分之一），且距构建日不超过这么多天 */
+export const NEW_RELEASE_DAYS = 1;
 export const NEW_WINDOW_DAYS = 30;
 
 /** 构建日。静态导出时由 next.config 写入，测试和开发时取当天 */

@@ -136,6 +136,121 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { AgentKanban } from \"@/components/linyi/agent-kanban\";\n\nexport function Example() {\n  return (\n    <AgentKanban />\n  );\n}\n",
     "exampleVerified": true
   },
+  "agents/agent-wait-states": {
+    "exports": [
+      {
+        "name": "AgentWaitStates",
+        "kind": "component"
+      },
+      {
+        "name": "AgentWaitPhase",
+        "kind": "type"
+      },
+      {
+        "name": "AgentWaitTransition",
+        "kind": "type"
+      },
+      {
+        "name": "agentWaitStatesVariants",
+        "kind": "variants"
+      },
+      {
+        "name": "AgentWaitStatesProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AgentWaitStates",
+        "props": [
+          {
+            "name": "phase",
+            "type": "AgentWaitPhase",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"thinking\"",
+            "description": "当前在等什么：思考、检索、调用工具、写作；idle 时只占位不动"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "覆盖当前状态的默认文案"
+          },
+          {
+            "name": "phrases",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "description": "同一状态内轮换的短语，传了就盖过 label"
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1800",
+            "description": "短语轮换间隔，毫秒，最小 600"
+          },
+          {
+            "name": "detail",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "补充说明，例如工具名；调用工具时显示在文案后面"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "计数：检索时是来源数，写作时是已写字数"
+          },
+          {
+            "name": "startedAt",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "计时起点（毫秒时间戳）。不传时每次换状态从零算"
+          },
+          {
+            "name": "showElapsed",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否显示已用时；默认只在调用工具时显示"
+          },
+          {
+            "name": "transition",
+            "type": "AgentWaitTransition",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"swap\"",
+            "description": "换文案的方式：淡换、逐字乱码、逐字弹入"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": false,
+        "description": "代理等待态：还没有真实内容时，告诉用户代理在做哪一类事、等了多久。"
+      }
+    ],
+    "primary": "AgentWaitStates",
+    "example": "import { AgentWaitStates } from \"@/components/linyi/agent-wait-states\";\n\nexport function Example() {\n  return (\n    <AgentWaitStates />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "agents/approval-card": {
     "exports": [
       {
@@ -377,6 +492,267 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "ArtifactSplit",
     "example": "import { ArtifactSplit } from \"@/components/linyi/artifact-split\";\n\nexport function Example() {\n  return (\n    <ArtifactSplit />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "agents/assistant-sidebar": {
+    "exports": [
+      {
+        "name": "AssistantSidebar",
+        "kind": "component"
+      },
+      {
+        "name": "AssistantStatus",
+        "kind": "type"
+      },
+      {
+        "name": "AssistantContextItem",
+        "kind": "type"
+      },
+      {
+        "name": "AssistantMessage",
+        "kind": "type"
+      },
+      {
+        "name": "AssistantSidebarProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "AssistantSidebar",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "description": "是否展开；不传时由组件自己管"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "初始是否展开"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "required": false,
+            "source": "own",
+            "description": "展开或收起时调用"
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "面板宽度，像素；不传时由组件自己管"
+          },
+          {
+            "name": "defaultWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "360",
+            "description": "初始宽度"
+          },
+          {
+            "name": "onWidthChange",
+            "type": "((width: number) => void)",
+            "required": false,
+            "source": "own",
+            "description": "拖动或用方向键改完宽度后调用"
+          },
+          {
+            "name": "minWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "320",
+            "description": "最小宽度"
+          },
+          {
+            "name": "maxWidth",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "560",
+            "description": "最大宽度"
+          },
+          {
+            "name": "mode",
+            "type": "\"push\" | \"overlay\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"push\"",
+            "description": "宽屏时让页面主体让位（push），还是盖在页面上（overlay）。容器窄于 768px 时总是覆盖"
+          },
+          {
+            "name": "collapsedMode",
+            "type": "\"hidden\" | \"rail\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"rail\"",
+            "description": "收起后留一条窄栏（rail），还是完全隐藏（hidden）"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"助手\"",
+            "description": "标题"
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "标题下的小字，例如模型名或状态"
+          },
+          {
+            "name": "context",
+            "type": "AssistantContextItem[]",
+            "required": false,
+            "source": "own",
+            "description": "上下文胶囊；不传时由组件自己管"
+          },
+          {
+            "name": "defaultContext",
+            "type": "AssistantContextItem[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "初始上下文"
+          },
+          {
+            "name": "onContextChange",
+            "type": "((items: AssistantContextItem[]) => void)",
+            "required": false,
+            "source": "own",
+            "description": "上下文增删后调用"
+          },
+          {
+            "name": "selectionScope",
+            "type": "RefObject<HTMLElement | null>",
+            "required": false,
+            "source": "own",
+            "description": "监听这个容器里的选区，自动生成「所选文字」胶囊；容器外的选区不收"
+          },
+          {
+            "name": "onAddContext",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "按下上下文条末尾的「添加」时调用；不传时不显示这个按钮"
+          },
+          {
+            "name": "messages",
+            "type": "AssistantMessage[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "消息列表"
+          },
+          {
+            "name": "status",
+            "type": "AssistantStatus",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"idle\"",
+            "description": "生成状态：idle、streaming、done、error"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "出错时的说明"
+          },
+          {
+            "name": "suggestions",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "[]",
+            "description": "空对话时的建议词，点一下填进输入框"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"问点什么，回车发送\"",
+            "description": "输入框占位文字"
+          },
+          {
+            "name": "onSend",
+            "type": "((text: string, context: AssistantContextItem[]) => void)",
+            "required": false,
+            "source": "own",
+            "description": "发送：输入的文字和当前上下文"
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "生成中按下停止"
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "出错后按下重试"
+          },
+          {
+            "name": "onNewChat",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "按下新对话；不传时不显示这个按钮"
+          },
+          {
+            "name": "shortcut",
+            "type": "string | false",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"j\"",
+            "description": "和 ⌘ 或 Ctrl 组合的切换键，传 false 关掉"
+          },
+          {
+            "name": "unread",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "收起时窄栏上显示未读圆点"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "发送和收到回复时放提示音"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          }
+        ],
+        "inherited": [],
+        "acceptsRef": false,
+        "description": "助手侧栏：贴在页面一侧、能收起的助手，知道用户正在看哪一页、选中了哪段字。"
+      }
+    ],
+    "primary": "AssistantSidebar",
+    "example": "import { AssistantSidebar } from \"@/components/linyi/assistant-sidebar\";\n\nexport function Example() {\n  return (\n    <AssistantSidebar />\n  );\n}\n",
     "exampleVerified": true
   },
   "agents/branch-switcher": {
@@ -896,6 +1272,175 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     ],
     "primary": "FileDiff",
     "example": "import { FileDiff } from \"@/components/linyi/file-diff\";\n\nexport function Example() {\n  return (\n    <FileDiff filePath=\"示例\" lines={[]} />\n  );\n}\n",
+    "exampleVerified": true
+  },
+  "agents/image-generation": {
+    "exports": [
+      {
+        "name": "ImageGeneration",
+        "kind": "component"
+      },
+      {
+        "name": "ImageGenerationStatus",
+        "kind": "type"
+      },
+      {
+        "name": "imageGenerationVariants",
+        "kind": "variants"
+      },
+      {
+        "name": "ImageGenerationProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "ImageGeneration",
+        "props": [
+          {
+            "name": "status",
+            "type": "ImageGenerationStatus",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"generating\"",
+            "description": "生成阶段，由调用方控制"
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "真实进度，0 到 1。不传时按阶段估算清晰度，但不显示百分比"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "当前步数，和 totalSteps 一起给时显示步数和进度条"
+          },
+          {
+            "name": "totalSteps",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "总步数"
+          },
+          {
+            "name": "queuePosition",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "description": "排队位次，排队时显示「前面还有 N 个」"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "提示词，显示在画框下方，也用作读屏名称"
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "完成后的图片描述，读屏用；不传时用提示词"
+          },
+          {
+            "name": "resolution",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"1024 × 1024\"",
+            "description": "右上角分辨率角标，传 null 不显示"
+          },
+          {
+            "name": "aspectRatio",
+            "type": "string | number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "1",
+            "description": "画框宽高比，例如 1、4 / 3、\"16 / 9\""
+          },
+          {
+            "name": "mediaKey",
+            "type": "string | number",
+            "required": false,
+            "source": "own",
+            "description": "换中间预览时改这个值，新旧两张会交叉淡换"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "失败原因"
+          },
+          {
+            "name": "onCancel",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "生成中按下取消"
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "失败后按下重试"
+          },
+          {
+            "name": "onRegenerate",
+            "type": "(() => void)",
+            "required": false,
+            "source": "own",
+            "description": "取消或完成后按下重新生成"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "精确指针悬停时噪点在指针附近散开"
+          },
+          {
+            "name": "sound",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "完成时放快门音"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "description": "图片插槽：中间预览或最终图，铺满画框"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"fluid\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": false,
+        "description": "生图进度：画面从噪点慢慢清晰，可以取消，失败可以重试。"
+      }
+    ],
+    "primary": "ImageGeneration",
+    "example": "import { ImageGeneration } from \"@/components/linyi/image-generation\";\n\nexport function Example() {\n  return (\n    <ImageGeneration />\n  );\n}\n",
     "exampleVerified": true
   },
   "agents/markdown-renderer": {
@@ -12366,30 +12911,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
         "name": "MorphingDialogTrigger",
         "props": [
           {
-            "name": "form",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "slot",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
-            "required": false,
-            "source": "own"
-          },
-          {
             "name": "defaultChecked",
             "type": "boolean",
             "required": false,
@@ -12492,6 +13013,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "slot",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "spellCheck",
             "type": "Booleanish",
             "required": false,
@@ -12500,6 +13027,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "tabIndex",
             "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "string",
             "required": false,
             "source": "own"
           },
@@ -12775,7 +13308,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-current",
-            "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+            "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
             "required": false,
             "source": "own"
           },
@@ -12835,7 +13368,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-haspopup",
-            "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+            "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
             "required": false,
             "source": "own"
           },
@@ -13118,6 +13651,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "onBlurCapture",
             "type": "FocusEventHandler<HTMLButtonElement>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
             "required": false,
             "source": "own"
           },
@@ -14004,6 +14543,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "form",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "value",
             "type": "string | number | readonly string[]",
             "required": false,
@@ -14075,24 +14620,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "required": true,
             "source": "own",
             "description": "在触发卡片与浮层里各放一份相同 id 的元素，它们会互相变形"
-          },
-          {
-            "name": "slot",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLDivElement, Element>",
-            "required": false,
-            "source": "own"
           },
           {
             "name": "defaultChecked",
@@ -14191,6 +14718,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "slot",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "spellCheck",
             "type": "Booleanish",
             "required": false,
@@ -14199,6 +14732,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "tabIndex",
             "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "string",
             "required": false,
             "source": "own"
           },
@@ -14474,7 +15013,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-current",
-            "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+            "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
             "required": false,
             "source": "own"
           },
@@ -14534,7 +15073,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-haspopup",
-            "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+            "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
             "required": false,
             "source": "own"
           },
@@ -14817,6 +15356,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "onBlurCapture",
             "type": "FocusEventHandler<HTMLDivElement>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLDivElement, Element>",
             "required": false,
             "source": "own"
           },
@@ -15724,24 +16269,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "description": "点击遮罩关闭，默认开启"
           },
           {
-            "name": "slot",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLDivElement, Element>",
-            "required": false,
-            "source": "own"
-          },
-          {
             "name": "defaultChecked",
             "type": "boolean",
             "required": false,
@@ -15844,6 +16371,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "slot",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "spellCheck",
             "type": "Booleanish",
             "required": false,
@@ -15852,6 +16385,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "tabIndex",
             "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "string",
             "required": false,
             "source": "own"
           },
@@ -16127,7 +16666,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-current",
-            "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+            "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
             "required": false,
             "source": "own"
           },
@@ -16187,7 +16726,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-haspopup",
-            "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+            "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
             "required": false,
             "source": "own"
           },
@@ -16470,6 +17009,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "onBlurCapture",
             "type": "FocusEventHandler<HTMLDivElement>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLDivElement, Element>",
             "required": false,
             "source": "own"
           },
@@ -19900,24 +20445,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
-            "name": "slot",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLUListElement, Element>",
-            "required": false,
-            "source": "own"
-          },
-          {
             "name": "defaultChecked",
             "type": "boolean",
             "required": false,
@@ -20020,6 +20547,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "slot",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "spellCheck",
             "type": "Booleanish",
             "required": false,
@@ -20028,6 +20561,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "tabIndex",
             "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "string",
             "required": false,
             "source": "own"
           },
@@ -20303,7 +20842,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-current",
-            "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+            "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
             "required": false,
             "source": "own"
           },
@@ -20363,7 +20902,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-haspopup",
-            "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+            "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
             "required": false,
             "source": "own"
           },
@@ -20646,6 +21185,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "onBlurCapture",
             "type": "FocusEventHandler<HTMLUListElement>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLUListElement, Element>",
             "required": false,
             "source": "own"
           },
@@ -21557,24 +22102,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
-            "name": "slot",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLLIElement, Element>",
-            "required": false,
-            "source": "own"
-          },
-          {
             "name": "defaultChecked",
             "type": "boolean",
             "required": false,
@@ -21671,6 +22198,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "slot",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "spellCheck",
             "type": "Booleanish",
             "required": false,
@@ -21679,6 +22212,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "tabIndex",
             "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "string",
             "required": false,
             "source": "own"
           },
@@ -21954,7 +22493,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-current",
-            "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+            "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
             "required": false,
             "source": "own"
           },
@@ -22014,7 +22553,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-haspopup",
-            "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+            "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
             "required": false,
             "source": "own"
           },
@@ -22297,6 +22836,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "onBlurCapture",
             "type": "FocusEventHandler<HTMLLIElement>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLLIElement, Element>",
             "required": false,
             "source": "own"
           },
@@ -24272,24 +24817,6 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
-            "name": "slot",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": false,
-            "source": "own"
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLDivElement, Element>",
-            "required": false,
-            "source": "own"
-          },
-          {
             "name": "defaultChecked",
             "type": "boolean",
             "required": false,
@@ -24392,6 +24919,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "slot",
+            "type": "string",
+            "required": false,
+            "source": "own"
+          },
+          {
             "name": "spellCheck",
             "type": "Booleanish",
             "required": false,
@@ -24400,6 +24933,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "tabIndex",
             "type": "number",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "title",
+            "type": "string",
             "required": false,
             "source": "own"
           },
@@ -24675,7 +25214,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-current",
-            "type": "boolean | \"time\" | \"true\" | \"false\" | \"page\" | \"step\" | \"location\" | \"date\"",
+            "type": "boolean | \"true\" | \"false\" | \"time\" | \"page\" | \"step\" | \"location\" | \"date\"",
             "required": false,
             "source": "own"
           },
@@ -24735,7 +25274,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "aria-haspopup",
-            "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
+            "type": "boolean | \"true\" | \"false\" | \"dialog\" | \"menu\" | \"grid\" | \"listbox\" | \"tree\"",
             "required": false,
             "source": "own"
           },
@@ -25018,6 +25557,12 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           {
             "name": "onBlurCapture",
             "type": "FocusEventHandler<HTMLDivElement>",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLDivElement, Element>",
             "required": false,
             "source": "own"
           },
@@ -39534,7 +40079,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           },
           {
             "name": "thumbCollisionBehavior",
-            "type": "\"none\" | \"push\" | \"swap\"",
+            "type": "\"swap\" | \"push\" | \"none\"",
             "required": false,
             "source": "base-ui",
             "defaultValue": "'push'",

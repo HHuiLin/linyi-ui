@@ -1,0 +1,309 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-sidebar",
+  "type": "registry:ui",
+  "title": "助手侧栏",
+  "description": "贴在页面一侧、能收起的助手栏，自动带上当前页面和所选文字作为上下文。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme",
+    "agent-wait-states"
+  ],
+  "files": [
+    {
+      "path": "src/registry/agents/assistant-sidebar/component.tsx",
+      "target": "components/linyi/assistant-sidebar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AnimatePresence,\n  animate,\n  motion,\n  useMotionValue,\n  useReducedMotionConfig,\n} from \"motion/react\";\nimport { ArrowUp, FileText, Paperclip, PanelRightClose, Plus, RotateCcw, Sparkles, Square, SquarePen, TextQuote, X } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport {\n  EASE_OUT,\n  SPRING_PANEL,\n  SPRING_SMOOTH,\n  SPRING_SNAPPY,\n  panelRecipe,\n  rollRecipe,\n  staggerDelay,\n  swapIconRecipe,\n} from \"@/lib/motion\";\nimport { useDragGate, useTapGuard } from \"@/lib/touch\";\nimport { playSound } from \"@/lib/sound\";\nimport { AgentWaitStates } from \"@/components/linyi/agent-wait-states\";\n\nexport type AssistantStatus = \"idle\" | \"streaming\" | \"done\" | \"error\";\n\nexport interface AssistantContextItem {\n  id: string;\n  /** 页面、所选文字或附件，决定胶囊图标 */\n  kind: \"page\" | \"selection\" | \"file\";\n  /** 胶囊上的名称 */\n  label: string;\n  /** 补充说明，例如「42 字」 */\n  detail?: string;\n  /** 所选文字的原文，发送时一并交给 onSend */\n  text?: string;\n}\n\nexport interface AssistantMessage {\n  id: string;\n  role: \"user\" | \"assistant\";\n  content: React.ReactNode;\n}\n\nexport interface AssistantSidebarProps {\n  /** 是否展开；不传时由组件自己管 */\n  open?: boolean;\n  /** 初始是否展开 */\n  defaultOpen?: boolean;\n  /** 展开或收起时调用 */\n  onOpenChange?: (open: boolean) => void;\n  /** 面板宽度，像素；不传时由组件自己管 */\n  width?: number;\n  /** 初始宽度 */\n  defaultWidth?: number;\n  /** 拖动或用方向键改完宽度后调用 */\n  onWidthChange?: (width: number) => void;\n  /** 最小宽度 */\n  minWidth?: number;\n  /** 最大宽度 */\n  maxWidth?: number;\n  /** 宽屏时让页面主体让位（push），还是盖在页面上（overlay）。容器窄于 768px 时总是覆盖 */\n  mode?: \"push\" | \"overlay\";\n  /** 收起后留一条窄栏（rail），还是完全隐藏（hidden） */\n  collapsedMode?: \"rail\" | \"hidden\";\n  /** 标题 */\n  title?: string;\n  /** 标题下的小字，例如模型名或状态 */\n  subtitle?: string;\n  /** 上下文胶囊；不传时由组件自己管 */\n  context?: AssistantContextItem[];\n  /** 初始上下文 */\n  defaultContext?: AssistantContextItem[];\n  /** 上下文增删后调用 */\n  onContextChange?: (items: AssistantContextItem[]) => void;\n  /** 监听这个容器里的选区，自动生成「所选文字」胶囊；容器外的选区不收 */\n  selectionScope?: React.RefObject<HTMLElement | null>;\n  /** 按下上下文条末尾的「添加」时调用；不传时不显示这个按钮 */\n  onAddContext?: () => void;\n  /** 消息列表 */\n  messages?: AssistantMessage[];\n  /** 生成状态：idle、streaming、done、error */\n  status?: AssistantStatus;\n  /** 出错时的说明 */\n  error?: string;\n  /** 空对话时的建议词，点一下填进输入框 */\n  suggestions?: string[];\n  /** 输入框占位文字 */\n  placeholder?: string;\n  /** 发送：输入的文字和当前上下文 */\n  onSend?: (text: string, context: AssistantContextItem[]) => void;\n  /** 生成中按下停止 */\n  onStop?: () => void;\n  /** 出错后按下重试 */\n  onRetry?: () => void;\n  /** 按下新对话；不传时不显示这个按钮 */\n  onNewChat?: () => void;\n  /** 和 ⌘ 或 Ctrl 组合的切换键，传 false 关掉 */\n  shortcut?: string | false;\n  /** 收起时窄栏上显示未读圆点 */\n  unread?: boolean;\n  /** 发送和收到回复时放提示音 */\n  sound?: boolean;\n  className?: string;\n}\n\nconst RAIL = 48;\nconst NARROW = 768;\nconst KEY_STEP = 16;\n\nconst KIND_ICON = { page: FileText, selection: TextQuote, file: Paperclip } as const;\n\nfunction useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {\n  const [inner, setInner] = React.useState(initial);\n  const controlled = value !== undefined;\n  const current = controlled ? value : inner;\n  const set = React.useCallback(\n    (next: T) => {\n      if (!controlled) setInner(next);\n      onChange?.(next);\n    },\n    [controlled, onChange]\n  );\n  return [current, set] as const;\n}\n\nfunction focusables(root: HTMLElement) {\n  return Array.from(\n    root.querySelectorAll<HTMLElement>(\n      'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex=\"-1\"])'\n    )\n  ).filter((el) => !el.hasAttribute(\"aria-hidden\"));\n}\n\n/**\n * 助手侧栏：贴在页面一侧、能收起的助手，知道用户正在看哪一页、选中了哪段字。\n * 父容器需要是定位容器（relative），覆盖层模式相对它铺开。\n */\nexport function AssistantSidebar({\n  open: openProp,\n  defaultOpen = true,\n  onOpenChange,\n  width: widthProp,\n  defaultWidth = 360,\n  onWidthChange,\n  minWidth = 320,\n  maxWidth = 560,\n  mode = \"push\",\n  collapsedMode = \"rail\",\n  title = \"助手\",\n  subtitle,\n  context: contextProp,\n  defaultContext = [],\n  onContextChange,\n  selectionScope,\n  onAddContext,\n  messages = [],\n  status = \"idle\",\n  error,\n  suggestions = [],\n  placeholder = \"问点什么，回车发送\",\n  onSend,\n  onStop,\n  onRetry,\n  onNewChat,\n  shortcut = \"j\",\n  unread = false,\n  sound = true,\n  className,\n}: AssistantSidebarProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n  const clamp = React.useCallback((w: number) => Math.min(maxWidth, Math.max(minWidth, Math.round(w))), [minWidth, maxWidth]);\n  const [width, setWidth] = useControllable(widthProp, clamp(defaultWidth), onWidthChange);\n  const [context, setContext] = useControllable(contextProp, defaultContext, onContextChange);\n  const [draft, setDraft] = React.useState(\"\");\n  const [announcement, setAnnouncement] = React.useState(\"\");\n\n  const rootRef = React.useRef<HTMLDivElement>(null);\n  const panelRef = React.useRef<HTMLDivElement>(null);\n  const inputRef = React.useRef<HTMLTextAreaElement>(null);\n  const logRef = React.useRef<HTMLDivElement>(null);\n  const railButtonRef = React.useRef<HTMLButtonElement>(null);\n  const returnFocus = React.useRef<HTMLElement | null>(null);\n\n  // 容器窄于 768px 时改为覆盖层\n  const [parentWidth, setParentWidth] = React.useState(0);\n  const narrow = parentWidth > 0 && parentWidth < NARROW;\n  React.useLayoutEffect(() => {\n    const parent = rootRef.current?.parentElement;\n    if (!parent) return;\n    const update = () => setParentWidth(parent.clientWidth);\n    update();\n    const observer = new ResizeObserver(update);\n    observer.observe(parent);\n    return () => observer.disconnect();\n  }, []);\n  const overlay = narrow || mode === \"overlay\";\n\n  /* ---------- 展开与收起 ---------- */\n\n  const setOpenWithFocus = React.useCallback(\n    (next: boolean) => {\n      if (next === open) return;\n      if (next) {\n        const active = document.activeElement;\n        returnFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;\n      }\n      setOpen(next);\n    },\n    [open, setOpen]\n  );\n\n  const firstRender = React.useRef(true);\n  React.useEffect(() => {\n    if (firstRender.current) {\n      firstRender.current = false;\n      return;\n    }\n    const raf = requestAnimationFrame(() => {\n      if (open) inputRef.current?.focus();\n      else (returnFocus.current?.isConnected ? returnFocus.current : railButtonRef.current)?.focus();\n    });\n    return () => cancelAnimationFrame(raf);\n  }, [open]);\n\n  // ⌘J 或 Ctrl J 切换\n  React.useEffect(() => {\n    if (!shortcut) return;\n    const onKey = (event: KeyboardEvent) => {\n      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;\n      if (event.key.toLowerCase() !== shortcut.toLowerCase()) return;\n      event.preventDefault();\n      setOpenWithFocus(!open);\n    };\n    window.addEventListener(\"keydown\", onKey);\n    return () => window.removeEventListener(\"keydown\", onKey);\n  }, [shortcut, open, setOpenWithFocus]);\n\n  /* ---------- 宽度：拖动时直接写样式，松手再回写 ---------- */\n\n  const widthMV = useMotionValue(open && !overlay ? width : overlay ? 0 : RAIL);\n  const dragging = React.useRef(false);\n  React.useEffect(() => {\n    if (dragging.current) return;\n    const target = overlay ? 0 : open ? width : collapsedMode === \"rail\" ? RAIL : 0;\n    if (reduce || overlay) {\n      widthMV.set(target);\n      return;\n    }\n    const controls = animate(widthMV, target, SPRING_PANEL);\n    return () => controls.stop();\n  }, [open, width, overlay, collapsedMode, reduce, widthMV]);\n\n  const panelWidthMV = useMotionValue(width);\n  React.useEffect(() => {\n    if (!dragging.current) panelWidthMV.set(width);\n  }, [width, panelWidthMV]);\n\n  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (event.button !== 0) return;\n    event.preventDefault();\n    const handle = event.currentTarget;\n    handle.setPointerCapture(event.pointerId);\n    dragging.current = true;\n    const startX = event.clientX;\n    const startWidth = width;\n    let latest = startWidth;\n    const move = (e: PointerEvent) => {\n      latest = clamp(startWidth + (startX - e.clientX));\n      panelWidthMV.set(latest);\n      if (!overlay) widthMV.set(latest);\n    };\n    const up = () => {\n      dragging.current = false;\n      handle.removeEventListener(\"pointermove\", move);\n      handle.removeEventListener(\"pointerup\", up);\n      handle.removeEventListener(\"pointercancel\", up);\n      if (latest !== width) setWidth(latest);\n    };\n    handle.addEventListener(\"pointermove\", move);\n    handle.addEventListener(\"pointerup\", up);\n    handle.addEventListener(\"pointercancel\", up);\n  };\n\n  const onSeparatorKey = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    let next: number | null = null;\n    if (event.key === \"ArrowLeft\") next = width + KEY_STEP;\n    else if (event.key === \"ArrowRight\") next = width - KEY_STEP;\n    else if (event.key === \"Home\") next = minWidth;\n    else if (event.key === \"End\") next = maxWidth;\n    if (next === null) return;\n    event.preventDefault();\n    setWidth(clamp(next));\n  };\n\n  /* ---------- 窄屏覆盖层：往右划关闭 ---------- */\n\n  const sheetX = useMotionValue(0);\n  const gate = useDragGate(panelRef, \"x\");\n  const tapGuard = useTapGuard();\n  const swipe = React.useRef<{ x: number; dx: number } | null>(null);\n\n  const onPanelPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (!overlay || event.pointerType !== \"touch\") return;\n    gate.down(event, (origin) => {\n      swipe.current = { x: origin.clientX, dx: 0 };\n    });\n  };\n  const onPanelPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (!overlay || event.pointerType !== \"touch\") return;\n    if (!gate.move(event) || !swipe.current) return;\n    const dx = Math.max(0, event.clientX - swipe.current.x);\n    swipe.current.dx = dx;\n    tapGuard.markDragged();\n    if (!reduce) sheetX.set(dx);\n  };\n  const onPanelPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {\n    if (!overlay || event.pointerType !== \"touch\") return;\n    const result = gate.up(event);\n    const dx = swipe.current?.dx ?? 0;\n    swipe.current = null;\n    if (!result.dragged) return;\n    if (dx > 80) {\n      setOpenWithFocus(false);\n    } else if (!reduce) {\n      animate(sheetX, 0, SPRING_PANEL);\n    }\n  };\n  React.useEffect(() => {\n    if (open) sheetX.set(0);\n  }, [open, sheetX]);\n\n  // 覆盖层锁焦点，Escape 关闭\n  const onPanelKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    if (!overlay) return;\n    if (event.key === \"Escape\") {\n      event.preventDefault();\n      setOpenWithFocus(false);\n      return;\n    }\n    if (event.key !== \"Tab\" || !panelRef.current) return;\n    const items = focusables(panelRef.current);\n    if (items.length === 0) return;\n    const first = items[0];\n    const last = items[items.length - 1];\n    if (event.shiftKey && document.activeElement === first) {\n      event.preventDefault();\n      last.focus();\n    } else if (!event.shiftKey && document.activeElement === last) {\n      event.preventDefault();\n      first.focus();\n    }\n  };\n\n  /* ---------- 上下文 ---------- */\n\n  const contextRef = React.useRef(context);\n  contextRef.current = context;\n  React.useEffect(() => {\n    const scope = selectionScope?.current;\n    if (!scope) return;\n    let timer = 0;\n    const onChange = () => {\n      window.clearTimeout(timer);\n      timer = window.setTimeout(() => {\n        const selection = document.getSelection();\n        if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;\n        const range = selection.getRangeAt(0);\n        if (!scope.contains(range.commonAncestorContainer)) return;\n        const text = selection.toString().trim();\n        if (!text) return;\n        const count = [...text.replace(/\\s/g, \"\")].length;\n        const item: AssistantContextItem = { id: \"selection\", kind: \"selection\", label: \"所选文字\", detail: `${count} 字`, text };\n        const rest = contextRef.current.filter((c) => c.id !== \"selection\");\n        setContext([...rest, item]);\n      }, 160);\n    };\n    document.addEventListener(\"selectionchange\", onChange);\n    return () => {\n      window.clearTimeout(timer);\n      document.removeEventListener(\"selectionchange\", onChange);\n    };\n  }, [selectionScope, setContext]);\n\n  const removeContext = (id: string) => {\n    setContext(context.filter((c) => c.id !== id));\n    requestAnimationFrame(() => inputRef.current?.focus());\n  };\n\n  /* ---------- 消息 ---------- */\n\n  const prevStatus = React.useRef(status);\n  React.useEffect(() => {\n    const prev = prevStatus.current;\n    prevStatus.current = status;\n    if (prev === \"streaming\" && status === \"done\") {\n      setAnnouncement(\"助手已回复\");\n      if (sound) playSound(\"receive\");\n    } else if (status === \"error\" && prev !== \"error\") {\n      setAnnouncement(error ? `出错了：${error}` : \"出错了\");\n    }\n  }, [status, error, sound]);\n\n  React.useEffect(() => {\n    const log = logRef.current;\n    if (!log) return;\n    const near = log.scrollHeight - log.scrollTop - log.clientHeight < 120;\n    if (near) log.scrollTop = log.scrollHeight;\n  }, [messages, status]);\n\n  const send = () => {\n    const text = draft.trim();\n    if (!text || status === \"streaming\") return;\n    onSend?.(text, context);\n    if (sound) playSound(\"send\");\n    setDraft(\"\");\n  };\n\n  // 输入框随内容长高，最多六行\n  React.useLayoutEffect(() => {\n    const input = inputRef.current;\n    if (!input) return;\n    input.style.height = \"auto\";\n    input.style.height = `${Math.min(input.scrollHeight, 6 * 20 + 16)}px`;\n  }, [draft, open]);\n\n  const last = messages[messages.length - 1];\n  const waiting = status === \"streaming\" && (!last || last.role === \"user\");\n  const recipe = panelRecipe(reduce, \"x\", 1);\n  const iconRecipe = swapIconRecipe(reduce);\n  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 8 };\n  const enterTransition = reduce ? { duration: 0.12 } : SPRING_SMOOTH;\n\n  /* ---------- 面板内容 ---------- */\n\n  const panel = (\n    <motion.div\n      key=\"panel\"\n      className=\"flex h-full min-h-0 flex-col\"\n      initial={recipe.initial}\n      animate={recipe.animate}\n      exit={recipe.exit}\n    >\n      <header className=\"flex items-center gap-2 border-b border-line px-3 py-2.5\">\n        <span className=\"inline-flex size-7 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent\">\n          <Sparkles className=\"size-4\" aria-hidden=\"true\" />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <h2 className=\"truncate text-sm font-medium text-fg\">{title}</h2>\n          {subtitle ? <p className=\"truncate text-xs text-fg-muted\">{subtitle}</p> : null}\n        </div>\n        {onNewChat ? (\n          <button\n            type=\"button\"\n            aria-label=\"新对话\"\n            onClick={onNewChat}\n            className=\"inline-flex size-8 items-center justify-center rounded-control text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n          >\n            <SquarePen className=\"size-4\" aria-hidden=\"true\" />\n          </button>\n        ) : null}\n        <button\n          type=\"button\"\n          aria-label=\"收起助手\"\n          aria-keyshortcuts={shortcut ? `Meta+${shortcut.toUpperCase()} Control+${shortcut.toUpperCase()}` : undefined}\n          onClick={() => setOpenWithFocus(false)}\n          className=\"inline-flex size-8 items-center justify-center rounded-control text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n        >\n          {overlay ? <X className=\"size-4\" aria-hidden=\"true\" /> : <PanelRightClose className=\"size-4\" aria-hidden=\"true\" />}\n        </button>\n      </header>\n\n      {context.length > 0 || onAddContext ? (\n        <div role=\"group\" aria-label=\"上下文\" className=\"flex flex-wrap items-center gap-1.5 border-b border-line px-3 py-2\">\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            {context.map((item) => {\n              const Icon = KIND_ICON[item.kind];\n              return (\n                <motion.span\n                  key={item.id}\n                  layout={!reduce}\n                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}\n                  animate={{ opacity: 1, scale: 1 }}\n                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}\n                  transition={reduce ? { duration: 0.12 } : SPRING_SNAPPY}\n                  className=\"inline-flex h-7 max-w-full items-center gap-1 rounded-pill border border-line bg-well pl-2 pr-0.5 text-xs text-fg-secondary\"\n                >\n                  <Icon className=\"size-3.5 shrink-0\" aria-hidden=\"true\" />\n                  <span className=\"truncate text-fg\">{item.label}</span>\n                  {item.detail ? (\n                    <span className=\"relative inline-flex shrink-0 overflow-hidden font-mono-num text-fg-muted\">\n                      <AnimatePresence mode=\"popLayout\" initial={false}>\n                        <motion.span key={item.detail} {...rollRecipe(reduce)}>\n                          {item.detail}\n                        </motion.span>\n                      </AnimatePresence>\n                    </span>\n                  ) : null}\n                  <button\n                    type=\"button\"\n                    aria-label={`移除上下文：${item.label}`}\n                    onClick={() => removeContext(item.id)}\n                    className=\"inline-flex size-6 items-center justify-center rounded-full text-fg-muted outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n                  >\n                    <X className=\"size-3\" aria-hidden=\"true\" />\n                  </button>\n                </motion.span>\n              );\n            })}\n          </AnimatePresence>\n          {onAddContext ? (\n            <button\n              type=\"button\"\n              onClick={onAddContext}\n              className=\"inline-flex h-7 items-center gap-1 rounded-pill px-2 text-xs text-fg-muted outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n            >\n              <Plus className=\"size-3.5\" aria-hidden=\"true\" />\n              添加\n            </button>\n          ) : null}\n        </div>\n      ) : null}\n\n      <div\n        ref={logRef}\n        role=\"log\"\n        aria-live=\"off\"\n        aria-label=\"对话记录\"\n        aria-busy={status === \"streaming\" || undefined}\n        tabIndex={0}\n        className=\"min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35\"\n      >\n        {messages.length === 0 && !waiting ? (\n          <div className=\"flex h-full flex-col justify-end gap-2\">\n            <p className=\"text-sm text-fg-muted\">我能看到你正在看的内容，选中一段文字再提问会更准。</p>\n            {suggestions.length > 0 ? (\n              <ul className=\"flex flex-col gap-1.5\" aria-label=\"建议\">\n                {suggestions.map((s, i) => (\n                  <motion.li\n                    key={s}\n                    initial={enter}\n                    animate={{ opacity: 1, y: 0 }}\n                    transition={{ ...enterTransition, delay: reduce ? 0 : staggerDelay(i, suggestions.length, 0.05) }}\n                  >\n                    <button\n                      type=\"button\"\n                      onClick={() => {\n                        setDraft(s);\n                        requestAnimationFrame(() => inputRef.current?.focus());\n                      }}\n                      className=\"w-full rounded-control border border-line bg-surface px-3 py-2 text-left text-sm text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/35\"\n                    >\n                      {s}\n                    </button>\n                  </motion.li>\n                ))}\n              </ul>\n            ) : null}\n          </div>\n        ) : null}\n        {messages.map((m) => (\n          <motion.div\n            key={m.id}\n            initial={enter}\n            animate={{ opacity: 1, y: 0 }}\n            transition={enterTransition}\n            className={cn(\"flex\", m.role === \"user\" ? \"justify-end\" : \"justify-start\")}\n          >\n            <div\n              className={cn(\n                \"max-w-[88%] rounded-panel px-3 py-2 text-sm leading-relaxed\",\n                m.role === \"user\" ? \"bg-accent-soft text-fg\" : \"bg-well text-fg\"\n              )}\n            >\n              <span className=\"sr-only\">{m.role === \"user\" ? \"你：\" : \"助手：\"}</span>\n              {m.content}\n            </div>\n          </motion.div>\n        ))}\n        {waiting ? (\n          <motion.div initial={enter} animate={{ opacity: 1, y: 0 }} transition={enterTransition}>\n            <AgentWaitStates phase=\"thinking\" size=\"sm\" />\n          </motion.div>\n        ) : null}\n        {status === \"error\" ? (\n          <motion.div\n            initial={enter}\n            animate={{ opacity: 1, y: 0 }}\n            transition={enterTransition}\n            className=\"flex items-center gap-2 rounded-control border border-danger-border bg-danger-soft px-3 py-2 text-xs text-danger\"\n          >\n            <span className=\"flex-1\">{error ?? \"这次没有回复成功。\"}</span>\n            {onRetry ? (\n              <button\n                type=\"button\"\n                onClick={onRetry}\n                className=\"inline-flex h-7 items-center gap-1 rounded-control px-2 text-danger outline-none hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-accent/35\"\n              >\n                <RotateCcw className=\"size-3.5\" aria-hidden=\"true\" />\n                重试\n              </button>\n            ) : null}\n          </motion.div>\n        ) : null}\n      </div>\n\n      <form\n        className=\"border-t border-line p-2.5\"\n        onSubmit={(event) => {\n          event.preventDefault();\n          send();\n        }}\n      >\n        <div className=\"flex items-end gap-2 rounded-control border border-line bg-surface px-2.5 py-1.5 focus-within:border-accent-border focus-within:ring-2 focus-within:ring-accent/20\">\n          <textarea\n            ref={inputRef}\n            rows={1}\n            value={draft}\n            aria-label=\"给助手发消息\"\n            placeholder={placeholder}\n            onChange={(event) => setDraft(event.target.value)}\n            onKeyDown={(event) => {\n              if (event.key !== \"Enter\" || event.shiftKey) return;\n              if (event.nativeEvent.isComposing || event.keyCode === 229) return;\n              event.preventDefault();\n              send();\n            }}\n            className=\"max-h-[136px] min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm leading-5 text-fg outline-none placeholder:text-fg-muted\"\n          />\n          {status === \"streaming\" && onStop ? (\n            <button\n              type=\"button\"\n              aria-label=\"停止生成\"\n              onClick={onStop}\n              className=\"relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-fg text-fg-inverse outline-none focus-visible:ring-2 focus-visible:ring-accent/35\"\n            >\n              <AnimatePresence mode=\"popLayout\" initial={false}>\n                <motion.span key=\"stop\" {...iconRecipe}>\n                  <Square className=\"size-3 fill-current\" aria-hidden=\"true\" />\n                </motion.span>\n              </AnimatePresence>\n            </button>\n          ) : (\n            <button\n              type=\"submit\"\n              aria-label=\"发送\"\n              disabled={!draft.trim() || status === \"streaming\"}\n              className=\"relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-accent-fg outline-none transition-opacity duration-150 hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent/35 disabled:opacity-40\"\n            >\n              <AnimatePresence mode=\"popLayout\" initial={false}>\n                <motion.span key=\"send\" {...iconRecipe}>\n                  <ArrowUp className=\"size-4\" aria-hidden=\"true\" />\n                </motion.span>\n              </AnimatePresence>\n            </button>\n          )}\n        </div>\n      </form>\n    </motion.div>\n  );\n\n  const resizeHandle = (\n    <div\n      role=\"separator\"\n      aria-orientation=\"vertical\"\n      aria-label=\"调整助手宽度\"\n      aria-valuenow={width}\n      aria-valuemin={minWidth}\n      aria-valuemax={maxWidth}\n      tabIndex={0}\n      onPointerDown={startResize}\n      onKeyDown={onSeparatorKey}\n      className=\"group absolute inset-y-0 left-0 z-10 hidden w-3 cursor-col-resize touch-none outline-none [@media(pointer:fine)]:block focus-visible:block\"\n    >\n      <span className=\"absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent transition-colors duration-150 group-hover:bg-accent group-focus-visible:bg-accent\" />\n    </div>\n  );\n\n  const rail =\n    collapsedMode === \"rail\" ? (\n      <motion.div\n        key=\"rail\"\n        className={cn(\n          \"flex items-start justify-center\",\n          overlay ? \"absolute bottom-3 right-3 z-20\" : \"h-full w-full pt-2.5\"\n        )}\n        initial={{ opacity: 0 }}\n        animate={{ opacity: 1, transition: reduce ? { duration: 0.12 } : { ...EASE_OUT, delay: 0.08 } }}\n        exit={{ opacity: 0, transition: { duration: 0.08 } }}\n      >\n        <button\n          ref={railButtonRef}\n          type=\"button\"\n          aria-label={unread ? \"展开助手，有新消息\" : \"展开助手\"}\n          aria-expanded={false}\n          aria-keyshortcuts={shortcut ? `Meta+${shortcut.toUpperCase()} Control+${shortcut.toUpperCase()}` : undefined}\n          onClick={() => setOpenWithFocus(true)}\n          className={cn(\n            \"relative inline-flex items-center justify-center text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent/35\",\n            overlay\n              ? \"size-11 rounded-full border border-line bg-surface shadow-[var(--shadow-popover)]\"\n              : \"size-9 rounded-control hover:bg-surface-hover\"\n          )}\n        >\n          <Sparkles className=\"size-4\" aria-hidden=\"true\" />\n          <AnimatePresence>\n            {unread ? (\n              <motion.span\n                key=\"dot\"\n                aria-hidden=\"true\"\n                className=\"absolute right-1.5 top-1.5 size-2 rounded-full bg-danger ring-2 ring-surface\"\n                initial={{ scale: 0 }}\n                animate={{ scale: 1 }}\n                exit={{ scale: 0 }}\n                transition={reduce ? { duration: 0 } : SPRING_SNAPPY}\n              />\n            ) : null}\n          </AnimatePresence>\n        </button>\n      </motion.div>\n    ) : null;\n\n  return (\n    <motion.div\n      ref={rootRef}\n      data-state={open ? \"open\" : \"closed\"}\n      data-mode={overlay ? \"overlay\" : \"push\"}\n      className={cn(\"relative h-full shrink-0\", overlay ? \"absolute inset-y-0 right-0 z-20 w-0\" : \"overflow-hidden\", className)}\n      style={{ width: widthMV }}\n    >\n      <span role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announcement}\n      </span>\n\n      {overlay ? (\n        <>\n          <AnimatePresence>\n            {open ? (\n              <motion.div\n                key=\"backdrop\"\n                aria-hidden=\"true\"\n                className=\"absolute inset-y-0 right-0 z-20 bg-inverse/30\"\n                style={{ width: parentWidth || \"100vw\" }}\n                initial={{ opacity: 0 }}\n                animate={{ opacity: 1 }}\n                exit={{ opacity: 0 }}\n                transition={reduce ? { duration: 0.12 } : EASE_OUT}\n                onClick={() => setOpenWithFocus(false)}\n                {...tapGuard.handlers}\n              />\n            ) : null}\n          </AnimatePresence>\n          <AnimatePresence>\n            {open ? (\n              <motion.div\n                key=\"sheet\"\n                ref={panelRef}\n                role=\"dialog\"\n                aria-modal=\"true\"\n                aria-label={title}\n                className=\"absolute inset-y-0 right-0 z-30 flex flex-col border-l border-line bg-surface shadow-[var(--shadow-dialog)] [touch-action:pan-y]\"\n                style={{\n                  width: narrow ? Math.min(width, Math.max(0, parentWidth - 24)) : panelWidthMV,\n                  x: sheetX,\n                }}\n                initial={reduce ? { opacity: 0 } : { x: \"100%\" }}\n                animate={reduce ? { opacity: 1 } : { x: 0 }}\n                exit={reduce ? { opacity: 0, transition: { duration: 0.08 } } : { x: \"100%\" }}\n                transition={reduce ? { duration: 0.12 } : SPRING_PANEL}\n                onKeyDown={onPanelKeyDown}\n                onPointerDown={onPanelPointerDown}\n                onPointerMove={onPanelPointerMove}\n                onPointerUp={onPanelPointerUp}\n                onPointerCancel={() => {\n                  gate.cancel();\n                  swipe.current = null;\n                }}\n              >\n                {narrow ? null : resizeHandle}\n                {panel}\n              </motion.div>\n            ) : null}\n          </AnimatePresence>\n          <AnimatePresence>{open ? null : rail}</AnimatePresence>\n        </>\n      ) : (\n        <motion.aside\n          ref={panelRef}\n          aria-label={title}\n          className=\"absolute inset-y-0 right-0 flex flex-col overflow-hidden border-l border-line bg-surface\"\n          style={{ width: open ? panelWidthMV : \"100%\" }}\n        >\n          {open ? resizeHandle : null}\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            {open ? panel : rail}\n          </AnimatePresence>\n        </motion.aside>\n      )}\n    </motion.div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "assistant-sidebar",
+    "section": "agents",
+    "code": "A.30",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/agents/assistant-sidebar",
+    "specs": [
+      {
+        "label": "知道你在看什么",
+        "content": "上下文条显示当前页面和附件，每个胶囊可以单独移除。传入监听范围后，在页面里选中一段字，「所选文字」胶囊会自动出现并带上字数。"
+      },
+      {
+        "label": "收起与改宽",
+        "content": "⌘ J 或 Ctrl J 切换展开和收起，收起后留一条窄栏和未读圆点。拖动内侧边缘改宽度，方向键每次 16px；拖动时直接写样式，松手才回写。"
+      },
+      {
+        "label": "窄屏与读屏",
+        "content": "容器窄于 768px 时改为覆盖层，锁焦点，Escape 或往右划关闭，竖滑照常滚动消息。流式输出不逐字播报，一条回复完成后读一次。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "AssistantSidebar",
+          "kind": "component"
+        },
+        {
+          "name": "AssistantStatus",
+          "kind": "type"
+        },
+        {
+          "name": "AssistantContextItem",
+          "kind": "type"
+        },
+        {
+          "name": "AssistantMessage",
+          "kind": "type"
+        },
+        {
+          "name": "AssistantSidebarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "AssistantSidebar",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "description": "是否展开；不传时由组件自己管"
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "初始是否展开"
+            },
+            {
+              "name": "onOpenChange",
+              "type": "((open: boolean) => void)",
+              "required": false,
+              "source": "own",
+              "description": "展开或收起时调用"
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "面板宽度，像素；不传时由组件自己管"
+            },
+            {
+              "name": "defaultWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "360",
+              "description": "初始宽度"
+            },
+            {
+              "name": "onWidthChange",
+              "type": "((width: number) => void)",
+              "required": false,
+              "source": "own",
+              "description": "拖动或用方向键改完宽度后调用"
+            },
+            {
+              "name": "minWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "320",
+              "description": "最小宽度"
+            },
+            {
+              "name": "maxWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "560",
+              "description": "最大宽度"
+            },
+            {
+              "name": "mode",
+              "type": "\"push\" | \"overlay\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"push\"",
+              "description": "宽屏时让页面主体让位（push），还是盖在页面上（overlay）。容器窄于 768px 时总是覆盖"
+            },
+            {
+              "name": "collapsedMode",
+              "type": "\"hidden\" | \"rail\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"rail\"",
+              "description": "收起后留一条窄栏（rail），还是完全隐藏（hidden）"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"助手\"",
+              "description": "标题"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "标题下的小字，例如模型名或状态"
+            },
+            {
+              "name": "context",
+              "type": "AssistantContextItem[]",
+              "required": false,
+              "source": "own",
+              "description": "上下文胶囊；不传时由组件自己管"
+            },
+            {
+              "name": "defaultContext",
+              "type": "AssistantContextItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "初始上下文"
+            },
+            {
+              "name": "onContextChange",
+              "type": "((items: AssistantContextItem[]) => void)",
+              "required": false,
+              "source": "own",
+              "description": "上下文增删后调用"
+            },
+            {
+              "name": "selectionScope",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "监听这个容器里的选区，自动生成「所选文字」胶囊；容器外的选区不收"
+            },
+            {
+              "name": "onAddContext",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "按下上下文条末尾的「添加」时调用；不传时不显示这个按钮"
+            },
+            {
+              "name": "messages",
+              "type": "AssistantMessage[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "消息列表"
+            },
+            {
+              "name": "status",
+              "type": "AssistantStatus",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"idle\"",
+              "description": "生成状态：idle、streaming、done、error"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "出错时的说明"
+            },
+            {
+              "name": "suggestions",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]",
+              "description": "空对话时的建议词，点一下填进输入框"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"问点什么，回车发送\"",
+              "description": "输入框占位文字"
+            },
+            {
+              "name": "onSend",
+              "type": "((text: string, context: AssistantContextItem[]) => void)",
+              "required": false,
+              "source": "own",
+              "description": "发送：输入的文字和当前上下文"
+            },
+            {
+              "name": "onStop",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "生成中按下停止"
+            },
+            {
+              "name": "onRetry",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "出错后按下重试"
+            },
+            {
+              "name": "onNewChat",
+              "type": "(() => void)",
+              "required": false,
+              "source": "own",
+              "description": "按下新对话；不传时不显示这个按钮"
+            },
+            {
+              "name": "shortcut",
+              "type": "string | false",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"j\"",
+              "description": "和 ⌘ 或 Ctrl 组合的切换键，传 false 关掉"
+            },
+            {
+              "name": "unread",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "收起时窄栏上显示未读圆点"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "发送和收到回复时放提示音"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [],
+          "acceptsRef": false,
+          "description": "助手侧栏：贴在页面一侧、能收起的助手，知道用户正在看哪一页、选中了哪段字。"
+        }
+      ],
+      "primary": "AssistantSidebar",
+      "example": "import { AssistantSidebar } from \"@/components/linyi/assistant-sidebar\";\n\nexport function Example() {\n  return (\n    <AssistantSidebar />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

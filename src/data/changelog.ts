@@ -22,6 +22,11 @@ export interface ChangeNote {
  */
 export const CHANGE_NOTES: Record<string, ChangeNote[]> = {
   "2026-12-03": [
+    {
+      kind: "added",
+      text: "音效从 11 个补到 42 个，新增操作、结果、通讯、物件四组；音效页按组列出，字母键也能试听。",
+      href: "/sounds",
+    },
     { kind: "added", text: "更新记录页，按天列出新组件、改进和修复。" },
     { kind: "improved", text: "首页展示墙把最近上新直接排到最前排并标注「新」，加入按交互方式筛选，首屏打开就能看到新组件。", href: "/" },
     {
