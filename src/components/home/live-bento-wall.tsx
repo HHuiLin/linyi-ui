@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
@@ -14,64 +15,177 @@ import {
 import { playSound } from "@/lib/sound";
 import { LazyStage } from "@/components/ui/lazy-stage";
 import { PreviewFit, previewStageWidth } from "@/components/ui/preview-fit";
+import { SpringTabs } from "@/components/ui/spring-tabs";
 import { CatalogPreview } from "@/components/previews/catalog-preview";
 import { preloadPreview, preloadRoutePreviews } from "@/components/previews/preload-preview";
 
-interface BentoTileSpec {
+export type WallFilter = "all" | "hover" | "press" | "drag" | "type" | "loading" | "sound";
+
+export const WALL_FILTERS = [
+  { id: "all", label: "全部" },
+  { id: "hover", label: "悬停" },
+  { id: "press", label: "按压" },
+  { id: "drag", label: "拖拽" },
+  { id: "type", label: "输入" },
+  { id: "loading", label: "加载" },
+  { id: "sound", label: "音效" },
+] as const;
+
+export interface BentoTileSpec {
   section: CatalogSection;
   slug: string;
-  className: string;
   /** 小控件用 240，其余按 460 桌面宽度排版后再缩小 */
   stageWidth: number;
+  isNew: boolean;
 }
 
-/** 前排门面：固定四格，不随上新变 */
-const FRONT_TILES: BentoTileSpec[] = [
-  {
-    section: "motion",
-    slug: "before-after-slider",
-    className: "min-h-[280px] lg:col-span-3 lg:row-span-3 lg:min-h-0",
-    stageWidth: 460,
-  },
-  {
-    section: "motion",
-    slug: "sparkline-chart",
-    className: "min-h-[280px] lg:col-span-3 lg:row-span-3 lg:min-h-0",
-    stageWidth: 460,
-  },
-  {
-    section: "motion",
-    slug: "liquid-glass-lens",
-    className: "min-h-[240px] lg:col-span-3 lg:row-span-2 lg:min-h-0",
-    stageWidth: 460,
-  },
-  {
-    section: "agents",
-    slug: "prompt-input",
-    className: "min-h-[180px] lg:col-span-3 lg:row-span-2 lg:min-h-0",
-    stageWidth: 460,
-  },
+/** 首页「全部」视图中置顶的最近上新数量（按 since 动态取最新） */
+export const LATEST_TILE_COUNT = 6;
+/** 首页「全部」视图总格数（3 列 × 4 行，无孤立尾格） */
+export const WALL_TILE_COUNT = 12;
+
+type TileRef = readonly [CatalogSection, string];
+
+/** 置顶最新之后顺排的代表组件（与最新去重后补齐墙面） */
+const CLASSIC_REFS: readonly TileRef[] = [
+  ["motion", "before-after-slider"],
+  ["motion", "sparkline-chart"],
+  ["motion", "liquid-glass-lens"],
+  ["agents", "prompt-input"],
+  ["motion", "qr-code"],
+  ["motion", "sound-pad"],
+  ["agents", "dot-matrix-loader"],
+  ["oriental", "ink-paper"],
+  ["motion", "swipe-card-stack"],
+  ["motion", "bookshelf"],
+  ["motion", "refraction-dock"],
+  ["motion", "anodized-metal-card"],
 ];
 
-export const LATEST_TILE_COUNT = 6;
-const LATEST_TILE_CLASS = "min-h-[220px] lg:col-span-2 lg:row-span-2 lg:min-h-0";
+/** 按交互方式分组的可玩组件（各组按 since 新到旧排序） */
+const INTERACTION_REFS: Record<Exclude<WallFilter, "all">, readonly TileRef[]> = {
+  hover: [
+    ["motion", "card-dealer"],
+    ["motion", "arrow-cta-button"],
+    ["motion", "preview-rail"],
+    ["motion", "sparkline-chart"],
+    ["motion", "refraction-dock"],
+    ["motion", "anodized-metal-card"],
+    ["motion", "magnetic-button"],
+    ["motion", "tilt-card"],
+    ["motion", "avatar-group"],
+  ],
+  press: [
+    ["motion", "overflow-actions"],
+    ["motion", "bounce-sidebar"],
+    ["motion", "expandable-control"],
+    ["motion", "action-swap"],
+    ["motion", "wave-reveal"],
+    ["motion", "hold-to-confirm"],
+    ["motion", "copy-button"],
+    ["motion", "send-button"],
+    ["motion", "liquid-switch"],
+  ],
+  drag: [
+    ["motion", "swipeable-list"],
+    ["motion", "cylinder-carousel"],
+    ["motion", "before-after-slider"],
+    ["motion", "wheel-picker"],
+    ["motion", "sortable-stack"],
+    ["motion", "swipe-card-stack"],
+    ["motion", "liquid-glass-lens"],
+    ["motion", "range-slider"],
+    ["oriental", "ink-paper"],
+  ],
+  type: [
+    ["agents", "prompt-input"],
+    ["ui", "input-group"],
+    ["ui", "mention-input"],
+    ["ui", "tag-input"],
+    ["ui", "password-input"],
+    ["ui", "combobox"],
+    ["ui", "number-field"],
+    ["ui", "formatted-input"],
+    ["ui", "color-picker"],
+  ],
+  loading: [
+    ["motion", "qr-code"],
+    ["motion", "shader-background"],
+    ["agents", "dot-matrix-loader"],
+    ["motion", "text-shimmer"],
+    ["motion", "text-scramble"],
+    ["oriental", "ink-ring"],
+    ["ui", "spinner"],
+    ["ui", "progress"],
+    ["ui", "skeleton"],
+  ],
+  sound: [
+    ["motion", "sound-pad"],
+    ["motion", "download-button"],
+    ["motion", "notification-bell"],
+    ["agents", "voice-note"],
+    ["agents", "voice-orb"],
+    ["motion", "sparkline-chart"],
+  ],
+};
 
 /** 能放进首页格子的：免费、不是整页区块、预览不超过卡片宽 */
 function fitsTile(item: CatalogItem) {
   return item.tier === "free" && item.section !== "blocks" && previewStageWidth(item.slug, item) <= 460;
 }
 
-/** 后排：上线日最新的六个，跳过前排已有的 */
-export function getLatestTiles(items: CatalogItem[] = CATALOG_ITEMS): BentoTileSpec[] {
-  const front = new Set(FRONT_TILES.map((t) => `${t.section}/${t.slug}`));
-  return sortByNewest(items.filter((i) => fitsTile(i) && !front.has(`${i.section}/${i.slug}`)))
+function toTileSpec(item: CatalogItem, items: CatalogItem[], today: string): BentoTileSpec {
+  return {
+    section: item.section,
+    slug: item.slug,
+    stageWidth: previewStageWidth(item.slug, item),
+    isNew: isNewItem(item, items, today),
+  };
+}
+
+/** 上线日最新的六个，置顶排在展示墙最前面 */
+export function getLatestTiles(
+  items: CatalogItem[] = CATALOG_ITEMS,
+  today: string = getBuildDate(),
+): BentoTileSpec[] {
+  return sortByNewest(items.filter(fitsTile))
     .slice(0, LATEST_TILE_COUNT)
-    .map((item) => ({
-      section: item.section,
-      slug: item.slug,
-      className: LATEST_TILE_CLASS,
-      stageWidth: previewStageWidth(item.slug, item),
-    }));
+    .map((item) => toTileSpec(item, items, today));
+}
+
+/** 首页展示墙列表：全部视图把最新组件放在最前排，再顺排经典组件去重补齐；交互筛选同样按最新优先 */
+export function getHomeWallTiles(
+  filter: WallFilter = "all",
+  items: CatalogItem[] = CATALOG_ITEMS,
+  today: string = getBuildDate(),
+): BentoTileSpec[] {
+  const byKey = new Map(items.map((item) => [`${item.section}/${item.slug}`, item]));
+
+  if (filter === "all") {
+    const latest = getLatestTiles(items, today);
+    const seen = new Set(latest.map((t) => `${t.section}/${t.slug}`));
+    const result = [...latest];
+
+    for (const [section, slug] of CLASSIC_REFS) {
+      if (result.length >= WALL_TILE_COUNT) break;
+      const key = `${section}/${slug}`;
+      if (seen.has(key)) continue;
+      const item = byKey.get(key);
+      if (!item || !fitsTile(item)) continue;
+      seen.add(key);
+      result.push(toTileSpec(item, items, today));
+    }
+
+    return result;
+  }
+
+  const matched: CatalogItem[] = [];
+  for (const [section, slug] of INTERACTION_REFS[filter]) {
+    const item = byKey.get(`${section}/${slug}`);
+    if (item && fitsTile(item)) matched.push(item);
+  }
+
+  return sortByNewest(matched).map((item) => toTileSpec(item, items, today));
 }
 
 /** 算作「新」的个数，和目录页「新」标同一条规则 */
@@ -86,8 +200,22 @@ function BentoTileCard({ tile, eager }: { tile: BentoTileSpec; eager: boolean })
   return (
     <article
       onMouseEnter={() => preloadPreview(tile.section, tile.slug)}
-      className={`group/tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] bg-[var(--bg-surface)] ${tile.className}`}
+      className="group/tile relative flex h-[290px] sm:h-[310px] lg:h-[320px] min-h-0 flex-col overflow-hidden rounded-[20px] bg-[var(--bg-surface)]"
+      style={{ border: "1px solid var(--line-subtle)" }}
     >
+      {tile.isNew && (
+        <span
+          className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium leading-none backdrop-blur-sm"
+          style={{
+            background: "color-mix(in oklab, var(--bg-surface) 78%, var(--accent-soft))",
+            border: "1px solid var(--accent-border)",
+            color: "var(--accent)",
+          }}
+        >
+          新
+        </span>
+      )}
+
       <LazyStage eager={eager} className="relative min-h-0 flex-1">
         <PreviewFit interactive stageWidth={tile.stageWidth}>
           <CatalogPreview section={tile.section} slug={tile.slug} />
@@ -111,52 +239,59 @@ function BentoTileCard({ tile, eager }: { tile: BentoTileSpec; eager: boolean })
   );
 }
 
-const GRID_CLASS =
-  "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-flow-dense lg:grid-cols-6 lg:[grid-auto-rows:7.5rem]";
-
 export function LiveBentoWall() {
-  const latest = getLatestTiles();
+  const [filter, setFilter] = useState<WallFilter>("all");
+  const tiles = useMemo(() => getHomeWallTiles(filter), [filter]);
   const newCount = countNewItems();
 
   return (
-    <section id="landing-wall" className="space-y-5">
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
-          组件
-        </h2>
-        <Link
-          href="/components"
-          onMouseEnter={() => preloadRoutePreviews("/components")}
-          onFocus={() => preloadRoutePreviews("/components")}
-          className="ui-btn ui-btn-default h-control-sm px-3.5 text-xs flex-shrink-0"
-        >
-          <span>全部 {CATALOG_ITEMS.length} 个</span>
-        </Link>
+    <section id="landing-wall" className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">组件</h2>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/changelog"
+            className="group/log inline-flex items-center gap-1 text-xs transition-colors hover:text-[var(--fg-primary)]"
+            style={{ color: "var(--fg-muted)" }}
+          >
+            <span>{newCount > 0 ? `最近新增 ${newCount} 个` : "更新记录"}</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover/log:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+
+          <Link
+            href="/components"
+            onMouseEnter={() => preloadRoutePreviews("/components")}
+            onFocus={() => preloadRoutePreviews("/components")}
+            className="ui-btn ui-btn-default h-control-sm px-3.5 text-xs flex-shrink-0"
+          >
+            <span>全部 {CATALOG_ITEMS.length} 个</span>
+          </Link>
+        </div>
       </div>
 
-      <div className={GRID_CLASS}>
-        {FRONT_TILES.map((tile, idx) => (
-          <BentoTileCard key={`${tile.section}-${tile.slug}`} tile={tile} eager={idx < 4} />
-        ))}
-      </div>
+      <SpringTabs
+        layoutId="home-wall-filter"
+        ariaLabel="按交互方式筛选组件"
+        size="sm"
+        options={WALL_FILTERS}
+        value={filter}
+        onChange={(next) => {
+          playSound("tap", { volume: 0.4 });
+          setFilter(next);
+        }}
+        className="max-w-full flex-wrap"
+      />
 
-      <div className="flex items-center justify-between gap-4 pt-3">
-        <h3 className="text-sm font-medium" style={{ color: "var(--fg-secondary)" }}>
-          最近上线
-        </h3>
-        <Link
-          href="/changelog"
-          className="group/log inline-flex items-center gap-1 text-xs transition-colors hover:text-[var(--fg-primary)]"
-          style={{ color: "var(--fg-muted)" }}
-        >
-          <span>{newCount > 0 ? `最近新增 ${newCount} 个` : "更新记录"}</span>
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/log:translate-x-0.5" aria-hidden="true" />
-        </Link>
-      </div>
-
-      <div className={GRID_CLASS} data-testid="latest-tiles">
-        {latest.map((tile) => (
-          <BentoTileCard key={`${tile.section}-${tile.slug}`} tile={tile} eager={false} />
+      <div
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        data-testid="home-wall-grid"
+      >
+        {tiles.map((tile, idx) => (
+          <BentoTileCard key={`${tile.section}-${tile.slug}`} tile={tile} eager={idx < 6} />
         ))}
       </div>
     </section>

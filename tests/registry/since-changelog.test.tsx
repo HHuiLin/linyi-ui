@@ -8,7 +8,13 @@ import {
   type CatalogItem,
 } from "@/data/catalog";
 import { CHANGE_NOTES, getChangelog } from "@/data/changelog";
-import { countNewItems, getLatestTiles, LATEST_TILE_COUNT } from "@/components/home/live-bento-wall";
+import {
+  countNewItems,
+  getHomeWallTiles,
+  getLatestTiles,
+  LATEST_TILE_COUNT,
+  WALL_TILE_COUNT,
+} from "@/components/home/live-bento-wall";
 import { highlightCodeHtml } from "@/lib/highlight-code";
 
 vi.mock("@/components/app-provider", () => ({ useApp: () => ({ showToast: vi.fn() }) }));
@@ -60,8 +66,8 @@ describe("上线日期 since", () => {
   });
 });
 
-describe("首页后排最近上线", () => {
-  it("取六个，只放免费、非区块、不超过卡片宽的", () => {
+describe("首页展示墙", () => {
+  it("置顶最新取六个，只放免费、非区块、不超过卡片宽的", () => {
     const tiles = getLatestTiles();
     expect(tiles).toHaveLength(LATEST_TILE_COUNT);
     for (const t of tiles) {
@@ -72,19 +78,39 @@ describe("首页后排最近上线", () => {
     }
   });
 
-  it("把一个老组件的 since 改成当天，它出现在后排和更新记录里", () => {
+  it("把一个老组件的 since 改成当天，它排到首页第一位并带新标", () => {
     const today = "2027-01-15";
     const items = withSince("bookshelf", today);
-    expect(getLatestTiles(items).map((t) => t.slug)).toContain("bookshelf");
+    const wall = getHomeWallTiles("all", items, today);
+    expect(wall).toHaveLength(WALL_TILE_COUNT);
+    expect(wall[0].slug).toBe("bookshelf");
+    expect(wall[0].isNew).toBe(true);
+    expect(getLatestTiles(items, today)[0].slug).toBe("bookshelf");
     const day = getChangelog(items)[0];
     expect(day.date).toBe(today);
     expect(day.components.map((i) => i.slug)).toEqual(["bookshelf"]);
     expect(countNewItems(items, today)).toBe(1);
   });
 
-  it("前排门面不会在后排重复", () => {
-    const items = withSince("before-after-slider", "2027-01-15");
-    expect(getLatestTiles(items).map((t) => t.slug)).not.toContain("before-after-slider");
+  it("经典组件已进最新时不会在同一面墙里重复", () => {
+    const today = "2027-01-15";
+    const items = withSince("before-after-slider", today);
+    const wall = getHomeWallTiles("all", items, today);
+    const keys = wall.map((t) => `${t.section}/${t.slug}`);
+    expect(keys[0]).toBe("motion/before-after-slider");
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("按交互方式筛选都能返回对应免费组件且不超宽", () => {
+    for (const filter of ["hover", "press", "drag", "type", "loading", "sound"] as const) {
+      const tiles = getHomeWallTiles(filter);
+      expect(tiles.length, filter).toBeGreaterThanOrEqual(6);
+      for (const t of tiles) {
+        const it = CATALOG_ITEMS.find((i) => i.section === t.section && i.slug === t.slug)!;
+        expect(it.tier).toBe("free");
+        expect(t.stageWidth).toBeLessThanOrEqual(460);
+      }
+    }
   });
 });
 

@@ -23,7 +23,7 @@ export interface ChangeNote {
 export const CHANGE_NOTES: Record<string, ChangeNote[]> = {
   "2026-12-03": [
     { kind: "added", text: "更新记录页，按天列出新组件、改进和修复。" },
-    { kind: "improved", text: "首页展示墙分成前排和最近上线两段，上新后后排自动换成最新的组件。", href: "/" },
+    { kind: "improved", text: "首页展示墙把最近上新直接排到最前排并标注「新」，加入按交互方式筛选，首屏打开就能看到新组件。", href: "/" },
     {
       kind: "improved",
       text: "详情页代码面板跟着浅色和深色主题走，默认先给用法，长代码折叠成几行，点「展开代码」再看全文。",
