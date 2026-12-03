@@ -19,11 +19,8 @@ import {
   Stamp,
   Bot,
   LayoutGrid,
-  LineChart,
-  AudioLines,
 } from "lucide-react";
 import { CATALOG_ITEMS, CHART_COLLECTION, SECTION_META, SOUND_COLLECTION, getItemsBySection } from "@/data/catalog";
-import { SOUND_EFFECT_NAMES } from "@/lib/sound";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { isPathActive } from "@/lib/pathname";
 import { useSitePath } from "@/components/site-path";
@@ -34,22 +31,22 @@ import { useApp, type ThemePreference } from "./app-provider";
 
 const DIRECT_NAV = [
   { href: "/blocks", label: "区块与整页", match: "/blocks" },
+  { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, match: "/charts" },
+  { href: SOUND_COLLECTION.href, label: SOUND_COLLECTION.label, match: "/sounds" },
   { href: "/templates", label: "模板", match: "/templates" },
   { href: "/pricing", label: "定价", match: "/pricing" },
-];
+] as const;
 
 const MOBILE_NAV = [
   { href: "/components", label: "全部组件", match: "/components", exact: true },
-  { href: "/components/ui", label: SECTION_META.ui.label, match: "/components/ui" },
-  { href: "/components/motion", label: SECTION_META.motion.label, match: "/components/motion" },
-  { href: "/components/agents", label: SECTION_META.agents.label, match: "/components/agents" },
-  { href: "/components/oriental", label: SECTION_META.oriental.label, match: "/components/oriental" },
-  { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, match: "/charts" },
-  { href: "/sounds", label: "交互音效", match: "/sounds" },
-  { href: "/blocks", label: "区块与整页", match: "/blocks" },
-  { href: "/templates", label: "模板", match: "/templates" },
-  { href: "/pricing", label: "定价", match: "/pricing" },
-];
+  { href: "/blocks", label: "区块与整页", match: "/blocks", exact: false },
+  { href: CHART_COLLECTION.href, label: CHART_COLLECTION.label, match: "/charts", exact: false },
+  { href: SOUND_COLLECTION.href, label: SOUND_COLLECTION.label, match: "/sounds", exact: false },
+  { href: "/templates", label: "模板", match: "/templates", exact: false },
+  { href: "/pricing", label: "定价", match: "/pricing", exact: false },
+  { href: "/changelog", label: "更新记录", match: "/changelog", exact: false },
+  { href: "/pro", label: "Linyi Pro", match: "/pro", exact: false },
+] as const;
 
 const THEME_OPTIONS = [
   { id: "paper" as ThemePreference, label: "浅色", icon: <Sun className="w-3.5 h-3.5" /> },
@@ -57,11 +54,47 @@ const THEME_OPTIONS = [
   { id: "system" as ThemePreference, label: "系统", icon: <Monitor className="w-3.5 h-3.5" /> },
 ] as const;
 
+function BrandMark({ interactive = false }: { interactive?: boolean }) {
+  return (
+    <span
+      className={`w-6 h-6 rounded-[8px] flex items-center justify-center flex-shrink-0 ${
+        interactive
+          ? "transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-active:scale-90"
+          : ""
+      }`}
+      style={{
+        background: "var(--bg-inverse)",
+        color: "var(--fg-inverse)",
+        boxShadow:
+          "0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.3)",
+      }}
+    >
+      <svg width="16" height="16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path
+          d="M12.75 13.5H21.25V40C21.25 43 23.75 44.5 26.25 42.5L36.25 32L26.75 13.5H36.25L43.75 29L27.75 49C22.25 54.5 12.75 51 12.75 42.5V13.5Z"
+          fill="currentColor"
+        />
+        <path
+          d="M46.25 13.5H55.25L44.75 35V51.5H36.25V33.5L46.25 13.5Z"
+          className={
+            interactive
+              ? "transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-[1.5px] group-hover:translate-x-[1px]"
+              : ""
+          }
+          style={{ fill: "var(--accent)" }}
+        />
+      </svg>
+    </span>
+  );
+}
+
 export function SiteHeader() {
   const pathname = useSitePath();
   const {
+    theme,
     themePref,
     setThemePref,
+    toggleTheme,
     setCmdOpen,
     proUnlocked,
     proTier,
@@ -90,9 +123,7 @@ export function SiteHeader() {
       isPathActive(pathname, "/components/ui") ||
       isPathActive(pathname, "/components/motion") ||
       isPathActive(pathname, "/components/agents") ||
-      isPathActive(pathname, "/components/oriental") ||
-      isPathActive(pathname, "/charts") ||
-      isPathActive(pathname, "/sounds"));
+      isPathActive(pathname, "/components/oriental"));
 
   const componentSections = [
     {
@@ -130,23 +161,6 @@ export function SiteHeader() {
       desc: "宋窑釉面、花窗、大漆与水墨器物",
       count: getItemsBySection("oriental").length,
       icon: Stamp,
-    },
-  ];
-
-  const specialCollections = [
-    {
-      href: CHART_COLLECTION.href,
-      label: CHART_COLLECTION.label,
-      desc: "8 色语义色板",
-      count: CHART_COLLECTION.refs.length,
-      icon: LineChart,
-    },
-    {
-      href: SOUND_COLLECTION.href,
-      label: SOUND_COLLECTION.label,
-      desc: `${SOUND_EFFECT_NAMES.length} 种 Web Audio 实时合成音`,
-      count: SOUND_EFFECT_NAMES.length,
-      icon: AudioLines,
     },
   ];
 
@@ -229,27 +243,7 @@ export function SiteHeader() {
           </button>
 
           <Link href="/" className="group flex items-center gap-2 sm:gap-2.5 flex-shrink-0 py-1.5 whitespace-nowrap">
-            <span
-              className="w-6 h-6 rounded-[8px] flex items-center justify-center flex-shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-active:scale-90"
-              style={{
-                background: "var(--bg-inverse)",
-                color: "var(--fg-inverse)",
-                boxShadow:
-                  "0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.3)",
-              }}
-            >
-              <svg width="16" height="16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path
-                  d="M12.75 13.5H21.25V40C21.25 43 23.75 44.5 26.25 42.5L36.25 32L26.75 13.5H36.25L43.75 29L27.75 49C22.25 54.5 12.75 51 12.75 42.5V13.5Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M46.25 13.5H55.25L44.75 35V51.5H36.25V33.5L46.25 13.5Z"
-                  className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-[1.5px] group-hover:translate-x-[1px]"
-                  style={{ fill: "var(--accent)" }}
-                />
-              </svg>
-            </span>
+            <BrandMark interactive />
             <span className="text-sm font-semibold tracking-tight">Linyi UI</span>
           </Link>
 
@@ -298,94 +292,57 @@ export function SiteHeader() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={EASE_OUT}
-                    className="absolute left-0 top-full mt-2 w-[328px] p-1.5 rounded-[16px] z-[var(--z-popover)] space-y-1"
+                    className="absolute left-0 top-full mt-2 w-[312px] p-1.5 rounded-[16px] z-[var(--z-popover)]"
                     style={{
                       background: "var(--bg-surface)",
                       border: "1px solid var(--line-strong)",
                       boxShadow: "var(--elevation-popover)",
                     }}
                   >
-                    <div>
-                      {componentSections.map((sec) => {
-                        const Icon = sec.icon;
-                        const active = isPathActive(pathname, sec.href, sec.exact);
-                        return (
-                          <Link
-                            key={sec.href}
-                            href={sec.href}
-                            role="menuitem"
-                            onMouseEnter={() => preloadRoutePreviews(sec.href)}
-                            onFocus={() => preloadRoutePreviews(sec.href)}
-                            onClick={() => setMenuOpen(false)}
-                            className="tactile-ghost flex items-center gap-3 px-2.5 py-2 rounded-[11px] group"
-                            data-active={active ? "true" : undefined}
+                    {componentSections.map((sec) => {
+                      const Icon = sec.icon;
+                      const active = isPathActive(pathname, sec.href, sec.exact);
+                      return (
+                        <Link
+                          key={sec.href}
+                          href={sec.href}
+                          role="menuitem"
+                          onMouseEnter={() => preloadRoutePreviews(sec.href)}
+                          onFocus={() => preloadRoutePreviews(sec.href)}
+                          onClick={() => setMenuOpen(false)}
+                          className="tactile-ghost flex items-center gap-3 px-2.5 py-2 rounded-[11px] group"
+                          data-active={active ? "true" : undefined}
+                        >
+                          <span
+                            className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{
+                              background: "var(--bg-surface-2)",
+                              border: "1px solid var(--line-subtle)",
+                              color: active ? "var(--accent)" : "var(--fg-secondary)",
+                            }}
                           >
-                            <span
-                              className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                              style={{
-                                background: "var(--bg-surface-2)",
-                                border: "1px solid var(--line-subtle)",
-                                color: active ? "var(--accent)" : "var(--fg-secondary)",
-                              }}
-                            >
-                              <Icon className="w-3.5 h-3.5" />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-xs font-medium text-[var(--fg-primary)] leading-snug">
-                                {sec.label}
-                              </span>
-                              <span
-                                className="block text-[11px] truncate leading-snug"
-                                style={{ color: "var(--fg-muted)" }}
-                              >
-                                {sec.desc}
-                              </span>
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-medium text-[var(--fg-primary)] leading-snug">
+                              {sec.label}
                             </span>
                             <span
-                              className="font-mono-num text-[11px] flex-shrink-0 tabular-nums"
+                              className="block text-[11px] truncate leading-snug"
                               style={{ color: "var(--fg-muted)" }}
                             >
-                              {sec.count}
+                              {sec.desc}
                             </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-
-                    <div
-                      className="pt-1 grid grid-cols-2 gap-1"
-                      style={{ borderTop: "1px solid var(--line-subtle)" }}
-                    >
-                      {specialCollections.map((col) => {
-                        const Icon = col.icon;
-                        const active = isPathActive(pathname, col.href);
-                        return (
-                          <Link
-                            key={col.href}
-                            href={col.href}
-                            role="menuitem"
-                            onMouseEnter={() => preloadRoutePreviews(col.href)}
-                            onFocus={() => preloadRoutePreviews(col.href)}
-                            onClick={() => setMenuOpen(false)}
-                            className="tactile-ghost flex items-center gap-2 px-2.5 py-2 rounded-[10px]"
-                            data-active={active ? "true" : undefined}
+                          </span>
+                          <span
+                            className="font-mono-num text-[11px] flex-shrink-0 tabular-nums"
+                            style={{ color: "var(--fg-muted)" }}
                           >
-                            <Icon
-                              className="w-3.5 h-3.5 flex-shrink-0"
-                              style={{ color: active ? "var(--accent)" : "var(--fg-secondary)" }}
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-xs font-medium text-[var(--fg-primary)] leading-tight">
-                                {col.label}
-                              </span>
-                              <span className="block font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
-                                {col.count} 项
-                              </span>
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
+                            {sec.count}
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -426,7 +383,7 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        {/* Right: Pill Search + Sound + Appearance Preset/Density + Theme Switcher + Pro CTA */}
+        {/* Right: Search + Sound + Theme Switcher + Pro CTA */}
         <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2 flex-shrink-0">
           <button
             type="button"
@@ -461,6 +418,16 @@ export function SiteHeader() {
             ) : (
               <VolumeX className="w-3.5 h-3.5 opacity-60" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="sm:hidden ui-btn ui-btn-ghost w-control-md h-control-md flex-shrink-0"
+            aria-label={theme === "paper" ? "切换为深色" : "切换为浅色"}
+            title={theme === "paper" ? "切换为深色" : "切换为浅色"}
+          >
+            {theme === "paper" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
           </button>
 
           <div className="hidden sm:block">
@@ -507,14 +474,24 @@ export function SiteHeader() {
               animate={{ x: 0 }}
               exit={{ x: -320 }}
               transition={SPRING_SNAPPY}
-              className="fixed left-0 top-0 z-[var(--z-modal)] flex h-full w-[min(18rem,calc(100vw-3rem))] flex-col overflow-y-auto overscroll-contain pt-[max(0.75rem,env(safe-area-inset-top))] pr-3 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))]"
+              className="fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-72 max-w-[85vw] flex-col rounded-r-2xl shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)]"
               style={{
                 background: "var(--bg-canvas)",
                 borderRight: "1px solid var(--line-subtle)",
               }}
             >
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-semibold">Linyi UI</span>
+              <div
+                className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]"
+                style={{ borderColor: "var(--line-subtle)" }}
+              >
+                <Link
+                  href="/"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
+                >
+                  <BrandMark />
+                  <span>Linyi UI</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
@@ -525,57 +502,37 @@ export function SiteHeader() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-1">
-                {MOBILE_NAV.map((item) => {
-                  const active =
-                    item.match === "/blocks" ? isBlocksActive : isPathActive(pathname, item.match, item.exact);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onMouseEnter={() => preloadRoutePreviews(item.href)}
-                      onFocus={() => preloadRoutePreviews(item.href)}
-                      onClick={() => setMobileNavOpen(false)}
-                      className="tactile-ghost min-h-control-sm rounded-[10px] px-2.5 py-2 text-xs font-medium"
-                      style={{ color: active ? "var(--fg-primary)" : "var(--fg-secondary)" }}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))]">
+                <nav aria-label="站点导航" className="grid grid-cols-2 gap-0.5">
+                  {MOBILE_NAV.map((item) => {
+                    const active =
+                      item.match === "/blocks" ? isBlocksActive : isPathActive(pathname, item.match, item.exact);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        onMouseEnter={() => preloadRoutePreviews(item.href)}
+                        onFocus={() => preloadRoutePreviews(item.href)}
+                        onClick={() => setMobileNavOpen(false)}
+                        className="flex h-9 items-center truncate rounded-lg px-3 text-sm transition-colors hover:text-[var(--fg-primary)]"
+                        style={{
+                          background: active ? "var(--bg-well)" : "transparent",
+                          color: active ? "var(--fg-primary)" : "var(--fg-secondary)",
+                          fontWeight: active ? 500 : 400,
+                        }}
+                      >
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
 
-              <div
-                className="mt-4 space-y-2.5 border-t pt-3 sm:hidden"
-                style={{ borderColor: "var(--line-subtle)" }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs" style={{ color: "var(--fg-secondary)" }}>
-                    明暗外观
-                  </span>
-                  <SpringTabs
-                    layoutId="drawer-theme-pill"
-                    ariaLabel="明暗外观"
-                    size="sm"
-                    options={THEME_OPTIONS}
-                    value={themePref}
-                    onChange={setThemePref}
-                  />
-                </div>
-              </div>
+                <div
+                  className="my-3.5 border-t"
+                  style={{ borderColor: "var(--line-subtle)" }}
+                />
 
-              <Link
-                href="/pro"
-                onClick={() => setMobileNavOpen(false)}
-                className={`${proUnlocked ? "ui-btn ui-btn-default" : "ui-btn ui-btn-solid"} mt-4 h-control-md md:hidden`}
-              >
-                <span>
-                  {proUnlocked ? (proTier === "team" ? "团队已解锁" : "Pro 已解锁") : "获取 Pro"}
-                </span>
-              </Link>
-
-              <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--line-subtle)" }}>
                 <SidebarNav scope="mobile" onNavigate={() => setMobileNavOpen(false)} />
               </div>
             </motion.aside>
