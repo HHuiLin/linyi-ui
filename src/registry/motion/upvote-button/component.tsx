@@ -101,6 +101,21 @@ export function UpvoteButton({
 
   const totalCount = Math.max(0, count + (isUpvoted ? 1 : 0));
 
+  const removeFloat = React.useCallback((id: number) => {
+    setFloats((list) => list.filter((item) => item !== id));
+  }, []);
+
+  const spawnFloat = React.useCallback(() => {
+    if (reduce) return;
+    floatSeq.current += 1;
+    const id = floatSeq.current;
+    setFloats((list) => [...list.slice(-3), id]);
+    const timer = window.setTimeout(() => {
+      removeFloat(id);
+    }, 1000);
+    timersRef.current.push(timer);
+  }, [reduce, removeFloat]);
+
   React.useEffect(() => {
     const timers = timersRef.current;
     return () => {
@@ -113,22 +128,21 @@ export function UpvoteButton({
     prevUpvotedRef.current = isUpvoted;
     if (prev === isUpvoted) return;
     setDirection(isUpvoted ? 1 : -1);
-    if (isUpvoted && !reduce) {
-      floatSeq.current += 1;
-      const id = floatSeq.current;
-      setFloats((list) => [...list.slice(-3), id]);
-      const timer = window.setTimeout(() => {
-        setFloats((list) => list.filter((item) => item !== id));
-      }, 650);
-      timersRef.current.push(timer);
+    if (isUpvoted) {
+      spawnFloat();
     }
-  }, [isUpvoted, reduce]);
+  }, [isUpvoted, spawnFloat]);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented || disabled) return;
     const next = !isUpvoted;
-    if (upvoted === undefined) setInnerUpvoted(next);
+    if (upvoted === undefined) {
+      prevUpvotedRef.current = next;
+      setDirection(next ? 1 : -1);
+      setInnerUpvoted(next);
+      if (next) spawnFloat();
+    }
     onUpvotedChange?.(next);
     if (sound) {
       playSound("toggle", { on: next });
@@ -153,22 +167,24 @@ export function UpvoteButton({
       {!reduce ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2"
+          className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-0.5 -translate-x-1/2"
         >
-          <AnimatePresence>
-            {floats.map((id) => (
-              <motion.span
-                key={id}
-                initial={{ opacity: 0, y: 2, scale: 0.85 }}
-                animate={{ opacity: [0, 1, 0], y: -18, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ ...EASE_OUT, duration: 0.6 }}
-                className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-mono-num text-[11px] font-semibold text-accent"
-              >
-                +1
-              </motion.span>
-            ))}
-          </AnimatePresence>
+          {floats.map((id) => (
+            <motion.span
+              key={id}
+              initial={{ opacity: 0, y: 4, scale: 0.85 }}
+              animate={{ opacity: [0, 1, 1, 0], y: -20, scale: 1 }}
+              transition={{
+                ...EASE_OUT,
+                duration: 0.65,
+                opacity: { duration: 0.65, times: [0, 0.2, 0.65, 1] },
+              }}
+              onAnimationComplete={() => removeFloat(id)}
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono-num text-[11px] font-semibold text-accent"
+            >
+              +1
+            </motion.span>
+          ))}
         </span>
       ) : null}
 

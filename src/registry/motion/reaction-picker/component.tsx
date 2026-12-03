@@ -23,6 +23,7 @@ import {
   SPRING_PANEL,
   SPRING_SMOOTH,
   SPRING_SNAPPY,
+  SPRING_SWAP,
   revealLabelRecipe,
   rollRecipe,
   staggerDelay,
@@ -185,7 +186,7 @@ function ReactionTray({
 
   // 跟随悬停槽位的速度拉伸液滴
   const dropletTargetX = useMotionValue(0);
-  const dropletX = useSpring(dropletTargetX, { stiffness: 460, damping: 30, mass: 0.55 });
+  const dropletX = useSpring(dropletTargetX, SPRING_SWAP);
   const dropletVel = useVelocity(dropletX);
   const dropletScaleX = useTransform(dropletVel, [-900, 0, 900], [1.28, 1, 1.28]);
   const dropletScaleY = useTransform(dropletVel, [-900, 0, 900], [0.86, 1, 0.86]);
@@ -247,11 +248,7 @@ function ReactionTray({
           : {
               opacity: 0,
               y: 8,
-              scale: 0.72,
-              clipPath:
-                align === "right"
-                  ? "inset(0% 0% 0% 78% round 9999px)"
-                  : "inset(0% 78% 0% 0% round 9999px)",
+              scale: 0.78,
             }
       }
       animate={
@@ -261,12 +258,10 @@ function ReactionTray({
               opacity: 1,
               y: 0,
               scale: 1,
-              clipPath: "inset(0% 0% 0% 0% round 9999px)",
               transition: {
                 y: SPRING_PANEL,
                 opacity: { duration: 0.16 },
                 scale: SPRING_SMOOTH,
-                clipPath: SPRING_SMOOTH,
               },
             }
       }
@@ -276,20 +271,51 @@ function ReactionTray({
           : {
               opacity: 0,
               y: 6,
-              scale: 0.78,
-              clipPath:
-                align === "right"
-                  ? "inset(0% 0% 0% 78% round 9999px)"
-                  : "inset(0% 78% 0% 0% round 9999px)",
+              scale: 0.82,
               transition: { ...EASE_LEAVE, duration: 0.14 },
             }
       }
       className={cn(
-        "absolute bottom-full mb-2 z-[var(--z-popover)] flex items-center rounded-pill border border-line bg-surface px-1.5 py-1 shadow-popover",
+        "absolute bottom-full mb-2 z-[var(--z-popover)] flex items-center px-1.5 py-1",
         align === "right" ? "right-0" : "left-0",
         isPresent ? "pointer-events-auto" : "pointer-events-none"
       )}
     >
+      {/* 独立胶囊底壳：承担裁切展开与收起，避免裁掉上方浮现的名称胶囊与抬升表情 */}
+      <motion.span
+        aria-hidden="true"
+        initial={
+          reduce
+            ? false
+            : {
+                clipPath:
+                  align === "right"
+                    ? "inset(0% 0% 0% 78% round 9999px)"
+                    : "inset(0% 78% 0% 0% round 9999px)",
+              }
+        }
+        animate={
+          reduce
+            ? undefined
+            : {
+                clipPath: "inset(0% 0% 0% 0% round 9999px)",
+                transition: SPRING_SMOOTH,
+              }
+        }
+        exit={
+          reduce
+            ? undefined
+            : {
+                clipPath:
+                  align === "right"
+                    ? "inset(0% 0% 0% 78% round 9999px)"
+                    : "inset(0% 78% 0% 0% round 9999px)",
+                transition: { ...EASE_LEAVE, duration: 0.14 },
+              }
+        }
+        className="pointer-events-none absolute inset-0 rounded-pill border border-line bg-surface shadow-popover"
+      />
+
       {/* 悬停速度形变液滴 */}
       {!reduce && hoverCapable ? (
         <motion.span

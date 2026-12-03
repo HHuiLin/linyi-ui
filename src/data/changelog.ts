@@ -40,6 +40,8 @@ export const CHANGE_NOTES: Record<string, ChangeNote[]> = {
     { kind: "fixed", text: "首页和目录卡里的预览，手指滑过只滚页面，停下点一下才交给组件。" },
     { kind: "fixed", text: "组件卡片的预览只缩小不放大，同一行卡片的比例一致。" },
     { kind: "fixed", text: "组件卡片不再整块包在链接里，消除链接嵌套引起的报错。" },
+    { kind: "fixed", text: "赞同按钮点下后，「+1」从按钮顶缘飘起再淡出，不再一闪而过。", href: "/components/motion/upvote-button" },
+    { kind: "fixed", text: "表情回应器展开时，悬停表情上方的名称胶囊完整显示，不再被托盘裁掉。", href: "/components/motion/reaction-picker" },
   ],
   "2026-12-02": [
     { kind: "improved", text: "下拉菜单、弹出层等浮层从触发按钮的位置长出来，收起时缩回原处。" },

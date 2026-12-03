@@ -104,6 +104,26 @@ describe("UpvoteButton 赞同按钮", () => {
     expect(screen.getByRole("status")).toHaveTextContent("已赞同，共 42 票");
   });
 
+  it("正常动效下点赞时顶缘生成 +1 飘浮提示，播完后自动清理", async () => {
+    vi.useFakeTimers();
+    render(
+      <MotionConfig reducedMotion="never">
+        <UpvoteButton count={42} />
+      </MotionConfig>
+    );
+    const button = screen.getByRole("button", { name: "赞同" });
+    expect(screen.queryByText("+1")).not.toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("+1")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(1050);
+    });
+    expect(screen.queryByText("+1")).not.toBeInTheDocument();
+  });
+
   it("竖向滑过不触发赞同", () => {
     const onUpvotedChange = vi.fn();
     render(<UpvoteButton count={8} sound onUpvotedChange={onUpvotedChange} />);
@@ -399,5 +419,41 @@ describe("ShareButton 分享按钮", () => {
     await user.keyboard("{Escape}");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).toHaveFocus();
+  });
+});
+
+describe("阶段 19 收口：手机竖向滑过防误触补测", () => {
+  it("竖向滑过关注按钮不进入加载也不回调", () => {
+    const onFollowedChange = vi.fn();
+    render(<FollowButton username="林艺" sound onFollowedChange={onFollowedChange} />);
+    const button = screen.getByRole("button", { name: "关注林艺" });
+    swipeOverAndClick(button);
+    expect(button).not.toHaveAttribute("aria-busy", "true");
+    expect(onFollowedChange).not.toHaveBeenCalled();
+    expect(playSound).not.toHaveBeenCalled();
+  });
+
+  it("竖向滑过删除按钮不展开确认态", () => {
+    const onDelete = vi.fn();
+    render(<DeleteButton onDelete={onDelete} />);
+    swipeOverAndClick(screen.getByRole("button", { name: "删除" }));
+    expect(screen.queryByRole("button", { name: "确认删除" })).not.toBeInTheDocument();
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it("竖向滑过刷新按钮不触发刷新", () => {
+    const onRefresh = vi.fn();
+    render(<RefreshButton onRefresh={onRefresh} />);
+    const button = screen.getByRole("button", { name: /刷新/ });
+    swipeOverAndClick(button);
+    expect(onRefresh).not.toHaveBeenCalled();
+    expect(button).not.toHaveAttribute("aria-busy", "true");
+  });
+
+  it("竖向滑过分享按钮不展开动作环", () => {
+    render(<ShareButton />);
+    const trigger = screen.getByRole("button", { name: "分享" });
+    swipeOverAndClick(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });

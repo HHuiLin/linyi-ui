@@ -234,6 +234,10 @@ describe("ReactionPicker 表情回应器", () => {
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const tray = screen.getByRole("group", { name: "选择表情回应" });
+    expect(tray.style.clipPath).toBe("");
+    fireEvent.focus(screen.getByRole("button", { name: "大笑" }));
+    expect(screen.getByText("大笑")).toBeInTheDocument();
     fireEvent.pointerDown(screen.getByRole("button", { name: "外部空白" }));
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
@@ -429,5 +433,24 @@ describe("ClickBurst 点击爆点", () => {
     fireEvent.click(screen.getByRole("button", { name: "触发" }), { detail: 1 });
     expect(onChildClick).toHaveBeenCalledTimes(1);
     expect(document.querySelectorAll('[data-slot="click-burst-group"]').length).toBe(0);
+  });
+});
+
+describe("阶段 19 收口：快捷投票竖向滑过防误触", () => {
+  it("竖向滑过选项不投票", () => {
+    const onValueChange = vi.fn();
+    render(
+      <PollVote
+        question="选择发布节奏"
+        options={[
+          { id: "a", label: "方案甲", votes: 3 },
+          { id: "b", label: "方案乙", votes: 1 },
+        ]}
+        onValueChange={onValueChange}
+      />
+    );
+    swipeOverAndClick(screen.getByRole("button", { name: "方案甲" }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "方案甲" })).not.toHaveAttribute("aria-pressed", "true");
   });
 });
