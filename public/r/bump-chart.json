@@ -1,0 +1,140 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bump-chart",
+  "type": "registry:ui",
+  "title": "排名变化图",
+  "description": "曲线连起各期名次的排名图，悬停孤立一条、点击钉住，逐期读出名次和升降，换榜单时线和名次圆点一起移过去。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/bump-chart/component.tsx",
+      "target": "components/linyi/bump-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_SMOOTH, SPRING_SNAPPY, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useDragGate } from \"@/lib/touch\";\n\nexport interface BumpSeries {\n  /** 稳定的唯一标识，换数据时靠它让线移动而不是重画 */\n  key: string;\n  label: string;\n  /** 取第几号图表色，1 到 8 */\n  colorIndex?: number;\n  /** 与 periods 等长的名次，1 为第一；null 表示这一期没上榜，线在这里断开 */\n  ranks: (number | null)[];\n}\n\nexport interface BumpChartProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  periods: string[];\n  series: BumpSeries[];\n  title?: string;\n  subtitle?: string;\n  /** 每个名次的行高 */\n  rowHeight?: number;\n  /** 受控：钉住的系列 */\n  activeKey?: string | null;\n  defaultActiveKey?: string | null;\n  onActiveKeyChange?: (key: string | null) => void;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\nconst chartColor = (index: number) => `var(--chart-${(((index - 1) % 8) + 8) % 8 + 1})`;\n\nfunction bumpPath(pts: { x: number; y: number }[]) {\n  if (!pts.length) return \"\";\n  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;\n  for (let i = 1; i < pts.length; i++) {\n    const a = pts[i - 1];\n    const b = pts[i];\n    const mx = (a.x + b.x) / 2;\n    d += ` C ${mx.toFixed(1)} ${a.y.toFixed(1)}, ${mx.toFixed(1)} ${b.y.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;\n  }\n  return d;\n}\n\n/**\n * 排名变化图：曲线连起每期名次，悬停孤立一条，点击钉住；方向键逐期读出名次和升降。\n */\nexport function BumpChart({\n  periods,\n  series,\n  title,\n  subtitle,\n  rowHeight = 34,\n  activeKey: activeProp,\n  defaultActiveKey = null,\n  onActiveKeyChange,\n  sound = true,\n  className,\n  ...props\n}: BumpChartProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const wrapRef = React.useRef<HTMLDivElement | null>(null);\n  const plotRef = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(wrapRef, { once: true, amount: 0.3 });\n  const gate = useDragGate(plotRef, \"x\");\n  const [width, setWidth] = React.useState(520);\n  const [innerPinned, setInnerPinned] = React.useState<string | null>(defaultActiveKey);\n  const pinned = activeProp !== undefined ? activeProp : innerPinned;\n  const [hoverKey, setHoverKey] = React.useState<string | null>(null);\n  const [period, setPeriod] = React.useState<number | null>(null);\n\n  React.useEffect(() => {\n    const el = wrapRef.current;\n    if (!el || typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver((entries) => {\n      const w = Math.round(entries[0]?.contentRect.width ?? 0);\n      if (w > 0) setWidth(w);\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  // 重复 key 只留第一个\n  const list = React.useMemo(() => {\n    const seen = new Set<string>();\n    return series.filter((s) => (seen.has(s.key) ? false : (seen.add(s.key), true)));\n  }, [series]);\n\n  const n = periods.length;\n  const maxRank = Math.max(1, ...list.flatMap((s) => s.ranks.filter((r): r is number => typeof r === \"number\")));\n  const narrow = width < 420;\n  const gutter = narrow ? 40 : 64;\n  const padT = 22;\n  const height = padT + maxRank * rowHeight + 8;\n  const plotW = Math.max(120, width - gutter * 2);\n  const xs = periods.map((_, i) => gutter + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW));\n  const yOf = (r: number) => padT + (r - 0.5) * rowHeight;\n\n  const focusKey = hoverKey ?? pinned;\n\n  const geometry = list.map((s, i) => {\n    const color = chartColor(s.colorIndex ?? i + 1);\n    const segs: { x: number; y: number }[][] = [];\n    let cur: { x: number; y: number }[] = [];\n    s.ranks.slice(0, n).forEach((r, j) => {\n      if (typeof r !== \"number\") {\n        if (cur.length) segs.push(cur);\n        cur = [];\n      } else cur.push({ x: xs[j], y: yOf(r) });\n    });\n    if (cur.length) segs.push(cur);\n    return { s, color, d: segs.map(bumpPath).join(\" \") };\n  });\n\n  const setPinned = (key: string | null) => {\n    if (activeProp === undefined) setInnerPinned(key);\n    onActiveKeyChange?.(key);\n    if (sound) playSound(\"toggle\", { on: key !== null, volume: 0.2 });\n  };\n\n  const choosePeriod = (i: number | null) => {\n    if (i === period) return;\n    setPeriod(i);\n    if (i !== null && sound) playSound(\"tap\", { pitch: 0.9 + (i / Math.max(1, n - 1)) * 0.3, volume: 0.16 });\n  };\n\n  const indexFromPointer = (clientX: number) => {\n    const rect = plotRef.current?.getBoundingClientRect();\n    if (!rect || !n) return null;\n    const rel = ((clientX - rect.left) / rect.width) * width;\n    let best = 0;\n    xs.forEach((x, i) => {\n      if (Math.abs(x - rel) < Math.abs(xs[best] - rel)) best = i;\n    });\n    return best;\n  };\n\n  const delta = (s: BumpSeries, i: number) => {\n    const now = s.ranks[i];\n    const prev = i > 0 ? s.ranks[i - 1] : null;\n    if (typeof now !== \"number\" || typeof prev !== \"number\") return 0;\n    return prev - now;\n  };\n\n  const valueText =\n    period === null\n      ? \"未选中期\"\n      : `${periods[period]}：` +\n        list\n          .filter((s) => typeof s.ranks[period] === \"number\")\n          .sort((a, b) => (a.ranks[period] as number) - (b.ranks[period] as number))\n          .map((s) => {\n            const d = delta(s, period);\n            return `${s.label} 第 ${s.ranks[period]}${d > 0 ? `，上升 ${d} 名` : d < 0 ? `，下降 ${-d} 名` : \"\"}`;\n          })\n          .join(\"；\");\n\n  const onKeyDown = (e: React.KeyboardEvent) => {\n    if (!n) return;\n    const cur = period ?? n - 1;\n    let next: number | null = cur;\n    if (e.key === \"ArrowRight\") next = period === null ? n - 1 : Math.min(n - 1, cur + 1);\n    else if (e.key === \"ArrowLeft\") next = period === null ? n - 1 : Math.max(0, cur - 1);\n    else if (e.key === \"Home\") next = 0;\n    else if (e.key === \"End\") next = n - 1;\n    else if (e.key === \"Escape\") {\n      next = null;\n      if (pinned) setPinned(null);\n    } else return;\n    e.preventDefault();\n    choosePeriod(next);\n  };\n\n  const drawn = reduce || inView;\n  const morph = reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.45 };\n\n  return (\n    <div\n      ref={wrapRef}\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-3 flex flex-wrap items-start justify-between gap-2\">\n        <div>\n          {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n          {subtitle && <div className=\"mt-0.5 text-[11px] text-fg-muted\">{subtitle}</div>}\n        </div>\n        <div className=\"flex flex-wrap gap-1.5\">\n          {geometry.map((g) => (\n            <button\n              key={g.s.key}\n              type=\"button\"\n              aria-pressed={pinned === g.s.key}\n              onClick={() => setPinned(pinned === g.s.key ? null : g.s.key)}\n              onPointerEnter={(e) => e.pointerType === \"mouse\" && setHoverKey(g.s.key)}\n              onPointerLeave={() => setHoverKey(null)}\n              className={cn(\n                \"inline-flex items-center gap-1.5 rounded-pill border px-2 py-0.5 text-[11px] transition-colors touch-manipulation\",\n                pinned === g.s.key ? \"border-line-strong bg-surface-active text-fg\" : \"border-line bg-surface-2 text-fg-secondary hover:text-fg\"\n              )}\n            >\n              <span className=\"h-2 w-2 rounded-full\" style={{ backgroundColor: g.color }} aria-hidden=\"true\" />\n              {g.s.label}\n            </button>\n          ))}\n        </div>\n      </div>\n\n      <div\n        ref={plotRef}\n        role=\"slider\"\n        tabIndex={0}\n        aria-label={title ? `${title}排名变化` : \"排名变化图\"}\n        aria-valuemin={0}\n        aria-valuemax={Math.max(0, n - 1)}\n        aria-valuenow={period ?? Math.max(0, n - 1)}\n        aria-valuetext={valueText}\n        onKeyDown={onKeyDown}\n        onBlur={() => choosePeriod(null)}\n        onPointerMove={(e) => {\n          if (e.pointerType !== \"touch\" || gate.move(e)) choosePeriod(indexFromPointer(e.clientX));\n        }}\n        onPointerDown={(e) => gate.down(e, () => choosePeriod(indexFromPointer(e.clientX)))}\n        onPointerUp={(e) => {\n          if (gate.up(e).tap) choosePeriod(indexFromPointer(e.clientX));\n        }}\n        onPointerCancel={() => gate.cancel()}\n        onPointerLeave={(e) => {\n          if (e.pointerType === \"mouse\") {\n            choosePeriod(null);\n            setHoverKey(null);\n          }\n        }}\n        className=\"relative w-full touch-pan-y rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-accent/50\"\n      >\n        <svg width=\"100%\" height={height} viewBox={`0 0 ${width} ${height}`} className=\"block overflow-visible\" aria-hidden=\"true\">\n          {periods.map((p, i) => (\n            <g key={`${p}-${i}`}>\n              <line x1={xs[i]} x2={xs[i]} y1={padT - 4} y2={height - 4} stroke={period === i ? \"var(--line-strong)\" : \"var(--line-subtle)\"} strokeDasharray=\"2 3\" />\n              <text x={xs[i]} y={11} textAnchor=\"middle\" fill={period === i ? \"var(--fg-primary)\" : \"var(--fg-muted)\"} className=\"text-[10px]\">\n                {p}\n              </text>\n            </g>\n          ))}\n\n          {geometry.map((g, gi) => {\n            const dim = focusKey !== null && focusKey !== g.s.key;\n            const on = focusKey === g.s.key;\n            const first = g.s.ranks.findIndex((r) => typeof r === \"number\");\n            const lastIdx = g.s.ranks.length - 1 - [...g.s.ranks].reverse().findIndex((r) => typeof r === \"number\");\n            return (\n              <g\n                key={g.s.key}\n                opacity={dim ? 0.15 : 1}\n                style={{ transition: \"opacity 160ms ease-out\" }}\n                onPointerEnter={(e) => e.pointerType === \"mouse\" && setHoverKey(g.s.key)}\n                onClick={() => setPinned(pinned === g.s.key ? null : g.s.key)}\n                className=\"cursor-pointer\"\n              >\n                <path d={g.d} fill=\"none\" stroke=\"transparent\" strokeWidth={14} />\n                <motion.path\n                  initial={reduce ? false : { pathLength: 0 }}\n                  animate={{ d: g.d, pathLength: drawn ? 1 : 0 }}\n                  transition={{ d: morph, pathLength: reduce ? { duration: 0 } : { ...EASE_OUT, duration: 0.7, delay: staggerDelay(gi, geometry.length, 0.08) } }}\n                  fill=\"none\"\n                  stroke={g.color}\n                  strokeWidth={on ? 4 : 2.5}\n                  strokeLinecap=\"round\"\n                />\n                {g.s.ranks.slice(0, n).map((r, j) => {\n                  if (typeof r !== \"number\") return null;\n                  const d = delta(g.s, j);\n                  return (\n                    <motion.g\n                      key={j}\n                      initial={reduce ? false : { opacity: 0, scale: 0.4 }}\n                      animate={{ x: xs[j], y: yOf(r), opacity: drawn ? 1 : 0, scale: drawn ? 1 : 0.4 }}\n                      transition={\n                        reduce\n                          ? { duration: 0 }\n                          : { x: SPRING_SMOOTH, y: SPRING_SMOOTH, default: { ...SPRING_SNAPPY, delay: 0.25 + staggerDelay(j, n, 0.05) } }\n                      }\n                    >\n                      <circle r={9} fill=\"var(--bg-surface)\" stroke={g.color} strokeWidth={2} />\n                      <text y={3.5} textAnchor=\"middle\" fill=\"var(--fg-primary)\" className=\"font-mono-num text-[10px] font-semibold\">\n                        {r}\n                      </text>\n                      {period === j && d !== 0 && (\n                        <text x={12} y={-8} fill={d > 0 ? \"var(--chart-1)\" : \"var(--chart-2)\"} className=\"font-mono-num text-[9px] font-semibold\">\n                          {d > 0 ? `↑${d}` : `↓${-d}`}\n                        </text>\n                      )}\n                    </motion.g>\n                  );\n                })}\n                {first >= 0 && (\n                  <motion.text\n                    initial={false}\n                    animate={{ y: yOf(g.s.ranks[first] as number) + 3.5 }}\n                    transition={reduce ? { duration: 0 } : SPRING_SMOOTH}\n                    x={xs[first] - 14}\n                    textAnchor=\"end\"\n                    fill=\"var(--fg-secondary)\"\n                    className=\"text-[10px]\"\n                  >\n                    {narrow ? g.s.label.slice(0, 2) : g.s.label}\n                  </motion.text>\n                )}\n                {lastIdx >= 0 && lastIdx < g.s.ranks.length && (\n                  <motion.text\n                    initial={false}\n                    animate={{ y: yOf(g.s.ranks[lastIdx] as number) + 3.5 }}\n                    transition={reduce ? { duration: 0 } : SPRING_SMOOTH}\n                    x={xs[lastIdx] + 14}\n                    fill={on ? \"var(--fg-primary)\" : \"var(--fg-secondary)\"}\n                    className=\"text-[10px] font-medium\"\n                  >\n                    {narrow ? g.s.label.slice(0, 2) : g.s.label}\n                  </motion.text>\n                )}\n              </g>\n            );\n          })}\n        </svg>\n      </div>\n\n      <table className=\"sr-only\">\n        <caption>{title ?? \"排名变化\"}名次表</caption>\n        <thead>\n          <tr>\n            <th scope=\"col\">对象</th>\n            {periods.map((p, i) => (\n              <th key={`${p}-${i}`} scope=\"col\">\n                {p}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody>\n          {list.map((s) => (\n            <tr key={s.key}>\n              <th scope=\"row\">{s.label}</th>\n              {periods.map((p, i) => (\n                <td key={`${p}-${i}`}>{typeof s.ranks[i] === \"number\" ? `第 ${s.ranks[i]}` : \"未上榜\"}</td>\n              ))}\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "bump-chart",
+    "section": "motion",
+    "code": "M.92",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/bump-chart",
+    "specs": [
+      {
+        "label": "同一组坐标移动",
+        "content": "曲线、名次圆点和两端名称跟着同一组坐标走，换数据时一起移到新名次；首次出现时各条线依次画出，圆点随后弹出。"
+      },
+      {
+        "label": "孤立与钉住",
+        "content": "悬停一条线或图例时其余淡下去；点击圆点、线或图例钉住，再点取消，Escape 清除。缺失名次断线，不插值。"
+      },
+      {
+        "label": "升降读数",
+        "content": "方向键逐期移动，读屏按名次读出每个对象和比上一期上升或下降几名，画面上在圆点旁标出升降箭头。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "BumpChart",
+          "kind": "component"
+        },
+        {
+          "name": "BumpSeries",
+          "kind": "type"
+        },
+        {
+          "name": "BumpChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BumpChart",
+          "props": [
+            {
+              "name": "periods",
+              "type": "string[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "series",
+              "type": "BumpSeries[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rowHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "34",
+              "description": "每个名次的行高"
+            },
+            {
+              "name": "activeKey",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：钉住的系列"
+            },
+            {
+              "name": "defaultActiveKey",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onActiveKeyChange",
+              "type": "((key: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "排名变化图：曲线连起每期名次，悬停孤立一条，点击钉住；方向键逐期读出名次和升降。"
+        }
+      ],
+      "primary": "BumpChart",
+      "example": "import { BumpChart } from \"@/components/linyi/bump-chart\";\n\nexport function Example() {\n  return (\n    <BumpChart periods={[]} series={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

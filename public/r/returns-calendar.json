@@ -1,0 +1,144 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "returns-calendar",
+  "type": "registry:ui",
+  "title": "月度收益日历",
+  "description": "年份行 × 月份列的收益热力表，最后一列是全年复利；先后点两个月按复利求区间收益，点年份选整年并重播这一行。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/returns-calendar/component.tsx",
+      "target": "components/linyi/returns-calendar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useAnimationControls, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, SPRING_SNAPPY, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useHoverCapable, useTapGuard } from \"@/lib/touch\";\n\nexport interface ReturnsYear {\n  /** 年份或行标签 */\n  year: string | number;\n  /** 十二个月的收益率，单位是百分比；null 为没有数据 */\n  months: (number | null)[];\n}\n\n/** 区间端点：第几行、第几个月（0 起） */\nexport interface ReturnsCell {\n  row: number;\n  month: number;\n}\n\nexport interface ReturnsSelection {\n  start: ReturnsCell;\n  end: ReturnsCell | null;\n}\n\nexport type TrendColors = \"red-up\" | \"green-up\";\n\nexport interface ReturnsCalendarProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  data: ReturnsYear[];\n  title?: string;\n  /** 涨跌配色：默认红涨绿跌 */\n  trend?: TrendColors;\n  /** 受控：选中的区间 */\n  selection?: ReturnsSelection | null;\n  defaultSelection?: ReturnsSelection | null;\n  onSelectionChange?: (selection: ReturnsSelection | null) => void;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\nconst MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);\n\nexport const compound = (rs: (number | null)[]) =>\n  (rs.reduce<number>((acc, r) => acc * (1 + (r ?? 0) / 100), 1) - 1) * 100;\n\nconst signed = (v: number) => `${v > 0 ? \"+\" : v < 0 ? \"−\" : \"\"}${Math.abs(v).toFixed(1)}%`;\nconst spoken = (v: number) => (v > 0 ? `上涨 ${v.toFixed(1)}%` : v < 0 ? `下跌 ${Math.abs(v).toFixed(1)}%` : \"持平\");\n\n/**\n * 月度收益日历：年份行 × 月份列，最后一列是全年复利；两次点击按复利求区间收益，点年份选整年。\n */\nexport function ReturnsCalendar({\n  data,\n  title,\n  trend = \"red-up\",\n  selection: selectionProp,\n  defaultSelection = null,\n  onSelectionChange,\n  sound = true,\n  className,\n  ...props\n}: ReturnsCalendarProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const hoverCapable = useHoverCapable();\n  const tapGuard = useTapGuard();\n  const tableRef = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(tableRef, { once: true, amount: 0.2 });\n  const [innerSel, setInnerSel] = React.useState<ReturnsSelection | null>(defaultSelection);\n  const selection = selectionProp !== undefined ? selectionProp : innerSel;\n  const [focus, setFocus] = React.useState<ReturnsCell>({ row: Math.max(0, data.length - 1), month: 0 });\n  const [hover, setHover] = React.useState<ReturnsCell | null>(null);\n  const [replay, setReplay] = React.useState<number[]>(() => data.map(() => 0));\n  const [announce, setAnnounce] = React.useState(\"\");\n  const cellRefs = React.useRef(new Map<string, HTMLButtonElement>());\n  const controls = useAnimationControls();\n\n  const up = trend === \"red-up\" ? \"var(--chart-1)\" : \"var(--chart-2)\";\n  const down = trend === \"red-up\" ? \"var(--chart-2)\" : \"var(--chart-1)\";\n  const maxAbs = React.useMemo(() => {\n    let m = 0;\n    for (const y of data) for (const r of y.months) if (r !== null && r !== undefined) m = Math.max(m, Math.abs(r));\n    return m || 1;\n  }, [data]);\n\n  const tone = (v: number | null, scale = maxAbs) => {\n    if (v === null || Math.abs(v) < 0.05) return { bg: \"var(--bg-well)\", fg: \"var(--fg-muted)\" };\n    const lv = Math.min(5, Math.ceil((Math.abs(v) / scale) * 5));\n    const pct = 14 + lv * 15;\n    return {\n      bg: `color-mix(in oklab, ${v > 0 ? up : down} ${pct}%, var(--bg-well))`,\n      fg: lv >= 4 ? \"var(--fg-inverse)\" : \"var(--fg-primary)\",\n    };\n  };\n\n  const idx = (c: ReturnsCell) => c.row * 12 + c.month;\n  const range = React.useMemo(() => {\n    if (!selection) return null;\n    const a = idx(selection.start);\n    const b = idx(selection.end ?? selection.start);\n    return a <= b ? [a, b] : [b, a];\n  }, [selection]);\n\n  const rangeReturn = React.useMemo(() => {\n    if (!range) return 0;\n    const rs: (number | null)[] = [];\n    for (let i = range[0]; i <= range[1]; i++) rs.push(data[Math.floor(i / 12)]?.months[i % 12] ?? null);\n    return compound(rs);\n  }, [range, data]);\n\n  const label = (c: ReturnsCell) => `${data[c.row]?.year} 年 ${c.month + 1} 月`;\n\n  const commit = (next: ReturnsSelection | null, message: string) => {\n    if (selectionProp === undefined) setInnerSel(next);\n    onSelectionChange?.(next);\n    setAnnounce(message);\n  };\n\n  const pick = (cell: ReturnsCell) => {\n    if (!selection || selection.end) {\n      commit({ start: cell, end: null }, `起点 ${label(cell)}，再选一个月按复利求区间收益`);\n      if (sound) playSound(\"tap\", { pitch: 1.05, volume: 0.2 });\n      return;\n    }\n    const [a, b] = idx(selection.start) <= idx(cell) ? [selection.start, cell] : [cell, selection.start];\n    const rs: (number | null)[] = [];\n    for (let i = idx(a); i <= idx(b); i++) rs.push(data[Math.floor(i / 12)]?.months[i % 12] ?? null);\n    commit({ start: selection.start, end: cell }, `${label(a)} 至 ${label(b)}，复利${spoken(compound(rs))}`);\n    if (sound) playSound(\"success\", { volume: 0.22 });\n  };\n\n  const pickYear = (row: number) => {\n    commit({ start: { row, month: 0 }, end: { row, month: 11 } }, `${data[row].year} 年全年，复利${spoken(compound(data[row].months))}`);\n    setReplay((r) => r.map((v, i) => (i === row ? v + 1 : v)));\n    if (sound) playSound(\"success\", { volume: 0.22 });\n  };\n\n  const moveFocus = (row: number, month: number) => {\n    const r = Math.max(0, Math.min(data.length - 1, row));\n    const m = Math.max(0, Math.min(11, month));\n    setFocus({ row: r, month: m });\n    cellRefs.current.get(`${r}-${m}`)?.focus();\n  };\n\n  const onKeyDown = (e: React.KeyboardEvent, c: ReturnsCell) => {\n    if (e.key === \"ArrowRight\") moveFocus(c.row, c.month + 1);\n    else if (e.key === \"ArrowLeft\") moveFocus(c.row, c.month - 1);\n    else if (e.key === \"ArrowDown\") moveFocus(c.row + 1, c.month);\n    else if (e.key === \"ArrowUp\") moveFocus(c.row - 1, c.month);\n    else if (e.key === \"Home\") moveFocus(c.row, 0);\n    else if (e.key === \"End\") moveFocus(c.row, 11);\n    else if (e.key === \"Escape\") {\n      if (selection) commit(null, \"已清除选择\");\n    } else return;\n    e.preventDefault();\n  };\n\n  React.useEffect(() => {\n    if (reduce || inView) controls.start(\"in\");\n  }, [inView, reduce, controls]);\n\n  const hoverCell = hover ? { v: data[hover.row]?.months[hover.month] ?? null, l: label(hover) } : null;\n  const rows = data.length;\n\n  return (\n    <div\n      className={cn(\"w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-3 flex flex-wrap items-baseline justify-between gap-2\">\n        {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n        <div className=\"min-h-[16px] text-[11px] text-fg-muted\" aria-hidden=\"true\">\n          {range && selection ? (\n            <>\n              {label(selection.end && idx(selection.end) < idx(selection.start) ? selection.end : selection.start)}\n              {selection.end ? ` 至 ${label(idx(selection.end) < idx(selection.start) ? selection.start : selection.end)}` : \" 起\"} · 复利{\" \"}\n              <span className=\"font-mono-num font-medium\" style={{ color: rangeReturn >= 0 ? up : down }}>\n                {signed(rangeReturn)}\n              </span>\n            </>\n          ) : hoverCell ? (\n            <>\n              {hoverCell.l} ·{\" \"}\n              <span className=\"font-mono-num font-medium text-fg\">{hoverCell.v === null ? \"无数据\" : signed(hoverCell.v)}</span>\n            </>\n          ) : (\n            \"先点一个月，再点另一个月，按复利算区间收益\"\n          )}\n        </div>\n      </div>\n\n      <div ref={tableRef} role=\"grid\" aria-label={title ? `${title}月度收益` : \"月度收益日历\"} className=\"@container w-full\" {...tapGuard.handlers} onPointerLeave={() => setHover(null)}>\n        <div role=\"row\" className=\"grid grid-cols-[2.6rem_repeat(12,minmax(0,1fr))_3.2rem] gap-[3px] pb-1 text-center text-[10px] text-fg-muted\">\n          <span role=\"columnheader\" className=\"text-left\">\n            年份\n          </span>\n          {MONTHS.map((m) => (\n            <span key={m} role=\"columnheader\">\n              <span className=\"@max-[34rem]:hidden\">{m} 月</span>\n              <span className=\"@min-[34rem]:hidden\">{m}</span>\n            </span>\n          ))}\n          <span role=\"columnheader\">全年</span>\n        </div>\n        {data.map((y, row) => {\n          const yearTotal = compound(y.months);\n          const totalTone = tone(yearTotal, Math.max(maxAbs * 3, Math.abs(yearTotal)));\n          const rk = replay[row] ?? 0;\n          return (\n                <div key={`${y.year}`} role=\"row\" className=\"grid grid-cols-[2.6rem_repeat(12,minmax(0,1fr))_3.2rem] gap-[3px] pb-[3px]\">\n                  <span role=\"rowheader\" className=\"flex items-center\">\n                    <button\n                      type=\"button\"\n                      onClick={() => pickYear(row)}\n                      aria-label={`选中 ${y.year} 年全年`}\n                      className=\"rounded-[6px] px-1 py-0.5 font-mono-num text-[11px] text-fg-secondary outline-none hover:bg-surface-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-accent touch-manipulation\"\n                    >\n                      {y.year}\n                    </button>\n                  </span>\n                  {y.months.slice(0, 12).map((v, month) => {\n                    const cell = { row, month };\n                    const i = idx(cell);\n                    const t = tone(v ?? null);\n                    const inRange = range && i >= range[0] && i <= range[1];\n                    const endpoint =\n                      selection && ((selection.start.row === row && selection.start.month === month) || (selection.end?.row === row && selection.end?.month === month));\n                    const isHover = hover?.row === row && hover?.month === month;\n                    const lift = isHover && hoverCapable && !reduce;\n                    return (\n                      <span key={`${month}-${rk}`} role=\"gridcell\" aria-selected={Boolean(endpoint)}>\n                        <motion.button\n                          ref={(el) => {\n                            if (el) cellRefs.current.set(`${row}-${month}`, el);\n                            else cellRefs.current.delete(`${row}-${month}`);\n                          }}\n                          type=\"button\"\n                          tabIndex={focus.row === row && focus.month === month ? 0 : -1}\n                          aria-label={`${label(cell)}，${v === null || v === undefined ? \"无数据\" : spoken(v)}`}\n                          aria-pressed={Boolean(endpoint)}\n                          variants={{\n                            out: reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 },\n                            in: { opacity: 1, scale: 1 },\n                          }}\n                          initial=\"out\"\n                          animate={rk > 0 ? \"in\" : controls}\n                          whileHover={lift ? { y: -2, scale: 1.08 } : undefined}\n                          transition={\n                            reduce\n                              ? { duration: 0.12 }\n                              : { ...SPRING_SNAPPY, opacity: EASE_OUT, delay: staggerDelay(month + (rk > 0 ? 0 : row), 12 + rows, 0.025, 0.5) }\n                          }\n                          onPointerEnter={(e) => e.pointerType === \"mouse\" && setHover(cell)}\n                          onFocus={() => setFocus(cell)}\n                          onKeyDown={(e) => onKeyDown(e, cell)}\n                          onClick={() => pick(cell)}\n                          className={cn(\n                            \"flex h-7 w-full items-center justify-center rounded-[5px] font-mono-num text-[10px] outline-none touch-manipulation focus-visible:ring-2 focus-visible:ring-accent\",\n                            inRange && \"ring-1 ring-fg/60\",\n                            endpoint && \"ring-2 ring-fg\"\n                          )}\n                          style={{ backgroundColor: t.bg, color: t.fg, position: \"relative\", zIndex: isHover ? 2 : undefined }}\n                        >\n                          <span className=\"@max-[26rem]:hidden\">{v === null || v === undefined ? \"—\" : v.toFixed(1)}</span>\n                        </motion.button>\n                      </span>\n                    );\n                  })}\n                  <span role=\"gridcell\">\n                    <span\n                      className=\"flex h-7 items-center justify-center rounded-[5px] font-mono-num text-[10px] font-semibold\"\n                      style={{ backgroundColor: totalTone.bg, color: totalTone.fg }}\n                      aria-label={`${y.year} 年全年复利，${spoken(yearTotal)}`}\n                    >\n                      {signed(yearTotal)}\n                    </span>\n                  </span>\n                </div>\n          );\n        })}\n      </div>\n\n      <div className=\"mt-3 flex items-center justify-end gap-2 text-[10px] text-fg-muted\" aria-hidden=\"true\">\n        <span>跌</span>\n        {[-4, -2, 0, 2, 4].map((v) => (\n          <span key={v} className=\"h-2.5 w-4 rounded-[3px]\" style={{ backgroundColor: tone(v, 4).bg }} />\n        ))}\n        <span>涨</span>\n      </div>\n\n      <div role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announce}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "returns-calendar",
+    "section": "motion",
+    "code": "M.91",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/returns-calendar",
+    "specs": [
+      {
+        "label": "复利区间",
+        "content": "先后点两个月即按复利连乘求区间收益，可以跨年；点年份标签选中整年，并让这一行重新波浪出现一次。"
+      },
+      {
+        "label": "发散色五档",
+        "content": "按涨跌幅度在两种图表色之间分五档混色，零附近用凹槽底色；默认红涨绿跌，一个属性切成绿涨红跌。读屏读「上涨」「下跌」，不靠颜色区分。"
+      },
+      {
+        "label": "随容器收缩",
+        "content": "宽度跟着容器走，窄时月份表头缩成数字、格子里只留颜色，读数移到顶部信息行，不出现横向滚动。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ReturnsCalendar",
+          "kind": "component"
+        },
+        {
+          "name": "ReturnsYear",
+          "kind": "type"
+        },
+        {
+          "name": "ReturnsCell",
+          "kind": "type"
+        },
+        {
+          "name": "ReturnsSelection",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "ReturnsCalendarProps",
+          "kind": "type"
+        },
+        {
+          "name": "compound",
+          "kind": "function"
+        }
+      ],
+      "components": [
+        {
+          "name": "ReturnsCalendar",
+          "props": [
+            {
+              "name": "data",
+              "type": "ReturnsYear[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "涨跌配色：默认红涨绿跌"
+            },
+            {
+              "name": "selection",
+              "type": "ReturnsSelection | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的区间"
+            },
+            {
+              "name": "defaultSelection",
+              "type": "ReturnsSelection | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectionChange",
+              "type": "((selection: ReturnsSelection | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "月度收益日历：年份行 × 月份列，最后一列是全年复利；两次点击按复利求区间收益，点年份选整年。"
+        }
+      ],
+      "primary": "ReturnsCalendar",
+      "example": "import { ReturnsCalendar } from \"@/components/linyi/returns-calendar\";\n\nexport function Example() {\n  return (\n    <ReturnsCalendar data={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "heat-calendar",
+  "type": "registry:ui",
+  "title": "热力日历",
+  "description": "按天看活跃度的热力日历，格子沿对角线波浪出现，两次点击选出区间并给合计，图例可按强度筛选。",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "motion",
+    "touch",
+    "sound",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/motion/heat-calendar/component.tsx",
+      "target": "components/linyi/heat-calendar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useInView, useReducedMotionConfig } from \"motion/react\";\nimport { cn } from \"@/lib/cn\";\nimport { EASE_OUT, PRESS_SCALE, SPRING_SNAPPY, staggerDelay } from \"@/lib/motion\";\nimport { playSound } from \"@/lib/sound\";\nimport { useHoverCapable, useTapGuard } from \"@/lib/touch\";\n\nexport interface HeatCalendarRecord {\n  /** 日期，形如 2026-12-03 */\n  date: string;\n  count: number;\n}\n\nexport interface HeatCalendarSelection {\n  start: string;\n  /** 只选了起点时为 null */\n  end: string | null;\n}\n\nexport interface HeatCalendarProps extends Omit<React.ComponentPropsWithRef<\"div\">, \"children\"> {\n  /** 按天的记录，顺序不限，同一天多条会累加 */\n  records: HeatCalendarRecord[];\n  /** 最后一天；不填取记录里最晚的一天，服务端和客户端结果一致 */\n  endDate?: string;\n  /** 显示多少周 */\n  weeks?: number;\n  /** 取第几号图表色，1 到 8 */\n  colorIndex?: number;\n  /** 计数单位，用在读数和读屏里 */\n  unit?: string;\n  title?: string;\n  /** 受控：选中的区间 */\n  selection?: HeatCalendarSelection | null;\n  defaultSelection?: HeatCalendarSelection | null;\n  onSelectionChange?: (selection: HeatCalendarSelection | null) => void;\n  /** 交互音效，默认开启 */\n  sound?: boolean;\n}\n\nconst DAY = 86_400_000;\nconst WEEKDAYS = [\"一\", \"二\", \"三\", \"四\", \"五\", \"六\", \"日\"];\nconst toKey = (t: number) => new Date(t).toISOString().slice(0, 10);\nconst parse = (s: string) => Date.parse(`${s}T00:00:00Z`);\nconst fmt = (s: string) => {\n  const d = new Date(parse(s));\n  return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日 星期${WEEKDAYS[(d.getUTCDay() + 6) % 7]}`;\n};\n\n/**\n * 热力日历：周列 × 星期行的单色深浅格子，两次点击选区间给合计，图例可按强度筛选。\n */\nexport function HeatCalendar({\n  records,\n  endDate,\n  weeks = 20,\n  colorIndex = 2,\n  unit = \"次\",\n  title,\n  selection: selectionProp,\n  defaultSelection = null,\n  onSelectionChange,\n  sound = true,\n  className,\n  ...props\n}: HeatCalendarProps) {\n  const reduce = useReducedMotionConfig() ?? false;\n  const hoverCapable = useHoverCapable();\n  const tapGuard = useTapGuard();\n  const gridRef = React.useRef<HTMLDivElement | null>(null);\n  const inView = useInView(gridRef, { once: true, amount: 0.2 });\n  const [innerSel, setInnerSel] = React.useState<HeatCalendarSelection | null>(defaultSelection);\n  const selection = selectionProp !== undefined ? selectionProp : innerSel;\n  const [focus, setFocus] = React.useState<{ w: number; d: number } | null>(null);\n  const [hover, setHover] = React.useState<{ w: number; d: number } | null>(null);\n  const [levelFilter, setLevelFilter] = React.useState<number | null>(null);\n  const [announce, setAnnounce] = React.useState(\"\");\n  const cellRefs = React.useRef(new Map<string, HTMLButtonElement>());\n\n  const counts = React.useMemo(() => {\n    const map = new Map<string, number>();\n    for (const r of records) map.set(r.date, (map.get(r.date) ?? 0) + Math.max(0, r.count));\n    return map;\n  }, [records]);\n\n  const last = React.useMemo(() => {\n    if (endDate) return endDate;\n    let max = \"\";\n    for (const k of counts.keys()) if (k > max) max = k;\n    return max || \"2026-01-01\";\n  }, [endDate, counts]);\n\n  const grid = React.useMemo(() => {\n    const endT = parse(last);\n    const endDow = (new Date(endT).getUTCDay() + 6) % 7;\n    const startT = endT - endDow * DAY - (weeks - 1) * 7 * DAY;\n    return Array.from({ length: weeks }, (_, w) =>\n      Array.from({ length: 7 }, (_, d) => {\n        const t = startT + (w * 7 + d) * DAY;\n        return t > endT ? null : toKey(t);\n      })\n    );\n  }, [last, weeks]);\n\n  const max = React.useMemo(() => {\n    let m = 0;\n    for (const col of grid) for (const k of col) if (k) m = Math.max(m, counts.get(k) ?? 0);\n    return m;\n  }, [grid, counts]);\n\n  const levelOf = (c: number) => (c <= 0 || max <= 0 ? 0 : Math.min(4, Math.ceil((c / max) * 4)));\n  const color = (lv: number) =>\n    lv === 0 ? \"var(--bg-well)\" : `color-mix(in oklab, var(--chart-${colorIndex}) ${25 + lv * 18.75}%, var(--bg-well))`;\n\n  const months = React.useMemo(() => {\n    const out: { w: number; label: string }[] = [];\n    let prev = -1;\n    grid.forEach((col, w) => {\n      const first = col.find(Boolean);\n      if (!first) return;\n      const m = new Date(parse(first)).getUTCMonth();\n      if (m !== prev) {\n        if (!out.length || w - out[out.length - 1].w >= 3) out.push({ w, label: `${m + 1} 月` });\n        prev = m;\n      }\n    });\n    return out;\n  }, [grid]);\n\n  const range = React.useMemo(() => {\n    if (!selection) return null;\n    const a = selection.start;\n    const b = selection.end ?? selection.start;\n    return a <= b ? [a, b] : [b, a];\n  }, [selection]);\n\n  const total = React.useMemo(() => {\n    if (!range) return 0;\n    let sum = 0;\n    for (const [k, v] of counts) if (k >= range[0] && k <= range[1]) sum += v;\n    return sum;\n  }, [range, counts]);\n\n  const commit = (next: HeatCalendarSelection | null) => {\n    if (selectionProp === undefined) setInnerSel(next);\n    onSelectionChange?.(next);\n  };\n\n  const pick = (key: string) => {\n    if (!selection || selection.end) {\n      commit({ start: key, end: null });\n      setAnnounce(`起点 ${fmt(key)}，再选一天确定区间`);\n      if (sound) playSound(\"tap\", { pitch: 1.05, volume: 0.2 });\n    } else {\n      const [a, b] = selection.start <= key ? [selection.start, key] : [key, selection.start];\n      let sum = 0;\n      for (const [k, v] of counts) if (k >= a && k <= b) sum += v;\n      commit({ start: selection.start, end: key });\n      setAnnounce(`已选 ${fmt(a)} 至 ${fmt(b)}，合计 ${sum} ${unit}`);\n      if (sound) playSound(\"success\", { volume: 0.22 });\n    }\n  };\n\n  const clear = () => {\n    if (!selection) return;\n    commit(null);\n    setAnnounce(\"已清除选择\");\n  };\n\n  const firstFocusable = React.useMemo(() => {\n    for (let w = grid.length - 1; w >= 0; w--) for (let d = 6; d >= 0; d--) if (grid[w][d]) return { w, d };\n    return { w: 0, d: 0 };\n  }, [grid]);\n  const current = focus && grid[focus.w]?.[focus.d] ? focus : firstFocusable;\n\n  const moveFocus = (w: number, d: number) => {\n    const cw = Math.max(0, Math.min(grid.length - 1, w));\n    const cd = Math.max(0, Math.min(6, d));\n    const key = grid[cw]?.[cd];\n    if (!key) return;\n    setFocus({ w: cw, d: cd });\n    cellRefs.current.get(key)?.focus();\n  };\n\n  const onKeyDown = (e: React.KeyboardEvent, w: number, d: number) => {\n    if (e.key === \"ArrowRight\") moveFocus(w + 1, d);\n    else if (e.key === \"ArrowLeft\") moveFocus(w - 1, d);\n    else if (e.key === \"ArrowDown\") moveFocus(w, d + 1);\n    else if (e.key === \"ArrowUp\") moveFocus(w, d - 1);\n    else if (e.key === \"Home\") moveFocus(0, d);\n    else if (e.key === \"End\") {\n      let lw = grid.length - 1;\n      while (lw > 0 && !grid[lw][d]) lw--;\n      moveFocus(lw, d);\n    } else if (e.key === \"Escape\") clear();\n    else return;\n    e.preventDefault();\n  };\n\n  const play = reduce || inView;\n  const hoverKey = hover ? grid[hover.w]?.[hover.d] : null;\n\n  return (\n    <div\n      className={cn(\"inline-block max-w-full rounded-[16px] border border-line-strong bg-surface p-4 text-fg shadow-panel select-none\", className)}\n      {...props}\n    >\n      <div className=\"mb-3 flex flex-wrap items-baseline justify-between gap-2\">\n        {title && <div className=\"text-xs font-semibold tracking-tight text-fg\">{title}</div>}\n        <div className=\"min-h-[16px] text-[11px] text-fg-muted\" aria-hidden=\"true\">\n          {range ? (\n            <>\n              {fmt(range[0]).replace(/ 星期./, \"\")}\n              {selection?.end ? ` 至 ${fmt(range[1]).replace(/ 星期./, \"\")}` : \" 起\"} ·{\" \"}\n              <span className=\"font-mono-num font-medium text-fg\">{total}</span> {unit}\n            </>\n          ) : hoverKey ? (\n            <>\n              {fmt(hoverKey)} · <span className=\"font-mono-num font-medium text-fg\">{counts.get(hoverKey) ?? 0}</span> {unit}\n            </>\n          ) : (\n            \"点一天作起点，再点一天看合计\"\n          )}\n        </div>\n      </div>\n\n      <div className=\"max-w-full overflow-x-auto pb-1\">\n        <div className=\"inline-flex flex-col gap-1\">\n          <div className=\"relative ml-6 h-3.5\" aria-hidden=\"true\">\n            {months.map((m) => (\n              <span key={m.w} className=\"absolute text-[10px] text-fg-muted\" style={{ left: m.w * 15 }}>\n                {m.label}\n              </span>\n            ))}\n          </div>\n          <div\n            ref={gridRef}\n            role=\"grid\"\n            aria-label={title ? `${title}热力日历` : \"热力日历\"}\n            className=\"flex flex-col gap-[3px]\"\n            {...tapGuard.handlers}\n            onPointerLeave={() => setHover(null)}\n          >\n            {Array.from({ length: 7 }, (_, d) => (\n              <div key={d} role=\"row\" className=\"flex items-center gap-[3px]\">\n                <span role=\"rowheader\" className=\"w-[21px] text-[10px] text-fg-muted\">\n                  {d % 2 === 0 ? WEEKDAYS[d] : <span className=\"sr-only\">{WEEKDAYS[d]}</span>}\n                </span>\n                {grid.map((col, w) => {\n                  const key = col[d];\n                  if (!key) return <span key={w} role=\"gridcell\" className=\"h-3 w-3\" />;\n                  const c = counts.get(key) ?? 0;\n                  const lv = levelOf(c);\n                  const inRange = range && key >= range[0] && key <= range[1];\n                  const endpoint = selection && (key === selection.start || key === selection.end);\n                  const isHover = hover?.w === w && hover?.d === d;\n                  const isNear = hover && !isHover && Math.abs(hover.w - w) + Math.abs(hover.d - d) === 1;\n                  const dimmed = levelFilter !== null && lv !== levelFilter;\n                  const tab = current.w === w && current.d === d;\n                  return (\n                    <span key={w} role=\"gridcell\" aria-selected={Boolean(endpoint)}>\n                      <motion.button\n                        ref={(el) => {\n                          if (el) cellRefs.current.set(key, el);\n                          else cellRefs.current.delete(key);\n                        }}\n                        type=\"button\"\n                        tabIndex={tab ? 0 : -1}\n                        aria-label={`${fmt(key)}，${c} ${unit}`}\n                        aria-pressed={Boolean(endpoint)}\n                        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}\n                        animate={{\n                          opacity: play ? (dimmed ? 0.2 : 1) : 0,\n                          scale: play ? (isHover && hoverCapable && !reduce ? 1.35 : isNear && hoverCapable && !reduce ? 1.1 : 1) : 0.6,\n                          y: isHover && hoverCapable && !reduce ? -1.5 : 0,\n                        }}\n                        whileTap={reduce ? undefined : { scale: PRESS_SCALE * 0.9 }}\n                        transition={\n                          reduce\n                            ? { duration: 0.12 }\n                            : {\n                                ...SPRING_SNAPPY,\n                                opacity: EASE_OUT,\n                                delay: hover || levelFilter !== null ? 0 : staggerDelay(w + d, grid.length + 6, 0.02, 0.6),\n                              }\n                        }\n                        onPointerEnter={(e) => e.pointerType === \"mouse\" && setHover({ w, d })}\n                        onFocus={() => setFocus({ w, d })}\n                        onKeyDown={(e) => onKeyDown(e, w, d)}\n                        onClick={() => pick(key)}\n                        className={cn(\n                          \"block h-3 w-3 rounded-[3px] outline-none touch-manipulation focus-visible:ring-2 focus-visible:ring-accent\",\n                          inRange && \"ring-1 ring-fg/70\",\n                          endpoint && \"ring-2 ring-fg\"\n                        )}\n                        style={{ backgroundColor: color(lv), position: \"relative\", zIndex: isHover ? 2 : undefined }}\n                      />\n                    </span>\n                  );\n                })}\n              </div>\n            ))}\n          </div>\n        </div>\n      </div>\n\n      <div className=\"mt-3 flex items-center justify-end gap-1.5 text-[10px] text-fg-muted\">\n        <span>少</span>\n        {[0, 1, 2, 3, 4].map((lv) => (\n          <button\n            key={lv}\n            type=\"button\"\n            aria-pressed={levelFilter === lv}\n            aria-label={`只看第 ${lv + 1} 档${lv === 0 ? \"（无记录）\" : \"\"}`}\n            onClick={() => setLevelFilter(levelFilter === lv ? null : lv)}\n            className={cn(\n              \"h-3 w-3 rounded-[3px] outline-none transition-transform touch-manipulation focus-visible:ring-2 focus-visible:ring-accent\",\n              levelFilter === lv && \"scale-125 ring-1 ring-fg\"\n            )}\n            style={{ backgroundColor: color(lv) }}\n          />\n        ))}\n        <span>多</span>\n      </div>\n\n      <div role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n        {announce}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "slug": "heat-calendar",
+    "section": "motion",
+    "code": "M.90",
+    "tier": "free",
+    "docs": "https://linyiui.cn/components/motion/heat-calendar",
+    "specs": [
+      {
+        "label": "直接收记录",
+        "content": "传入「日期 → 次数」的列表即可，组件自己按周排好，周一在最上；不传结束日时取记录里最晚的一天，服务端和客户端结果一致。"
+      },
+      {
+        "label": "波浪入场与悬停涟漪",
+        "content": "进入视口时格子沿对角线依次弹出；精确指针悬停时该格上浮放大，四邻跟一圈小涟漪。五档深浅由图表色和凹槽底色混出，零裸色值。"
+      },
+      {
+        "label": "网格键盘",
+        "content": "整张日历是一个网格，只占一个 Tab 停靠点；方向键逐格移动，回车选端点，Escape 清除，区间合计由读屏播报。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "HeatCalendar",
+          "kind": "component"
+        },
+        {
+          "name": "HeatCalendarRecord",
+          "kind": "type"
+        },
+        {
+          "name": "HeatCalendarSelection",
+          "kind": "type"
+        },
+        {
+          "name": "HeatCalendarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "HeatCalendar",
+          "props": [
+            {
+              "name": "records",
+              "type": "HeatCalendarRecord[]",
+              "required": true,
+              "source": "own",
+              "description": "按天的记录，顺序不限，同一天多条会累加"
+            },
+            {
+              "name": "endDate",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "最后一天；不填取记录里最晚的一天，服务端和客户端结果一致"
+            },
+            {
+              "name": "weeks",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "20",
+              "description": "显示多少周"
+            },
+            {
+              "name": "colorIndex",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "取第几号图表色，1 到 8"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"次\"",
+              "description": "计数单位，用在读数和读屏里"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "selection",
+              "type": "HeatCalendarSelection | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的区间"
+            },
+            {
+              "name": "defaultSelection",
+              "type": "HeatCalendarSelection | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectionChange",
+              "type": "((selection: HeatCalendarSelection | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "热力日历：周列 × 星期行的单色深浅格子，两次点击选区间给合计，图例可按强度筛选。"
+        }
+      ],
+      "primary": "HeatCalendar",
+      "example": "import { HeatCalendar } from \"@/components/linyi/heat-calendar\";\n\nexport function Example() {\n  return (\n    <HeatCalendar records={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    }
+  }
+}

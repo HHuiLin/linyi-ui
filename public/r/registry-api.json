@@ -31149,6 +31149,1526 @@
       "exampleVerified": true
     },
     {
+      "name": "line-chart",
+      "slug": "line-chart",
+      "section": "motion",
+      "code": "M.87",
+      "title": "折线图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "LineChart",
+          "kind": "component"
+        },
+        {
+          "name": "LineChartCurve",
+          "kind": "type"
+        },
+        {
+          "name": "LineChartSeries",
+          "kind": "type"
+        },
+        {
+          "name": "lineChartVariants",
+          "kind": "variants"
+        },
+        {
+          "name": "LineChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "LineChart",
+          "props": [
+            {
+              "name": "categories",
+              "type": "string[]",
+              "required": true,
+              "source": "own",
+              "description": "横轴类目"
+            },
+            {
+              "name": "series",
+              "type": "LineChartSeries[]",
+              "required": true,
+              "source": "own",
+              "description": "折线系列"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "curve",
+              "type": "LineChartCurve",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"smooth\"",
+              "description": "走线：直线、平滑或阶梯"
+            },
+            {
+              "name": "area",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "线下填充渐变"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "240"
+            },
+            {
+              "name": "showGrid",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true"
+            },
+            {
+              "name": "showLegend",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "加载中：显示脉冲占位线"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\")",
+              "description": "数值格式化"
+            },
+            {
+              "name": "activeIndex",
+              "type": "number | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：十字线所在类目序号，null 为不显示"
+            },
+            {
+              "name": "onActiveIndexChange",
+              "type": "((index: number | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "hiddenKeys",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "受控：隐藏的系列"
+            },
+            {
+              "name": "defaultHiddenKeys",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onHiddenKeysChange",
+              "type": "((keys: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            },
+            {
+              "name": "variant",
+              "type": "\"surface\" | \"well\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"surface\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "折线图：多条线对比、空值断线、三种走线，悬停或方向键读数，数据换批时形变过去。"
+        }
+      ],
+      "primary": "LineChart",
+      "example": "import { LineChart } from \"@/components/linyi/line-chart\";\n\nexport function Example() {\n  return (\n    <LineChart categories={[]} series={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "sankey-chart",
+      "slug": "sankey-chart",
+      "section": "motion",
+      "code": "M.88",
+      "title": "桑基流向图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "SankeyChart",
+          "kind": "component"
+        },
+        {
+          "name": "SankeyNode",
+          "kind": "type"
+        },
+        {
+          "name": "SankeyLink",
+          "kind": "type"
+        },
+        {
+          "name": "SankeyChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "SankeyChart",
+          "props": [
+            {
+              "name": "nodes",
+              "type": "SankeyNode[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "links",
+              "type": "SankeyLink[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "300"
+            },
+            {
+              "name": "nodeWidth",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "12",
+              "description": "节点竖条宽度"
+            },
+            {
+              "name": "nodePadding",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "14",
+              "description": "同列节点间距"
+            },
+            {
+              "name": "showValues",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "节点旁显示数值"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\")"
+            },
+            {
+              "name": "activeId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：高亮的节点 id，或 `来源->目标` 形式的流带 id"
+            },
+            {
+              "name": "onActiveIdChange",
+              "type": "((id: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "桑基流向图：节点按离源头的步数分列，流带粗细按流量；悬停或聚焦高亮相关的所有流。"
+        }
+      ],
+      "primary": "SankeyChart",
+      "example": "import { SankeyChart } from \"@/components/linyi/sankey-chart\";\n\nexport function Example() {\n  return (\n    <SankeyChart nodes={[]} links={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "treemap-chart",
+      "slug": "treemap-chart",
+      "section": "motion",
+      "code": "M.89",
+      "title": "矩形树图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "TreemapChart",
+          "kind": "component"
+        },
+        {
+          "name": "TreemapNode",
+          "kind": "type"
+        },
+        {
+          "name": "TreemapChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TreemapChart",
+          "props": [
+            {
+              "name": "data",
+              "type": "TreemapNode[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rootLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"全部\"",
+              "description": "根层在面包屑里的名字"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "300"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\")"
+            },
+            {
+              "name": "path",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前下钻路径，从第一层分组 id 开始"
+            },
+            {
+              "name": "defaultPath",
+              "type": "string[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "[]"
+            },
+            {
+              "name": "onPathChange",
+              "type": "((path: string[]) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "矩形树图：按值成比例铺满，点击分组下钻、面包屑返回；方向键在瓦片间游走。"
+        }
+      ],
+      "primary": "TreemapChart",
+      "example": "import { TreemapChart } from \"@/components/linyi/treemap-chart\";\n\nexport function Example() {\n  return (\n    <TreemapChart data={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "heat-calendar",
+      "slug": "heat-calendar",
+      "section": "motion",
+      "code": "M.90",
+      "title": "热力日历",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "HeatCalendar",
+          "kind": "component"
+        },
+        {
+          "name": "HeatCalendarRecord",
+          "kind": "type"
+        },
+        {
+          "name": "HeatCalendarSelection",
+          "kind": "type"
+        },
+        {
+          "name": "HeatCalendarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "HeatCalendar",
+          "props": [
+            {
+              "name": "records",
+              "type": "HeatCalendarRecord[]",
+              "required": true,
+              "source": "own",
+              "description": "按天的记录，顺序不限，同一天多条会累加"
+            },
+            {
+              "name": "endDate",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "最后一天；不填取记录里最晚的一天，服务端和客户端结果一致"
+            },
+            {
+              "name": "weeks",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "20",
+              "description": "显示多少周"
+            },
+            {
+              "name": "colorIndex",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "2",
+              "description": "取第几号图表色，1 到 8"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"次\"",
+              "description": "计数单位，用在读数和读屏里"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "selection",
+              "type": "HeatCalendarSelection | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的区间"
+            },
+            {
+              "name": "defaultSelection",
+              "type": "HeatCalendarSelection | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectionChange",
+              "type": "((selection: HeatCalendarSelection | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "热力日历：周列 × 星期行的单色深浅格子，两次点击选区间给合计，图例可按强度筛选。"
+        }
+      ],
+      "primary": "HeatCalendar",
+      "example": "import { HeatCalendar } from \"@/components/linyi/heat-calendar\";\n\nexport function Example() {\n  return (\n    <HeatCalendar records={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "returns-calendar",
+      "slug": "returns-calendar",
+      "section": "motion",
+      "code": "M.91",
+      "title": "月度收益日历",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "ReturnsCalendar",
+          "kind": "component"
+        },
+        {
+          "name": "ReturnsYear",
+          "kind": "type"
+        },
+        {
+          "name": "ReturnsCell",
+          "kind": "type"
+        },
+        {
+          "name": "ReturnsSelection",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "ReturnsCalendarProps",
+          "kind": "type"
+        },
+        {
+          "name": "compound",
+          "kind": "function"
+        }
+      ],
+      "components": [
+        {
+          "name": "ReturnsCalendar",
+          "props": [
+            {
+              "name": "data",
+              "type": "ReturnsYear[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "涨跌配色：默认红涨绿跌"
+            },
+            {
+              "name": "selection",
+              "type": "ReturnsSelection | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的区间"
+            },
+            {
+              "name": "defaultSelection",
+              "type": "ReturnsSelection | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectionChange",
+              "type": "((selection: ReturnsSelection | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "月度收益日历：年份行 × 月份列，最后一列是全年复利；两次点击按复利求区间收益，点年份选整年。"
+        }
+      ],
+      "primary": "ReturnsCalendar",
+      "example": "import { ReturnsCalendar } from \"@/components/linyi/returns-calendar\";\n\nexport function Example() {\n  return (\n    <ReturnsCalendar data={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "bump-chart",
+      "slug": "bump-chart",
+      "section": "motion",
+      "code": "M.92",
+      "title": "排名变化图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "BumpChart",
+          "kind": "component"
+        },
+        {
+          "name": "BumpSeries",
+          "kind": "type"
+        },
+        {
+          "name": "BumpChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "BumpChart",
+          "props": [
+            {
+              "name": "periods",
+              "type": "string[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "series",
+              "type": "BumpSeries[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "rowHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "34",
+              "description": "每个名次的行高"
+            },
+            {
+              "name": "activeKey",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：钉住的系列"
+            },
+            {
+              "name": "defaultActiveKey",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onActiveKeyChange",
+              "type": "((key: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "排名变化图：曲线连起每期名次，悬停孤立一条，点击钉住；方向键逐期读出名次和升降。"
+        }
+      ],
+      "primary": "BumpChart",
+      "example": "import { BumpChart } from \"@/components/linyi/bump-chart\";\n\nexport function Example() {\n  return (\n    <BumpChart periods={[]} series={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "composition-chart",
+      "slug": "composition-chart",
+      "section": "motion",
+      "code": "M.93",
+      "title": "构成占比图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "CompositionChart",
+          "kind": "component"
+        },
+        {
+          "name": "CompositionSeries",
+          "kind": "type"
+        },
+        {
+          "name": "CompositionView",
+          "kind": "type"
+        },
+        {
+          "name": "CompositionChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CompositionChart",
+          "props": [
+            {
+              "name": "periods",
+              "type": "string[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "series",
+              "type": "CompositionSeries[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "view",
+              "type": "CompositionView",
+              "required": false,
+              "source": "own",
+              "description": "视图：百分之百堆叠柱或堆叠面积"
+            },
+            {
+              "name": "defaultView",
+              "type": "CompositionView",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"bar\""
+            },
+            {
+              "name": "onViewChange",
+              "type": "((view: CompositionView) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "period",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "受控：当前期序号，默认最后一期"
+            },
+            {
+              "name": "defaultPeriod",
+              "type": "number",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "onPeriodChange",
+              "type": "((period: number) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "220"
+            },
+            {
+              "name": "valueFormatter",
+              "type": "((value: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\")"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "构成占比图：每期归一到百分之百，柱形和面积两种视图，读数按占比排序并给出原值。"
+        }
+      ],
+      "primary": "CompositionChart",
+      "example": "import { CompositionChart } from \"@/components/linyi/composition-chart\";\n\nexport function Example() {\n  return (\n    <CompositionChart periods={[]} series={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "uptime-bar",
+      "slug": "uptime-bar",
+      "section": "motion",
+      "code": "M.94",
+      "title": "可用率条",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "UptimeBar",
+          "kind": "component"
+        },
+        {
+          "name": "UptimeStatusId",
+          "kind": "type"
+        },
+        {
+          "name": "UptimeDay",
+          "kind": "type"
+        },
+        {
+          "name": "UptimeStatusDef",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_UPTIME_STATUSES",
+          "kind": "constant"
+        },
+        {
+          "name": "UptimeBarProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "UptimeBar",
+          "props": [
+            {
+              "name": "data",
+              "type": "UptimeDay[]",
+              "required": true,
+              "source": "own",
+              "description": "按时间先后排列"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "statuses",
+              "type": "Record<string, UptimeStatusDef>",
+              "required": false,
+              "source": "own",
+              "description": "自定义状态表，会和默认表合并"
+            },
+            {
+              "name": "uptime",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "覆盖自动算出的可用率，0 到 100"
+            },
+            {
+              "name": "showCounts",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "false",
+              "description": "图例里显示各状态天数"
+            },
+            {
+              "name": "barHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "32",
+              "description": "竖条高度"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "可用率条：每天一格，悬停或方向键看当天状态与说明；格子多时按容器宽度只留最近的若干天。"
+        }
+      ],
+      "primary": "UptimeBar",
+      "example": "import { UptimeBar } from \"@/components/linyi/uptime-bar\";\n\nexport function Example() {\n  return (\n    <UptimeBar data={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "candlestick-chart",
+      "slug": "candlestick-chart",
+      "section": "motion",
+      "code": "M.95",
+      "title": "K 线图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "CandlestickChart",
+          "kind": "component"
+        },
+        {
+          "name": "Candle",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "CandlestickChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "CandlestickChart",
+          "props": [
+            {
+              "name": "candles",
+              "type": "Candle[]",
+              "required": true,
+              "source": "own",
+              "description": "按时间升序；实时更新时改写最后一根，新周期追加一根"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "涨跌配色：默认红涨绿跌"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "240",
+              "description": "价格区高度"
+            },
+            {
+              "name": "volumeHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "56",
+              "description": "成交量区高度，0 为不显示"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "volumeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "compactVolume"
+            },
+            {
+              "name": "activeId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：十字线所在 K 线的 id"
+            },
+            {
+              "name": "onActiveIdChange",
+              "type": "((id: string | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "K 线图：实体加影线、成交量在下、最新价虚线；十字线按 id 锚定，新数据进来不跳，方向键逐根读开高低收。"
+        }
+      ],
+      "primary": "CandlestickChart",
+      "example": "import { CandlestickChart } from \"@/components/linyi/candlestick-chart\";\n\nexport function Example() {\n  return (\n    <CandlestickChart candles={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "order-book",
+      "slug": "order-book",
+      "section": "motion",
+      "code": "M.96",
+      "title": "买卖盘",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "OrderBook",
+          "kind": "component"
+        },
+        {
+          "name": "OrderBookLevel",
+          "kind": "type"
+        },
+        {
+          "name": "OrderSide",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "OrderBookProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "OrderBook",
+          "props": [
+            {
+              "name": "bids",
+              "type": "OrderBookLevel[]",
+              "required": true,
+              "source": "own",
+              "description": "买盘，顺序不限"
+            },
+            {
+              "name": "asks",
+              "type": "OrderBookLevel[]",
+              "required": true,
+              "source": "own",
+              "description": "卖盘，顺序不限"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "levels",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "8",
+              "description": "每侧显示多少档"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "买卖配色：默认买红卖绿"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "sizeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toLocaleString(\"zh-CN\", { maximumFractionDigits: 3 })"
+            },
+            {
+              "name": "onLevelSelect",
+              "type": "((side: OrderSide, level: OrderBookLevel) => void)",
+              "required": false,
+              "source": "own",
+              "description": "点击某一档，比如把价格填进下单框"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "买卖盘：卖盘在上、买盘在下，最优价靠中间；累计深度条随推送伸缩，悬停一档汇总成交到这一档的数量和均价。"
+        }
+      ],
+      "primary": "OrderBook",
+      "example": "import { OrderBook } from \"@/components/linyi/order-book\";\n\nexport function Example() {\n  return (\n    <OrderBook bids={[]} asks={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "depth-heatmap",
+      "slug": "depth-heatmap",
+      "section": "motion",
+      "code": "M.97",
+      "title": "深度热力图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "depthColor",
+          "kind": "function"
+        },
+        {
+          "name": "DepthHeatmap",
+          "kind": "component"
+        },
+        {
+          "name": "DepthHeatmapProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "DepthHeatmap",
+          "props": [
+            {
+              "name": "times",
+              "type": "string[]",
+              "required": true,
+              "source": "own",
+              "description": "时间列，按先后排列；值要稳定，推进一列时靠它判断左移"
+            },
+            {
+              "name": "prices",
+              "type": "number[]",
+              "required": true,
+              "source": "own",
+              "description": "价位行，从高到低"
+            },
+            {
+              "name": "values",
+              "type": "number[][]",
+              "required": true,
+              "source": "own",
+              "description": "挂单量：values[时间序号][价位序号]"
+            },
+            {
+              "name": "trail",
+              "type": "(number | null)[]",
+              "required": false,
+              "source": "own",
+              "description": "每个时间点的成交价，画成轨迹线；null 为缺失"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "maxValue",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "固定色阶上限；不填取当前最大值"
+            },
+            {
+              "name": "cellHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "14"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "sizeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} 千` : `${Math.round(v)}`)"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "深度热力图：价位 × 时间的挂单量格子，叠一条成交价轨迹；推进一列时整体左移一格，方向键在格子间游走。"
+        }
+      ],
+      "primary": "DepthHeatmap",
+      "example": "import { DepthHeatmap } from \"@/components/linyi/depth-heatmap\";\n\nexport function Example() {\n  return (\n    <DepthHeatmap times={[]} prices={[]} values={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "volume-profile",
+      "slug": "volume-profile",
+      "section": "motion",
+      "code": "M.98",
+      "title": "成交量分布",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "computeValueArea",
+          "kind": "function"
+        },
+        {
+          "name": "VolumeProfile",
+          "kind": "component"
+        },
+        {
+          "name": "VolumeBin",
+          "kind": "type"
+        },
+        {
+          "name": "VolumeProfileProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "VolumeProfile",
+          "props": [
+            {
+              "name": "bins",
+              "type": "VolumeBin[]",
+              "required": true,
+              "source": "own",
+              "description": "调用方自己分好的价位区间，互不重叠，顺序不限"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "valueArea",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "0.7",
+              "description": "价值区间覆盖的成交量比例，默认 0.7"
+            },
+            {
+              "name": "rowHeight",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "18",
+              "description": "每档高度"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "volumeFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => (v >= 10_000 ? `${(v / 10_000).toFixed(1)} 万` : v.toLocaleString(\"zh-CN\"…"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "成交量分布：按价位区间画量条，标出最大成交价位和价值区间；悬停、竖向拖动或上下键逐档读数。"
+        }
+      ],
+      "primary": "VolumeProfile",
+      "example": "import { VolumeProfile } from \"@/components/linyi/volume-profile\";\n\nexport function Example() {\n  return (\n    <VolumeProfile bins={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "target-fan-chart",
+      "slug": "target-fan-chart",
+      "section": "motion",
+      "code": "M.99",
+      "title": "目标价扇形图",
+      "tier": "free",
+      "exports": [
+        {
+          "name": "TargetFanChart",
+          "kind": "component"
+        },
+        {
+          "name": "PricePoint",
+          "kind": "type"
+        },
+        {
+          "name": "TargetKey",
+          "kind": "type"
+        },
+        {
+          "name": "PriceTarget",
+          "kind": "type"
+        },
+        {
+          "name": "TrendColors",
+          "kind": "type"
+        },
+        {
+          "name": "TargetFanChartProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "TargetFanChart",
+          "props": [
+            {
+              "name": "history",
+              "type": "PricePoint[]",
+              "required": true,
+              "source": "own"
+            },
+            {
+              "name": "targets",
+              "type": "PriceTarget[]",
+              "required": true,
+              "source": "own",
+              "description": "最高、平均、最低三个目标"
+            },
+            {
+              "name": "current",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "description": "当前价；不填取历史最后一个价格"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "horizonLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"12 个月\"",
+              "description": "目标价对应的时间，比如「12 个月」"
+            },
+            {
+              "name": "trend",
+              "type": "TrendColors",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"red-up\"",
+              "description": "涨跌配色"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "240"
+            },
+            {
+              "name": "priceFormatter",
+              "type": "((v: number) => string)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(v) => v.toFixed(2)"
+            },
+            {
+              "name": "selected",
+              "type": "TargetKey | null",
+              "required": false,
+              "source": "own",
+              "description": "受控：选中的目标"
+            },
+            {
+              "name": "defaultSelected",
+              "type": "TargetKey | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "null"
+            },
+            {
+              "name": "onSelectedChange",
+              "type": "((key: TargetKey | null) => void)",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "sound",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "交互音效，默认开启"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "目标价扇形图：历史价格之后接上最高、平均、最低三个目标价，画成从当前点展开的扇形区间。"
+        }
+      ],
+      "primary": "TargetFanChart",
+      "example": "import { TargetFanChart } from \"@/components/linyi/target-fan-chart\";\n\nexport function Example() {\n  return (\n    <TargetFanChart history={[]} targets={[]} />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
       "name": "ru-kiln-surface",
       "slug": "ru-kiln-surface",
       "section": "oriental",

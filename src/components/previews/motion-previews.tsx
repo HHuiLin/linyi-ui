@@ -126,6 +126,19 @@ const ReactionPickerDemo = bindDemo(() => import("@/registry/motion/reaction-pic
 const PollVoteDemo = bindDemo(() => import("@/registry/motion/poll-vote/demo").then((m) => ({ default: m.PollVoteDemo })));
 const ConfettiBurstDemo = bindDemo(() => import("@/registry/motion/confetti-burst/demo").then((m) => ({ default: m.ConfettiBurstDemo })));
 const ClickBurstDemo = bindDemo(() => import("@/registry/motion/click-burst/demo").then((m) => ({ default: m.ClickBurstDemo })));
+const UptimeBarDemo = bindDemo(() => import("@/registry/motion/uptime-bar/demo").then((m) => ({ default: m.UptimeBarDemo })));
+const CandlestickChartDemo = bindDemo(() => import("@/registry/motion/candlestick-chart/demo").then((m) => ({ default: m.CandlestickChartDemo })));
+const OrderBookDemo = bindDemo(() => import("@/registry/motion/order-book/demo").then((m) => ({ default: m.OrderBookDemo })));
+const DepthHeatmapDemo = bindDemo(() => import("@/registry/motion/depth-heatmap/demo").then((m) => ({ default: m.DepthHeatmapDemo })));
+const VolumeProfileDemo = bindDemo(() => import("@/registry/motion/volume-profile/demo").then((m) => ({ default: m.VolumeProfileDemo })));
+const TargetFanChartDemo = bindDemo(() => import("@/registry/motion/target-fan-chart/demo").then((m) => ({ default: m.TargetFanChartDemo })));
+const LineChartDemo = bindDemo(() => import("@/registry/motion/line-chart/demo").then((m) => ({ default: m.LineChartDemo })));
+const SankeyChartDemo = bindDemo(() => import("@/registry/motion/sankey-chart/demo").then((m) => ({ default: m.SankeyChartDemo })));
+const TreemapChartDemo = bindDemo(() => import("@/registry/motion/treemap-chart/demo").then((m) => ({ default: m.TreemapChartDemo })));
+const HeatCalendarDemo = bindDemo(() => import("@/registry/motion/heat-calendar/demo").then((m) => ({ default: m.HeatCalendarDemo })));
+const ReturnsCalendarDemo = bindDemo(() => import("@/registry/motion/returns-calendar/demo").then((m) => ({ default: m.ReturnsCalendarDemo })));
+const BumpChartDemo = bindDemo(() => import("@/registry/motion/bump-chart/demo").then((m) => ({ default: m.BumpChartDemo })));
+const CompositionChartDemo = bindDemo(() => import("@/registry/motion/composition-chart/demo").then((m) => ({ default: m.CompositionChartDemo })));
 
 const ImageViewerDemo = bindDemo(() => import("@/registry/motion/image-viewer/demo").then((m) => ({ default: m.ImageViewerDemo })));
 
@@ -494,6 +507,38 @@ export function MotionPreview({
           compact={compact}
         />
       );
+    case "line-chart":
+      return (
+        <LineChartDemo
+          curve={(values.curve as "smooth" | "linear" | "step") ?? "smooth"}
+          area={Boolean(values.area)}
+          compact={compact}
+        />
+      );
+    case "sankey-chart":
+      return <SankeyChartDemo showValues={values.showValues !== false} compact={compact} />;
+    case "treemap-chart":
+      return <TreemapChartDemo compact={compact} />;
+    case "heat-calendar":
+      return <HeatCalendarDemo colorIndex={Number(values.colorIndex ?? 2)} compact={compact} />;
+    case "returns-calendar":
+      return <ReturnsCalendarDemo trend={(values.trend as "red-up" | "green-up") ?? "red-up"} compact={compact} />;
+    case "bump-chart":
+      return <BumpChartDemo compact={compact} />;
+    case "composition-chart":
+      return <CompositionChartDemo view={(values.view as "bar" | "area") ?? "bar"} compact={compact} />;
+    case "uptime-bar":
+      return <UptimeBarDemo showCounts={Boolean(values.showCounts)} compact={compact} />;
+    case "candlestick-chart":
+      return <CandlestickChartDemo trend={(values.trend as "red-up" | "green-up") ?? "red-up"} compact={compact} />;
+    case "order-book":
+      return <OrderBookDemo trend={(values.trend as "red-up" | "green-up") ?? "red-up"} compact={compact} />;
+    case "depth-heatmap":
+      return <DepthHeatmapDemo compact={compact} />;
+    case "volume-profile":
+      return <VolumeProfileDemo valueArea={Number(values.valueArea ?? 0.7)} compact={compact} />;
+    case "target-fan-chart":
+      return <TargetFanChartDemo trend={(values.trend as "red-up" | "green-up") ?? "red-up"} compact={compact} />;
     default:
       return null;
   }
