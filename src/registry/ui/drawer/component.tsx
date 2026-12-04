@@ -7,19 +7,21 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useTransform,
   type AnimationPlaybackControls,
   type MotionValue,
 } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
-import { SPRING_PANEL } from "@/lib/motion";
+import { SPRING_SETTLE } from "@/lib/motion";
+import { clampVelocity, createVelocityTracker } from "@/lib/touch";
 import { blockEndingPointer, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 const useIsoLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
-/** 拖拽释放时，向下速度超过该值（px/ms）直接关闭 */
-const CLOSE_VELOCITY = 0.7;
+/** 拖拽释放时，向下速度超过该值（px/s）直接关闭 */
+const CLOSE_VELOCITY = 700;
 /** 拖过最低档位高度的这个比例后松手即关闭 */
 const CLOSE_RATIO = 0.35;
 const DEFAULT_SNAP_POINTS = [0.45, 0.9];
@@ -179,7 +181,7 @@ export function DrawerContent({
   const popupRef = useInertWhileEnding<HTMLDivElement>();
   const { setOpen, snapPoints, activeIndex, setActiveIndex, dismissible } =
     useDrawerRoot("DrawerContent");
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotion() ?? false;
   const [vh, setVh] = React.useState(() =>
     typeof window === "undefined" ? 0 : window.innerHeight
   );
@@ -191,14 +193,16 @@ export function DrawerContent({
   );
 
   const y = useMotionValue(offsetOf(activeIndex));
+  const lowestOffset = offsetOf(0);
+  const lowestHeight = Math.max(1, snapPoints[0] * (vh || 640));
+  const backdropOpacity = useTransform(y, [lowestOffset, lowestOffset + lowestHeight], [1, 0]);
+
   const animationRef = React.useRef<AnimationPlaybackControls | null>(null);
+  const velocityTracker = React.useMemo(() => createVelocityTracker(5), []);
   const dragRef = React.useRef<{
     pointerId: number;
     startY: number;
     startOffset: number;
-    lastY: number;
-    lastTime: number;
-    velocity: number;
     moved: boolean;
   } | null>(null);
   const suppressClickRef = React.useRef(false);
@@ -210,14 +214,17 @@ export function DrawerContent({
   }, []);
 
   const settleTo = React.useCallback(
-    (index: number) => {
+    (index: number, velocity = 0) => {
       animationRef.current?.stop();
       const target = offsetOf(index);
       if (reduceMotion) {
         y.set(target);
         return;
       }
-      animationRef.current = animate(y, target, SPRING_PANEL);
+      animationRef.current = animate(y, target, {
+        ...SPRING_SETTLE,
+        velocity: clampVelocity(velocity),
+      });
     },
     [offsetOf, reduceMotion, y]
   );
@@ -238,13 +245,11 @@ export function DrawerContent({
         if (target.closest("input, textarea, select, a, [data-drawer-no-drag]")) return;
         animationRef.current?.stop();
         event.currentTarget.setPointerCapture?.(event.pointerId);
+        velocityTracker.reset(event.timeStamp, event.clientY);
         dragRef.current = {
           pointerId: event.pointerId,
           startY: event.clientY,
           startOffset: y.get(),
-          lastY: event.clientY,
-          lastTime: event.timeStamp,
-          velocity: 0,
           moved: false,
         };
       },
@@ -252,7 +257,7 @@ export function DrawerContent({
         const drag = dragRef.current;
         if (!drag || drag.pointerId !== event.pointerId) return;
         const delta = event.clientY - drag.startY;
-        if (Math.abs(delta) > 4) drag.moved = true;
+        if (Math.abs(delta) > 5) drag.moved = true;
         let next = drag.startOffset + delta;
         // 越过最高档继续上拉时只给四分之一的阻尼位移
         if (next < 0) next *= 0.25;
@@ -260,10 +265,7 @@ export function DrawerContent({
         const lowest = offsetOf(0);
         if (!dismissible && next > lowest) next = lowest + (next - lowest) * 0.25;
         y.set(next);
-        const dt = event.timeStamp - drag.lastTime;
-        if (dt > 0) drag.velocity = (event.clientY - drag.lastY) / dt;
-        drag.lastY = event.clientY;
-        drag.lastTime = event.timeStamp;
+        velocityTracker.push(event.timeStamp, event.clientY);
       },
       onPointerUp(event) {
         const drag = dragRef.current;
@@ -276,25 +278,29 @@ export function DrawerContent({
         }
         suppressClickRef.current = true;
         const current = y.get();
-        const lowestOffset = offsetOf(0);
-        const lowestHeight = snapPoints[0] * vh;
+        const velocity = clampVelocity(velocityTracker.velocity());
+        const lowest = offsetOf(0);
+        const lowH = snapPoints[0] * vh;
         if (
           dismissible &&
-          (current - lowestOffset > lowestHeight * CLOSE_RATIO ||
-            (drag.velocity > CLOSE_VELOCITY && current > lowestOffset - 8))
+          (current - lowest > lowH * CLOSE_RATIO ||
+            (velocity > CLOSE_VELOCITY && current > lowest - 8))
         ) {
           setOpen(false);
           return;
         }
-        const projected = current + drag.velocity * 120;
+        const projected = current + velocity * 0.14;
         let nearest = 0;
         snapPoints.forEach((_, index) => {
           if (Math.abs(offsetOf(index) - projected) < Math.abs(offsetOf(nearest) - projected)) {
             nearest = index;
           }
         });
-        if (nearest === activeIndex) settleTo(nearest);
-        else setActiveIndex(nearest);
+        if (nearest === activeIndex) settleTo(nearest, velocity);
+        else {
+          setActiveIndex(nearest);
+          settleTo(nearest, velocity);
+        }
       },
       onPointerCancel(event) {
         if (!dragRef.current) return;
@@ -303,7 +309,7 @@ export function DrawerContent({
         settleTo(activeIndex);
       },
     }),
-    [activeIndex, dismissible, offsetOf, setActiveIndex, setOpen, settleTo, snapPoints, vh, y]
+    [activeIndex, dismissible, offsetOf, setActiveIndex, setOpen, settleTo, snapPoints, velocityTracker, vh, y]
   );
 
   const dragCtx = React.useMemo<DrawerDragContextValue>(
@@ -319,6 +325,7 @@ export function DrawerContent({
     [dragProps, y]
   );
 
+  const resolvedSize = size ?? "md";
   const panelHeight = vh ? maxSnap * vh : `${maxSnap * 100}dvh`;
   const visibleHeight = vh ? snapPoints[activeIndex] * vh : `${snapPoints[activeIndex] * 100}dvh`;
 
@@ -326,16 +333,22 @@ export function DrawerContent({
     <BaseDialog.Portal>
       <BaseDialog.Backdrop
         ref={backdropRef}
+        data-slot="drawer-backdrop"
         onPointerDownCapture={blockEndingPointer}
+        render={<motion.div style={reduceMotion ? undefined : { opacity: backdropOpacity }} />}
         className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
       />
-      <BaseDialog.Viewport className="pointer-events-none fixed inset-0 z-[var(--z-modal)]">
+      <BaseDialog.Viewport
+        data-slot="drawer-viewport"
+        className="pointer-events-none fixed inset-0 z-[var(--z-modal)]"
+      >
         <BaseDialog.Popup
+          data-slot="drawer-popup"
           onPointerDownCapture={blockEndingPointer}
           className={cn(
             "pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-0 outline-none sm:px-4",
             "transition-[translate] duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-            "data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full data-[ending-style]:duration-180"
+            "data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full data-[ending-style]:duration-160"
           )}
           style={{ height: panelHeight, ...style }}
           data-snap-index={activeIndex}
@@ -343,7 +356,9 @@ export function DrawerContent({
           ref={popupRef}
         >
           <motion.div
-            className={cn(drawerContentVariants({ size }), className)}
+            data-slot="drawer-content"
+            data-size={resolvedSize}
+            className={cn(drawerContentVariants({ size: resolvedSize }), className)}
             style={{ y }}
           >
             <div className="flex min-h-0 flex-col" style={{ height: visibleHeight }}>
@@ -373,6 +388,7 @@ export function DrawerHandle({
   return (
     <button
       type="button"
+      data-slot="drawer-handle"
       aria-label={`调整抽屉高度，当前 ${percent}%`}
       className={cn(
         "group flex h-7 w-full shrink-0 cursor-grab touch-none items-center justify-center outline-none active:cursor-grabbing",
@@ -410,6 +426,7 @@ export function DrawerHeader({ className, ...props }: React.ComponentPropsWithRe
   const drag = React.useContext(DrawerDragContext);
   return (
     <div
+      data-slot="drawer-header"
       className={cn("shrink-0 touch-none space-y-1.5 px-5 pb-3", className)}
       {...drag?.dragProps}
       {...props}
@@ -425,6 +442,7 @@ export function DrawerTitle({
 }) {
   return (
     <BaseDialog.Title
+      data-slot="drawer-title"
       className={cn("text-sm font-semibold tracking-tight text-fg", className)}
       {...props}
     />
@@ -439,6 +457,7 @@ export function DrawerDescription({
 }) {
   return (
     <BaseDialog.Description
+      data-slot="drawer-description"
       className={cn("text-xs leading-relaxed text-fg-secondary", className)}
       {...props}
     />
@@ -448,6 +467,7 @@ export function DrawerDescription({
 export function DrawerBody({ className, ...props }: React.ComponentPropsWithRef<"div">) {
   return (
     <div
+      data-slot="drawer-body"
       className={cn("min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 pb-4", className)}
       {...props}
     />
@@ -457,6 +477,7 @@ export function DrawerBody({ className, ...props }: React.ComponentPropsWithRef<
 export function DrawerFooter({ className, ...props }: React.ComponentPropsWithRef<"div">) {
   return (
     <div
+      data-slot="drawer-footer"
       className={cn(
         "flex shrink-0 items-center justify-end gap-2 border-t border-line px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
         className

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 import { useDragGate } from "@/lib/touch";
@@ -90,6 +90,7 @@ export function AreaChart({
   ...props
 }: AreaChartProps) {
   const uid = React.useId().replace(/:/g, "");
+  const reduce = useReducedMotion() ?? false;
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const svgRef = React.useRef<SVGSVGElement | null>(null);
   const gate = useDragGate(svgRef, "x");
@@ -174,6 +175,7 @@ export function AreaChart({
 
   const guideX = useMotionValue(xCoords[xCoords.length - 1] ?? padLeft);
   const smoothGuideX = useSpring(guideX, SPRING_PROGRESS);
+  const displayGuideX = reduce ? guideX : smoothGuideX;
 
   React.useEffect(() => {
     if (activeIndex !== null && xCoords[activeIndex] !== undefined) {
@@ -329,9 +331,9 @@ export function AreaChart({
               <motion.path
                 d={sg.area}
                 fill={`url(#area-grad-${uid}-${sg.series.key})`}
-                initial={{ opacity: 0 }}
+                initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.28 }}
               />
               <motion.path
                 d={sg.line}
@@ -340,9 +342,9 @@ export function AreaChart({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                initial={{ pathLength: 0.15, opacity: 0.4 }}
+                initial={reduce ? false : { pathLength: 0.15, opacity: 0.4 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                transition={reduce ? { duration: 0 } : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
               />
             </g>
           ))}
@@ -351,8 +353,8 @@ export function AreaChart({
           {activeIndex !== null && (
             <>
               <motion.line
-                x1={smoothGuideX}
-                x2={smoothGuideX}
+                x1={displayGuideX}
+                x2={displayGuideX}
                 y1={padTop}
                 y2={baselineY}
                 stroke="var(--line-strong)"

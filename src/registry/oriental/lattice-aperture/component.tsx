@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type ApertureShape = "moon" | "begonia" | "octagon" | "vase";
 
@@ -48,6 +49,7 @@ export function LatticeAperture({
 }: LatticeApertureProps) {
   const [internalShape, setInternalShape] = React.useState<ApertureShape>(aperture ?? "moon");
   const uid = React.useId().replace(/:/g, "");
+  const reduce = !!useReducedMotion();
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -76,6 +78,7 @@ export function LatticeAperture({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     rawX.set((e.clientX - r.left) / r.width - 0.5);
@@ -193,7 +196,7 @@ export function LatticeAperture({
                 {active && (
                   <motion.span
                     layoutId={`lattice-aperture-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill bg-inverse"
                   />
                 )}

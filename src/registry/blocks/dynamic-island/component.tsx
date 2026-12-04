@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   Play,
   Pause,
@@ -15,7 +15,17 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_PROGRESS, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import {
+  EASE_LEAVE,
+  FADE_REDUCED_IN,
+  FADE_REDUCED_OUT,
+  INSTANT_TRANSITION,
+  SPRING_CONTINUITY,
+  SPRING_PROGRESS,
+  SPRING_SNAPPY,
+  swapIconRecipe,
+  swapTextRecipe,
+} from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export type DynamicIslandMode = "build" | "audio" | "sync";
@@ -65,6 +75,9 @@ export function DynamicIsland({
   compact = false,
   className,
 }: DynamicIslandProps) {
+  const reduce = !!useReducedMotion();
+  const iconSwap = swapIconRecipe(reduce);
+  const textSwap = swapTextRecipe(reduce);
   const [open, setOpen] = React.useState(defaultOpen);
   const [running, setRunning] = React.useState(true);
   const [progress, setProgress] = React.useState(64);
@@ -133,13 +146,18 @@ export function DynamicIsland({
   const compactWidth = compact ? 168 : 196;
   const expandedWidth = compact ? 252 : 348;
 
+  const iconKey = isDone ? "done" : mode;
+  const headerTitle = open ? copy.expandedTitle : isDone ? "已完成" : cancelled ? "已取消" : copy.compactTitle;
+
   return (
     <motion.div
+      data-slot="dynamic-island"
+      data-state={open ? "open" : "closed"}
       animate={{
         width: open ? expandedWidth : compactWidth,
         borderRadius: open ? 22 : 999,
       }}
-      transition={SPRING_SMOOTH}
+      transition={reduce ? INSTANT_TRANSITION : SPRING_CONTINUITY}
       role="region"
       aria-label="灵动岛状态面板"
       onKeyDown={(e) => {
@@ -160,16 +178,26 @@ export function DynamicIsland({
           setOpen((o) => !o);
         }}
         aria-expanded={open}
-        className="flex w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+        className="flex w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.07]"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-white/10">
-            {renderIcon()}
+          <span className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-white/10">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={iconKey} {...iconSwap} className="inline-flex items-center justify-center">
+                {renderIcon()}
+              </motion.span>
+            </AnimatePresence>
           </span>
           <div className="min-w-0">
-            <div className="truncate text-xs font-medium leading-tight">
-              {open ? copy.expandedTitle : isDone ? "已完成" : cancelled ? "已取消" : copy.compactTitle}
-            </div>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={headerTitle}
+                {...textSwap}
+                className="truncate text-xs font-medium leading-tight"
+              >
+                {headerTitle}
+              </motion.div>
+            </AnimatePresence>
             {open && (
               <div className="mt-0.5 truncate text-[10px] text-white/60">
                 {cancelled ? copy.pausedText : isDone ? copy.doneText : running ? copy.subtitle : copy.pausedText}
@@ -195,10 +223,17 @@ export function DynamicIsland({
         {open && (
           <motion.div
             key="island-expanded-body"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={SPRING_SNAPPY}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={
+              reduce
+                ? { opacity: 1, transition: FADE_REDUCED_IN }
+                : { opacity: 1, height: "auto", transition: SPRING_SNAPPY }
+            }
+            exit={
+              reduce
+                ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                : { opacity: 0, height: 0, transition: EASE_LEAVE }
+            }
             className="overflow-hidden"
           >
             <div className="space-y-3 border-t border-white/10 px-3.5 pb-3.5 pt-2.5">
@@ -228,7 +263,7 @@ export function DynamicIsland({
                 >
                   <motion.div
                     animate={{ scaleX: cancelled ? 0 : progress / 100 }}
-                    transition={SPRING_PROGRESS}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_PROGRESS}
                     className={cn(
                       "h-full w-full origin-left rounded-full",
                       isDone ? "bg-success" : "bg-accent"

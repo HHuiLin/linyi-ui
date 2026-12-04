@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, LayoutGroup, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { EASE_EXIT, SPRING_MORPH } from "@/lib/motion";
+import { BLUR, EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, PRESS_SCALE, SPRING_MORPH } from "@/lib/motion";
 
 interface MorphingDialogContextValue {
   open: boolean;
@@ -14,6 +14,8 @@ interface MorphingDialogContextValue {
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   titleId: string;
   descriptionId: string;
+  origin: "trigger" | "center";
+  reduceMotion: boolean;
 }
 
 const MorphingDialogContext = React.createContext<MorphingDialogContextValue | null>(null);
@@ -29,15 +31,23 @@ export interface MorphingDialogProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** 形变起点：trigger 从触发卡片长出，center 从屏幕中心形变展开 */
+  origin?: "trigger" | "center";
 }
 
-/** 共享变形弹层：触发卡片与展开后的浮层共用 layoutId，展开时从卡片原位置平滑放大 */
-export function MorphingDialog({ children, open: openProp, defaultOpen = false, onOpenChange }: MorphingDialogProps) {
+/** 共享变形弹层：触发卡片与展开后的浮层共用 layoutId，或从中心平滑形变展开 */
+export function MorphingDialog({
+  children,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  origin = "trigger",
+}: MorphingDialogProps) {
   const [inner, setInner] = React.useState(defaultOpen);
   const open = openProp ?? inner;
   const uid = React.useId().replace(/:/g, "");
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotion() ?? false;
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -48,8 +58,17 @@ export function MorphingDialog({ children, open: openProp, defaultOpen = false, 
   );
 
   const ctx = React.useMemo(
-    () => ({ open, setOpen, uid, triggerRef, titleId: `${uid}-title`, descriptionId: `${uid}-desc` }),
-    [open, setOpen, uid]
+    () => ({
+      open,
+      setOpen,
+      uid,
+      triggerRef,
+      titleId: `${uid}-title`,
+      descriptionId: `${uid}-desc`,
+      origin,
+      reduceMotion,
+    }),
+    [open, setOpen, uid, origin, reduceMotion]
   );
 
   return (
@@ -67,7 +86,7 @@ export interface MorphingDialogTriggerProps
 }
 
 export function MorphingDialogTrigger({ className, children, onClick, ref, style, ...props }: MorphingDialogTriggerProps) {
-  const { open, setOpen, uid, triggerRef } = useMorphingDialog("MorphingDialogTrigger");
+  const { open, setOpen, uid, triggerRef, origin, reduceMotion } = useMorphingDialog("MorphingDialogTrigger");
   return (
     <motion.button
       ref={(el: HTMLButtonElement | null) => {
@@ -76,10 +95,11 @@ export function MorphingDialogTrigger({ className, children, onClick, ref, style
         else if (ref) ref.current = el;
       }}
       type="button"
-      layoutId={`${uid}-surface`}
+      layoutId={origin === "trigger" && !reduceMotion ? `${uid}-surface` : undefined}
+      whileTap={reduceMotion ? undefined : { scale: PRESS_SCALE }}
       aria-haspopup="dialog"
       aria-expanded={open}
-      className={cn("relative cursor-pointer overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-accent", className)}
+      className={cn("relative cursor-pointer touch-manipulation overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-accent", className)}
       style={{ borderRadius: 14, ...style }}
       onClick={(event) => {
         onClick?.(event);
@@ -111,7 +131,7 @@ export interface MorphingDialogContentProps extends Omit<React.ComponentPropsWit
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function MorphingDialogContent({ className, children, closeOnBackdrop = true, style, ...props }: MorphingDialogContentProps) {
-  const { open, setOpen, uid, triggerRef, titleId, descriptionId } = useMorphingDialog("MorphingDialogContent");
+  const { open, setOpen, uid, triggerRef, titleId, descriptionId, origin, reduceMotion } = useMorphingDialog("MorphingDialogContent");
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const backdropRef = React.useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = React.useState(false);
@@ -172,8 +192,8 @@ export function MorphingDialogContent({ className, children, closeOnBackdrop = t
             aria-hidden="true"
             className="fixed inset-0 bg-[var(--scrim-backdrop)] backdrop-blur-[4px]"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: EASE_EXIT }}
+            animate={{ opacity: 1, transition: reduceMotion ? FADE_REDUCED_IN : undefined }}
+            exit={{ opacity: 0, transition: reduceMotion ? FADE_REDUCED_OUT : EASE_LEAVE }}
             onAnimationStart={(definition) => markInertOnExit(backdropRef.current, definition)}
             onClick={() => closeOnBackdrop && setOpen(false)}
           />
@@ -185,8 +205,28 @@ export function MorphingDialogContent({ className, children, closeOnBackdrop = t
               aria-labelledby={titleId}
               aria-describedby={descriptionId}
               tabIndex={-1}
-              layoutId={`${uid}-surface`}
-              exit={{ opacity: 0, transition: EASE_EXIT }}
+              layoutId={origin === "trigger" && !reduceMotion ? `${uid}-surface` : undefined}
+              initial={
+                origin === "center"
+                  ? reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.9, filter: `blur(${BLUR.panel}px)` }
+                  : undefined
+              }
+              animate={
+                origin === "center"
+                  ? reduceMotion
+                    ? { opacity: 1, transition: FADE_REDUCED_IN }
+                    : { opacity: 1, scale: 1, filter: "blur(0px)", transition: SPRING_MORPH }
+                  : undefined
+              }
+              exit={
+                reduceMotion
+                  ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                  : origin === "center"
+                    ? { opacity: 0, scale: 0.94, filter: `blur(${BLUR.panelLeave}px)`, transition: EASE_LEAVE }
+                    : { opacity: 0, transition: EASE_LEAVE }
+              }
               onAnimationStart={(definition) => markInertOnExit(panelRef.current, definition)}
               className={cn(
                 "pointer-events-auto relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto border border-line-strong bg-surface text-fg shadow-dialog outline-none",
@@ -224,7 +264,7 @@ export function MorphingDialogClose({ className, children, onClick, ...props }: 
       className={cn(
         children
           ? ""
-          : "absolute top-3 right-3 z-[1] inline-flex size-8 items-center justify-center rounded-pill bg-surface/80 text-fg-secondary backdrop-blur-sm transition-colors hover:bg-well hover:text-fg",
+          : "absolute top-3 right-3 z-[1] inline-flex size-8 items-center justify-center rounded-pill bg-surface/80 text-fg-secondary backdrop-blur-sm transition-[color,background-color,transform] duration-150 motion-reduce:transition-none hover:bg-well hover:text-fg active:scale-95",
         "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent",
         className
       )}

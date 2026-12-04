@@ -62,7 +62,7 @@ export function InkTones({ showSpecimen = true, copyable = true, compact = false
           >
             <span
               className={cn(
-                "block rounded-[10px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5",
+                "block rounded-[10px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5",
                 compact ? "h-10" : "h-16"
               )}
               style={{ background: `var(${t.token})`, boxShadow: "inset 0 0 0 1px rgba(127,127,127,0.18)" }}

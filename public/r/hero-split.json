@@ -68,7 +68,7 @@
               "type": "string",
               "required": false,
               "source": "own",
-              "defaultValue": "\"v2.6 · 201 个源码组件\""
+              "defaultValue": "\"v2.6 · 258 个源码组件\""
             },
             {
               "name": "title",

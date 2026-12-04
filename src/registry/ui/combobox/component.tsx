@@ -4,7 +4,11 @@ import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { swapTextRecipe } from "@/lib/motion";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
+import { SlidingHighlightBar, useSlidingHighlight } from "@/components/ui/menu-highlight";
 
 export const Combobox = BaseCombobox.Root;
 export const ComboboxValue = BaseCombobox.Value;
@@ -15,9 +19,8 @@ export const useComboboxFilter = BaseCombobox.useFilter;
 
 export const comboboxInputGroupVariants = cva(
   [
-    "relative flex w-full items-center gap-1.5 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150",
-    "focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20",
-    "has-[:disabled]:opacity-45 has-[:disabled]:pointer-events-none",
+    "ui-focus-within ui-invalid-ring relative flex w-full items-center gap-1.5 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150",
+    "has-[:disabled]:opacity-48 has-[:disabled]:pointer-events-none",
   ].join(" "),
   {
     variants: {
@@ -31,7 +34,7 @@ export const comboboxInputGroupVariants = cva(
         lg: "min-h-control-lg px-3.5 text-sm",
       },
       invalid: {
-        true: "border-danger focus-within:border-danger focus-within:ring-danger/20",
+        true: "border-danger",
         false: "",
       },
     },
@@ -44,19 +47,13 @@ export const comboboxInputGroupVariants = cva(
 );
 
 export const comboboxPopupVariants = cva(
-  [
-    "min-w-[var(--anchor-width)] max-w-[min(calc(100vw-24px),420px)] overflow-hidden rounded-[14px] border border-line-strong bg-surface/96 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none",
-    "origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-    "data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
-    "data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
-  ].join(" ")
+  "ui-overlay-grow min-w-[var(--anchor-width)] max-w-[min(calc(100vw-24px),420px)] overflow-hidden rounded-[14px] border border-line-strong bg-surface/96 p-1.5 text-fg shadow-popover backdrop-blur-md outline-none"
 );
 
 export const comboboxItemVariants = cva(
   [
-    "relative flex min-h-[34px] w-full cursor-pointer select-none items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-xs text-fg outline-none transition-colors",
+    "ui-disabled relative z-10 flex min-h-[34px] w-full cursor-pointer select-none items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-xs text-fg outline-none transition-colors",
     "data-[highlighted]:bg-well data-[selected]:font-medium",
-    "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
   ].join(" ")
 );
 
@@ -76,10 +73,16 @@ export function ComboboxInputGroup({
   invalid = false,
   ...props
 }: ComboboxInputGroupProps) {
+  const resolvedVariant = variant ?? "surface";
+  const resolvedSize = size ?? "md";
   return (
     <BaseCombobox.InputGroup
+      data-slot="combobox-input-group"
+      data-variant={resolvedVariant}
+      data-size={resolvedSize}
+      data-invalid={invalid ? "true" : undefined}
       className={cn(
-        comboboxInputGroupVariants({ variant, size, invalid }),
+        comboboxInputGroupVariants({ variant: resolvedVariant, size: resolvedSize, invalid }),
         className
       )}
       {...props}
@@ -140,6 +143,7 @@ export function ComboboxInput({
         />
       )}
       <BaseCombobox.Input
+        data-slot="combobox-input"
         onCompositionStart={handleCompositionStart}
         onCompositionEnd={handleCompositionEnd}
         onKeyDown={handleKeyDown}
@@ -168,9 +172,10 @@ export function ComboboxTrigger({
 }: ComboboxTriggerProps) {
   return (
     <BaseCombobox.Trigger
+      data-slot="combobox-trigger"
       aria-label="展开选项列表"
       className={cn(
-        "inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[6px] text-fg-muted transition-[color,background-color,transform] duration-150 cursor-pointer hover:bg-well hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
+        "ui-focus-ring inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[6px] text-fg-muted transition-[color,background-color,transform] duration-150 cursor-pointer hover:bg-well hover:text-fg",
         "data-[popup-open]:rotate-180",
         className
       )}
@@ -196,9 +201,10 @@ export function ComboboxClear({
 }: ComboboxClearProps) {
   return (
     <BaseCombobox.Clear
+      data-slot="combobox-clear"
       aria-label="清空已选项"
       className={cn(
-        "inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[6px] text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
+        "ui-focus-ring inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[6px] text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg",
         className
       )}
       {...props}
@@ -224,10 +230,16 @@ export function ComboboxChips({
   invalid = false,
   ...props
 }: ComboboxChipsProps) {
+  const resolvedVariant = variant ?? "surface";
+  const resolvedSize = size ?? "md";
   return (
     <BaseCombobox.Chips
+      data-slot="combobox-chips"
+      data-variant={resolvedVariant}
+      data-size={resolvedSize}
+      data-invalid={invalid ? "true" : undefined}
       className={cn(
-        comboboxInputGroupVariants({ variant, size, invalid }),
+        comboboxInputGroupVariants({ variant: resolvedVariant, size: resolvedSize, invalid }),
         "flex-wrap py-1",
         className
       )}
@@ -249,11 +261,21 @@ export function ComboboxChip({
   children,
   ...props
 }: ComboboxChipProps) {
+  const reduce = useReducedMotion() ?? false;
+  const recipe = swapTextRecipe(reduce);
   return (
     <BaseCombobox.Chip
+      data-slot="combobox-chip"
+      render={
+        <motion.div
+          layout={!reduce ? "position" : undefined}
+          initial={recipe.initial}
+          animate={recipe.animate}
+          exit={recipe.exit}
+        />
+      }
       className={cn(
-        "inline-flex max-w-full items-center gap-1 rounded-badge border border-line bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-fg outline-none transition-colors",
-        "focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20",
+        "ui-focus-within inline-flex max-w-full items-center gap-1 rounded-badge border border-line bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-fg outline-none transition-colors",
         className
       )}
       {...props}
@@ -278,6 +300,7 @@ export function ComboboxChipRemove({
 }: ComboboxChipRemoveProps) {
   return (
     <BaseCombobox.ChipRemove
+      data-slot="combobox-chip-remove"
       aria-label="移除该项"
       className={cn(
         "inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg",
@@ -309,11 +332,14 @@ export function ComboboxContent({
   sideOffset = 6,
   anchor,
   children,
+  ref,
   ...props
 }: ComboboxContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   return (
     <BaseCombobox.Portal>
       <BaseCombobox.Positioner
+        data-slot="combobox-positioner"
         side={side}
         align={align}
         sideOffset={sideOffset}
@@ -321,6 +347,9 @@ export function ComboboxContent({
         className="z-[var(--z-popover)] outline-none"
       >
         <BaseCombobox.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          data-slot="combobox-content"
+          onPointerDownCapture={blockEndingPointer}
           className={cn(comboboxPopupVariants(), className)}
           {...props}
         >
@@ -339,15 +368,23 @@ export interface ComboboxListProps
   className?: string;
 }
 
-export function ComboboxList({ className, ...props }: ComboboxListProps) {
+export function ComboboxList({ className, children, ref, ...props }: ComboboxListProps) {
+  const { containerRef, highlightRef } = useSlidingHighlight<HTMLDivElement>();
   return (
-    <BaseCombobox.List
-      className={cn(
-        "max-h-[248px] overflow-y-auto space-y-0.5 outline-none data-[empty]:p-0",
-        className
-      )}
-      {...props}
-    />
+    <div ref={containerRef} className="ui-menu-list relative">
+      <SlidingHighlightBar highlightRef={highlightRef} />
+      <BaseCombobox.List
+        ref={ref}
+        data-slot="combobox-list"
+        className={cn(
+          "relative max-h-[248px] overflow-y-auto space-y-0.5 outline-none data-[empty]:p-0",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </BaseCombobox.List>
+    </div>
   );
 }
 
@@ -366,11 +403,15 @@ export function ComboboxItem({
 }: ComboboxItemProps) {
   return (
     <BaseCombobox.Item
+      data-slot="combobox-item"
       className={cn(comboboxItemVariants(), className)}
       {...props}
     >
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      <BaseCombobox.ItemIndicator className="flex-shrink-0 text-accent">
+      <BaseCombobox.ItemIndicator
+        data-slot="combobox-item-indicator"
+        className="flex-shrink-0 text-accent"
+      >
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
       </BaseCombobox.ItemIndicator>
     </BaseCombobox.Item>
@@ -386,8 +427,9 @@ export function ComboboxGroupLabel({
 > & { className?: string }) {
   return (
     <BaseCombobox.GroupLabel
+      data-slot="combobox-group-label"
       className={cn(
-        "px-2.5 pb-1 pt-2 font-mono-num text-[10px] tracking-wide text-fg-muted select-none",
+        "relative z-10 px-2.5 pb-1 pt-2 font-mono-num text-[10px] tracking-wide text-fg-muted select-none",
         className
       )}
       {...props}
@@ -405,8 +447,9 @@ export function ComboboxEmpty({
 > & { className?: string }) {
   return (
     <BaseCombobox.Empty
+      data-slot="combobox-empty"
       className={cn(
-        "px-3 py-5 text-center text-xs text-fg-muted empty:hidden",
+        "relative z-10 px-3 py-5 text-center text-xs text-fg-muted empty:hidden",
         className
       )}
       {...props}
@@ -425,8 +468,9 @@ export function ComboboxStatus({
 > & { className?: string }) {
   return (
     <BaseCombobox.Status
+      data-slot="combobox-status"
       className={cn(
-        "px-2.5 py-1.5 text-[11px] text-fg-muted empty:hidden",
+        "relative z-10 px-2.5 py-1.5 text-[11px] text-fg-muted empty:hidden",
         className
       )}
       {...props}
@@ -443,7 +487,8 @@ export function ComboboxSeparator({
 > & { className?: string }) {
   return (
     <BaseCombobox.Separator
-      className={cn("my-1 h-px bg-line", className)}
+      data-slot="combobox-separator"
+      className={cn("relative z-10 my-1 h-px bg-line", className)}
       {...props}
     />
   );

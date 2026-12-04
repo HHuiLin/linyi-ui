@@ -5,12 +5,13 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SNAPPY, SPRING_SWITCH } from "@/lib/motion";
 import { isFinePointer } from "@/lib/touch";
 
 export interface RefractionDockItem {
@@ -63,6 +64,7 @@ function DockSlot({
 }: DockSlotProps) {
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
+  const reduce = useReducedMotion() ?? false;
   // 触屏没有悬停：轻点时短暂显示名称标签，作为悬停提示的回退
   const [touchPeek, setTouchPeek] = React.useState(false);
   const peekTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,6 +88,7 @@ function DockSlot({
   const targetSize = useTransform(
     [mouseRelX, magnificationMv, distanceMv],
     (latest) => {
+      if (reduce) return baseSize;
       const x = latest[0] as number;
       const mag = latest[1] as number;
       const dist = latest[2] as number;
@@ -97,13 +100,10 @@ function DockSlot({
     }
   );
 
-  const smoothSize = useSpring(targetSize, {
-    stiffness: 380,
-    damping: 28,
-    mass: 0.55,
-  });
+  const smoothSize = useSpring(targetSize, SPRING_SWITCH);
 
   const iconScale = useTransform(smoothSize, (sz) => {
+    if (reduce) return 1;
     const ratio = sz / baseSize;
     return Math.min(ratio, 1.25);
   });
@@ -115,10 +115,17 @@ function DockSlot({
       <AnimatePresence>
         {showTooltip && (
           <motion.span
-            initial={{ opacity: 0, y: 4, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.92 }}
-            transition={SPRING_SNAPPY}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.92 }}
+            animate={
+              reduce
+                ? { opacity: 1, transition: FADE_REDUCED_IN }
+                : { opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }
+            }
+            exit={
+              reduce
+                ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                : { opacity: 0, y: 3, scale: 0.94, transition: EASE_LEAVE }
+            }
             role="tooltip"
             className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-pill bg-inverse text-fg-inverse px-2 py-0.5 text-[10px] font-medium shadow-popover"
           >

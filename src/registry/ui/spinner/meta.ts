@@ -9,9 +9,21 @@ export const meta: RegistryMeta = {
   tier: "free",
   since: "2026-12-02",
   stageWidth: "narrow",
-  dependencies: ["lucide-react"],
+  dependencies: ["class-variance-authority", "lucide-react"],
   registryDependencies: ["cn", "linyi-theme"],
   params: [
+    {
+      key: "variant",
+      label: "节奏形态",
+      type: "select",
+      options: [
+        { value: "ring", label: "圆环旋转" },
+        { value: "dots", label: "三点跳动" },
+        { value: "bars", label: "柱形律动" },
+        { value: "pulse", label: "呼吸波纹" },
+      ],
+      defaultValue: "ring",
+    },
     { key: "decorative", label: "只做装饰", type: "toggle", defaultValue: false },
   ],
   specs: [

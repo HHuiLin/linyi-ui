@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { INSTANT_TRANSITION, SPRING_SNAPPY } from "@/lib/motion";
 
 export type SealVariant = "zhu" | "bai";
 export type SealShape = "square" | "round" | "rect";
@@ -40,6 +41,7 @@ export function SealBadge({
   "aria-label": ariaLabel,
 }: SealBadgeProps) {
   const id = React.useId().replace(/:/g, "");
+  const reduce = !!useReducedMotion();
   const [stamps, setStamps] = React.useState(0);
   const h = size;
   const w = shape === "rect" ? Math.max(size * 1.7, size * 0.62 * Math.max(2, [...text].length)) : size;
@@ -77,9 +79,9 @@ export function SealBadge({
       width={w}
       height={h}
       viewBox={`0 0 ${w} ${h}`}
-      initial={stamps === 0 ? false : { scale: 1.35, opacity: 0, rotate: -6 }}
+      initial={stamps === 0 || reduce ? false : { scale: 1.35, opacity: 0, rotate: -6 }}
       animate={{ scale: 1, opacity: 1, rotate: -2 }}
-      transition={{ type: "spring", stiffness: 520, damping: 24, mass: 0.7 }}
+      transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
       style={{ overflow: "visible", display: "block" }}
       aria-hidden="true"
     >

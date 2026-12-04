@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Bell, Droplets, Keyboard, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_KEYCAP } from "@/lib/motion";
+import { PRESS_SCALE, SPRING_KEYCAP } from "@/lib/motion";
 import { playSound, type SoundEffectName } from "@/lib/sound";
 
 export interface SoundPadItem {
@@ -48,6 +48,7 @@ export function SoundPad({
   const [pulseMap, setPulseMap] = React.useState<Record<string, number>>({});
   const [pressedId, setPressedId] = React.useState<string | null>(null);
   const lastPointer = React.useRef("mouse");
+  const reduce = useReducedMotion() ?? false;
   // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
   const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   React.useEffect(
@@ -106,8 +107,9 @@ export function SoundPad({
                   trigger(pad);
                 }
               }}
-              animate={{ y: pressed ? 2.5 : 0, scale: pressed ? 0.975 : 1 }}
-              transition={SPRING_KEYCAP}
+              animate={reduce ? undefined : { y: pressed ? 2.5 : 0, scale: pressed ? PRESS_SCALE : 1 }}
+              whileTap={reduce ? undefined : { scale: PRESS_SCALE }}
+              transition={reduce ? { duration: 0 } : SPRING_KEYCAP}
               className={cn(
                 "relative flex w-full cursor-pointer touch-manipulation flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] select-none outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 stage ? "h-[92px] px-3" : compact ? "h-[68px] px-2" : "h-[86px] px-3"
@@ -122,7 +124,7 @@ export function SoundPad({
               }}
             >
               <AnimatePresence mode="popLayout">
-                {pulse > 0 && (
+                {pulse > 0 && !reduce && (
                   <motion.span
                     key={pulse}
                     initial={{ scale: 0.45, opacity: 0.45 }}

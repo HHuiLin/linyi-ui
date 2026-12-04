@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_OUT, INSTANT_TRANSITION, SPRING_SNAPPY } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export type SealCarving = "yang" | "yin" | "leisure";
@@ -32,6 +32,7 @@ export function CinnabarSeal({
   compact = false,
   className,
 }: CinnabarSealProps) {
+  const reduce = !!useReducedMotion();
   const [stampCount, setStampCount] = React.useState(0);
   const [stampedAt, setStampedAt] = React.useState<string | null>(null);
   const uid = React.useId().replace(/:/g, "");
@@ -55,13 +56,13 @@ export function CinnabarSeal({
       <div className="relative flex items-center justify-center">
         {/* Ink bleed pulse ring on stamp */}
         <AnimatePresence mode="popLayout">
-          {stampCount > 0 && (
+          {stampCount > 0 && !reduce && (
             <motion.span
               key={stampCount}
               initial={{ scale: 0.92, opacity: 0.4 }}
               animate={{ scale: 1.12, opacity: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={EASE_OUT}
               className="pointer-events-none absolute inset-0"
               style={{
                 borderRadius: isLeisure ? "9999px" : "8px",
@@ -74,8 +75,8 @@ export function CinnabarSeal({
         <motion.button
           type="button"
           onClick={handleStamp}
-          whileTap={{ scale: 0.975 }}
-          transition={SPRING_SNAPPY}
+          whileTap={reduce ? undefined : { scale: 0.975 }}
+          transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
           aria-label={`落印：${text}`}
           className={cn(
             "relative overflow-hidden cursor-pointer flex items-center justify-center font-serif outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",

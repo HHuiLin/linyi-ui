@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { capturePointer, useDragGate, type DragGateMode } from "@/lib/touch";
+import { blockEndingPointer, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 
 /* ---------------------------------- 色彩换算 ---------------------------------- */
 
@@ -290,7 +291,13 @@ export function ColorPickerPanel({
     "repeating-conic-gradient(rgb(0 0 0 / 0.12) 0% 25%, transparent 0% 50%) 0 0 / 8px 8px";
 
   return (
-    <div ref={rootRef} className={cn("w-60 space-y-3", className)} style={{ ...cssVars, ...style }} {...props}>
+    <div
+      ref={rootRef}
+      data-slot="color-picker-panel"
+      className={cn("w-60 space-y-3", className)}
+      style={{ ...cssVars, ...style }}
+      {...props}
+    >
       <div
         role="slider"
         tabIndex={0}
@@ -469,22 +476,28 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const [shown, setShown] = React.useState(() => value ?? defaultValue ?? hsvaToHex(FALLBACK));
   const current = value ?? shown;
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
+  const resolvedSize = size ?? "md";
 
   return (
     <BasePopover.Root>
-      <BasePopover.Trigger aria-label={`${label}，当前 ${current}`} className={cn(colorPickerTriggerVariants({ size }), className)}>
+      <BasePopover.Trigger
+        data-slot="color-picker-trigger"
+        data-size={resolvedSize}
+        aria-label={`${label}，当前 ${current}`}
+        className={cn("ui-focus-ring", colorPickerTriggerVariants({ size: resolvedSize }), className)}
+      >
         <span aria-hidden="true" className="size-5 rounded-[6px] border border-line" style={{ background: current }} />
         <span>{current}</span>
       </BasePopover.Trigger>
       <BasePopover.Portal>
         <BasePopover.Positioner side={side} sideOffset={8} align="start" className="z-[var(--z-popover)]">
           <BasePopover.Popup
+            ref={popupRef}
+            data-slot="color-picker-content"
             aria-label={label}
-            className={cn(
-              "origin-[var(--transform-origin)] rounded-[14px] border border-line-strong bg-surface p-3 text-fg shadow-popover outline-none",
-              "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-              "data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0"
-            )}
+            onPointerDownCapture={blockEndingPointer}
+            className="ui-overlay-grow rounded-[14px] border border-line-strong bg-surface p-3 text-fg shadow-popover outline-none"
           >
             <ColorPickerPanel
               value={value}

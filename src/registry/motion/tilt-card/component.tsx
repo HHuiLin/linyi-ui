@@ -10,6 +10,7 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 import { cn } from "@/lib/cn";
+import { SPRING_SMOOTH } from "@/lib/motion";
 import { isFinePointer } from "@/lib/touch";
 
 export interface TiltCardProps extends Omit<HTMLMotionProps<"div">, "children"> {
@@ -41,9 +42,9 @@ export function TiltCard({
   const glintY = useMotionValue(25);
   const glintOpacity = useMotionValue(0);
 
-  const rotateX = useSpring(rawRotateX, { stiffness: 260, damping: 24, mass: 0.7 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 260, damping: 24, mass: 0.7 });
-  const smoothGlintOpacity = useSpring(glintOpacity, { stiffness: 240, damping: 28 });
+  const rotateX = useSpring(rawRotateX, SPRING_SMOOTH);
+  const rotateY = useSpring(rawRotateY, SPRING_SMOOTH);
+  const smoothGlintOpacity = useSpring(glintOpacity, SPRING_SMOOTH);
 
   const glintBackground = useMotionTemplate`radial-gradient(circle 120px at ${glintX}% ${glintY}%, rgba(var(--accent-rgb), 0.14), rgba(255, 255, 255, 0.12) 42%, transparent 72%)`;
 

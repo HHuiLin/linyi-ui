@@ -5,12 +5,13 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
 import { ArrowDownToLine, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_PROGRESS, SPRING_SNAPPY, SPRING_SWAP } from "@/lib/motion";
+import { PRESS_SCALE, SPRING_PROGRESS, SPRING_SNAPPY, swapIconRecipe, swapTextRecipe } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export type DownloadState = "idle" | "downloading" | "done";
@@ -35,10 +36,14 @@ export function DownloadButton({
   className,
 }: DownloadButtonProps) {
   const [state, setState] = React.useState<DownloadState>("idle");
+  const reduce = useReducedMotion() ?? false;
+  const iconRecipe = swapIconRecipe(reduce);
+  const textRecipe = swapTextRecipe(reduce);
   const progress = useMotionValue(0);
   const smoothProgress = useSpring(progress, SPRING_PROGRESS);
+  const displayProgress = reduce ? progress : smoothProgress;
   const clipPath = useTransform(
-    smoothProgress,
+    displayProgress,
     (v) => `inset(0 ${Math.max(0, (1 - v) * 100).toFixed(2)}% 0 0)`
   );
   // 百分比读数直接由 MotionValue 写入文本节点，避免逐帧 setState 重渲染整个按钮
@@ -92,8 +97,8 @@ export function DownloadButton({
     <motion.button
       type="button"
       onClick={handleClick}
-      whileTap={state === "downloading" ? undefined : { scale: 0.965 }}
-      transition={SPRING_SNAPPY}
+      whileTap={state === "downloading" || reduce ? undefined : { scale: PRESS_SCALE }}
+      transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
       aria-live="polite"
       className={cn(
         "relative isolate inline-flex h-10 min-w-[148px] items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-medium select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
@@ -124,10 +129,9 @@ export function DownloadButton({
           {state === "idle" && (
             <motion.span
               key="icon-idle"
-              initial={{ opacity: 0, scale: 0.75, y: -3 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.75, y: 3 }}
-              transition={SPRING_SWAP}
+              initial={iconRecipe.initial}
+              animate={iconRecipe.animate}
+              exit={iconRecipe.exit}
               className="inline-flex"
             >
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -136,22 +140,20 @@ export function DownloadButton({
           {state === "downloading" && (
             <motion.span
               key="icon-loading"
-              initial={{ opacity: 0, scale: 0.75 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.75 }}
-              transition={SPRING_SWAP}
+              initial={iconRecipe.initial}
+              animate={iconRecipe.animate}
+              exit={iconRecipe.exit}
               className="inline-flex"
             >
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
             </motion.span>
           )}
           {state === "done" && (
             <motion.span
               key="icon-done"
-              initial={{ opacity: 0, scale: 0.65 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.75 }}
-              transition={SPRING_SWAP}
+              initial={iconRecipe.initial}
+              animate={iconRecipe.animate}
+              exit={iconRecipe.exit}
               className="inline-flex text-white"
             >
               <Check className="h-3.5 w-3.5" />
@@ -162,10 +164,9 @@ export function DownloadButton({
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={state}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            transition={SPRING_SWAP}
+            initial={textRecipe.initial}
+            animate={textRecipe.animate}
+            exit={textRecipe.exit}
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap",
               state === "done" && "text-white"

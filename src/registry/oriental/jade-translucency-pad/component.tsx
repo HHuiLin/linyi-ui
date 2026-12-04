@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { capturePointer, useDragGate } from "@/lib/touch";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 
 export type JadeVariety = "mutton" | "spinach" | "inkjade";
 
@@ -66,6 +66,7 @@ export function JadeTranslucencyPad({
   className,
 }: JadeTranslucencyPadProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [internalJade, setInternalJade] = React.useState<JadeVariety>(jade ?? "mutton");
   const [internalVal, setInternalVal] = React.useState<number>(value ?? 64);
   // 按压与悬停只在离散时刻切换；探针坐标属于逐帧高频数据，用 MotionValue 直驱 transform
@@ -119,8 +120,8 @@ export function JadeTranslucencyPad({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={currentVal}
-        animate={{ scale: pressed ? 0.986 : 1 }}
-        transition={SPRING_SNAPPY}
+        animate={{ scale: pressed && !reduce ? 0.986 : 1 }}
+        transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") {
             commitValue(Math.min(100, currentVal + 5));
@@ -186,7 +187,7 @@ export function JadeTranslucencyPad({
           aria-hidden="true"
           initial={false}
           animate={{ scaleX: currentVal / 100 }}
-          transition={SPRING_SMOOTH}
+          transition={reduce ? INSTANT_TRANSITION : SPRING_SMOOTH}
           className="pointer-events-none absolute inset-0 origin-left"
           style={{
             background: `linear-gradient(90deg, transparent 0%, ${st.subGlow} 100%)`,
@@ -229,7 +230,7 @@ export function JadeTranslucencyPad({
                 {active && (
                   <motion.span
                     layoutId={`jade-variety-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill bg-inverse"
                   />
                 )}

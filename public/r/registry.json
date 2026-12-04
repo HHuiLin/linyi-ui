@@ -585,10 +585,12 @@
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -1123,10 +1125,12 @@
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -1175,10 +1179,12 @@
       "description": "支持回车与中英文逗号分词、去重校验、数量上限及键盘焦点切换的标签输入框。",
       "dependencies": [
         "class-variance-authority",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -1207,10 +1213,12 @@
       "description": "零第三方日期库依赖的日历原语，支持单选、区间选择、中文周一首列、年月快切与方向键网格导航。",
       "dependencies": [
         "class-variance-authority",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [
@@ -1321,6 +1329,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -1525,10 +1534,12 @@
       "description": "可选半星的评分控件，悬停预览分值，方向键与数字键都能改分，每次改分带一声轻触音效。",
       "dependencies": [
         "class-variance-authority",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "sound",
         "linyi-theme"
       ],
@@ -1807,6 +1818,7 @@
       "title": "加载指示",
       "description": "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
       "dependencies": [
+        "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
@@ -1826,7 +1838,8 @@
         "code": "U.49",
         "tier": "free",
         "exports": [
-          "Spinner"
+          "Spinner",
+          "spinnerVariants"
         ]
       }
     },
@@ -1963,6 +1976,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "sound",
         "linyi-theme"
       ],
@@ -2267,6 +2281,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "touch",
         "linyi-theme"
       ],
@@ -2361,6 +2376,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -2759,6 +2775,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "sound",
         "linyi-theme"
       ],
@@ -5013,6 +5030,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5043,6 +5061,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5073,6 +5092,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5162,6 +5182,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5192,6 +5213,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5310,6 +5332,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5371,6 +5394,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5401,6 +5425,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "touch",
         "linyi-theme"
       ],
       "files": [
@@ -5573,6 +5598,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "motion",
         "linyi-theme"
       ],
       "files": [

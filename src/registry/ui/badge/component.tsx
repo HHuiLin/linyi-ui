@@ -56,7 +56,13 @@ export function Badge({
   const dotClass = DOT_TONES[variant ?? "neutral"];
 
   return (
-    <span className={cn(badgeVariants({ variant, size }), className)} {...props}>
+    <span
+      data-slot="badge"
+      data-variant={variant ?? "neutral"}
+      data-size={size ?? "md"}
+      className={cn(badgeVariants({ variant, size }), className)}
+      {...props}
+    >
       {dot && (
         <span className="relative flex w-1.5 h-1.5 flex-shrink-0" aria-hidden="true">
           {pulse && (

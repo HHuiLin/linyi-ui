@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type SongKilnPreset = "ru" | "guan" | "ge" | "jian" | "ding";
 
@@ -127,6 +128,7 @@ export function RuKilnSurface({
   const lusterTx = useTransform(lusterX, (v) => `${v - 50}%`);
   const lusterTy = useTransform(lusterY, (v) => `${v - 50}%`);
   const filterId = React.useId().replace(/:/g, "");
+  const reduce = !!useReducedMotion();
 
   React.useEffect(() => {
     if (kiln) setInternalKiln(kiln);
@@ -145,6 +147,7 @@ export function RuKilnSurface({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     lusterX.set(((e.clientX - r.left) / r.width) * 100);
@@ -160,7 +163,7 @@ export function RuKilnSurface({
     <div className={cn("w-full space-y-2.5", compact ? "max-w-[272px]" : "max-w-[440px]", className)}>
       <motion.div
         layout
-        transition={SPRING_SMOOTH}
+        transition={reduce ? INSTANT_TRANSITION : SPRING_SMOOTH}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         className={cn(
@@ -269,7 +272,7 @@ export function RuKilnSurface({
                   {active && (
                     <motion.span
                       layoutId={`ru-kiln-pill-${filterId}`}
-                      transition={SPRING_SNAPPY}
+                      transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                       className="absolute inset-0 rounded-pill bg-well"
                     />
                   )}

@@ -10,7 +10,7 @@ export const meta: RegistryMeta = {
   since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
-  registryDependencies: ["cn", "motion"],
+  registryDependencies: ["cn", "motion", "touch"],
   params: [
     {
       key: "mood",
@@ -35,7 +35,7 @@ export const meta: RegistryMeta = {
   ],
   specs: [
     { label: "去线形水墨", content: "完全摒弃生硬矢量山峰轮廓线，通过多层羽化墨晕、柔焦云气与楮纸肌理营造湿墨渗纸感。" },
-    { label: "质感变化", content: "切换画境时纸底、远岚、近墨与朱砂印章整体连续过渡，指针移动带动三远墨层缓慢呼吸错位。" },
+    { label: "质感与动态节奏", content: "切换画境时纸底、远岚与朱砂印章整体连续过渡；首屏云岚采用 14s 缓漂营造画境，开启减少动态效果时停止漂移与指针视差，触摸屏关闭视差。" },
     { label: "应用场景", content: "独立设计品牌官网首屏、数字美术馆主视觉、东方生活方式与高定产品发布页。" },
   ],
 };

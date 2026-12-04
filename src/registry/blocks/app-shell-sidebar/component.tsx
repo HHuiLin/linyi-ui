@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Check, ChevronRight, ChevronsUpDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY } from "@/lib/motion";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuGroup } from "@/registry/ui/dropdown-menu/component";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/ui/sheet/component";
 
@@ -231,6 +231,7 @@ export function AppShellSidebar({
 
   const rail = collapsed;
   const navSliderId = React.useId();
+  const reduce = !!useReducedMotion();
 
   const renderItem = (item: ShellNavItem, depth: number): React.ReactNode => {
     const hasChildren = Boolean(item.children?.length);
@@ -251,7 +252,7 @@ export function AppShellSidebar({
       <motion.span
         layoutId={navSliderId}
         data-shell-slider=""
-        transition={SPRING_SNAPPY}
+        transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
         className="pointer-events-none absolute inset-0 rounded-[8px] bg-surface shadow-panel ring-1 ring-line"
       />
     ) : null;

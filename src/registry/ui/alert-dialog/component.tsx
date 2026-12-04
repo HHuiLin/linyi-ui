@@ -67,12 +67,18 @@ export function AlertDialogContent({
     <BaseAlertDialog.Portal>
       <BaseAlertDialog.Backdrop
         ref={backdropRef}
+        data-slot="alert-dialog-backdrop"
         onPointerDownCapture={blockEndingPointer}
         className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
       />
-      <BaseAlertDialog.Viewport className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
+      <BaseAlertDialog.Viewport
+        data-slot="alert-dialog-viewport"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4"
+      >
         <BaseAlertDialog.Popup
           ref={mergeNodeRef(popupRef, ref)}
+          data-slot="alert-dialog-content"
+          data-size={size ?? "sm"}
           onPointerDownCapture={blockEndingPointer}
           className={cn(alertDialogContentVariants({ size }), className)}
           {...props}
@@ -88,7 +94,7 @@ export function AlertDialogHeader({
   className,
   ...props
 }: React.ComponentPropsWithRef<"div">) {
-  return <div className={cn("space-y-1.5", className)} {...props} />;
+  return <div data-slot="alert-dialog-header" className={cn("space-y-1.5", className)} {...props} />;
 }
 
 export function AlertDialogTitle({
@@ -102,6 +108,7 @@ export function AlertDialogTitle({
 }) {
   return (
     <BaseAlertDialog.Title
+      data-slot="alert-dialog-title"
       className={cn("text-sm font-semibold tracking-tight text-fg", className)}
       {...props}
     />
@@ -119,6 +126,7 @@ export function AlertDialogDescription({
 }) {
   return (
     <BaseAlertDialog.Description
+      data-slot="alert-dialog-description"
       className={cn("text-xs leading-relaxed text-fg-secondary", className)}
       {...props}
     />
@@ -131,6 +139,7 @@ export function AlertDialogFooter({
 }: React.ComponentPropsWithRef<"div">) {
   return (
     <div
+      data-slot="alert-dialog-footer"
       className={cn(
         "mt-5 flex items-center justify-end gap-2 pt-3 border-t border-line",
         className
@@ -151,8 +160,9 @@ export function AlertDialogCancel({
 }) {
   return (
     <BaseAlertDialog.Close
+      data-slot="alert-dialog-cancel"
       className={cn(
-        "ui-btn ui-btn-default h-control-sm rounded-[8px] px-3.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+        "ui-btn ui-btn-default ui-focus-ring ui-disabled h-control-sm rounded-[8px] px-3.5 text-xs",
         className
       )}
       {...props}
@@ -176,6 +186,8 @@ export function AlertDialogAction({
 }: AlertDialogActionProps) {
   return (
     <BaseAlertDialog.Close
+      data-slot="alert-dialog-action"
+      data-variant={intent ?? "danger"}
       className={cn(alertDialogActionVariants({ intent }), className)}
       {...props}
     />

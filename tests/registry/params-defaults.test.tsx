@@ -80,7 +80,8 @@ describe("参数调节面板与音效默认约定", () => {
     expect(filterTabs).toHaveLength(6);
     expect(filterTabs[0]).toHaveAttribute("aria-selected", "true");
     expect(filterTabs[0]).toHaveTextContent("全部");
-    expect(filterTabs[1]).toHaveTextContent("");
+    expect(filterTabs[1]).toHaveAttribute("aria-selected", "false");
+    expect(within(filterTabs[1]).getByText("基础").className).toContain("w-0");
   });
 
   it("移动端抽屉不重复列集合入口，顶部为精简 2 列站点导航", async () => {

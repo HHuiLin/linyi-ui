@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, Copy, Loader2, RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SMOOTH } from "@/lib/motion";
 
 export type ToolResultStatus = "idle" | "running" | "success" | "error";
 
@@ -66,6 +66,7 @@ export function ToolResult({
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const [copied, setCopied] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
+  const reduce = useReducedMotion() ?? false;
 
   const open = controlledOpen ?? internalOpen;
 
@@ -125,7 +126,7 @@ export function ToolResult({
       >
         <span className="flex items-center gap-2 min-w-0 font-mono-num text-[11px] text-fg">
           {status === "running" ? (
-            <Loader2 className="w-3.5 h-3.5 text-accent animate-spin flex-shrink-0" aria-hidden="true" />
+            <Loader2 className={cn("w-3.5 h-3.5 text-accent flex-shrink-0", !reduce && "animate-spin motion-reduce:animate-none")} aria-hidden="true" />
           ) : (
             <span
               className={cn("w-1.5 h-1.5 rounded-pill flex-shrink-0", meta.dotClass)}
@@ -160,10 +161,17 @@ export function ToolResult({
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={SPRING_SMOOTH}
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={
+              reduce
+                ? { opacity: 1, transition: FADE_REDUCED_IN }
+                : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }
+            }
+            exit={
+              reduce
+                ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                : { height: 0, opacity: 0, transition: EASE_LEAVE }
+            }
             className="overflow-hidden"
           >
             <div className={cn("border-t border-line", compact ? "p-2.5" : "p-3 space-y-2.5")}>

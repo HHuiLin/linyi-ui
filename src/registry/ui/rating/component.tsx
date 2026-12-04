@@ -3,11 +3,13 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Star } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { SPRING_SNAPPY, staggerDelay } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export const ratingVariants = cva(
-  "inline-flex items-center rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
+  "ui-focus-ring ui-disabled inline-flex items-center rounded-[8px] touch-manipulation",
   {
     variants: {
       size: {
@@ -62,8 +64,8 @@ export function Rating({
   sound = true,
   icon: Icon = Star,
   getValueText = defaultValueText,
-  size,
-  tone,
+  size = "md",
+  tone = "warning",
   className,
   onKeyDown,
   onPointerLeave,
@@ -77,8 +79,29 @@ export function Rating({
   const [inner, setInner] = React.useState(() => clamp(defaultValue));
   const value = valueProp === undefined ? inner : clamp(valueProp);
   const [hover, setHover] = React.useState<number | null>(null);
+  const [cascade, setCascade] = React.useState<{ from: number; to: number; seq: number }>({
+    from: 0,
+    to: 0,
+    seq: 0,
+  });
+  const prevValueRef = React.useRef(value);
+  const reduce = useReducedMotion() ?? false;
   const interactive = !readOnly && !disabled;
   const shown = interactive && hover !== null ? hover : value;
+
+  React.useEffect(() => {
+    const prev = prevValueRef.current;
+    if (value !== prev) {
+      prevValueRef.current = value;
+      if (value > prev) {
+        setCascade((c) => ({
+          from: Math.floor(prev),
+          to: Math.ceil(value) - 1,
+          seq: c.seq + 1,
+        }));
+      }
+    }
+  }, [value]);
 
   const commit = (next: number) => {
     const v = clamp(next);
@@ -94,8 +117,15 @@ export function Rating({
     return event.clientX - rect.left < rect.width / 2 ? index + 0.5 : index + 1;
   };
 
+  const resolvedSize = size ?? "md";
+  const resolvedTone = tone ?? "warning";
+  const cascadeSpan = Math.max(1, cascade.to - cascade.from + 1);
+
   return (
     <div
+      data-slot="rating"
+      data-size={resolvedSize}
+      data-variant={resolvedTone}
       role="slider"
       tabIndex={disabled ? -1 : 0}
       aria-valuemin={0}
@@ -104,7 +134,11 @@ export function Rating({
       aria-valuetext={getValueText(value, max)}
       aria-readonly={readOnly || undefined}
       aria-disabled={disabled || undefined}
-      className={cn(ratingVariants({ size, tone }), interactive && "cursor-pointer", className)}
+      className={cn(
+        ratingVariants({ size: resolvedSize, tone: resolvedTone }),
+        interactive && "cursor-pointer",
+        className
+      )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || !interactive) return;
@@ -126,10 +160,27 @@ export function Rating({
     >
       {Array.from({ length: max }, (_, index) => {
         const fill = Math.min(1, Math.max(0, shown - index));
+        const isLit = fill > 0;
+        const inCascade =
+          cascade.seq > 0 && index >= cascade.from && index <= cascade.to && isLit;
+        const delay = inCascade
+          ? staggerDelay(index - cascade.from, cascadeSpan, 0.045, 0.22)
+          : 0;
+
         return (
-          <span
-            key={index}
+          <motion.span
+            key={inCascade ? `${index}-${cascade.seq}` : index}
+            data-slot="rating-item"
+            data-filled={isLit ? "true" : "false"}
             aria-hidden="true"
+            initial={inCascade && !reduce ? { scale: 0.72 } : false}
+            animate={{ scale: 1 }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { ...SPRING_SNAPPY, delay }
+            }
+            whileTap={interactive && !reduce ? { scale: 0.88 } : undefined}
             className="relative inline-flex shrink-0"
             style={{ width: "var(--rating-icon)", height: "var(--rating-icon)" }}
             onPointerMove={(event) => {
@@ -149,9 +200,10 @@ export function Rating({
               style={{
                 color: "var(--rating-fill)",
                 clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)`,
+                transitionDelay: inCascade && !reduce ? `${Math.round(delay * 1000)}ms` : "0ms",
               }}
             />
-          </span>
+          </motion.span>
         );
       })}
     </div>

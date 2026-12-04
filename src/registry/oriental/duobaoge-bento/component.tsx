@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { swapTextRecipe } from "@/lib/motion";
 
 export type CabinetTone = "xuan" | "rosewood";
 
@@ -66,6 +66,8 @@ export function DuobaogeBento({
   compact = false,
   className,
 }: DuobaogeBentoProps) {
+  const reduce = !!useReducedMotion();
+  const detailMotion = swapTextRecipe(reduce);
   const [activeId, setActiveId] = React.useState<string>("moon");
   const current = items.find((i) => i.id === activeId) ?? items[0];
   const dark = cabinetTone === "rosewood";
@@ -213,13 +215,10 @@ export function DuobaogeBento({
         className="overflow-hidden rounded-[10px] px-3 py-2"
         style={{ background: cellBg, border: `1px solid ${cellBorder}` }}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, x: -6 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 6 }}
-            transition={SPRING_SNAPPY}
+            {...detailMotion}
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px]"
           >
             <div className="flex items-center gap-2 min-w-0">

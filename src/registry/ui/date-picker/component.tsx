@@ -5,6 +5,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, useInertWhileEnding } from "@/components/ui/inert-while-ending";
 import {
   Calendar,
   addDays,
@@ -19,11 +20,7 @@ export interface DatePreset {
 }
 
 export const datePickerTriggerVariants = cva(
-  [
-    "inline-flex w-full items-center justify-between gap-2 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer outline-none",
-    "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20",
-    "disabled:opacity-45 disabled:pointer-events-none",
-  ].join(" "),
+  "ui-focus-ring ui-invalid-ring ui-disabled inline-flex w-full items-center justify-between gap-2 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer",
   {
     variants: {
       variant: {
@@ -36,7 +33,7 @@ export const datePickerTriggerVariants = cva(
         lg: "h-control-lg px-3.5 text-sm",
       },
       invalid: {
-        true: "border-danger focus-visible:border-danger focus-visible:ring-danger/20",
+        true: "border-danger",
         false: "",
       },
     },
@@ -140,6 +137,7 @@ export function DatePicker({
   ...props
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
   const [viewMonth, setViewMonth] = React.useState<Date>(() =>
     normalizeDate(new Date())
   );
@@ -206,14 +204,25 @@ export function DatePicker({
   const fallbackPlaceholder =
     placeholder ?? (mode === "range" ? "选择开始与结束日期" : "选择日期");
 
+  const resolvedVariant = variant ?? "surface";
+  const resolvedSize = size ?? "md";
+
   return (
     <BasePopover.Root open={open} onOpenChange={setOpen}>
-      <div className="relative flex w-full items-center">
+      <div
+        data-slot="date-picker"
+        data-variant={resolvedVariant}
+        data-size={resolvedSize}
+        className="relative flex w-full items-center"
+      >
         <BasePopover.Trigger
+          data-slot="date-picker-trigger"
+          data-variant={resolvedVariant}
+          data-size={resolvedSize}
           disabled={disabled}
           aria-invalid={invalid || undefined}
           className={cn(
-            datePickerTriggerVariants({ variant, size, invalid }),
+            datePickerTriggerVariants({ variant: resolvedVariant, size: resolvedSize, invalid }),
             clearable && hasValue && !disabled && "pr-8",
             className
           )}
@@ -265,16 +274,17 @@ export function DatePicker({
           className="z-[var(--z-popover)] outline-none"
         >
           <BasePopover.Popup
-            className={cn(
-              "max-w-[calc(100vw-24px)] rounded-[16px] border border-line-strong bg-surface/96 p-3 text-fg shadow-popover backdrop-blur-md outline-none",
-              "origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-              "data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
-              "data-[ending-style]:opacity-0 data-[ending-style]:scale-95"
-            )}
+            ref={popupRef}
+            data-slot="date-picker-content"
+            onPointerDownCapture={blockEndingPointer}
+            className="ui-overlay-grow max-w-[calc(100vw-24px)] rounded-[16px] border border-line-strong bg-surface/96 p-3 text-fg shadow-popover backdrop-blur-md outline-none"
           >
             <div className="flex flex-col gap-3 sm:flex-row">
               {showPresets && resolvedPresets.length > 0 && (
-                <div className="flex flex-row flex-wrap gap-1 border-b border-line pb-2.5 sm:w-[104px] sm:flex-col sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2.5">
+                <div
+                  data-slot="date-picker-presets"
+                  className="flex flex-row flex-wrap gap-1 border-b border-line pb-2.5 sm:w-[104px] sm:flex-col sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2.5"
+                >
                   <span className="hidden px-2 pb-1 text-[10px] font-mono-num text-fg-muted sm:block">
                     快捷区间
                   </span>

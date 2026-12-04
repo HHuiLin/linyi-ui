@@ -189,8 +189,11 @@ export function FormattedInput({
 
   return (
     <div
+      data-slot="formatted-input"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
       data-invalid={invalid ? "true" : undefined}
-      className={cn(formattedInputVariants({ variant, size, invalid }), containerClassName)}
+      className={cn("ui-focus-within ui-invalid-ring", formattedInputVariants({ variant, size, invalid }), containerClassName)}
     >
       {options.length > 0 && (
         <span className="relative flex h-full shrink-0 items-center border-r border-line">

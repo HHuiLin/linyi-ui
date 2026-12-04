@@ -9,7 +9,7 @@ export const meta: RegistryMeta = {
   tier: "free",
   since: "2026-11-27",
   dependencies: ["motion"],
-  registryDependencies: ["cn", "motion"],
+  registryDependencies: ["cn", "motion", "touch"],
   params: [
     {
       key: "lacquer",

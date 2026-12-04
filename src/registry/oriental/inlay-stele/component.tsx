@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence, useMotionValue, useTransform } from "motion/react";
+import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import { SPRING_SNAPPY, swapTextRecipe } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type SteleFinish = "bronze" | "stone" | "silver";
 
@@ -86,6 +87,8 @@ export function InlayStele({
   compact = false,
   className,
 }: InlaySteleProps) {
+  const reduce = !!useReducedMotion();
+  const textSwap = swapTextRecipe(reduce);
   const [internalFinish, setInternalFinish] = React.useState<SteleFinish>(finish ?? "bronze");
   // 光泽跟随属于逐帧高频数据：用 MotionValue 直驱 transform 与 opacity，绕过 React 重渲染
   const sheenX = useMotionValue(38);
@@ -114,6 +117,7 @@ export function InlayStele({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     sheenX.set(((e.clientX - r.left) / r.width) * 100);
@@ -129,8 +133,7 @@ export function InlayStele({
     <motion.div
       role="button"
       tabIndex={0}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.985 }}
+      whileTap={reduce ? undefined : { scale: 0.985 }}
       transition={SPRING_SNAPPY}
       onClick={cycleFinish}
       onKeyDown={(e) => {
@@ -217,13 +220,10 @@ export function InlayStele({
       </div>
 
       <div className="relative z-10 flex items-center justify-between text-[10px] font-mono-num opacity-70">
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={activeFinish}
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3 }}
-            transition={EASE_OUT}
+            {...textSwap}
           >
             {st.name}
           </motion.span>

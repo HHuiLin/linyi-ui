@@ -1,10 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import {
+  EASE_LEAVE,
+  EASE_OUT,
+  FADE_REDUCED_IN,
+  FADE_REDUCED_OUT,
+  INSTANT_TRANSITION,
+  SPRING_SNAPPY,
+} from "@/lib/motion";
 
 export type PricingAudience = "individual" | "team";
 export type UiPlanCycle = "yearly" | "lifetime";
@@ -96,7 +103,7 @@ export function PricingMatrix({
   aiProCount = 10,
   orientalTotalCount = 22,
   aiTotalCount = 19,
-  freeComponents = 149,
+  freeComponents = 221,
   proUnlocked = false,
   audience: controlledAudience,
   defaultAudience = "individual",
@@ -120,6 +127,7 @@ export function PricingMatrix({
   bundleLifetime = 1199,
 }: PricingMatrixProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [internalAudience, setInternalAudience] = React.useState<PricingAudience>(defaultAudience);
   const [internalUiCycle, setInternalUiCycle] = React.useState<UiPlanCycle>(defaultUiCycle);
   const [internalSeats, setInternalSeats] = React.useState<number>(defaultSeats);
@@ -415,7 +423,7 @@ export function PricingMatrix({
                 {active && (
                   <motion.span
                     layoutId={`pricing-matrix-audience-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                   />
                 )}
@@ -430,10 +438,9 @@ export function PricingMatrix({
       <AnimatePresence initial={false}>
         {audience === "team" && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={EASE_OUT}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, height: "auto", transition: EASE_OUT }}
+            exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, height: 0, transition: EASE_LEAVE }}
             className="overflow-hidden"
           >
             <div className="lacquer-panel rounded-panel p-4 sm:p-5 space-y-4">
@@ -537,7 +544,7 @@ export function PricingMatrix({
                         {active && (
                           <motion.span
                             layoutId={`sku-ui-cycle-pill-${uid}`}
-                            transition={SPRING_SNAPPY}
+                            transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                             className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                           />
                         )}

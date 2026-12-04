@@ -268,7 +268,7 @@ function DaySwitch({ checked, label, onChange }: { checked: boolean; label: stri
         aria-hidden
         className="size-4 rounded-full bg-surface shadow-sm"
         animate={{ x: checked ? 16 : 0 }}
-        transition={reduce ? { duration: 0 } : { type: "spring", ...SPRING_SWITCH }}
+        transition={reduce ? { duration: 0 } : SPRING_SWITCH}
       />
     </button>
   );

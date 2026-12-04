@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
-import { EASE_OUT } from "@/lib/motion";
+import { EASE_OUT, staggerDelay } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export interface BarChartSeries {
@@ -67,6 +67,7 @@ export function BarChart({
   ...props
 }: BarChartProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const reduce = useReducedMotion() ?? false;
   const [width, setWidth] = React.useState(440);
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
   const [hiddenKeys, setHiddenKeys] = React.useState<Set<string>>(() => new Set());
@@ -299,9 +300,13 @@ export function BarChart({
                             activeIndex === null || isHovered ? 0.92 : 0.45
                           }
                           style={{ transformOrigin: `${bx + barW / 2}px ${padTop + plotH}px` }}
-                          initial={{ scaleY: 0 }}
+                          initial={reduce ? false : { scaleY: 0 }}
                           animate={{ scaleY: 1 }}
-                          transition={{ ...EASE_OUT, delay: dIdx * 0.025 }}
+                          transition={
+                            reduce
+                              ? { duration: 0 }
+                              : { ...EASE_OUT, delay: staggerDelay(dIdx, data.length, 0.025, 0.45) }
+                          }
                         />
                       );
                     })
@@ -339,9 +344,21 @@ export function BarChart({
                             activeIndex === null || isHovered ? 0.94 : 0.45
                           }
                           style={{ transformOrigin: `${bx + singleW / 2}px ${padTop + plotH}px` }}
-                          initial={{ scaleY: 0 }}
+                          initial={reduce ? false : { scaleY: 0 }}
                           animate={{ scaleY: 1 }}
-                          transition={{ ...EASE_OUT, delay: dIdx * 0.025 + sIdx * 0.015 }}
+                          transition={
+                            reduce
+                              ? { duration: 0 }
+                              : {
+                                  ...EASE_OUT,
+                                  delay: staggerDelay(
+                                    dIdx * activeSeries.length + sIdx,
+                                    data.length * activeSeries.length,
+                                    0.02,
+                                    0.45
+                                  ),
+                                }
+                          }
                         />
                       );
                     })}

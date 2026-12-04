@@ -53,6 +53,8 @@ export function ScrollBar({
   const resolvedOrientation = orientation ?? "vertical";
   return (
     <BaseScrollArea.Scrollbar
+      data-slot="scroll-bar"
+      data-orientation={resolvedOrientation}
       orientation={resolvedOrientation}
       className={cn(
         scrollBarVariants({ orientation: resolvedOrientation }),
@@ -60,7 +62,10 @@ export function ScrollBar({
       )}
       {...props}
     >
-      <BaseScrollArea.Thumb className="relative flex-1 rounded-pill bg-fg-muted/40 hover:bg-fg-muted/65 transition-colors" />
+      <BaseScrollArea.Thumb
+        data-slot="scroll-bar-thumb"
+        className="relative flex-1 rounded-pill bg-fg-muted/40 hover:bg-fg-muted/65 transition-colors"
+      />
     </BaseScrollArea.Scrollbar>
   );
 }
@@ -91,16 +96,20 @@ export function ScrollArea({
 
   return (
     <BaseScrollArea.Root
+      data-slot="scroll-area"
+      data-variant={variant ?? "plain"}
+      data-orientation={orientation}
       className={cn(scrollAreaVariants({ variant }), className)}
       {...props}
     >
       <BaseScrollArea.Viewport
+        data-slot="scroll-area-viewport"
         className={cn(
           "h-full w-full overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35",
           viewportClassName
         )}
       >
-        <BaseScrollArea.Content className={cn("min-w-full", contentClassName)}>
+        <BaseScrollArea.Content data-slot="scroll-area-content" className={cn("min-w-full", contentClassName)}>
           {children}
         </BaseScrollArea.Content>
       </BaseScrollArea.Viewport>

@@ -9,7 +9,7 @@ export const meta: RegistryMeta = {
   tier: "free",
   since: "2026-11-27",
   featuredHome: false,
-  dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+  dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   registryDependencies: [],
   params: [
     {

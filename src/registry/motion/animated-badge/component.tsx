@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { PRESS_SCALE, SPRING_SNAPPY } from "@/lib/motion";
 
 export type AnimatedBadgeStatus = "live" | "ready" | "warning" | "paused";
 
@@ -55,7 +55,8 @@ export function AnimatedBadge({
   className,
 }: AnimatedBadgeProps) {
   const tone = STATUS_STYLES[status];
-  const shouldPulse = pulse ?? status !== "paused";
+  const reduce = useReducedMotion() ?? false;
+  const shouldPulse = !reduce && (pulse ?? status !== "paused");
 
   const content = (
     <>
@@ -94,12 +95,12 @@ export function AnimatedBadge({
     return (
       <motion.button
         type="button"
-        whileTap={{ scale: 0.96 }}
-        transition={SPRING_SNAPPY}
+        whileTap={reduce ? undefined : { scale: PRESS_SCALE }}
+        transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         onClick={onClick}
         className={cn(
           sharedClass,
-          "cursor-pointer hover:border-line-strong hover:bg-surface-2"
+          "cursor-pointer touch-manipulation hover:border-line-strong hover:bg-surface-2"
         )}
       >
         {content}

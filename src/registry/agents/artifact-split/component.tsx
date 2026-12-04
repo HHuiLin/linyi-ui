@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Code2, Eye, Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -74,6 +74,7 @@ export function ArtifactSplit({
   className,
 }: ArtifactSplitProps) {
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
   const [internalView, setInternalView] = React.useState<ArtifactSplitView>(defaultView);
   const [internalVersionId, setInternalVersionId] = React.useState<string>(
     versions[versions.length - 1]?.id ?? ""
@@ -183,7 +184,7 @@ export function ArtifactSplit({
                 {active && (
                   <motion.span
                     layoutId={`artifact-split-view-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                   />
                 )}

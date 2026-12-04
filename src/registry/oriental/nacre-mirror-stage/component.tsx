@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type NacreTone = "celadon" | "indigo" | "champagne";
 
@@ -61,6 +62,7 @@ export function NacreMirrorStage({
     glintOpacity.set(0.45 * intensity);
   }, [intensity, glintOpacity]);
   const uid = React.useId().replace(/:/g, "");
+  const reduce = !!useReducedMotion();
   const tone = NACRE_PALETTES[iridescence];
 
   const rawRx = useMotionValue(0);
@@ -79,6 +81,7 @@ export function NacreMirrorStage({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const px = (e.clientX - r.left) / r.width;
@@ -101,8 +104,8 @@ export function NacreMirrorStage({
       <motion.div
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
-        whileTap={{ scale: 0.97 }}
-        transition={SPRING_SNAPPY}
+        whileTap={reduce ? undefined : { scale: 0.97 }}
+        transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
         className={cn(
           "relative flex items-center justify-center cursor-pointer",
           compact ? "h-[154px] w-[154px]" : "h-[214px] w-[214px]"

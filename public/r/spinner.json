@@ -5,6 +5,7 @@
   "title": "加载指示",
   "description": "单独放一个转圈。放进按钮时不另占一行，减弱动效时停住。",
   "dependencies": [
+    "class-variance-authority",
     "lucide-react"
   ],
   "registryDependencies": [
@@ -16,7 +17,7 @@
       "path": "src/registry/ui/spinner/component.tsx",
       "target": "components/linyi/spinner.tsx",
       "type": "registry:ui",
-      "content": "import type { ComponentPropsWithRef } from \"react\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\n\nexport interface SpinnerProps extends ComponentPropsWithRef<\"svg\"> {\n  /** 读屏时朗读的状态。装饰用时改传 decorative */\n  label?: string;\n  /** 放进已有名字的按钮里时关掉读屏，避免说两遍 */\n  decorative?: boolean;\n}\n\nexport function Spinner({\n  className,\n  label = \"正在加载\",\n  decorative = false,\n  ...props\n}: SpinnerProps) {\n  if (decorative) {\n    return (\n      <Loader2\n        aria-hidden=\"true\"\n        className={cn(\"size-4 animate-spin motion-reduce:animate-none\", className)}\n        {...props}\n      />\n    );\n  }\n\n  return (\n    <Loader2\n      role=\"status\"\n      aria-label={label}\n      className={cn(\"size-4 animate-spin motion-reduce:animate-none text-fg-secondary\", className)}\n      {...props}\n    />\n  );\n}\n"
+      "content": "import type { ComponentPropsWithRef } from \"react\";\nimport { Loader2 } from \"lucide-react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/cn\";\n\nexport const spinnerVariants = cva(\"inline-block shrink-0\", {\n  variants: {\n    size: {\n      sm: \"size-3.5\",\n      md: \"size-4\",\n      lg: \"size-5\",\n    },\n  },\n  defaultVariants: {\n    size: \"md\",\n  },\n});\n\nexport interface SpinnerProps\n  extends ComponentPropsWithRef<\"svg\">,\n    VariantProps<typeof spinnerVariants> {\n  /** 加载节奏形态：圆环旋转、三点跳动、柱形律动、呼吸波纹 */\n  variant?: \"ring\" | \"dots\" | \"bars\" | \"pulse\";\n  /** 读屏时朗读的状态。装饰用时改传 decorative */\n  label?: string;\n  /** 放进已有名字的按钮里时关掉读屏，避免说两遍 */\n  decorative?: boolean;\n}\n\nexport function Spinner({\n  className,\n  variant = \"ring\",\n  size = \"md\",\n  label = \"正在加载\",\n  decorative = false,\n  ...props\n}: SpinnerProps) {\n  const resolvedSize = size ?? \"md\";\n  const a11yProps = decorative\n    ? { \"aria-hidden\": true as const }\n    : { role: \"status\" as const, \"aria-label\": label };\n  const toneClass = decorative ? undefined : \"text-fg-secondary\";\n\n  if (variant === \"dots\") {\n    return (\n      <svg\n        data-slot=\"spinner\"\n        data-variant=\"dots\"\n        data-size={resolvedSize}\n        viewBox=\"0 0 24 24\"\n        fill=\"currentColor\"\n        className={cn(spinnerVariants({ size: resolvedSize }), toneClass, className)}\n        {...a11yProps}\n        {...props}\n      >\n        <circle cx=\"5\" cy=\"12\" r=\"2.2\" className=\"ui-spinner-dot\" style={{ animationDelay: \"0ms\" }} />\n        <circle cx=\"12\" cy=\"12\" r=\"2.2\" className=\"ui-spinner-dot\" style={{ animationDelay: \"140ms\" }} />\n        <circle cx=\"19\" cy=\"12\" r=\"2.2\" className=\"ui-spinner-dot\" style={{ animationDelay: \"280ms\" }} />\n      </svg>\n    );\n  }\n\n  if (variant === \"bars\") {\n    return (\n      <svg\n        data-slot=\"spinner\"\n        data-variant=\"bars\"\n        data-size={resolvedSize}\n        viewBox=\"0 0 24 24\"\n        fill=\"currentColor\"\n        className={cn(spinnerVariants({ size: resolvedSize }), toneClass, className)}\n        {...a11yProps}\n        {...props}\n      >\n        <rect x=\"3.5\" y=\"6\" width=\"3\" height=\"12\" rx=\"1.5\" className=\"ui-spinner-bar\" style={{ animationDelay: \"0ms\" }} />\n        <rect x=\"10.5\" y=\"6\" width=\"3\" height=\"12\" rx=\"1.5\" className=\"ui-spinner-bar\" style={{ animationDelay: \"140ms\" }} />\n        <rect x=\"17.5\" y=\"6\" width=\"3\" height=\"12\" rx=\"1.5\" className=\"ui-spinner-bar\" style={{ animationDelay: \"280ms\" }} />\n      </svg>\n    );\n  }\n\n  if (variant === \"pulse\") {\n    return (\n      <svg\n        data-slot=\"spinner\"\n        data-variant=\"pulse\"\n        data-size={resolvedSize}\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        className={cn(spinnerVariants({ size: resolvedSize }), toneClass, className)}\n        {...a11yProps}\n        {...props}\n      >\n        <circle\n          cx=\"12\"\n          cy=\"12\"\n          r=\"7\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          className=\"ui-spinner-pulse\"\n          style={{ transformOrigin: \"12px 12px\" }}\n        />\n        <circle cx=\"12\" cy=\"12\" r=\"3.5\" fill=\"currentColor\" />\n      </svg>\n    );\n  }\n\n  return (\n    <Loader2\n      data-slot=\"spinner\"\n      data-variant=\"ring\"\n      data-size={resolvedSize}\n      className={cn(\n        spinnerVariants({ size: resolvedSize }),\n        \"animate-spin motion-reduce:animate-none\",\n        toneClass,\n        className\n      )}\n      {...a11yProps}\n      {...props}\n    />\n  );\n}\n"
     }
   ],
   "meta": {
@@ -46,6 +47,10 @@
           "kind": "component"
         },
         {
+          "name": "spinnerVariants",
+          "kind": "variants"
+        },
+        {
           "name": "SpinnerProps",
           "kind": "type"
         }
@@ -54,6 +59,14 @@
         {
           "name": "Spinner",
           "props": [
+            {
+              "name": "variant",
+              "type": "\"ring\" | \"dots\" | \"bars\" | \"pulse\"",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"ring\"",
+              "description": "加载节奏形态：圆环旋转、三点跳动、柱形律动、呼吸波纹"
+            },
             {
               "name": "label",
               "type": "string",
@@ -69,6 +82,13 @@
               "source": "own",
               "defaultValue": "false",
               "description": "放进已有名字的按钮里时关掉读屏，避免说两遍"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"md\""
             }
           ],
           "inherited": [

@@ -62,6 +62,8 @@ export function Slider({
 
   return (
     <BaseSlider.Root
+      data-slot="slider"
+      data-size={size ?? "md"}
       value={value}
       defaultValue={defaultValue}
       className={cn("w-full select-none space-y-2", className)}
@@ -70,12 +72,12 @@ export function Slider({
       {(label || showValue) && (
         <div className="flex items-center justify-between gap-2 text-xs">
           {label ? (
-            <BaseSlider.Label className="font-medium text-fg">{label}</BaseSlider.Label>
+            <BaseSlider.Label data-slot="slider-label" className="font-medium text-fg">{label}</BaseSlider.Label>
           ) : (
             <span />
           )}
           {showValue && (
-            <BaseSlider.Value className="font-mono-num text-accent">
+            <BaseSlider.Value data-slot="slider-value" className="font-mono-num text-accent">
               {(formattedValues) =>
                 formattedValues.length > 1
                   ? `${formattedValues[0]}${unit} – ${formattedValues[1]}${unit}`
@@ -86,14 +88,18 @@ export function Slider({
         </div>
       )}
 
-      <BaseSlider.Control className="relative flex w-full touch-none items-center py-2 cursor-pointer data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed">
-        <BaseSlider.Track className={sliderTrackVariants({ size })}>
-          <BaseSlider.Indicator className="h-full rounded-full bg-accent" />
+      <BaseSlider.Control
+        data-slot="slider-control"
+        className="ui-disabled relative flex w-full touch-pan-y items-center py-2 cursor-pointer"
+      >
+        <BaseSlider.Track data-slot="slider-track" className={sliderTrackVariants({ size })}>
+          <BaseSlider.Indicator data-slot="slider-indicator" className="h-full rounded-full bg-accent" />
           {Array.from({ length: thumbCount }).map((_, idx) => (
             <BaseSlider.Thumb
               key={idx}
+              data-slot="slider-thumb"
               index={idx}
-              className={sliderThumbVariants({ size })}
+              className={cn("ui-focus-ring", sliderThumbVariants({ size }))}
             />
           ))}
         </BaseSlider.Track>

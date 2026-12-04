@@ -5,12 +5,13 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
 import { Check, Trash2, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
+import { PRESS_SCALE, SPRING_PROGRESS, SPRING_SNAPPY, swapIconRecipe } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export interface HoldToConfirmProps {
@@ -34,11 +35,14 @@ export function HoldToConfirm({
 }: HoldToConfirmProps) {
   const [holding, setHolding] = React.useState(false);
   const [confirmed, setConfirmed] = React.useState(false);
+  const reduce = useReducedMotion() ?? false;
+  const iconRecipe = swapIconRecipe(reduce);
 
   const progress = useMotionValue(0);
   const smoothProgress = useSpring(progress, SPRING_PROGRESS);
+  const displayProgress = reduce ? progress : smoothProgress;
   const clipPath = useTransform(
-    smoothProgress,
+    displayProgress,
     (v) => `inset(0 ${Math.max(0, (1 - v) * 100).toFixed(2)}% 0 0)`
   );
 
@@ -124,13 +128,13 @@ export function HoldToConfirm({
           cancelHold();
         }
       }}
-      animate={{ scale: holding ? 0.97 : 1 }}
-      transition={SPRING_SNAPPY}
+      animate={reduce ? undefined : { scale: holding ? PRESS_SCALE : 1 }}
+      transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
       aria-pressed={holding}
       aria-busy={holding}
       aria-live="polite"
       className={cn(
-        "relative isolate inline-flex h-10 min-w-[164px] items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-medium select-none touch-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+        "relative isolate inline-flex h-10 min-w-[164px] items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-medium select-none touch-manipulation cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
         isDanger
           ? "border border-accent-border bg-accent-soft text-accent"
           : "border border-line-strong bg-surface text-fg",
@@ -150,10 +154,9 @@ export function HoldToConfirm({
           {confirmed ? (
             <motion.span
               key="done-icon"
-              initial={{ opacity: 0, scale: 0.7 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.7 }}
-              transition={SPRING_SNAPPY}
+              initial={iconRecipe.initial}
+              animate={iconRecipe.animate}
+              exit={iconRecipe.exit}
               className="inline-flex text-white"
             >
               <Check className="h-3.5 w-3.5" />
@@ -161,10 +164,9 @@ export function HoldToConfirm({
           ) : (
             <motion.span
               key="idle-icon"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={SPRING_SNAPPY}
+              initial={iconRecipe.initial}
+              animate={iconRecipe.animate}
+              exit={iconRecipe.exit}
               className="inline-flex"
             >
               <Icon className="h-3.5 w-3.5" />

@@ -74,6 +74,9 @@ export function Avatar({
 }: AvatarProps) {
   return (
     <BaseAvatar.Root
+      data-slot="avatar"
+      data-size={size ?? "md"}
+      data-variant={tone ?? "surface"}
       className={cn(avatarVariants({ size, shape, tone }), className)}
       {...props}
     />
@@ -91,6 +94,7 @@ export interface AvatarImageProps
 export function AvatarImage({ className, ...props }: AvatarImageProps) {
   return (
     <BaseAvatar.Image
+      data-slot="avatar-image"
       className={cn(
         "size-full rounded-[inherit] object-cover",
         className
@@ -111,6 +115,7 @@ export interface AvatarFallbackProps
 export function AvatarFallback({ className, ...props }: AvatarFallbackProps) {
   return (
     <BaseAvatar.Fallback
+      data-slot="avatar-fallback"
       className={cn(
         "flex size-full items-center justify-center rounded-[inherit] uppercase tracking-tight",
         className
@@ -132,6 +137,8 @@ export function AvatarStatus({
 }: AvatarStatusProps) {
   return (
     <span
+      data-slot="avatar-status"
+      data-size={size ?? "md"}
       role="img"
       aria-label={`状态：${status}`}
       className={cn(avatarStatusVariants({ status, size }), className)}

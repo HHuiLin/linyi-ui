@@ -51,6 +51,8 @@ export function TooltipContent({
       >
         <BaseTooltip.Popup
           ref={mergeNodeRef(popupRef, ref)}
+          data-slot="tooltip-content"
+          data-variant={tone ?? "inverse"}
           onPointerDownCapture={blockEndingPointer}
           className={cn(tooltipContentVariants({ tone }), className)}
           {...props}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { cn } from "@/lib/cn";
 import { useDragGate } from "@/lib/touch";
 import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
@@ -91,6 +91,7 @@ export function SparklineChart({
   className,
 }: SparklineChartProps) {
   const uid = React.useId().replace(/:/g, "");
+  const reduce = useReducedMotion() ?? false;
   const [period, setPeriod] = React.useState<ChartPeriod>(defaultPeriod);
   const [activeIdx, setActiveIdx] = React.useState<number | null>(null);
   const svgRef = React.useRef<SVGSVGElement>(null);
@@ -123,6 +124,8 @@ export function SparklineChart({
   const dotY = useMotionValue(current.y);
   const smoothX = useSpring(dotX, SPRING_PROGRESS);
   const smoothY = useSpring(dotY, SPRING_PROGRESS);
+  const displayX = reduce ? dotX : smoothX;
+  const displayY = reduce ? dotY : smoothY;
 
   React.useEffect(() => {
     dotX.set(current.x);
@@ -199,7 +202,7 @@ export function SparklineChart({
                 {selected && (
                   <motion.span
                     layoutId={`spark-period-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-full"
                     style={{
                       background: "var(--bg-surface)",
@@ -253,9 +256,9 @@ export function SparklineChart({
             key={`area-${period}`}
             d={area}
             fill={`url(#spark-fill-${uid})`}
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.28 }}
           />
 
           {/* Smooth curve */}
@@ -266,15 +269,15 @@ export function SparklineChart({
             stroke="var(--accent)"
             strokeWidth="2"
             strokeLinecap="round"
-            initial={{ pathLength: 0.2, opacity: 0.4 }}
+            initial={reduce ? false : { pathLength: 0.2, opacity: 0.4 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           />
 
           {/* Crosshair guide */}
           <motion.line
-            x1={smoothX}
-            x2={smoothX}
+            x1={displayX}
+            x2={displayX}
             y1={PAD_Y - 4}
             y2={H}
             stroke="var(--line-strong)"
@@ -284,8 +287,8 @@ export function SparklineChart({
 
           {/* Spring-tracked focal point */}
           <motion.circle
-            cx={smoothX}
-            cy={smoothY}
+            cx={displayX}
+            cy={displayY}
             r={activeIdx !== null ? 5 : 3.5}
             fill="var(--bg-surface)"
             stroke="var(--accent)"

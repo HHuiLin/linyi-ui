@@ -9,12 +9,7 @@ import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/compone
 export const HoverCard = BasePreviewCard.Root;
 
 export const hoverCardContentVariants = cva(
-  [
-    "relative rounded-[14px] border border-line-strong bg-surface/96 backdrop-blur-md text-fg shadow-popover outline-none",
-    "origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-    "data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
-    "data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
-  ].join(" "),
+  "ui-overlay-grow relative rounded-[14px] border border-line-strong bg-surface/96 backdrop-blur-md text-fg shadow-popover outline-none",
   {
     variants: {
       size: {
@@ -62,10 +57,11 @@ export function HoverCardTrigger({
 }: HoverCardTriggerProps) {
   return (
     <BasePreviewCard.Trigger
+      data-slot="hover-card-trigger"
       delay={delay}
       closeDelay={closeDelay}
       className={cn(
-        "inline-flex items-center gap-1 font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/35 rounded-[4px]",
+        "ui-focus-ring inline-flex items-center gap-1 font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent transition-colors rounded-[4px]",
         className
       )}
       {...props}
@@ -98,9 +94,11 @@ export function HoverCardContent({
   ...props
 }: HoverCardContentProps) {
   const popupRef = useInertWhileEnding<HTMLDivElement>();
+  const resolvedSize = size ?? "md";
   return (
     <BasePreviewCard.Portal>
       <BasePreviewCard.Positioner
+        data-slot="hover-card-positioner"
         side={side}
         align={align}
         sideOffset={sideOffset}
@@ -108,8 +106,10 @@ export function HoverCardContent({
       >
         <BasePreviewCard.Popup
           ref={mergeNodeRef(popupRef, ref)}
+          data-slot="hover-card-content"
+          data-size={resolvedSize}
           onPointerDownCapture={blockEndingPointer}
-          className={cn(hoverCardContentVariants({ size }), className)}
+          className={cn(hoverCardContentVariants({ size: resolvedSize }), className)}
           {...props}
         >
           {showArrow && (

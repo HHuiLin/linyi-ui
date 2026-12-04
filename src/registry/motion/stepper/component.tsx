@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { rollRecipe, SPRING_SNAPPY, swapTextRecipe } from "@/lib/motion";
 
 export interface StepperProps {
   value?: number;
@@ -39,6 +39,9 @@ export function Stepper({
   const [boundaryNudge, setBoundaryNudge] = React.useState(0);
   const [boundaryMessage, setBoundaryMessage] = React.useState<string | null>(null);
   const hintTimerRef = React.useRef<number | null>(null);
+  const reduce = useReducedMotion() ?? false;
+  const numRecipe = rollRecipe(reduce, "%", direction >= 0 ? 1 : -1);
+  const hintRecipe = swapTextRecipe(reduce);
 
   const currentVal = clamp(value ?? internalVal);
   const atMin = currentVal <= min;
@@ -102,9 +105,9 @@ export function Stepper({
   return (
     <div className={cn("inline-flex flex-col items-center gap-1.5", className)}>
       <motion.div
-        key={boundaryNudge > 0 ? `nudge-${boundaryNudge}` : "idle"}
-        animate={boundaryNudge > 0 ? { x: [0, -3, 3, -1.5, 0] } : { x: 0 }}
-        transition={{ type: "tween", duration: 0.24, ease: "easeOut" }}
+        key={boundaryNudge > 0 && !reduce ? `nudge-${boundaryNudge}` : "idle"}
+        animate={boundaryNudge > 0 && !reduce ? { x: [0, -3, 3, -1.5, 0] } : { x: 0 }}
+        transition={reduce ? { duration: 0 } : { type: "tween", duration: 0.24, ease: "easeOut" }}
         role="spinbutton"
         tabIndex={disabled ? -1 : 0}
         aria-label={label}
@@ -134,10 +137,9 @@ export function Stepper({
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={currentVal}
-              initial={{ y: direction > 0 ? 14 : -14, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: direction > 0 ? -14 : 14, opacity: 0 }}
-              transition={SPRING_SNAPPY}
+              initial={numRecipe.initial}
+              animate={numRecipe.animate}
+              exit={numRecipe.exit}
               className="absolute font-mono-num text-sm font-semibold text-fg"
             >
               {currentVal}
@@ -148,8 +150,8 @@ export function Stepper({
 
         <motion.button
           type="button"
-          whileTap={disabled || atMax ? undefined : { scale: 0.9 }}
-          transition={SPRING_SNAPPY}
+          whileTap={disabled || atMax || reduce ? undefined : { scale: 0.9 }}
+          transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
           disabled={disabled || atMax}
           onClick={() => applyValue(currentVal + step)}
           aria-label="增加"
@@ -161,14 +163,13 @@ export function Stepper({
 
       {showBoundaryHint && (
         <div className="h-4 flex items-center justify-center">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="popLayout" initial={false}>
             {boundaryMessage ? (
               <motion.span
                 key={boundaryMessage}
-                initial={{ opacity: 0, y: 2 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -2 }}
-                transition={{ duration: 0.16 }}
+                initial={hintRecipe.initial}
+                animate={hintRecipe.animate}
+                exit={hintRecipe.exit}
                 role="status"
                 aria-live="polite"
                 className="font-mono-num text-[10px] text-accent"
@@ -178,10 +179,9 @@ export function Stepper({
             ) : (
               <motion.span
                 key="range"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.14 }}
+                initial={hintRecipe.initial}
+                animate={hintRecipe.animate}
+                exit={hintRecipe.exit}
                 className="font-mono-num text-[10px] text-fg-muted"
               >
                 {min} – {max}

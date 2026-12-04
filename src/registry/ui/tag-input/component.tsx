@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { swapTextRecipe } from "@/lib/motion";
 
 export const tagInputVariants = cva(
-  [
-    "flex w-full flex-wrap items-center gap-1.5 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150",
-    "focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20",
-  ].join(" "),
+  "ui-focus-within ui-invalid-ring flex w-full flex-wrap items-center gap-1.5 rounded-control border text-fg transition-[border-color,background-color,box-shadow] duration-150",
   {
     variants: {
       variant: {
@@ -22,11 +21,11 @@ export const tagInputVariants = cva(
         lg: "min-h-control-lg px-3 py-2 text-sm",
       },
       invalid: {
-        true: "border-danger focus-within:border-danger focus-within:ring-danger/20",
+        true: "border-danger",
         false: "",
       },
       disabled: {
-        true: "opacity-45 pointer-events-none",
+        true: "opacity-48 pointer-events-none",
         false: "",
       },
     },
@@ -46,7 +45,7 @@ export const tagChipVariants = cva(
       state: {
         default: "border-line bg-surface-2 text-fg",
         active: "border-accent bg-accent-soft text-accent ring-1 ring-accent/25",
-        duplicate: "border-warning-border bg-warning-soft text-warning",
+        duplicate: "border-warning-border bg-warning-soft text-warning ui-input-shake",
       },
     },
     defaultVariants: {
@@ -72,6 +71,10 @@ export interface TagInputProps
   addOnBlur?: boolean;
   showCount?: boolean;
   clearable?: boolean;
+  /** 可选筛选建议胶囊，按输入词即时过滤，点按快捷增删 */
+  suggestions?: string[];
+  /** 在输入区前显示搜索图标，用于筛选胶囊搜索形态 */
+  showSearchIcon?: boolean;
   containerClassName?: string;
 }
 
@@ -89,6 +92,8 @@ export function TagInput({
   addOnBlur = false,
   showCount = false,
   clearable = true,
+  suggestions,
+  showSearchIcon = false,
   variant = "surface",
   size = "md",
   invalid = false,
@@ -112,6 +117,7 @@ export function TagInput({
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
   const [duplicateTag, setDuplicateTag] = React.useState<string | null>(null);
   const [liveMessage, setLiveMessage] = React.useState("");
+  const reduce = useReducedMotion() ?? false;
 
   const composingRef = React.useRef(false);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -340,56 +346,98 @@ export function TagInput({
 
   const activeDescendantId =
     activeIndex !== null ? `tag-item-${activeIndex}` : undefined;
+  const resolvedVariant = variant ?? "surface";
+  const resolvedSize = size ?? "md";
+  const chipRecipe = swapTextRecipe(reduce);
+
+  const visibleSuggestions = React.useMemo(() => {
+    if (!suggestions || suggestions.length === 0) return [];
+    const query = inputValue.trim().toLowerCase();
+    return suggestions.filter((item) => {
+      const already = tags.some((existing) =>
+        caseSensitive
+          ? existing === item
+          : existing.toLowerCase() === item.toLowerCase()
+      );
+      if (already) return false;
+      if (!query) return true;
+      return item.toLowerCase().includes(query);
+    });
+  }, [suggestions, inputValue, tags, caseSensitive]);
 
   return (
-    <div className={cn("w-full", containerClassName)}>
+    <div
+      data-slot="tag-input"
+      data-variant={resolvedVariant}
+      data-size={resolvedSize}
+      className={cn("w-full", containerClassName)}
+    >
       <div
         role="group"
+        data-slot="tag-input-control"
+        data-invalid={invalid ? "true" : undefined}
+        data-disabled={disabled ? "true" : undefined}
         aria-label="标签列表输入区"
         onClick={() => inputRef.current?.focus()}
         className={cn(
-          tagInputVariants({ variant, size, invalid, disabled }),
+          tagInputVariants({ variant: resolvedVariant, size: resolvedSize, invalid, disabled }),
           "cursor-text"
         )}
       >
-        {tags.map((tag, idx) => {
-          const isDup =
-            duplicateTag !== null &&
-            (caseSensitive
-              ? tag === duplicateTag
-              : tag.toLowerCase() === duplicateTag.toLowerCase());
-          const state = isDup
-            ? "duplicate"
-            : activeIndex === idx
-              ? "active"
-              : "default";
+        {showSearchIcon && (
+          <Search
+            className="h-3.5 w-3.5 flex-shrink-0 text-fg-muted"
+            aria-hidden="true"
+          />
+        )}
 
-          return (
-            <span
-              key={`${tag}-${idx}`}
-              id={`tag-item-${idx}`}
-              className={cn(tagChipVariants({ state }))}
-            >
-              <span className="truncate max-w-[160px]">{tag}</span>
-              <button
-                type="button"
-                tabIndex={-1}
-                disabled={disabled}
-                onClick={(ev) => {
-                  ev.stopPropagation();
-                  removeAt(idx);
-                }}
-                aria-label={`移除标签 ${tag}`}
-                className="inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg"
+        <AnimatePresence mode="popLayout" initial={false}>
+          {tags.map((tag, idx) => {
+            const isDup =
+              duplicateTag !== null &&
+              (caseSensitive
+                ? tag === duplicateTag
+                : tag.toLowerCase() === duplicateTag.toLowerCase());
+            const state = isDup
+              ? "duplicate"
+              : activeIndex === idx
+                ? "active"
+                : "default";
+
+            return (
+              <motion.span
+                key={`${tag}-${idx}`}
+                layout={!reduce ? "position" : undefined}
+                initial={chipRecipe.initial}
+                animate={chipRecipe.animate}
+                exit={chipRecipe.exit}
+                data-slot="tag-input-chip"
+                data-state={state}
+                id={`tag-item-${idx}`}
+                className={cn(tagChipVariants({ state }))}
               >
-                <X className="h-2.5 w-2.5" aria-hidden="true" />
-              </button>
-            </span>
-          );
-        })}
+                <span className="truncate max-w-[160px]">{tag}</span>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  disabled={disabled}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    removeAt(idx);
+                  }}
+                  aria-label={`移除标签 ${tag}`}
+                  className="inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full text-fg-muted transition-colors cursor-pointer hover:bg-well hover:text-fg"
+                >
+                  <X className="h-2.5 w-2.5" aria-hidden="true" />
+                </button>
+              </motion.span>
+            );
+          })}
+        </AnimatePresence>
 
         <input
           ref={setMergedRef}
+          data-slot="tag-input-field"
           type="text"
           value={inputValue}
           disabled={disabled || atLimit}
@@ -424,6 +472,7 @@ export function TagInput({
         {clearable && tags.length > 0 && !disabled && (
           <button
             type="button"
+            data-slot="tag-input-clear"
             onClick={(ev) => {
               ev.stopPropagation();
               commitTags([]);
@@ -440,8 +489,34 @@ export function TagInput({
         )}
       </div>
 
+      {visibleSuggestions.length > 0 && !disabled && !atLimit && (
+        <div
+          data-slot="tag-input-suggestions"
+          className="mt-2 flex flex-wrap items-center gap-1.5"
+        >
+          {visibleSuggestions.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => {
+                addCandidates([item]);
+                setInputValue("");
+                inputRef.current?.focus();
+              }}
+              className="ui-focus-ring inline-flex items-center gap-1 rounded-pill border border-line bg-surface px-2.5 py-0.5 text-[11px] text-fg-secondary transition-[border-color,background-color,color,transform] duration-150 cursor-pointer hover:border-line-strong hover:bg-surface-hover hover:text-fg active:scale-[0.97]"
+            >
+              <Plus className="h-2.5 w-2.5 text-fg-muted" aria-hidden="true" />
+              <span>{item}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {(showCount || maxTags !== undefined) && (
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-fg-muted">
+        <div
+          data-slot="tag-input-footer"
+          className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-fg-muted"
+        >
           <span>按回车或逗号分词，退格键删除末项</span>
           <span className="font-mono-num">
             {tags.length}

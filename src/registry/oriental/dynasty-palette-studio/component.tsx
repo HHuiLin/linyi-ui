@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY, panelRecipe } from "@/lib/motion";
 
 export type DynastyKey = "zhou" | "han" | "song" | "ming" | "qing";
 
@@ -118,6 +118,8 @@ export function DynastyPaletteStudio({
   className,
 }: DynastyPaletteStudioProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
+  const specimenMotion = panelRecipe(reduce);
   const [internal, setInternal] = React.useState<DynastyKey>(dynasty ?? "song");
   const [copied, setCopied] = React.useState(false);
   // 提示复位定时器：重复触发时先清除旧定时器，卸载时统一清理，避免提前复位与卸载后更新状态
@@ -201,7 +203,7 @@ export function DynastyPaletteStudio({
                 {on && (
                   <motion.span
                     layoutId={`dynasty-compact-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill bg-well"
                   />
                 )}
@@ -266,13 +268,10 @@ export function DynastyPaletteStudio({
           boxShadow: "0 18px 36px -20px rgba(0, 0, 0, 0.44)",
         }}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={active.key}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            transition={EASE_OUT}
+            {...specimenMotion}
             className="flex flex-1 flex-col justify-between"
           >
             <div className="flex items-start justify-between gap-3">
@@ -303,8 +302,8 @@ export function DynastyPaletteStudio({
               </span>
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.94 }}
-                transition={SPRING_SNAPPY}
+                whileTap={reduce ? undefined : { scale: 0.94 }}
+                transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                 onClick={copyTokens}
                 className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[11px] font-medium cursor-pointer transition-opacity hover:opacity-90"
                 style={{ background: active.accent, color: "var(--oriental-dynasty-action-fg, #FFFFFF)" }}

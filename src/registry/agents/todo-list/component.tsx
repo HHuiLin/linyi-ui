@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Check, Circle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_BOUNCY, SPRING_PROGRESS } from "@/lib/motion";
@@ -52,6 +52,7 @@ export function AgentTodoList({
 }: AgentTodoListProps) {
   const [uncontrolledItems, setUncontrolledItems] = React.useState<AgentTodoItem[]>(defaultItems);
   const items = controlledItems ?? uncontrolledItems;
+  const reduce = useReducedMotion() ?? false;
 
   const doneCount = items.filter((i) => i.status === "done").length;
   const ratio = items.length > 0 ? doneCount / items.length : 0;
@@ -91,7 +92,7 @@ export function AgentTodoList({
           <motion.div
             initial={false}
             animate={{ scaleX: ratio }}
-            transition={SPRING_PROGRESS}
+            transition={reduce ? { duration: 0 } : SPRING_PROGRESS}
             className="h-full w-full origin-left rounded-pill bg-accent"
           />
         </div>
@@ -116,8 +117,8 @@ export function AgentTodoList({
               >
                 <motion.span
                   initial={false}
-                  animate={{ scale: isDone ? 1 : 0.94 }}
-                  transition={SPRING_BOUNCY}
+                  animate={reduce ? undefined : { scale: isDone ? 1 : 0.94 }}
+                  transition={reduce ? { duration: 0 } : SPRING_BOUNCY}
                   className={cn(
                     "mt-[1px] w-4 h-4 rounded-[5px] flex items-center justify-center flex-shrink-0 border transition-colors",
                     isDone
@@ -129,15 +130,15 @@ export function AgentTodoList({
                 >
                   {isDone ? (
                     <motion.span
-                      initial={{ scale: 0.5, opacity: 0 }}
+                      initial={reduce ? false : { scale: 0.5, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      transition={SPRING_BOUNCY}
+                      transition={reduce ? { duration: 0 } : SPRING_BOUNCY}
                       className="flex items-center justify-center"
                     >
                       <Check className="w-2.5 h-2.5" aria-hidden="true" />
                     </motion.span>
                   ) : isRunning ? (
-                    <Loader2 className="w-2.5 h-2.5 animate-spin" aria-hidden="true" />
+                    <Loader2 className={cn("w-2.5 h-2.5", !reduce && "animate-spin motion-reduce:animate-none")} aria-hidden="true" />
                   ) : (
                     <Circle className="w-2 h-2 opacity-40" aria-hidden="true" />
                   )}

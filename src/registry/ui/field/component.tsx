@@ -86,6 +86,8 @@ export function Form<
 >({ className, density = "default", ...props }: FormProps<FormValues>) {
   return (
     <BaseForm<FormValues>
+      data-slot="form"
+      data-size={density ?? "default"}
       className={cn(formVariants({ density }), className)}
       {...props}
     />
@@ -105,6 +107,8 @@ export function Field({
 }: FieldProps) {
   return (
     <BaseField.Root
+      data-slot="field"
+      data-orientation={orientation ?? "vertical"}
       className={cn(fieldVariants({ orientation }), className)}
       {...props}
     />
@@ -124,6 +128,7 @@ export function FieldLabel({
 }: FieldLabelProps) {
   return (
     <BaseField.Label
+      data-slot="field-label"
       className={cn(fieldLabelVariants({ required }), className)}
       {...props}
     />
@@ -147,7 +152,10 @@ export function FieldControl({
 }: FieldControlProps) {
   return (
     <BaseField.Control
-      className={cn(fieldControlVariants({ variant, size }), className)}
+      data-slot="field-control"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
+      className={cn("ui-focus-ring ui-invalid-ring ui-disabled", fieldControlVariants({ variant, size }), className)}
       {...props}
     />
   );
@@ -166,6 +174,7 @@ export function FieldDescription({
 }: FieldDescriptionProps) {
   return (
     <BaseField.Description
+      data-slot="field-description"
       className={cn("text-[11px] leading-relaxed text-fg-muted", className)}
       {...props}
     />
@@ -182,6 +191,7 @@ export type FieldErrorProps = Omit<
 export function FieldError({ className, ...props }: FieldErrorProps) {
   return (
     <BaseField.Error
+      data-slot="field-error"
       className={cn("text-[11px] leading-snug text-danger", className)}
       {...props}
     />

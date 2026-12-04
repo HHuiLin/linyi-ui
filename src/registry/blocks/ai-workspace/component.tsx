@@ -1,10 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Send, Copy, Check, Sparkles, CornerDownLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import {
+  EASE_LEAVE,
+  FADE_REDUCED_IN,
+  FADE_REDUCED_OUT,
+  INSTANT_TRANSITION,
+  SPRING_SNAPPY,
+  SPRING_SMOOTH,
+} from "@/lib/motion";
 
 export interface AIWorkspaceMessage {
   id: string;
@@ -77,7 +84,7 @@ function formatCurrentTime() {
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
-function DotMatrixThinking() {
+function DotMatrixThinking({ reduce }: { reduce: boolean }) {
   const dots = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   return (
     <div
@@ -90,13 +97,21 @@ function DotMatrixThinking() {
           <motion.span
             key={idx}
             className="h-1 w-1 rounded-full bg-accent"
-            animate={{ opacity: [0.22, 1, 0.22], scale: [0.82, 1.12, 0.82] }}
-            transition={{
-              duration: 1.05,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: (idx % 3) * 0.14 + Math.floor(idx / 3) * 0.1,
-            }}
+            animate={
+              reduce
+                ? { opacity: 0.65, scale: 1 }
+                : { opacity: [0.22, 1, 0.22], scale: [0.82, 1.12, 0.82] }
+            }
+            transition={
+              reduce
+                ? INSTANT_TRANSITION
+                : {
+                    duration: 1.05,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: (idx % 3) * 0.14 + Math.floor(idx / 3) * 0.1,
+                  }
+            }
           />
         ))}
       </div>
@@ -116,6 +131,7 @@ export function AIWorkspace({
   className,
 }: AIWorkspaceProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [activeModel, setActiveModel] = React.useState(defaultModel);
   const [messages, setMessages] = React.useState<AIWorkspaceMessage[]>(initialMessages);
   const [input, setInput] = React.useState("");
@@ -135,9 +151,9 @@ export function AIWorkspace({
 
   React.useEffect(() => {
     if (!compact) {
-      listEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      listEndRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
     }
-  }, [messages.length, thinking, compact]);
+  }, [messages.length, thinking, compact, reduce]);
 
   const currentModelObj = models.find((m) => m.id === activeModel) ?? models[0];
 
@@ -285,7 +301,7 @@ export function AIWorkspace({
                 {active && (
                   <motion.span
                     layoutId={`ai-workspace-model-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                   />
                 )}
@@ -310,10 +326,9 @@ export function AIWorkspace({
             return (
               <motion.div
                 key={msg.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={SPRING_SMOOTH}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, y: 0, transition: SPRING_SMOOTH }}
+                exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, y: -4, transition: EASE_LEAVE }}
                 className={cn("flex flex-col gap-1", isUser ? "items-end" : "items-start")}
               >
                 <div
@@ -359,13 +374,12 @@ export function AIWorkspace({
         <AnimatePresence>
           {thinking && (
             <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={SPRING_SNAPPY}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, y: 0, transition: SPRING_SNAPPY }}
+              exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, y: -4, transition: EASE_LEAVE }}
               className="flex items-start"
             >
-              <DotMatrixThinking />
+              <DotMatrixThinking reduce={reduce} />
             </motion.div>
           )}
         </AnimatePresence>

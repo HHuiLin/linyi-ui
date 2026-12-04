@@ -57,7 +57,7 @@ export function Breadcrumb({
                       item.onClick();
                     }
                   }}
-                  className="truncate rounded-control px-2 py-1 text-fg-muted transition-colors hover:bg-well hover:text-fg focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                  className="truncate rounded-control px-2 py-1 text-fg-muted touch-manipulation transition-[color,background-color,transform] duration-150 motion-reduce:transition-none hover:bg-well hover:text-fg active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                 >
                   {item.label}
                 </a>
@@ -65,7 +65,7 @@ export function Breadcrumb({
                 <button
                   type="button"
                   onClick={item.onClick}
-                  className="truncate rounded-control px-2 py-1 text-fg-muted transition-colors hover:bg-well hover:text-fg focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 cursor-pointer"
+                  className="truncate rounded-control px-2 py-1 text-fg-muted touch-manipulation transition-[color,background-color,transform] duration-150 motion-reduce:transition-none hover:bg-well hover:text-fg active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 cursor-pointer"
                 >
                   {item.label}
                 </button>

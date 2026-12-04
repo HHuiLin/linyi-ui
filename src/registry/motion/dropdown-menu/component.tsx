@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface MotionDropdownOption {
   value: string;
@@ -46,6 +46,7 @@ export function MotionDropdownMenu({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
 
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const [internalValue, setInternalValue] = React.useState(
@@ -183,7 +184,7 @@ export function MotionDropdownMenu({
         <span className="truncate">{selectedOption?.label ?? placeholder}</span>
         <motion.span
           animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={SPRING_SNAPPY}
+          transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
           className="flex-shrink-0"
         >
           <ChevronDown className="w-3.5 h-3.5" />
@@ -196,14 +197,21 @@ export function MotionDropdownMenu({
             id={`menu-${uid}`}
             role="menu"
             aria-label={ariaLabel}
-            initial={{ opacity: 0, y: -6, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.96 }}
-            transition={SPRING_SNAPPY}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.94 }}
+            animate={
+              reduce
+                ? { opacity: 1, transition: FADE_REDUCED_IN }
+                : { opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }
+            }
+            exit={
+              reduce
+                ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                : { opacity: 0, y: -4, scale: 0.96, transition: EASE_LEAVE }
+            }
             onMouseLeave={() => setActiveIndex(null)}
             onKeyDown={handleMenuKeyDown}
             className={cn(
-              "mt-2 w-full rounded-well border border-line-strong bg-surface p-1 shadow-popover",
+              "mt-2 w-full origin-top rounded-well border border-line-strong bg-surface p-1 shadow-popover",
               inline ? "relative" : "absolute left-0 top-full z-[var(--z-popover)]"
             )}
           >
@@ -232,17 +240,17 @@ export function MotionDropdownMenu({
                     }}
                     onClick={() => handleSelectOption(opt)}
                     className={cn(
-                      "relative w-full text-left px-2.5 min-h-control-sm rounded-[8px] text-xs flex items-center justify-between gap-2 outline-none transition-colors",
+                      "relative w-full text-left px-2.5 min-h-control-sm rounded-[8px] text-xs flex items-center justify-between gap-2 outline-none transition-[color,transform] duration-150 motion-reduce:transition-none",
                       opt.disabled
                         ? "opacity-45 cursor-not-allowed"
-                        : "cursor-pointer",
+                        : "cursor-pointer active:scale-[0.98]",
                       opt.danger ? "text-danger" : "text-fg"
                     )}
                   >
                     {isHighlighted && (
                       <motion.span
                         layoutId={`dd-hover-${uid}`}
-                        transition={SPRING_SNAPPY}
+                        transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                         className={cn(
                           "absolute inset-0 rounded-[8px] pointer-events-none",
                           opt.danger ? "bg-danger-soft" : "bg-well"

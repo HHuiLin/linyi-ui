@@ -47,12 +47,18 @@ export function DialogContent({
     <BaseDialog.Portal>
       <BaseDialog.Backdrop
         ref={backdropRef}
+        data-slot="dialog-backdrop"
         onPointerDownCapture={blockEndingPointer}
-        className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+        className="fixed inset-0 z-[var(--z-modal)] bg-[var(--scrim-backdrop)] backdrop-blur-[4px] transition-opacity duration-200 motion-reduce:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
       />
-      <BaseDialog.Viewport className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
+      <BaseDialog.Viewport
+        data-slot="dialog-viewport"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4"
+      >
         <BaseDialog.Popup
           ref={mergeNodeRef(popupRef, ref)}
+          data-slot="dialog-content"
+          data-size={size ?? "md"}
           onPointerDownCapture={blockEndingPointer}
           className={cn(dialogContentVariants({ size }), className)}
           {...props}
@@ -60,8 +66,9 @@ export function DialogContent({
           {children}
           {showClose && (
             <BaseDialog.Close
+              data-slot="dialog-close"
               aria-label="关闭对话框"
-              className="absolute top-3.5 right-3.5 inline-flex items-center justify-center w-8 h-8 rounded-pill text-fg-secondary hover:text-fg hover:bg-well transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-focus-ring absolute top-3.5 right-3.5 inline-flex items-center justify-center w-8 h-8 rounded-pill text-fg-secondary hover:text-fg hover:bg-well transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </BaseDialog.Close>
@@ -73,7 +80,7 @@ export function DialogContent({
 }
 
 export function DialogHeader({ className, ...props }: React.ComponentPropsWithRef<"div">) {
-  return <div className={cn("space-y-1.5 pr-8", className)} {...props} />;
+  return <div data-slot="dialog-header" className={cn("space-y-1.5 pr-8", className)} {...props} />;
 }
 
 export function DialogTitle({
@@ -82,6 +89,7 @@ export function DialogTitle({
 }: React.ComponentPropsWithRef<typeof BaseDialog.Title>) {
   return (
     <BaseDialog.Title
+      data-slot="dialog-title"
       className={cn("text-sm font-semibold tracking-tight text-fg", className)}
       {...props}
     />
@@ -94,6 +102,7 @@ export function DialogDescription({
 }: React.ComponentPropsWithRef<typeof BaseDialog.Description>) {
   return (
     <BaseDialog.Description
+      data-slot="dialog-description"
       className={cn("text-xs leading-relaxed text-fg-secondary", className)}
       {...props}
     />
@@ -103,6 +112,7 @@ export function DialogDescription({
 export function DialogFooter({ className, ...props }: React.ComponentPropsWithRef<"div">) {
   return (
     <div
+      data-slot="dialog-footer"
       className={cn("mt-5 flex items-center justify-end gap-2 pt-3 border-t border-line", className)}
       {...props}
     />

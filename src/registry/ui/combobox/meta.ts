@@ -8,7 +8,7 @@ export const meta: RegistryMeta = {
   summary: "基于 Base UI Combobox，支持单选、多选标签、分组、清空与异步过滤。",
   tier: "free",
   since: "2026-11-27",
-  dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+  dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   registryDependencies: ["cn", "linyi-theme"],
   params: [
     {

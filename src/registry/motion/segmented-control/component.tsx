@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
 
@@ -45,6 +45,7 @@ export function SegmentedControl({
   );
   const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
 
   const isControlled = value !== undefined;
   const activeValue = isControlled ? value : internalValue;
@@ -68,8 +69,12 @@ export function SegmentedControl({
     }
   };
 
+  const indicatorTransition = reduce ? { duration: 0 } : SPRING_SNAPPY;
+
   return (
     <div
+      data-slot="segmented-control"
+      data-size={size}
       role="tablist"
       aria-label={ariaLabel}
       className={cn("inset-well p-1 inline-flex items-center relative", className)}
@@ -106,14 +111,15 @@ export function SegmentedControl({
             }}
             style={{ borderRadius: radius }}
             className={cn(
-              "relative cursor-pointer select-none flex items-center justify-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors hover:text-fg",
+              "relative cursor-pointer touch-manipulation select-none flex items-center justify-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-accent transition-[color,transform] duration-150 motion-reduce:transition-none hover:text-fg active:scale-[0.97]",
               size === "sm" ? "px-2.5 min-h-[30px] text-[11px]" : "px-3.5 min-h-[34px] text-xs"
             )}
           >
             {active && (
               <motion.span
+                data-slot="segmented-control-indicator"
                 layoutId={`seg-pill-${uid}`}
-                transition={SPRING_SNAPPY}
+                transition={indicatorTransition}
                 className="absolute inset-0 pointer-events-none border border-line"
                 style={{
                   borderRadius: radius,
@@ -127,7 +133,7 @@ export function SegmentedControl({
                 {active && (
                   <motion.span
                     layoutId={`seg-dot-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={indicatorTransition}
                     className="w-1.5 h-1.5 rounded-pill bg-accent"
                   />
                 )}

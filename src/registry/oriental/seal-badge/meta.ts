@@ -9,7 +9,7 @@ export const meta: RegistryMeta = {
   tier: "free",
   since: "2026-11-27",
   dependencies: ["motion"],
-  registryDependencies: ["linyi-theme"],
+  registryDependencies: ["cn", "motion", "linyi-theme"],
   params: [
     {
       key: "variant",

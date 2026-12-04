@@ -103,7 +103,7 @@ export function MessageBubble({
             {isStreaming && (
               <span
                 aria-hidden="true"
-                className="inline-block w-[6px] h-[14px] ml-0.5 align-middle rounded-[1px] bg-accent animate-pulse"
+                className="inline-block w-[6px] h-[14px] ml-0.5 align-middle rounded-[1px] bg-accent animate-pulse motion-reduce:animate-none"
               />
             )}
           </>

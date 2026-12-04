@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -64,6 +64,7 @@ export function Pagination({
     Math.min(safeTotal, Math.max(1, defaultPage))
   );
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
 
   const currentPage = Math.min(safeTotal, Math.max(1, page ?? internalPage));
   const tokens = React.useMemo(
@@ -93,7 +94,7 @@ export function Pagination({
         disabled={currentPage <= 1}
         aria-label="上一页"
         className={cn(
-          "inline-flex items-center justify-center rounded-pill border border-line bg-surface text-fg-secondary transition-colors cursor-pointer hover:border-line-strong hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed",
+          "inline-flex items-center justify-center rounded-pill border border-line bg-surface text-fg-secondary touch-manipulation transition-[color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer hover:border-line-strong hover:text-fg active:not(:disabled):scale-95 disabled:opacity-40 disabled:cursor-not-allowed",
           btnSize
         )}
       >
@@ -126,7 +127,7 @@ export function Pagination({
               aria-label={`第 ${token} 页`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative inline-flex items-center justify-center rounded-pill font-mono-num font-medium cursor-pointer transition-colors",
+                "relative inline-flex items-center justify-center rounded-pill font-mono-num font-medium cursor-pointer touch-manipulation transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-95",
                 btnSize,
                 active ? "text-white" : "text-fg-secondary hover:text-fg"
               )}
@@ -134,7 +135,7 @@ export function Pagination({
               {active ? (
                 <motion.span
                   layoutId={`pagination-pill-${uid}`}
-                  transition={SPRING_SNAPPY}
+                  transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                   aria-hidden="true"
                   className="absolute inset-0 rounded-pill bg-accent shadow-[0_6px_16px_-4px_rgba(var(--accent-rgb),0.50)]"
                 />
@@ -156,7 +157,7 @@ export function Pagination({
         disabled={currentPage >= safeTotal}
         aria-label="下一页"
         className={cn(
-          "inline-flex items-center justify-center rounded-pill border border-line bg-surface text-fg-secondary transition-colors cursor-pointer hover:border-line-strong hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed",
+          "inline-flex items-center justify-center rounded-pill border border-line bg-surface text-fg-secondary touch-manipulation transition-[color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer hover:border-line-strong hover:text-fg active:not(:disabled):scale-95 disabled:opacity-40 disabled:cursor-not-allowed",
           btnSize
         )}
       >

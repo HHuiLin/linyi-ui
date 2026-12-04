@@ -1,10 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Upload, FileText, CheckCircle2, AlertCircle, X, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_PROGRESS } from "@/lib/motion";
+import {
+  EASE_LEAVE,
+  FADE_REDUCED_IN,
+  FADE_REDUCED_OUT,
+  INSTANT_TRANSITION,
+  SPRING_SNAPPY,
+  SPRING_PROGRESS,
+} from "@/lib/motion";
 
 export interface UploadQueueItem {
   id: string;
@@ -68,6 +75,7 @@ export function FileUpload({
   compact = false,
   className,
 }: FileUploadProps) {
+  const reduce = !!useReducedMotion();
   const [internalQueue, setInternalQueue] = React.useState<UploadQueueItem[]>(defaultFiles);
   const [isDragging, setIsDragging] = React.useState(false);
 
@@ -308,7 +316,7 @@ export function FileUpload({
               <motion.div
                 initial={false}
                 animate={{ scaleX: latestItem.progress / 100 }}
-                transition={SPRING_PROGRESS}
+                transition={reduce ? INSTANT_TRANSITION : SPRING_PROGRESS}
                 className={cn(
                   "h-full w-full origin-left rounded-full",
                   latestItem.status === "error"
@@ -419,11 +427,11 @@ export function FileUpload({
               return (
                 <motion.div
                   key={item.id}
-                  layout
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, x: 16 }}
-                  transition={SPRING_SNAPPY}
+                  layout={!reduce}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, y: 0, transition: SPRING_SNAPPY }}
+                  exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, x: 16, transition: EASE_LEAVE }}
+                  transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                   className="rounded-well border border-line bg-surface p-3 shadow-panel"
                 >
                   <div className="flex items-center justify-between gap-2.5">
@@ -487,7 +495,7 @@ export function FileUpload({
                     <motion.div
                       initial={false}
                       animate={{ scaleX: item.progress / 100 }}
-                      transition={SPRING_PROGRESS}
+                      transition={reduce ? INSTANT_TRANSITION : SPRING_PROGRESS}
                       className={cn(
                         "h-full w-full origin-left rounded-full",
                         failed ? "bg-danger" : done ? "bg-success" : "bg-accent"

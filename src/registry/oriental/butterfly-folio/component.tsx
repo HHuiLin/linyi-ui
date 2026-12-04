@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { EASE_OUT } from "@/lib/motion";
+import { panelRecipe } from "@/lib/motion";
 
 export type FolioPaperTone = "xuan" | "bamboo" | "inkstone";
 
@@ -86,6 +86,8 @@ export function ButterflyFolio({
   compact = false,
   className,
 }: ButterflyFolioProps) {
+  const reduce = !!useReducedMotion();
+  const spreadMotion = panelRecipe(reduce);
   const [index, setIndex] = React.useState(0);
   const tone = PAPER_STYLES[paperTone];
   const spread = spreads[index] ?? spreads[0];
@@ -114,13 +116,10 @@ export function ButterflyFolio({
           boxShadow: "0 14px 28px -18px rgba(34, 28, 18, 0.36)",
         }}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={spread.page}
-            initial={{ opacity: 0, scale: 0.99 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.99 }}
-            transition={EASE_OUT}
+            {...spreadMotion}
             className="flex h-full w-full"
           >
             {/* Left leaf with subtle paper curvature into center fold */}

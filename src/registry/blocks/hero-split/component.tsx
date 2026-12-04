@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface HeroSplitStat {
   value: string;
@@ -55,13 +55,13 @@ const DEFAULT_MODES: HeroSplitMode[] = [
 ];
 
 const DEFAULT_STATS: HeroSplitStat[] = [
-  { value: "201", label: "独立源码" },
+  { value: "258", label: "独立源码" },
   { value: "0", label: "运行时锁定" },
   { value: "MIT", label: "基础开源" },
 ];
 
 export function HeroSplit({
-  badge = "v2.6 · 201 个源码组件",
+  badge = "v2.6 · 258 个源码组件",
   title = "面向现代 Web 与 AI 应用的组件体系",
   description,
   primaryLabel = "开始使用",
@@ -78,6 +78,7 @@ export function HeroSplit({
   className,
 }: HeroSplitProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [internalMode, setInternalMode] = React.useState<string>(
     defaultMode ?? modes[0]?.id ?? "api"
   );
@@ -228,7 +229,7 @@ export function HeroSplit({
                   {isAct && (
                     <motion.span
                       layoutId={`hero-split-mode-${uid}`}
-                      transition={SPRING_SNAPPY}
+                      transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                       className="absolute inset-0 rounded-pill bg-well"
                     />
                   )}

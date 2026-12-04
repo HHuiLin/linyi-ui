@@ -74,7 +74,9 @@ export function Switch({
     <BaseSwitch.Root
       {...props}
       ref={ref}
-      className={cn(switchRootVariants({ size }), className)}
+      data-slot="switch"
+      data-size={size ?? "md"}
+      className={cn("ui-focus-ring ui-disabled", switchRootVariants({ size }), className)}
       disabled={disabled}
       {...(checked === undefined ? { defaultChecked } : { checked })}
       onCheckedChange={(next, event) => {
@@ -99,6 +101,7 @@ export function Switch({
       }}
     >
       <BaseSwitch.Thumb
+        data-slot="switch-thumb"
         className={switchThumbVariants({ size })}
         render={<motion.span style={{ x, scaleX: stretch }} />}
       />

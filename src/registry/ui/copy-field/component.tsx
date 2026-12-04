@@ -128,7 +128,15 @@ export function CopyField({
     "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] opacity-70 outline-none transition-[opacity,background-color] hover:opacity-100 hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] focus-visible:ring-2 focus-visible:ring-accent focus-visible:opacity-100";
 
   return (
-    <div role="group" aria-label={label} className={cn(copyFieldVariants({ variant, size }), className)} {...props}>
+    <div
+      role="group"
+      data-slot="copy-field"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
+      aria-label={label}
+      className={cn(copyFieldVariants({ variant, size }), className)}
+      {...props}
+    >
       {prefix && (
         <span aria-hidden="true" className="shrink-0 select-none opacity-55">
           {prefix}

@@ -158,15 +158,20 @@ export function Textarea({
 
   return (
     <div
+      data-slot="textarea"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
       data-invalid={invalid ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
       className={cn(
+        "ui-focus-within ui-invalid-ring",
         textareaContainerVariants({ variant, size, invalid }),
         containerClassName
       )}
     >
       <textarea
         ref={mergeRefs(innerRef, ref)}
+        data-slot="textarea-control"
         rows={resolvedRows}
         value={value}
         defaultValue={defaultValue}

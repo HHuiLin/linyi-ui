@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "ui-btn outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45",
+  "ui-btn ui-focus-ring ui-disabled touch-manipulation [&_svg:not([class*='size-']):not([class*='w-'])]:size-4 [&_svg[data-icon=inline-start]]:-ml-0.5 [&_svg[data-icon=inline-end]]:-mr-0.5",
   {
     variants: {
       variant: {
@@ -20,9 +20,9 @@ export const buttonVariants = cva(
         danger: "ui-btn-danger",
       },
       size: {
-        sm: "h-control-sm px-3 text-xs",
-        md: "h-control-md px-4 text-xs",
-        lg: "h-control-lg px-5 text-sm",
+        sm: "h-control-sm px-3 has-[>svg]:px-2.5 text-xs",
+        md: "h-control-md px-4 has-[>svg]:px-3 text-xs",
+        lg: "h-control-lg px-5 has-[>svg]:px-4 text-sm",
         "icon-sm": "h-control-sm w-control-sm p-0",
         icon: "h-control-md w-control-md p-0",
       },
@@ -80,14 +80,18 @@ export function Button({
       </>
     ) : undefined;
 
-  const defaultProps: useRender.ElementProps<"button"> = {
+  const resolvedVariant = variant ?? "surface";
+  const defaultProps = {
     type: render ? type : (type ?? "button"),
     disabled: render ? undefined : isDisabled,
     "aria-disabled": isDisabled || undefined,
     "aria-busy": loading || undefined,
-    className: cn(buttonVariants({ variant, size: resolvedSize, radius }), className),
+    "data-slot": "button",
+    "data-variant": resolvedVariant,
+    "data-size": resolvedSize,
+    className: cn(buttonVariants({ variant: resolvedVariant, size: resolvedSize, radius }), className),
     ...(content !== undefined ? { children: content } : {}),
-  };
+  } as useRender.ElementProps<"button">;
 
   return useRender({
     defaultTagName: "button",

@@ -1,10 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Bell, CheckCheck, Trash2, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import {
+  EASE_LEAVE,
+  FADE_REDUCED_IN,
+  FADE_REDUCED_OUT,
+  INSTANT_TRANSITION,
+  SPRING_SNAPPY,
+  panelRecipe,
+} from "@/lib/motion";
 
 export interface NotificationItem {
   id: string;
@@ -62,6 +69,8 @@ export function NotificationStack({
   className,
 }: NotificationStackProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
+  const emptyMotion = panelRecipe(reduce);
   const [items, setItems] = React.useState<NotificationItem[]>(initialItems);
   const [filter, setFilter] = React.useState<"all" | "unread">("all");
 
@@ -116,10 +125,7 @@ export function NotificationStack({
           {compactList.length === 0 ? (
             <motion.div
               key="compact-empty"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={SPRING_SNAPPY}
+              {...emptyMotion}
               className="rounded-control border border-line bg-surface px-3 py-4 text-center text-[11px] text-fg-muted"
             >
               暂无待处理通知
@@ -129,11 +135,11 @@ export function NotificationStack({
               <motion.button
                 key={item.id}
                 type="button"
-                layout
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={SPRING_SNAPPY}
+                layout={!reduce}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, y: 0, transition: SPRING_SNAPPY }}
+                exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, scale: 0.96, transition: EASE_LEAVE }}
+                transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                 onClick={() => toggleRead(item.id)}
                 className="flex w-full cursor-pointer items-start gap-2 rounded-control border border-line bg-surface px-2.5 py-2 text-left transition-colors hover:border-line-strong"
               >
@@ -232,7 +238,7 @@ export function NotificationStack({
                 {active && (
                   <motion.span
                     layoutId={`notification-filter-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                   />
                 )}
@@ -251,10 +257,7 @@ export function NotificationStack({
           {visibleItems.length === 0 ? (
             <motion.div
               key="empty-state"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={SPRING_SMOOTH}
+              {...emptyMotion}
               className="flex flex-col items-center justify-center gap-2.5 py-12 text-center"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-2 text-fg-muted">
@@ -292,11 +295,11 @@ export function NotificationStack({
               {visibleItems.map((item) => (
                 <motion.div
                   key={item.id}
-                  layout
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, x: 16 }}
-                  transition={SPRING_SNAPPY}
+                  layout={!reduce}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, y: 0, transition: SPRING_SNAPPY }}
+                  exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, x: 16, transition: EASE_LEAVE }}
+                  transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                   className={cn(
                     "group flex items-start gap-2.5 rounded-well border p-3 transition-colors",
                     item.read

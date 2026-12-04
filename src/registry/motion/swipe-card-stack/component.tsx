@@ -5,13 +5,15 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useTransform,
   type PanInfo,
 } from "motion/react";
 import { RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, PRESS_SCALE_SMALL, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
+import { clampVelocity } from "@/lib/touch";
 
 export interface SwipeCardItem {
   id: string;
@@ -64,12 +66,14 @@ function DraggableTopCard({
   onSwipe: () => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
 }) {
+  const reduce = useReducedMotion() ?? false;
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-160, 0, 160], [-11, 0, 11]);
   const opacity = useTransform(x, [-200, -110, 0, 110, 200], [0.55, 0.92, 1, 0.92, 0.55]);
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (Math.abs(info.offset.x) >= threshold || Math.abs(info.velocity.x) > 420) {
+    const vx = clampVelocity(info.velocity.x);
+    if (Math.abs(info.offset.x) >= threshold || Math.abs(vx) > 420) {
       onSwipe();
     }
   };
@@ -85,11 +89,15 @@ function DraggableTopCard({
       aria-roledescription="卡片"
       aria-label={`${card.title}：${card.detail}。按左右方向键或空格切换下一张`}
       onKeyDown={onKeyDown}
-      style={{ x, rotate, opacity, zIndex: 30 }}
-      initial={{ scale: 0.94, y: 12, opacity: 0 }}
-      animate={{ scale: 1, y: 0, opacity: 1 }}
-      exit={{ x: 180, rotate: 12, opacity: 0, transition: { duration: 0.2 } }}
-      transition={SPRING_SMOOTH}
+      style={{ x, rotate: reduce ? 0 : rotate, opacity, zIndex: 30 }}
+      initial={reduce ? { opacity: 0 } : { scale: 0.94, y: 12, opacity: 0 }}
+      animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { scale: 1, y: 0, opacity: 1 }}
+      exit={
+        reduce
+          ? { opacity: 0, transition: FADE_REDUCED_OUT }
+          : { x: 180, rotate: 12, opacity: 0, transition: EASE_LEAVE }
+      }
+      transition={reduce ? { duration: 0 } : SPRING_SMOOTH}
       whileTap={{ cursor: "grabbing" }}
       className={cn(
         "absolute inset-0 flex cursor-grab flex-col justify-between rounded-[16px] border p-4 select-none touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
@@ -138,6 +146,7 @@ export function SwipeCardStack({
   className,
 }: SwipeCardStackProps) {
   const [order, setOrder] = React.useState<SwipeCardItem[]>(cards);
+  const reduce = useReducedMotion() ?? false;
 
   const cycle = React.useCallback(() => {
     playSound("pop", { pitch: 1.05, volume: 0.7 });
@@ -198,7 +207,7 @@ export function SwipeCardStack({
                   y: depth * 9,
                   opacity: 1 - depth * 0.22,
                 }}
-                transition={SPRING_SMOOTH}
+                transition={reduce ? { duration: 0 } : SPRING_SMOOTH}
                 style={{
                   zIndex: 20 - depth,
                   background: "var(--bg-surface-2)",
@@ -226,8 +235,8 @@ export function SwipeCardStack({
       <motion.button
         type="button"
         onClick={cycle}
-        whileTap={{ scale: 0.95 }}
-        transition={SPRING_SNAPPY}
+        whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}
+        transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         className="ui-btn ui-btn-default h-7 px-3 text-[11px]"
       >
         <RotateCw className="h-3 w-3 opacity-70" aria-hidden="true" />

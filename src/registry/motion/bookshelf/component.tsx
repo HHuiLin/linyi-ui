@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { EASE_OUT, SPRING_SMOOTH } from "@/lib/motion";
+import { panelRecipe, PRESS_SCALE, SPRING_SMOOTH, swapTextRecipe } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
+import { useHoverCapable } from "@/lib/touch";
 
 export interface BookshelfItem {
   id: string;
@@ -41,6 +42,10 @@ export function Bookshelf({
   const safeDefault = books.length > 0 ? Math.min(Math.max(defaultActiveIndex, 0), books.length - 1) : 0;
   const [internalIndex, setInternalIndex] = React.useState(safeDefault);
   const buttonRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const reduce = useReducedMotion() ?? false;
+  const canHover = useHoverCapable();
+  const labelRecipe = swapTextRecipe(reduce);
+  const detailRecipe = panelRecipe(reduce);
 
   const isControlled = activeIndex !== undefined;
   const currentIndex = books.length > 0
@@ -107,16 +112,16 @@ export function Bookshelf({
               tabIndex={pulled ? 0 : -1}
               onClick={() => selectIndex(idx)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              whileHover={{ y: pulled ? -10 : -4 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={canHover && !reduce ? { y: pulled ? -10 : -4 } : undefined}
+              whileTap={reduce ? undefined : { scale: PRESS_SCALE }}
               animate={{
                 width: pulled ? expandedWidth : collapsedWidth,
-                y: pulled ? -10 : 0,
-                rotate: pulled ? -1.5 : 0,
+                y: pulled && !reduce ? -10 : 0,
+                rotate: pulled && !reduce ? -1.5 : 0,
               }}
-              transition={SPRING_SMOOTH}
+              transition={reduce ? { duration: 0 } : SPRING_SMOOTH}
               className={cn(
-                "rounded-[6px] flex flex-col items-center justify-center cursor-pointer overflow-hidden relative px-1.5 select-none outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+                "rounded-[6px] flex flex-col items-center justify-center cursor-pointer touch-manipulation overflow-hidden relative px-1.5 select-none outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
                 compact ? "h-28" : "h-36"
               )}
               style={{
@@ -128,14 +133,13 @@ export function Bookshelf({
                   : "inset 0 1px 0 rgba(255,255,255,0.14)",
               }}
             >
-              <AnimatePresence mode="wait" initial={false}>
+              <AnimatePresence mode="popLayout" initial={false}>
                 {pulled ? (
                   <motion.div
                     key="open"
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.92 }}
-                    transition={EASE_OUT}
+                    initial={labelRecipe.initial}
+                    animate={labelRecipe.animate}
+                    exit={labelRecipe.exit}
                     className="flex flex-col items-center justify-between h-full py-2.5 text-center"
                   >
                     <span className="font-mono-num text-[9px] tracking-widest opacity-70">
@@ -149,10 +153,9 @@ export function Bookshelf({
                 ) : (
                   <motion.span
                     key="spine"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.14 }}
+                    initial={labelRecipe.initial}
+                    animate={labelRecipe.animate}
+                    exit={labelRecipe.exit}
                     className="font-mono-num text-[9px] tracking-widest font-medium"
                     style={{ writingMode: "vertical-rl" }}
                   >
@@ -167,13 +170,12 @@ export function Bookshelf({
 
       {showDetails && currentBook && (
         <div className="w-full max-w-xs rounded-well border border-line bg-surface px-3.5 py-2.5 min-h-[60px] flex items-center justify-between gap-3">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={currentBook.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={EASE_OUT}
+              initial={detailRecipe.initial}
+              animate={detailRecipe.animate}
+              exit={detailRecipe.exit}
               className="min-w-0 flex-1"
             >
               <div className="text-xs font-medium text-fg truncate">{currentBook.title}</div>

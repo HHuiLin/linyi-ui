@@ -34,6 +34,8 @@ export function Skeleton({
 }: SkeletonProps) {
   return (
     <div
+      data-slot="skeleton"
+      data-variant={shape ?? "line"}
       aria-hidden="true"
       className={cn(skeletonVariants({ shape, animated }), className)}
       {...props}

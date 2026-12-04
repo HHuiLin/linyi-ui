@@ -57,6 +57,8 @@ export function Accordion({
   return (
     <AccordionVariantContext.Provider value={resolvedVariant}>
       <BaseAccordion.Root
+        data-slot="accordion"
+        data-variant={resolvedVariant}
         className={cn(accordionVariants({ variant: resolvedVariant }), className)}
         {...props}
       />
@@ -76,6 +78,7 @@ export function AccordionItem({ className, ...props }: AccordionItemProps) {
   const variant = React.useContext(AccordionVariantContext);
   return (
     <BaseAccordion.Item
+      data-slot="accordion-item"
       className={cn(accordionItemVariants({ variant }), className)}
       {...props}
     />
@@ -99,13 +102,13 @@ export function AccordionTrigger({
 }: AccordionTriggerProps) {
   const variant = React.useContext(AccordionVariantContext);
   return (
-    <BaseAccordion.Header className={cn("flex", headerClassName)}>
+    <BaseAccordion.Header data-slot="accordion-header" className={cn("flex", headerClassName)}>
       <BaseAccordion.Trigger
+        data-slot="accordion-trigger"
         className={cn(
-          "group flex flex-1 items-center justify-between gap-3 py-3 text-left text-xs font-medium text-fg cursor-pointer select-none outline-none transition-colors",
+          "ui-disabled group flex flex-1 items-center justify-between gap-3 py-3 text-left text-xs font-medium text-fg cursor-pointer select-none outline-none transition-colors",
           variant === "line" ? "px-1" : "px-4",
           "hover:text-fg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35",
-          "data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed",
           className
         )}
         {...props}
@@ -138,6 +141,7 @@ export function AccordionContent({
   const variant = React.useContext(AccordionVariantContext);
   return (
     <BaseAccordion.Panel
+      data-slot="accordion-content"
       className={cn(
         "h-[var(--accordion-panel-height)] overflow-hidden text-xs leading-relaxed text-fg-secondary",
         "transition-[height,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",

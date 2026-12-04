@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { SPRING_SMOOTH, SPRING_SNAPPY, INSTANT_TRANSITION } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type SongHeroMood = "morning" | "night" | "qinglv";
 
@@ -112,6 +113,7 @@ export function SongMistHero({
     []
   );
   const uid = React.useId().replace(/:/g, "");
+  const reduce = !!useReducedMotion();
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -160,6 +162,7 @@ export function SongMistHero({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     rawX.set((e.clientX - r.left) / r.width - 0.5);
@@ -222,11 +225,11 @@ export function SongMistHero({
         }}
       />
 
-      {/* Drifting Breathing Atmospheric Mist Veil */}
+      {/* Drifting Breathing Atmospheric Mist Veil (首屏氛围云岚：长周期缓漂，减弱动态下静止) */}
       <motion.div
         aria-hidden="true"
-        animate={{ x: ["-2%", "2%", "-2%"] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+        animate={reduce ? { x: "0%" } : { x: ["-2%", "2%", "-2%"] }}
+        transition={reduce ? INSTANT_TRANSITION : { duration: 14, repeat: Infinity, ease: "easeInOut" }}
         className="pointer-events-none absolute -inset-x-8 inset-y-0"
         style={{ background: st.mistVeil, opacity: mistDensity }}
       />
@@ -270,7 +273,7 @@ export function SongMistHero({
                 {active && (
                   <motion.span
                     layoutId={`song-mist-mood-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill"
                     style={{ background: st.fg }}
                   />
@@ -311,7 +314,15 @@ export function SongMistHero({
                 type="button"
                 onClick={handleSecondary}
                 className="ui-btn ui-btn-default h-9 px-4 text-xs"
-                style={{ color: st.fg }}
+                style={
+                  activeMood === "night"
+                    ? {
+                        color: st.fg,
+                        background: "rgba(255, 250, 240, 0.08)",
+                        borderColor: "rgba(255, 250, 240, 0.22)",
+                      }
+                    : { color: st.fg }
+                }
               >
                 <span>{secondaryLabel}</span>
               </button>

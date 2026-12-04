@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, FilePenLine, Loader2, RotateCcw, ShieldAlert, Terminal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SMOOTH, SPRING_SNAPPY, swapTextRecipe } from "@/lib/motion";
 
 export type ApprovalRisk = "low" | "medium" | "high";
 export type ApprovalStatus = "pending" | "approved" | "approved_session" | "denied";
@@ -68,8 +68,11 @@ export function ApprovalCard({
 }: ApprovalCardProps) {
   const [uncontrolledStatus, setUncontrolledStatus] = React.useState<ApprovalStatus>(defaultStatus);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const reduce = useReducedMotion() ?? false;
+  const swapRecipe = swapTextRecipe(reduce);
 
   const status = controlledStatus ?? uncontrolledStatus;
+  const isPending = status === "pending";
   const riskInfo = RISK_META[risk];
   const hasDetails = Boolean(!compact && (cwd || (args && Object.keys(args).length > 0)));
   const ToolIcon = tool === "write_file" ? FilePenLine : Terminal;
@@ -77,6 +80,7 @@ export function ApprovalCard({
   const decide = (next: Exclude<ApprovalStatus, "pending">) => {
     if (loading) return;
     if (controlledStatus === undefined) setUncontrolledStatus(next);
+    setDetailsOpen(false);
     onDecision?.(next);
     if (next === "approved") onApprove?.();
     else if (next === "approved_session") onApproveSession?.();
@@ -98,12 +102,13 @@ export function ApprovalCard({
 
   return (
     <motion.div
-      layout
-      transition={SPRING_SNAPPY}
+      layout={!reduce}
+      transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
+      data-slot="approval-card"
       data-status={status}
       className={cn(
         "w-full rounded-[14px] bg-surface border border-line-strong shadow-panel",
-        compact ? "p-3 space-y-2.5" : "p-4 space-y-3",
+        compact || !isPending ? "p-3 space-y-2.5" : "p-4 space-y-3",
         className
       )}
     >
@@ -124,9 +129,20 @@ export function ApprovalCard({
         </span>
       </div>
 
-      {description && !compact && (
-        <p className="m-0 text-xs text-fg-secondary leading-relaxed">{description}</p>
-      )}
+      {/* 批准或拒绝后自动收起描述与参数细节，保留精简命令摘要与结果栏 */}
+      <AnimatePresence initial={false}>
+        {isPending && description && !compact && (
+          <motion.p
+            key="approval-desc"
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }}
+            exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { height: 0, opacity: 0, transition: EASE_LEAVE }}
+            className="m-0 overflow-hidden text-xs text-fg-secondary leading-relaxed"
+          >
+            {description}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       {/* Monospace command well */}
       <div className="rounded-control bg-well border border-line-well px-3 py-2 font-mono-num text-[11px] text-fg overflow-x-auto no-scrollbar">
@@ -134,60 +150,66 @@ export function ApprovalCard({
       </div>
 
       {/* Collapsible context details */}
-      {hasDetails && (
-        <div>
-          <button
-            type="button"
-            aria-expanded={detailsOpen}
-            onClick={() => setDetailsOpen((o) => !o)}
-            className="inline-flex items-center gap-1 text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors"
+      <AnimatePresence initial={false}>
+        {isPending && hasDetails && (
+          <motion.div
+            key="approval-details"
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }}
+            exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { height: 0, opacity: 0, transition: EASE_LEAVE }}
+            className="overflow-hidden"
           >
-            <ChevronDown
-              className={cn("w-3.5 h-3.5 transition-transform duration-200", detailsOpen && "rotate-180")}
-              aria-hidden="true"
-            />
-            <span>执行参数与目录</span>
-          </button>
+            <button
+              type="button"
+              aria-expanded={detailsOpen}
+              onClick={() => setDetailsOpen((o) => !o)}
+              className="inline-flex items-center gap-1 text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors"
+            >
+              <ChevronDown
+                className={cn("w-3.5 h-3.5 transition-transform duration-200 motion-reduce:transition-none", detailsOpen && "rotate-180")}
+                aria-hidden="true"
+              />
+              <span>执行参数与目录</span>
+            </button>
 
-          <AnimatePresence initial={false}>
-            {detailsOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={SPRING_SMOOTH}
-                className="overflow-hidden"
-              >
-                <dl className="mt-2 rounded-control bg-surface-2 border border-line p-2.5 space-y-1.5 font-mono-num text-[11px]">
-                  {cwd && (
-                    <div className="flex items-center justify-between gap-3">
-                      <dt className="text-fg-muted">cwd</dt>
-                      <dd className="text-fg-secondary truncate">{cwd}</dd>
-                    </div>
-                  )}
-                  {args &&
-                    Object.entries(args).map(([k, v]) => (
-                      <div key={k} className="flex items-center justify-between gap-3">
-                        <dt className="text-fg-muted">{k}</dt>
-                        <dd className="text-fg-secondary truncate">{v}</dd>
+            <AnimatePresence initial={false}>
+              {detailsOpen && (
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }}
+                  exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { height: 0, opacity: 0, transition: EASE_LEAVE }}
+                  className="overflow-hidden"
+                >
+                  <dl className="mt-2 rounded-control bg-surface-2 border border-line p-2.5 space-y-1.5 font-mono-num text-[11px]">
+                    {cwd && (
+                      <div className="flex items-center justify-between gap-3">
+                        <dt className="text-fg-muted">cwd</dt>
+                        <dd className="text-fg-secondary truncate">{cwd}</dd>
                       </div>
-                    ))}
-                </dl>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+                    )}
+                    {args &&
+                      Object.entries(args).map(([k, v]) => (
+                        <div key={k} className="flex items-center justify-between gap-3">
+                          <dt className="text-fg-muted">{k}</dt>
+                          <dd className="text-fg-secondary truncate">{v}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Decision controls or result */}
-      <AnimatePresence mode="wait" initial={false}>
-        {status === "pending" ? (
+      <AnimatePresence mode="popLayout" initial={false}>
+        {isPending ? (
           <motion.div
             key="pending-actions"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={SPRING_SNAPPY}
+            initial={swapRecipe.initial}
+            animate={swapRecipe.animate}
+            exit={swapRecipe.exit}
             className="space-y-2"
           >
             <div className="flex items-center gap-2">
@@ -207,7 +229,7 @@ export function ApprovalCard({
                 className="ui-btn ui-btn-accent flex-1 h-8 px-3 text-xs disabled:opacity-45"
               >
                 {loading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
@@ -220,7 +242,7 @@ export function ApprovalCard({
                 type="button"
                 disabled={loading}
                 onClick={() => decide("approved_session")}
-                className="w-full h-7 rounded-control bg-well/70 hover:bg-well border border-line text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-colors disabled:opacity-45"
+                className="w-full h-7 rounded-control bg-well/70 hover:bg-well border border-line text-[11px] text-fg-secondary hover:text-fg cursor-pointer transition-[color,background-color,transform] duration-150 motion-reduce:transition-none active:scale-[0.985] disabled:opacity-45"
               >
                 本次会话始终允许
               </button>
@@ -231,10 +253,9 @@ export function ApprovalCard({
             key="decided-status"
             role="status"
             aria-live="polite"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={SPRING_SNAPPY}
+            initial={swapRecipe.initial}
+            animate={swapRecipe.animate}
+            exit={swapRecipe.exit}
             className="flex items-center justify-between gap-2"
           >
             <span

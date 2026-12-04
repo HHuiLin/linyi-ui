@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY, panelRecipe } from "@/lib/motion";
+import { useHoverCapable } from "@/lib/touch";
 
 export type SlipWoodTone = "bamboo" | "pine" | "charred";
 
@@ -97,6 +98,9 @@ export function BambooSlipsLedger({
   compact = false,
   className,
 }: BambooSlipsLedgerProps) {
+  const reduce = !!useReducedMotion();
+  const canHover = useHoverCapable();
+  const panel = panelRecipe(reduce);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const wood = WOOD_STYLES[woodTone];
   const current = entries[activeIndex] ?? entries[0];
@@ -153,8 +157,9 @@ export function BambooSlipsLedger({
                 y: active ? -12 : 0,
                 scale: active ? 1.03 : 1,
               }}
-              whileHover={{ y: active ? -12 : -4 }}
-              transition={SPRING_SNAPPY}
+              whileHover={canHover && !reduce ? { y: active ? -12 : -4 } : undefined}
+              whileTap={reduce ? undefined : { scale: 0.97 }}
+              transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
               className={cn(
                 "relative z-10 rounded-[4px] flex flex-col items-center justify-between py-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 compact ? "w-7 h-[126px]" : "w-9 h-[158px]"
@@ -188,13 +193,10 @@ export function BambooSlipsLedger({
         )}
         style={{ boxShadow: "var(--panel-shadow)" }}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={EASE_OUT}
+            {...panel}
             className="flex h-full flex-col justify-between"
           >
             <div className="space-y-1.5">

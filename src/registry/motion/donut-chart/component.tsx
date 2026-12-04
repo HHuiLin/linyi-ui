@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 import { EASE_OUT } from "@/lib/motion";
@@ -61,6 +61,7 @@ export function DonutChart({
   ...props
 }: DonutChartProps) {
   const [activeId, setActiveId] = React.useState<string | null>(null);
+  const reduce = useReducedMotion() ?? false;
 
   const total = React.useMemo(
     () => data.reduce((acc, item) => acc + Math.max(0, item.value), 0),
@@ -158,9 +159,9 @@ export function DonutChart({
                   strokeLinecap="butt"
                   strokeDasharray={`${seg.segLen} ${circumference}`}
                   strokeDashoffset={seg.dashOffset}
-                  initial={{ opacity: 0 }}
+                  initial={reduce ? false : { opacity: 0 }}
                   animate={{ opacity: isDimmed ? 0.35 : 1 }}
-                  transition={EASE_OUT}
+                  transition={reduce ? { duration: 0 } : EASE_OUT}
                   tabIndex={0}
                   role="button"
                   aria-label={`${seg.label}：${valueFormatter(seg.value)}（${seg.percent}%）`}

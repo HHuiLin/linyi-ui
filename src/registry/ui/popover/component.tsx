@@ -83,6 +83,8 @@ export function PopoverContent({
       >
         <BasePopover.Popup
           ref={mergeNodeRef(popupRef, ref)}
+          data-slot="popover-content"
+          data-size={size ?? "md"}
           onPointerDownCapture={blockEndingPointer}
           className={cn(popoverContentVariants({ size }), className)}
           {...props}
@@ -107,6 +109,7 @@ export function PopoverTitle({
 }) {
   return (
     <BasePopover.Title
+      data-slot="popover-title"
       className={cn("text-xs font-semibold tracking-tight text-fg", className)}
       {...props}
     />
@@ -124,6 +127,7 @@ export function PopoverDescription({
 }) {
   return (
     <BasePopover.Description
+      data-slot="popover-description"
       className={cn("mt-1 text-[11px] leading-relaxed text-fg-secondary", className)}
       {...props}
     />

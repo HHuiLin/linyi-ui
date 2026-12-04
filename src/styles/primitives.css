@@ -858,6 +858,132 @@ button,
 }
 
 /* ============================================================================
+   UNIFIED STATE UTILITIES — focus, validation, disabled, sliding menu highlight
+   ============================================================================ */
+
+.ui-focus-ring {
+  outline: none;
+}
+
+.ui-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+}
+
+.ui-focus-within:focus-within,
+.ui-focus-within:has(:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+}
+
+.ui-invalid-ring[aria-invalid="true"],
+.ui-invalid-ring[data-invalid="true"],
+.ui-invalid-ring:has(> [aria-invalid="true"]) {
+  border-color: var(--status-danger);
+}
+
+.ui-invalid-ring[aria-invalid="true"]:focus-visible,
+.ui-invalid-ring[data-invalid="true"]:focus-visible,
+.ui-invalid-ring[aria-invalid="true"]:focus-within,
+.ui-invalid-ring[data-invalid="true"]:focus-within,
+.ui-invalid-ring:has(> [aria-invalid="true"]):focus-within {
+  border-color: var(--status-danger);
+  box-shadow: 0 0 0 3px var(--status-danger-soft);
+}
+
+.ui-disabled:disabled,
+.ui-disabled[data-disabled],
+.ui-disabled[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* 菜单/选择器当前行滑动高亮条 */
+.ui-menu-list[data-sliding-highlight="true"] [data-highlighted] {
+  background-color: transparent;
+}
+
+.ui-menu-highlight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  background-color: var(--bg-well);
+  opacity: 0;
+  will-change: transform, width, height;
+}
+
+.ui-menu-highlight[data-destructive="true"] {
+  background-color: var(--status-danger-soft);
+}
+
+.ui-menu-highlight[data-ready="true"] {
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 120ms ease,
+    background-color 140ms ease;
+}
+
+@keyframes ui-spinner-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.82);
+    opacity: 0.38;
+  }
+  40% {
+    transform: translateY(-2.5px) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ui-spinner-bar {
+  0%,
+  100% {
+    transform: scaleY(0.38);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ui-spinner-pulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.ui-spinner-dot {
+  animation: ui-spinner-bounce 960ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.ui-spinner-bar {
+  transform-origin: center bottom;
+  animation: ui-spinner-bar 840ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.ui-spinner-pulse {
+  animation: ui-spinner-pulse 1100ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* ============================================================================
    STATE EXPRESSION — drawn check, one-shot input shake
    ============================================================================ */
 
@@ -1052,8 +1178,14 @@ button,
   }
   .btn-beam::before,
   .linyi-diag-stripes,
-  .ui-input-shake {
+  .ui-input-shake,
+  .ui-spinner-dot,
+  .ui-spinner-bar,
+  .ui-spinner-pulse {
     animation: none !important;
+  }
+  .ui-menu-highlight {
+    transition: none !important;
   }
   .ui-select-grow,
   .ui-overlay-grow {

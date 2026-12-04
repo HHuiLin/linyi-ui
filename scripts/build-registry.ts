@@ -132,7 +132,7 @@ const PORTABLE_PAPER_GRAIN_DATA_URI =
 
 const LINYI_THEME_PATTERNS: RegExp[] = [
   // Component primitive classes defined in linyi-theme
-  /\b(?:ui-btn|ui-button-group|ui-input-group|ui-item|ui-native-select|lg-btn|lg-clear|lg-dark|lg-accent|lg-ivory|lg-ink|lg-gold|lg-bar|lg-switch|btn-beam|tactile|tactile-accent|tactile-ghost|tactile-track|lacquer-panel|lacquer-thumb|inset-well|spec-slider|metal-scene|metal-card-inner|linyi-diag-stripes|linyi-text-shimmer|linyi-marquee-track|linyi-border-beam|no-scrollbar)\b/,
+  /\b(?:ui-btn|ui-button-group|ui-input-group|ui-item|ui-native-select|ui-focus-ring|ui-focus-within|ui-invalid-ring|ui-disabled|ui-menu-list|ui-menu-highlight|ui-overlay-grow|ui-select-grow|ui-spinner-dot|ui-spinner-bar|ui-spinner-pulse|lg-btn|lg-clear|lg-dark|lg-accent|lg-ivory|lg-ink|lg-gold|lg-bar|lg-switch|btn-beam|tactile|tactile-accent|tactile-ghost|tactile-track|lacquer-panel|lacquer-thumb|inset-well|spec-slider|metal-scene|metal-card-inner|linyi-diag-stripes|linyi-text-shimmer|linyi-marquee-track|linyi-border-beam|no-scrollbar)\b/,
   // Semantic Tailwind color utilities mapped in @theme inline
   /\b(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|shadow)-(?:canvas|surface|surface-2|surface-hover|surface-active|well|inverse|fg|fg-secondary|fg-muted|fg-inverse|line|line-strong|line-well|ink-[1-5]|ink-paper|seal|accent|accent-hover|accent-active|accent-soft|accent-border|accent-fg|success|success-soft|success-border|warning|warning-soft|warning-border|danger|danger-soft|danger-border|info|info-soft|info-border|chart-[1-8])\b/,
   // Semantic radius, control height, shadow, font & z-index utilities

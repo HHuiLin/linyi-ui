@@ -184,6 +184,9 @@ export function MentionInput({
           if (typeof ref === "function") ref(el);
           else if (ref) ref.current = el;
         }}
+        data-slot="mention-input"
+        data-variant={variant ?? "surface"}
+        data-size={size ?? "md"}
         rows={rows}
         value={text}
         role="combobox"
@@ -191,7 +194,7 @@ export function MentionInput({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={activeId}
-        className={cn(mentionInputVariants({ variant, size }), className)}
+        className={cn("ui-focus-ring ui-disabled", mentionInputVariants({ variant, size }), className)}
         onChange={(event) => {
           onChange?.(event);
           update(event.target.value);
@@ -243,13 +246,10 @@ export function MentionInput({
           className="z-[var(--z-popover)]"
         >
           <BasePopover.Popup
+            data-slot="mention-input-content"
             initialFocus={false}
             finalFocus={false}
-            className={cn(
-              "w-64 max-w-[calc(100vw-2rem)] rounded-[12px] border border-line-strong bg-surface/96 p-1 text-fg shadow-popover outline-none backdrop-blur-md",
-              "origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-              "data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0"
-            )}
+            className="ui-overlay-grow w-64 max-w-[calc(100vw-2rem)] rounded-[12px] border border-line-strong bg-surface/96 p-1 text-fg shadow-popover outline-none backdrop-blur-md"
           >
             <ul id={listId} role="listbox" aria-label={active?.trigger.label ?? "候选"} className="max-h-60 list-none overflow-y-auto p-0">
               {results.length === 0 ? (

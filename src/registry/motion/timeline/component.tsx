@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { EASE_OUT, SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
+import { panelRecipe, SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface TimelineItem {
   version: string;
@@ -36,6 +36,8 @@ export function Timeline({
   const [internalIndex, setInternalIndex] = React.useState(safeDefault);
   const nodeRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
+  const contentRecipe = panelRecipe(reduce);
 
   const isControlled = activeIndex !== undefined;
   const currentIndex =
@@ -89,7 +91,7 @@ export function Timeline({
           <motion.div
             initial={false}
             animate={{ scaleX: progress / 100 }}
-            transition={SPRING_PROGRESS}
+            transition={reduce ? { duration: 0 } : SPRING_PROGRESS}
             className="h-full w-full origin-left rounded-pill bg-accent"
           />
         </div>
@@ -111,7 +113,7 @@ export function Timeline({
                 onClick={() => selectIndex(i)}
                 onKeyDown={(e) => handleKeyDown(e, i)}
                 className={cn(
-                  "relative z-10 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+                  "relative z-10 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer touch-manipulation transition-[color,background-color,border-color,transform] duration-150 motion-reduce:transition-none active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
                   active
                     ? "bg-accent text-white border border-transparent"
                     : reached
@@ -122,7 +124,7 @@ export function Timeline({
                 {active && (
                   <motion.span
                     layoutId={`tl-ring-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                     className="absolute -inset-1 rounded-pill pointer-events-none border-[1.5px] border-accent-border"
                   />
                 )}
@@ -136,13 +138,12 @@ export function Timeline({
       {currentItem &&
         (compact ? (
           <div className="h-5 flex items-center justify-center overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={currentIndex}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={EASE_OUT}
+                initial={contentRecipe.initial}
+                animate={contentRecipe.animate}
+                exit={contentRecipe.exit}
                 className="text-xs font-medium text-fg-secondary truncate"
               >
                 v{currentItem.version} · {currentItem.title}
@@ -151,13 +152,12 @@ export function Timeline({
           </div>
         ) : (
           <div className="rounded-well border border-line bg-surface px-4 py-3 min-h-[76px] overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={currentIndex}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={EASE_OUT}
+                initial={contentRecipe.initial}
+                animate={contentRecipe.animate}
+                exit={contentRecipe.exit}
                 className="space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">

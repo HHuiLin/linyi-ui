@@ -233,6 +233,7 @@ export function TreeView<T = unknown>({
             if (el) itemRefs.current.set(node.id, el);
             else itemRefs.current.delete(node.id);
           }}
+          data-slot="tree-view-item"
           role="treeitem"
           aria-level={depth + 1}
           aria-setsize={list.length}
@@ -301,6 +302,8 @@ export function TreeView<T = unknown>({
   return (
     <ul
       role="tree"
+      data-slot="tree-view"
+      data-size={size ?? "sm"}
       aria-multiselectable={selectionMode === "multiple" || undefined}
       className={cn("list-none space-y-px p-0", className)}
       {...props}

@@ -10,7 +10,7 @@ export const meta: RegistryMeta = {
   since: "2026-11-27",
   featuredHome: true,
   dependencies: ["motion"],
-  registryDependencies: ["cn", "motion"],
+  registryDependencies: ["cn", "motion", "touch"],
   params: [
     {
       key: "kiln",

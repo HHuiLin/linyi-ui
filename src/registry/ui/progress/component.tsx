@@ -74,6 +74,7 @@ export function Progress({
   return (
     <ProgressContext.Provider value={{ ratio, indeterminate }}>
       <BaseProgress.Root
+        data-slot="progress"
         value={value}
         min={min}
         max={max}
@@ -95,6 +96,7 @@ export function ProgressLabel({
 }) {
   return (
     <BaseProgress.Label
+      data-slot="progress-label"
       className={cn("text-xs font-medium text-fg", className)}
       {...props}
     />
@@ -112,6 +114,7 @@ export function ProgressValue({
 }) {
   return (
     <BaseProgress.Value
+      data-slot="progress-value"
       className={cn("font-mono-num text-[11px] text-fg-secondary", className)}
       {...props}
     />
@@ -134,6 +137,8 @@ export function ProgressTrack({
 }: ProgressTrackProps) {
   return (
     <BaseProgress.Track
+      data-slot="progress-track"
+      data-size={size ?? "md"}
       className={cn(progressTrackVariants({ size }), className)}
       {...props}
     />
@@ -159,6 +164,8 @@ export function ProgressIndicator({
 
   return (
     <BaseProgress.Indicator
+      data-slot="progress-indicator"
+      data-variant={tone ?? "accent"}
       className={cn(
         progressIndicatorVariants({ tone }),
         indeterminate && "animate-pulse motion-reduce:animate-none",

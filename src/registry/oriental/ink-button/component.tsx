@@ -63,8 +63,8 @@ export function InkButton({
       type={type}
       className={cn(
         "group relative isolate inline-flex items-center justify-center overflow-hidden rounded-full font-medium select-none cursor-pointer whitespace-nowrap",
-        "transition-[transform,color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-        "hover:-translate-y-px active:translate-y-px active:scale-[0.975] active:duration-75",
+        "transition-[transform,color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+        "[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px active:translate-y-px active:scale-[0.975] active:duration-75",
         "disabled:opacity-45 disabled:pointer-events-none",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seal",
         variant === "dense" ? "text-ink-paper" : "text-ink-1",

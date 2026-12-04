@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -39,6 +39,7 @@ export function ThemeToggle({
 }: ThemeToggleProps) {
   const [internalVal, setInternalVal] = React.useState<ThemeToggleValue>(defaultValue);
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
   const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   const current = value ?? internalVal;
@@ -100,7 +101,7 @@ export function ThemeToggle({
             onClick={() => selectIndex(idx)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "relative inline-flex items-center justify-center gap-1.5 rounded-pill cursor-pointer select-none transition-colors",
+              "relative inline-flex items-center justify-center gap-1.5 rounded-pill cursor-pointer touch-manipulation select-none transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-95",
               showLabels
                 ? isSmall
                   ? "h-7 px-2.5 text-[11px]"
@@ -114,7 +115,7 @@ export function ThemeToggle({
             {active && (
               <motion.span
                 layoutId={`theme-toggle-pill-${uid}`}
-                transition={SPRING_SNAPPY}
+                transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                 aria-hidden="true"
                 className="absolute inset-0 rounded-pill border border-line bg-surface shadow-[var(--tab-pill-shadow)]"
               />

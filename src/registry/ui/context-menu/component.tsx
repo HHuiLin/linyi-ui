@@ -5,9 +5,11 @@ import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Check, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { blockEndingPointer, mergeNodeRef, useInertWhileEnding } from "@/components/ui/inert-while-ending";
+import { SlidingHighlightBar, useSlidingHighlight } from "@/components/ui/menu-highlight";
 
 export const contextMenuItemVariants = cva(
-  "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+  "ui-disabled relative z-10 flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs cursor-pointer select-none outline-none transition-colors",
   {
     variants: {
       destructive: {
@@ -38,19 +40,31 @@ export interface ContextMenuContentProps
 export function ContextMenuContent({
   className,
   children,
+  ref,
   ...props
 }: ContextMenuContentProps) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
+  const { containerRef, highlightRef } = useSlidingHighlight<HTMLDivElement>();
   return (
     <BaseContextMenu.Portal>
-      <BaseContextMenu.Positioner className="z-[var(--z-popover)] outline-none">
+      <BaseContextMenu.Positioner
+        data-slot="context-menu-positioner"
+        className="z-[var(--z-popover)] outline-none"
+      >
         <BaseContextMenu.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          data-slot="context-menu-content"
+          onPointerDownCapture={blockEndingPointer}
           className={cn(
-            "min-w-[200px] rounded-[14px] p-1.5 bg-surface/96 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
+            "ui-overlay-grow min-w-[200px] rounded-[14px] p-1.5 bg-surface/96 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none",
             className
           )}
           {...props}
         >
-          {children}
+          <div ref={containerRef} className="ui-menu-list relative">
+            <SlidingHighlightBar highlightRef={highlightRef} />
+            {children}
+          </div>
         </BaseContextMenu.Popup>
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
@@ -68,8 +82,9 @@ export function ContextMenuLabel({
 }) {
   return (
     <BaseContextMenu.GroupLabel
+      data-slot="context-menu-label"
       className={cn(
-        "px-2.5 py-1.5 font-mono-num text-[10px] text-fg-muted select-none",
+        "relative z-10 px-2.5 py-1.5 font-mono-num text-[10px] text-fg-muted select-none",
         className
       )}
       {...props}
@@ -93,6 +108,9 @@ export function ContextMenuItem({
 }: ContextMenuItemProps) {
   return (
     <BaseContextMenu.Item
+      data-slot="context-menu-item"
+      data-variant={destructive ? "destructive" : "default"}
+      data-destructive={destructive ? "true" : undefined}
       className={cn(contextMenuItemVariants({ destructive }), className)}
       {...props}
     />
@@ -111,8 +129,9 @@ export function ContextMenuCheckboxItem({
 }) {
   return (
     <BaseContextMenu.CheckboxItem
+      data-slot="context-menu-checkbox-item"
       className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+        "ui-disabled relative z-10 flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well",
         className
       )}
       {...props}
@@ -139,8 +158,9 @@ export function ContextMenuRadioItem({
 }) {
   return (
     <BaseContextMenu.RadioItem
+      data-slot="context-menu-radio-item"
       className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+        "ui-disabled relative z-10 flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well",
         className
       )}
       {...props}
@@ -165,8 +185,9 @@ export function ContextMenuSubTrigger({
 }) {
   return (
     <BaseContextMenu.SubmenuTrigger
+      data-slot="context-menu-sub-trigger"
       className={cn(
-        "relative flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[popup-open]:bg-well data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+        "ui-disabled relative z-10 flex items-center justify-between gap-2.5 min-h-control-sm px-2.5 py-1.5 rounded-[8px] text-xs text-fg cursor-pointer select-none outline-none transition-colors data-[highlighted]:bg-well data-[popup-open]:bg-well",
         className
       )}
       {...props}
@@ -181,6 +202,7 @@ export function ContextMenuSubContent({
   className,
   sideOffset = 6,
   children,
+  ref,
   ...props
 }: Omit<
   React.ComponentPropsWithRef<typeof BaseContextMenu.Popup>,
@@ -189,20 +211,29 @@ export function ContextMenuSubContent({
   className?: string;
   sideOffset?: number;
 }) {
+  const popupRef = useInertWhileEnding<HTMLDivElement>();
+  const { containerRef, highlightRef } = useSlidingHighlight<HTMLDivElement>();
   return (
     <BaseContextMenu.Portal>
       <BaseContextMenu.Positioner
+        data-slot="context-menu-sub-positioner"
         sideOffset={sideOffset}
         className="z-[var(--z-popover)] outline-none"
       >
         <BaseContextMenu.Popup
+          ref={mergeNodeRef(popupRef, ref)}
+          data-slot="context-menu-sub-content"
+          onPointerDownCapture={blockEndingPointer}
           className={cn(
-            "min-w-[176px] rounded-[14px] p-1.5 bg-surface/96 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
+            "ui-overlay-grow min-w-[176px] rounded-[14px] p-1.5 bg-surface/96 backdrop-blur-md text-fg border border-line-strong shadow-popover outline-none",
             className
           )}
           {...props}
         >
-          {children}
+          <div ref={containerRef} className="ui-menu-list relative">
+            <SlidingHighlightBar highlightRef={highlightRef} />
+            {children}
+          </div>
         </BaseContextMenu.Popup>
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
@@ -220,7 +251,8 @@ export function ContextMenuSeparator({
 }) {
   return (
     <BaseContextMenu.Separator
-      className={cn("my-1 h-px bg-line", className)}
+      data-slot="context-menu-separator"
+      className={cn("relative z-10 my-1 h-px bg-line", className)}
       {...props}
     />
   );
@@ -232,6 +264,7 @@ export function ContextMenuShortcut({
 }: React.ComponentPropsWithRef<"kbd">) {
   return (
     <kbd
+      data-slot="context-menu-shortcut"
       className={cn(
         "ml-auto font-mono-num text-[10px] text-fg-muted tracking-wide",
         className

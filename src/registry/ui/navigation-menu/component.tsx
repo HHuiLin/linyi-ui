@@ -16,6 +16,7 @@ export interface NavigationMenuProps
 export function NavigationMenu({ className, ...props }: NavigationMenuProps) {
   return (
     <BaseNavigationMenu.Root
+      data-slot="navigation-menu"
       className={cn("relative z-[var(--z-popover)] min-w-0 text-fg", className)}
       {...props}
     />
@@ -28,6 +29,7 @@ export function NavigationMenuList({
 }: Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.List>, "className"> & ClassNameProp) {
   return (
     <BaseNavigationMenu.List
+      data-slot="navigation-menu-list"
       className={cn("relative flex list-none items-center gap-0.5 p-0", className)}
       {...props}
     />
@@ -66,7 +68,9 @@ export function NavigationMenuTrigger({
 }: NavigationMenuTriggerProps) {
   return (
     <BaseNavigationMenu.Trigger
-      className={cn(navigationMenuTriggerVariants({ size }), className)}
+      data-slot="navigation-menu-trigger"
+      data-size={size ?? "sm"}
+      className={cn("ui-focus-ring", navigationMenuTriggerVariants({ size }), className)}
       {...props}
     >
       {children}
@@ -84,6 +88,7 @@ export function NavigationMenuContent({
 }: Omit<React.ComponentPropsWithRef<typeof BaseNavigationMenu.Content>, "className"> & ClassNameProp) {
   return (
     <BaseNavigationMenu.Content
+      data-slot="navigation-menu-content"
       className={cn(
         "h-full w-[calc(100vw-2rem)] p-2 sm:w-max",
         "transition-[opacity,translate] duration-[var(--nav-duration)] ease-[var(--nav-easing)] motion-reduce:transition-none",
@@ -136,7 +141,9 @@ export function NavigationMenuLink({
   const hasCard = title !== undefined;
   return (
     <BaseNavigationMenu.Link
-      className={cn(navigationMenuLinkVariants({ variant }), className)}
+      data-slot="navigation-menu-link"
+      data-variant={variant ?? "card"}
+      className={cn("ui-focus-ring", navigationMenuLinkVariants({ variant }), className)}
       {...props}
     >
       {hasCard ? (

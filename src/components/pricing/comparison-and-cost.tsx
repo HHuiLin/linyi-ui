@@ -119,7 +119,7 @@ export interface LicenseComparisonTableProps {
 }
 
 export function LicenseComparisonTable({
-  freeCount = 149,
+  freeCount = 221,
   blocksProCount = 37,
   pagesCount = 6,
   templatesCount = 8,

@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, FileText, Globe, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { panelRecipe, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface CitationSource {
   id: string;
@@ -39,6 +39,8 @@ export function Citations({
   className,
 }: CitationsProps) {
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
+  const cardRecipe = panelRecipe(reduce);
   const [uncontrolledActiveId, setUncontrolledActiveId] = React.useState<string | null>(
     defaultActiveId !== undefined ? defaultActiveId : (sources[0]?.id ?? null)
   );
@@ -90,7 +92,7 @@ export function Citations({
               {isSelected ? (
                 <motion.span
                   layoutId={`citation-pill-${uid}`}
-                  transition={SPRING_SNAPPY}
+                  transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                   className="absolute inset-0 rounded-pill bg-accent-soft border border-accent-border pointer-events-none"
                 />
               ) : (
@@ -103,15 +105,14 @@ export function Citations({
         })}
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         {activeSource && (
           <motion.div
             key={activeSource.id}
             role="tabpanel"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={SPRING_SNAPPY}
+            initial={cardRecipe.initial}
+            animate={cardRecipe.animate}
+            exit={cardRecipe.exit}
             className={cn(
               "rounded-[13px] bg-surface border border-line-strong shadow-panel",
               compact ? "p-2.5 space-y-1.5" : "p-3.5 space-y-2"

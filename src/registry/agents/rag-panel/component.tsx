@@ -128,7 +128,7 @@ export function RagPanel({
     >
       <div className="flex items-center gap-2 rounded-control border border-line-strong bg-well px-3 h-9">
         {status === "loading" ? (
-          <Loader2 className="h-3.5 w-3.5 text-accent animate-spin flex-shrink-0" aria-hidden="true" />
+          <Loader2 className="h-3.5 w-3.5 text-accent animate-spin motion-reduce:animate-none flex-shrink-0" aria-hidden="true" />
         ) : (
           <Search className="h-3.5 w-3.5 text-fg-muted flex-shrink-0" aria-hidden="true" />
         )}

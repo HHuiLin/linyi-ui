@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type SilkFabric = "raw" | "rosy" | "ink" | "indigo";
 
@@ -71,6 +72,7 @@ export function SilkBrocadeCard({
   className,
 }: SilkBrocadeCardProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [internalFabric, setInternalFabric] = React.useState<SilkFabric>(fabric ?? "raw");
   const [activeHover, setActiveHover] = React.useState(false);
   const readoutRef = React.useRef<HTMLDivElement>(null);
@@ -106,6 +108,7 @@ export function SilkBrocadeCard({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const px = (e.clientX - r.left) / r.width;
@@ -225,7 +228,7 @@ export function SilkBrocadeCard({
                 {active && (
                   <motion.span
                     layoutId={`silk-fabric-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill bg-inverse"
                   />
                 )}

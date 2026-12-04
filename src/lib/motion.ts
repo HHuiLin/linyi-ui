@@ -98,6 +98,11 @@ export const EASE_LEAVE: Transition = {
   ease: [0.16, 1, 0.3, 1],
 };
 
+/** 减弱动效下的零时长直达过渡。 */
+export const INSTANT_TRANSITION: Transition = {
+  duration: 0,
+};
+
 /** 面板离场：更短，给新面板让位。 */
 export const EASE_LEAVE_PANEL: Transition = {
   duration: 0.12,

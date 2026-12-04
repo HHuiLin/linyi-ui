@@ -6145,6 +6145,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own"
           },
           {
+            "name": "confirmDelete",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "删除前在胶囊内展开二次确认条，确认后再触发 onDelete"
+          },
+          {
             "name": "compact",
             "type": "boolean",
             "required": false,
@@ -6455,7 +6463,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "string",
             "required": false,
             "source": "own",
-            "defaultValue": "\"v2.6 · 201 个源码组件\""
+            "defaultValue": "\"v2.6 · 258 个源码组件\""
           },
           {
             "name": "title",
@@ -7848,7 +7856,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "number",
             "required": false,
             "source": "own",
-            "defaultValue": "149"
+            "defaultValue": "221"
           },
           {
             "name": "proUnlocked",
@@ -14218,11 +14226,19 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "((open: boolean) => void)",
             "required": false,
             "source": "own"
+          },
+          {
+            "name": "origin",
+            "type": "\"center\" | \"trigger\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"trigger\"",
+            "description": "形变起点：trigger 从触发卡片长出，center 从屏幕中心形变展开"
           }
         ],
         "inherited": [],
         "acceptsRef": false,
-        "description": "共享变形弹层：触发卡片与展开后的浮层共用 layoutId，展开时从卡片原位置平滑放大"
+        "description": "共享变形弹层：触发卡片与展开后的浮层共用 layoutId，或从中心平滑形变展开"
       },
       {
         "name": "MorphingDialogTrigger",
@@ -41430,6 +41446,10 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
         "kind": "component"
       },
       {
+        "name": "spinnerVariants",
+        "kind": "variants"
+      },
+      {
         "name": "SpinnerProps",
         "kind": "type"
       }
@@ -41438,6 +41458,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
       {
         "name": "Spinner",
         "props": [
+          {
+            "name": "variant",
+            "type": "\"ring\" | \"dots\" | \"bars\" | \"pulse\"",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"ring\"",
+            "description": "加载节奏形态：圆环旋转、三点跳动、柱形律动、呼吸波纹"
+          },
           {
             "name": "label",
             "type": "string",
@@ -41453,6 +41481,13 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "source": "own",
             "defaultValue": "false",
             "description": "放进已有名字的按钮里时关掉读屏，避免说两遍"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"md\""
           }
         ],
         "inherited": [
@@ -41682,7 +41717,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "Orientation",
             "required": false,
             "source": "base-ui",
-            "defaultValue": "'horizontal'",
+            "defaultValue": "\"horizontal\"",
             "description": "The component orientation (layout flow direction)."
           },
           {
@@ -41940,6 +41975,21 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "required": false,
             "source": "own",
             "defaultValue": "true"
+          },
+          {
+            "name": "suggestions",
+            "type": "string[]",
+            "required": false,
+            "source": "own",
+            "description": "可选筛选建议胶囊，按输入词即时过滤，点按快捷增删"
+          },
+          {
+            "name": "showSearchIcon",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "false",
+            "description": "在输入区前显示搜索图标，用于筛选胶囊搜索形态"
           },
           {
             "name": "containerClassName",

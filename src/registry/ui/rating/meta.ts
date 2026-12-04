@@ -9,7 +9,7 @@ export const meta: RegistryMeta = {
   tier: "free",
   since: "2026-12-01",
   stageWidth: "narrow",
-  dependencies: ["class-variance-authority", "lucide-react"],
+  dependencies: ["class-variance-authority", "lucide-react", "motion"],
   registryDependencies: [],
   params: [
     { key: "allowHalf", label: "半星", type: "toggle", defaultValue: true },

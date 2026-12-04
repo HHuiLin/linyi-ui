@@ -71,21 +71,26 @@ export function Input({
 
   return (
     <div
+      data-slot="input"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
       data-invalid={invalid ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
       data-success={success && !invalid ? "true" : undefined}
       className={cn(
+        "ui-focus-within ui-invalid-ring",
         inputContainerVariants({ variant, size, invalid }),
         shake && "ui-input-shake",
         containerClassName
       )}
     >
       {leading && (
-        <span className="flex items-center text-fg-muted flex-shrink-0" aria-hidden="true">
+        <span data-slot="input-leading" className="flex items-center text-fg-muted flex-shrink-0" aria-hidden="true">
           {leading}
         </span>
       )}
       <BaseInput
+        data-slot="input-control"
         disabled={disabled}
         aria-invalid={invalid || undefined}
         className={cn(

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { MoveHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_PROGRESS, SPRING_SNAPPY } from "@/lib/motion";
@@ -36,14 +36,16 @@ export function BeforeAfterSlider({
 }: BeforeAfterSliderProps) {
   const frameRef = React.useRef<HTMLDivElement>(null);
   const handleRef = React.useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion() ?? false;
   const initialPos = clampPercent(position ?? defaultPosition);
   const posMV = useMotionValue(initialPos);
   const smoothPos = useSpring(posMV, SPRING_PROGRESS);
-  const clipPath = useTransform(smoothPos, (v) => `inset(0 ${(100 - v).toFixed(2)}% 0 0)`);
-  const lineX = useTransform(smoothPos, (v) => `calc(${v}cqw - 0.75px)`);
-  const handleX = useTransform(smoothPos, (v) => `calc(${v}cqw - 16px)`);
-  const beforeLabelOpacity = useTransform(smoothPos, (v) => (v > 14 ? 1 : 0));
-  const afterLabelOpacity = useTransform(smoothPos, (v) => (v < 86 ? 1 : 0));
+  const activePos = reduce ? posMV : smoothPos;
+  const clipPath = useTransform(activePos, (v) => `inset(0 ${(100 - v).toFixed(2)}% 0 0)`);
+  const lineX = useTransform(activePos, (v) => `calc(${v}cqw - 0.75px)`);
+  const handleX = useTransform(activePos, (v) => `calc(${v}cqw - 16px)`);
+  const beforeLabelOpacity = useTransform(activePos, (v) => (v > 14 ? 1 : 0));
+  const afterLabelOpacity = useTransform(activePos, (v) => (v < 86 ? 1 : 0));
 
   const draggingRef = React.useRef(false);
   // 触屏上横着拖才动分割线，竖着滑过去交给页面；轻点一下跳到那一点
@@ -207,8 +209,8 @@ export function BeforeAfterSlider({
             if (frameRef.current) capturePointer(frameRef.current, origin.pointerId, true);
           });
         }}
-        animate={{ scale: dragging ? 1.04 : 1 }}
-        transition={SPRING_SNAPPY}
+        animate={reduce ? undefined : { scale: dragging ? 1.04 : 1 }}
+        transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         style={{ x: handleX, y: "-50%" }}
         className="pointer-events-auto absolute top-1/2 left-0 z-20 flex h-8 w-8 items-center justify-center rounded-pill bg-white/95 text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >

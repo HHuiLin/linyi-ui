@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ArrowDownRight, Activity } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 
 export type TimeframeKey = "7d" | "30d" | "90d";
 
@@ -106,6 +106,7 @@ export function BentoMetrics({
   className,
 }: BentoMetricsProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [timeframe, setTimeframe] = React.useState<TimeframeKey>(defaultTimeframe);
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
 
@@ -169,7 +170,7 @@ export function BentoMetrics({
                     animate={{
                       clipPath: `inset(${100 - Math.max(18, Math.round((bar.value / maxVal) * 100))}% 0% 0% 0% round 4px 4px 0px 0px)`,
                     }}
-                    transition={SPRING_SMOOTH}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SMOOTH}
                     className={cn(
                       "block h-full w-full transition-colors",
                       isHighlighted ? "bg-accent" : "bg-well hover:bg-line-strong"
@@ -218,7 +219,7 @@ export function BentoMetrics({
                 {active && (
                   <motion.span
                     layoutId={`bento-timeframe-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                   />
                 )}
@@ -311,7 +312,7 @@ export function BentoMetrics({
                   <motion.div
                     initial={false}
                     animate={{ clipPath: `inset(${100 - pct}% 0% 0% 0% round 6px)` }}
-                    transition={SPRING_SMOOTH}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SMOOTH}
                     className={cn(
                       "h-full w-full transition-colors",
                       isSelected

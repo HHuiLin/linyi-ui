@@ -110,12 +110,14 @@ export function Checkbox({
 }: CheckboxProps) {
   return (
     <BaseCheckbox.Root
+      data-slot="checkbox"
+      data-size={size ?? "md"}
       aria-invalid={invalid || undefined}
       data-invalid={invalid ? "true" : undefined}
-      className={cn(checkboxVariants({ size, invalid }), className)}
+      className={cn("ui-focus-ring ui-invalid-ring ui-disabled", checkboxVariants({ size, invalid }), className)}
       {...props}
     >
-      <BaseCheckbox.Indicator className={checkboxIndicatorVariants({ size })}>
+      <BaseCheckbox.Indicator data-slot="checkbox-indicator" className={checkboxIndicatorVariants({ size })}>
         <svg
           viewBox="0 0 16 16"
           fill="none"
@@ -165,6 +167,8 @@ export function CheckboxGroup({
 }: CheckboxGroupProps) {
   return (
     <BaseCheckboxGroup
+      data-slot="checkbox-group"
+      data-orientation={orientation ?? "vertical"}
       className={cn(checkboxGroupVariants({ orientation }), className)}
       {...props}
     />
@@ -193,6 +197,9 @@ export function CheckboxCard({
 }: CheckboxCardProps) {
   return (
     <label
+      data-slot="checkbox-card"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
       className={cn(checkboxCardVariants({ variant, invalid }), cardClassName)}
     >
       <Checkbox

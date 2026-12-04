@@ -3,7 +3,9 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 export interface DateRange {
   from: Date | null;
@@ -191,6 +193,8 @@ export function Calendar({
   );
   const [hoveredDate, setHoveredDate] = React.useState<Date | null>(null);
   const cellRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
+  const reduce = useReducedMotion() ?? false;
+  const calendarId = React.useId();
 
   const setViewMonth = React.useCallback(
     (next: Date) => {
@@ -383,18 +387,26 @@ export function Calendar({
     );
   }, [focusedDate, weeks, viewMonth]);
 
+  const resolvedVariant = variant ?? "surface";
+  const resolvedSize = size ?? "md";
+  const isRangePreviewing =
+    mode === "range" && selectedRange.from !== null && selectedRange.to === null;
+
   return (
     <div
-      className={cn(calendarVariants({ variant, size }), className)}
+      data-slot="calendar"
+      data-variant={resolvedVariant}
+      data-size={resolvedSize}
+      className={cn(calendarVariants({ variant: resolvedVariant, size: resolvedSize }), className)}
       {...props}
     >
       {/* Header: prev/next + quick year/month select */}
-      <div className="mb-2.5 flex items-center justify-between gap-1">
+      <div data-slot="calendar-header" className="mb-2.5 flex items-center justify-between gap-1">
         <button
           type="button"
           onClick={() => setViewMonth(addMonths(viewMonth, -1))}
           aria-label="上个月"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-line bg-surface-2/60 text-fg-secondary transition-colors cursor-pointer hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="ui-focus-ring inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-line bg-surface-2/60 text-fg-secondary transition-colors cursor-pointer hover:bg-surface-hover hover:text-fg"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -406,7 +418,7 @@ export function Calendar({
             onChange={(e) =>
               setViewMonth(new Date(Number(e.target.value), viewMonth.getMonth(), 1))
             }
-            className="h-7 rounded-[7px] border border-transparent bg-transparent px-1.5 font-mono-num text-xs font-medium text-fg transition-colors cursor-pointer hover:border-line hover:bg-surface-2 focus-visible:border-accent focus-visible:outline-none"
+            className="ui-focus-ring h-7 rounded-[7px] border border-transparent bg-transparent px-1.5 font-mono-num text-xs font-medium text-fg transition-colors cursor-pointer hover:border-line hover:bg-surface-2"
           >
             {years.map((y) => (
               <option key={y} value={y} className="bg-surface text-fg">
@@ -421,7 +433,7 @@ export function Calendar({
             onChange={(e) =>
               setViewMonth(new Date(viewMonth.getFullYear(), Number(e.target.value), 1))
             }
-            className="h-7 rounded-[7px] border border-transparent bg-transparent px-1.5 font-mono-num text-xs font-medium text-fg transition-colors cursor-pointer hover:border-line hover:bg-surface-2 focus-visible:border-accent focus-visible:outline-none"
+            className="ui-focus-ring h-7 rounded-[7px] border border-transparent bg-transparent px-1.5 font-mono-num text-xs font-medium text-fg transition-colors cursor-pointer hover:border-line hover:bg-surface-2"
           >
             {MONTH_LABELS.map((label, idx) => (
               <option key={label} value={idx} className="bg-surface text-fg">
@@ -435,7 +447,7 @@ export function Calendar({
           type="button"
           onClick={() => setViewMonth(addMonths(viewMonth, 1))}
           aria-label="下个月"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-line bg-surface-2/60 text-fg-secondary transition-colors cursor-pointer hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="ui-focus-ring inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-line bg-surface-2/60 text-fg-secondary transition-colors cursor-pointer hover:bg-surface-hover hover:text-fg"
         >
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -444,6 +456,7 @@ export function Calendar({
       {/* Calendar grid */}
       <table
         role="grid"
+        data-slot="calendar-grid"
         aria-label={`${viewMonth.getFullYear()}年${viewMonth.getMonth() + 1}月日历`}
         className="w-full border-collapse"
         onMouseLeave={() => setHoveredDate(null)}
@@ -464,7 +477,7 @@ export function Calendar({
         <tbody>
           {weeks.map((week, wIdx) => (
             <tr key={wIdx} role="row">
-              {week.map((day) => {
+              {week.map((day, dIdx) => {
                 const key = formatDateISO(day);
                 const outside = day.getMonth() !== viewMonth.getMonth();
                 const disabled = isDateDisabled(day);
@@ -476,6 +489,10 @@ export function Calendar({
                   mode === "range" && isSameDay(day, effectiveRange.start);
                 const isRangeEnd =
                   mode === "range" && isSameDay(day, effectiveRange.end);
+                const hasRangeSpan =
+                  effectiveRange.start !== null &&
+                  effectiveRange.end !== null &&
+                  !isSameDay(effectiveRange.start, effectiveRange.end);
                 const isInRange =
                   mode === "range" &&
                   effectiveRange.start !== null &&
@@ -484,20 +501,46 @@ export function Calendar({
                   day.getTime() < effectiveRange.end.getTime();
                 const isSelected =
                   isSingleSelected || isRangeStart || isRangeEnd;
+                const isPreviewEndpoint =
+                  isRangePreviewing &&
+                  hoveredDate !== null &&
+                  isSameDay(day, hoveredDate) &&
+                  !isSameDay(day, selectedRange.from);
 
                 return (
                   <td
                     key={key}
                     role="gridcell"
                     aria-selected={isSelected || isInRange || undefined}
-                    className="p-[1px] text-center"
+                    className={cn(
+                      "relative py-[1px] text-center",
+                      mode === "range" ? "px-0" : "px-[1px]"
+                    )}
                   >
+                    {/* 范围选择连接底带：首尾与中间连成一条平滑高亮带 */}
+                    {mode === "range" && (isInRange || (hasRangeSpan && (isRangeStart || isRangeEnd))) && (
+                      <span
+                        aria-hidden="true"
+                        data-slot="calendar-range-band"
+                        className={cn(
+                          "pointer-events-none absolute inset-y-[2px] z-0 bg-accent-soft transition-colors duration-150",
+                          isInRange && "inset-x-0",
+                          isRangeStart && "left-1/2 right-0",
+                          isRangeEnd && "left-0 right-1/2",
+                          dIdx === 0 && isInRange && "rounded-l-[6px]",
+                          dIdx === 6 && isInRange && "rounded-r-[6px]"
+                        )}
+                      />
+                    )}
                     <button
                       ref={(el) => {
                         if (el) cellRefs.current.set(key, el);
                         else cellRefs.current.delete(key);
                       }}
                       type="button"
+                      data-slot="calendar-day"
+                      data-selected={isSelected ? "true" : undefined}
+                      data-in-range={isInRange ? "true" : undefined}
                       disabled={disabled}
                       tabIndex={key === visibleFocusKey ? 0 : -1}
                       aria-label={formatDateCN(day)}
@@ -509,16 +552,16 @@ export function Calendar({
                       }}
                       onKeyDown={(e) => handleCellKeyDown(e, day)}
                       className={cn(
-                        "relative mx-auto inline-flex w-full items-center justify-center font-mono-num text-xs transition-colors outline-none cursor-pointer",
+                        "ui-focus-ring relative z-10 mx-auto inline-flex w-full items-center justify-center rounded-[8px] font-mono-num text-xs transition-colors cursor-pointer",
                         size === "sm" ? "h-8" : "h-9",
-                        "focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent/40",
+                        "focus-visible:z-20",
                         isSelected
-                          ? "rounded-[8px] bg-accent font-medium text-accent-fg"
+                          ? "font-medium text-accent-fg"
                           : isInRange
-                            ? "rounded-[4px] bg-accent-soft text-accent font-medium"
+                            ? "text-accent font-medium hover:text-fg"
                             : outside
-                              ? "rounded-[8px] text-fg-muted/55 hover:bg-well/70 hover:text-fg-secondary"
-                              : "rounded-[8px] text-fg hover:bg-well",
+                              ? "text-fg-muted/55 hover:bg-well/70 hover:text-fg-secondary"
+                              : "text-fg hover:bg-well",
                         isToday &&
                           !isSelected &&
                           "ring-1 ring-inset ring-accent/55 font-medium text-accent",
@@ -526,7 +569,26 @@ export function Calendar({
                           "pointer-events-none opacity-30 line-through"
                       )}
                     >
-                      {day.getDate()}
+                      {isSelected && (
+                        <motion.span
+                          aria-hidden="true"
+                          data-slot="calendar-day-pill"
+                          layoutId={
+                            isPreviewEndpoint
+                              ? `${calendarId}-range-preview`
+                              : isSingleSelected
+                                ? `${calendarId}-single`
+                                : undefined
+                          }
+                          initial={false}
+                          transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
+                          className={cn(
+                            "pointer-events-none absolute inset-[1px] z-0 rounded-[8px] bg-accent",
+                            isPreviewEndpoint && "opacity-85"
+                          )}
+                        />
+                      )}
+                      <span className="relative z-10">{day.getDate()}</span>
                     </button>
                   </td>
                 );

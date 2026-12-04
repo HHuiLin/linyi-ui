@@ -301,6 +301,8 @@ function ToastList({ position }: { position: ToastPosition }) {
         return (
           <BaseToast.Root
             key={item.id}
+            data-slot="toast"
+            data-variant={tone}
             toast={item}
             swipeDirection={swipeDirections}
             style={
@@ -390,6 +392,7 @@ export function Toaster({
     >
       <BaseToast.Portal>
         <BaseToast.Viewport
+          data-slot="toast-viewport"
           aria-label="全局通知列表"
           className={cn(toasterViewportVariants({ position }), className)}
         >

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   Search,
   Layers,
@@ -15,7 +15,15 @@ import {
   Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import {
+  EASE_LEAVE,
+  EASE_OUT,
+  FADE_REDUCED_IN,
+  FADE_REDUCED_OUT,
+  INSTANT_TRANSITION,
+  SPRING_SNAPPY,
+  panelRecipe,
+} from "@/lib/motion";
 
 export type CommandIconPreset =
   | "layers"
@@ -156,6 +164,8 @@ export function CommandPalette({
   className,
 }: CommandPaletteProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
+  const feedbackMotion = panelRecipe(reduce);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const [internalQuery, setInternalQuery] = React.useState("");
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
@@ -459,11 +469,19 @@ export function CommandPalette({
                         onMouseEnter={() => setActiveIndex(flatIndex)}
                         onClick={() => executeItem(item)}
                         className={cn(
-                          "flex w-full cursor-pointer items-center justify-between gap-3 rounded-control px-2.5 py-2 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed",
-                          active ? "bg-well text-fg" : "text-fg-secondary hover:bg-well/50"
+                          "relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-control px-2.5 py-2 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed",
+                          active ? "text-fg" : "text-fg-secondary hover:bg-well/40"
                         )}
                       >
-                        <div className="flex min-w-0 items-center gap-2.5">
+                        {active && (
+                          <motion.span
+                            layoutId={`cmd-active-row-${uid}`}
+                            aria-hidden="true"
+                            transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
+                            className="pointer-events-none absolute inset-0 rounded-control bg-well"
+                          />
+                        )}
+                        <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                           <span
                             className={cn(
                               "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-[8px] border transition-colors",
@@ -484,7 +502,7 @@ export function CommandPalette({
                           </div>
                         </div>
 
-                        <div className="flex flex-shrink-0 items-center gap-2">
+                        <div className="relative z-10 flex flex-shrink-0 items-center gap-2">
                           {item.shortcut && (
                             <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono-num text-[10px] text-fg-muted">
                               {item.shortcut}
@@ -518,14 +536,11 @@ export function CommandPalette({
 
       {/* Execution Feedback Banner */}
       {showFeedback && !isDialog && (
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout">
           {lastExecuted && (
             <motion.div
               key={lastExecuted.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={SPRING_SNAPPY}
+              {...feedbackMotion}
               className="flex items-center justify-between gap-2 rounded-well border border-success-border bg-success-soft px-3.5 py-2 text-xs text-success"
               role="status"
               aria-live="polite"
@@ -567,17 +582,15 @@ export function CommandPalette({
         >
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={EASE_OUT}
+            animate={{ opacity: 1, transition: reduce ? FADE_REDUCED_IN : EASE_OUT }}
+            exit={{ opacity: 0, transition: reduce ? FADE_REDUCED_OUT : EASE_LEAVE }}
             onClick={() => updateOpen(false)}
             className="fixed inset-0 bg-[var(--scrim-backdrop)] backdrop-blur-[2px]"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -6 }}
-            transition={SPRING_SNAPPY}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -8 }}
+            animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, scale: 1, y: 0, transition: SPRING_SNAPPY }}
+            exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, scale: 0.98, y: -6, transition: EASE_LEAVE }}
             className="relative z-10 w-full max-w-lg"
           >
             {panelBody}

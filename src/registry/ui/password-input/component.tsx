@@ -150,10 +150,16 @@ export function PasswordInput({
   };
 
   return (
-    <div className={cn("w-full space-y-2", className)}>
+    <div
+      data-slot="password-input"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
+      className={cn("w-full space-y-2", className)}
+    >
       <div
+        data-slot="password-input-control"
         data-invalid={invalid ? "true" : undefined}
-        className={cn(passwordInputVariants({ variant, size, invalid }), containerClassName)}
+        className={cn("ui-focus-within ui-invalid-ring", passwordInputVariants({ variant, size, invalid }), containerClassName)}
       >
         <input
           id={id}

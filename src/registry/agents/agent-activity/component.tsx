@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, FilePenLine, FileText, Search, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SMOOTH } from "@/lib/motion";
 
 export type AgentActivityKind = "read" | "search" | "edit" | "verify";
 export type AgentActivityStatus = "done" | "running" | "pending";
@@ -40,6 +40,7 @@ export function AgentActivity({
   className,
 }: AgentActivityProps) {
   const [expandedId, setExpandedId] = React.useState<string | null>(defaultExpandedId);
+  const reduce = useReducedMotion() ?? false;
 
   const toggle = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -75,8 +76,8 @@ export function AgentActivity({
               aria-hidden="true"
               className="absolute left-[4px] top-[12px] flex w-[7px] h-[7px] items-center justify-center"
             >
-              {step.status === "running" && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-pill bg-accent opacity-55" />
+              {step.status === "running" && !reduce && (
+                <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-pill bg-accent opacity-55" />
               )}
               <span className={cn("relative inline-flex w-[7px] h-[7px] rounded-pill", dotClass)} />
             </span>
@@ -130,10 +131,17 @@ export function AgentActivity({
               <AnimatePresence initial={false}>
                 {isExpanded && hasDetail && (
                   <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={SPRING_SMOOTH}
+                    initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                    animate={
+                      reduce
+                        ? { opacity: 1, transition: FADE_REDUCED_IN }
+                        : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }
+                    }
+                    exit={
+                      reduce
+                        ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                        : { height: 0, opacity: 0, transition: EASE_LEAVE }
+                    }
                     className="overflow-hidden"
                   >
                     <div className="px-3 pb-2.5 pt-2 border-t border-line bg-surface-2 space-y-1">

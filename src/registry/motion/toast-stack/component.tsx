@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SMOOTH } from "@/lib/motion";
 
 export type ToastTone = "accent" | "success" | "warning";
 
@@ -43,6 +43,7 @@ export function ToastStack({
 }: ToastStackProps) {
   const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);
   const isExpanded = expanded ?? internalExpanded;
+  const reduce = useReducedMotion() ?? false;
 
   const setExpanded = (next: boolean) => {
     if (expanded === undefined) {
@@ -98,10 +99,10 @@ export function ToastStack({
         {visible.length === 0 ? (
           <motion.div
             key="empty"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={SPRING_SMOOTH}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            animate={reduce ? { opacity: 1, transition: FADE_REDUCED_IN } : { opacity: 1, scale: 1 }}
+            exit={reduce ? { opacity: 0, transition: FADE_REDUCED_OUT } : { opacity: 0, scale: 0.96, transition: EASE_LEAVE }}
+            transition={reduce ? { duration: 0 } : SPRING_SMOOTH}
             className="flex h-full w-full items-center justify-center rounded-well border border-dashed border-line-strong bg-surface/60 text-xs text-fg-muted"
           >
             暂无通知
@@ -116,14 +117,18 @@ export function ToastStack({
               <motion.div
                 key={item.id}
                 role="status"
-                initial={{ opacity: 0, y: -12, scale: 0.94 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.94 }}
                 animate={{
                   y: isExpanded ? i * rowStep : Math.min(i, 2) * collapsedOffset,
                   scale: isExpanded ? 1 : collapsedScale,
                   opacity: isExpanded ? 1 : collapsedOpacity,
                 }}
-                exit={{ opacity: 0, x: 20, scale: 0.94 }}
-                transition={SPRING_SMOOTH}
+                exit={
+                  reduce
+                    ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                    : { opacity: 0, x: 20, scale: 0.94, transition: EASE_LEAVE }
+                }
+                transition={reduce ? { duration: 0 } : SPRING_SMOOTH}
                 className={cn(
                   "absolute inset-x-0 flex items-center justify-between gap-2 rounded-well border border-line-strong bg-surface shadow-panel",
                   compact ? "h-9 px-3 text-[11px]" : "h-11 px-3.5 text-xs"
@@ -158,7 +163,7 @@ export function ToastStack({
                       type="button"
                       onClick={() => onDismiss(item.id)}
                       aria-label={`关闭：${item.title}`}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg cursor-pointer"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-pill text-fg-muted touch-manipulation transition-[color,background-color,transform] duration-150 motion-reduce:transition-none hover:bg-well hover:text-fg active:scale-95 cursor-pointer"
                     >
                       <X className="h-3 w-3" aria-hidden="true" />
                     </button>

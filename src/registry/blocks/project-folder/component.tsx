@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Folder, FileText, Sparkles, Code2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_BOUNCY, SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_BOUNCY, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface FolderDocumentCard {
   id: string;
@@ -69,6 +69,7 @@ export function ProjectFolder({
   compact = false,
   className,
 }: ProjectFolderProps) {
+  const reduce = !!useReducedMotion();
   const [hovered, setHovered] = React.useState(false);
   const [pinned, setPinned] = React.useState(defaultOpen);
 
@@ -137,7 +138,7 @@ export function ProjectFolder({
               rotate: isOpen ? pose.rot : 0,
               scale: isOpen ? (isSelected ? 1.04 : 1) : 0.9,
             }}
-            transition={SPRING_BOUNCY}
+            transition={reduce ? INSTANT_TRANSITION : SPRING_BOUNCY}
             aria-label={`预览文档：${doc.title}`}
             className={cn(
               "absolute bottom-6 flex cursor-pointer flex-col justify-between rounded-control border p-2 text-left shadow-popover transition-shadow",
@@ -182,7 +183,8 @@ export function ProjectFolder({
           y: isOpen ? 2 : 0,
           scaleY: isOpen ? 0.96 : 1,
         }}
-        transition={SPRING_SNAPPY}
+        whileTap={reduce ? undefined : { scale: 0.98 }}
+        transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
         className={cn(
           "relative z-10 flex cursor-pointer flex-col justify-between rounded-[14px] border border-white/12 bg-inverse text-left text-fg-inverse shadow-dialog",
           compact ? "h-16 w-36 p-3" : "h-20 w-48 p-3.5"

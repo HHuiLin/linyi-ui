@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { BLUR, EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SWAP } from "@/lib/motion";
 
 export interface MorphingTextProps {
   text: string;
@@ -12,6 +12,7 @@ export interface MorphingTextProps {
 
 export function MorphingText({ text, className }: MorphingTextProps) {
   const uid = React.useId().replace(/:/g, "");
+  const reduce = useReducedMotion() ?? false;
 
   const characters = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -34,11 +35,28 @@ export function MorphingText({ text, className }: MorphingTextProps) {
         {characters.map((ch) => (
           <motion.span
             key={ch.id}
-            layoutId={ch.id}
-            initial={{ opacity: 0, y: 6, scale: 0.85 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.85 }}
-            transition={SPRING_SNAPPY}
+            layoutId={reduce ? undefined : ch.id}
+            initial={
+              reduce
+                ? { opacity: 0 }
+                : { opacity: 0, y: 6, scale: 0.9, filter: `blur(${BLUR.roll}px)` }
+            }
+            animate={
+              reduce
+                ? { opacity: 1, transition: FADE_REDUCED_IN }
+                : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: SPRING_SWAP }
+            }
+            exit={
+              reduce
+                ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                : {
+                    opacity: 0,
+                    y: -6,
+                    scale: 0.96,
+                    filter: `blur(${BLUR.roll}px)`,
+                    transition: { ...EASE_LEAVE, duration: 0.14 },
+                  }
+            }
             aria-hidden="true"
             className="inline-block"
           >

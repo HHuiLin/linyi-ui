@@ -212,7 +212,9 @@ export function ResizablePanelGroup({
           if (typeof ref === "function") ref(el);
           else if (ref) ref.current = el;
         }}
+        data-slot="resizable-panel-group"
         data-direction={direction}
+        data-orientation={direction}
         className={cn(
           "flex h-full w-full overflow-hidden",
           direction === "vertical" ? "flex-col" : "flex-row",
@@ -261,6 +263,7 @@ export function ResizablePanel({
         else if (ref) ref.current = el;
       }}
       id={constraints[__index]?.id}
+      data-slot="resizable-panel"
       data-panel=""
       data-size={round(size)}
       className={cn("relative min-h-0 min-w-0 overflow-hidden", className)}
@@ -323,6 +326,8 @@ export function ResizableHandle({
   return (
     <div
       role="separator"
+      data-slot="resizable-handle"
+      data-orientation={direction}
       tabIndex={0}
       aria-orientation={direction === "horizontal" ? "vertical" : "horizontal"}
       aria-controls={before?.id}

@@ -91,7 +91,10 @@ export function Toggle({
 }: ToggleProps) {
   return (
     <BaseToggle
-      className={cn(toggleVariants({ variant, size }), className)}
+      data-slot="toggle"
+      data-variant={variant ?? "surface"}
+      data-size={size ?? "md"}
+      className={cn("ui-focus-ring ui-disabled", toggleVariants({ variant, size }), className)}
       {...props}
     />
   );
@@ -120,6 +123,10 @@ export function ToggleGroup<Value extends string = string>({
       value={{ variant: resolvedVariant, size: resolvedSize }}
     >
       <BaseToggleGroup<Value>
+        data-slot="toggle-group"
+        data-variant={resolvedVariant}
+        data-size={resolvedSize}
+        data-orientation={orientation}
         orientation={orientation}
         className={cn(
           toggleGroupVariants({ variant: resolvedVariant, orientation }),
@@ -144,12 +151,18 @@ export function ToggleGroupItem({
   ...props
 }: ToggleGroupItemProps) {
   const ctx = React.useContext(ToggleGroupContext);
+  const resolvedVariant = variant ?? ctx.variant;
+  const resolvedSize = size ?? ctx.size;
   return (
     <BaseToggle
+      data-slot="toggle-group-item"
+      data-variant={resolvedVariant}
+      data-size={resolvedSize}
       className={cn(
+        "ui-focus-ring ui-disabled",
         toggleVariants({
-          variant: variant ?? ctx.variant,
-          size: size ?? ctx.size,
+          variant: resolvedVariant,
+          size: resolvedSize,
         }),
         className
       )}

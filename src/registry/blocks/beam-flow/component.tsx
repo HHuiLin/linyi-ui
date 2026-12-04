@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Bot, Layers, Terminal, Sparkles, Code2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 
 export interface BeamFlowProps {
@@ -29,6 +29,7 @@ export function BeamFlow({
   compact = false,
   className,
 }: BeamFlowProps) {
+  const reduce = !!useReducedMotion();
   const [focused, setFocused] = React.useState<string | null>(null);
 
   const toggleNode = (id: string) => {
@@ -64,7 +65,7 @@ export function BeamFlow({
                   strokeWidth="1.25"
                   opacity={active ? 0.65 : 0.2}
                 />
-                {active && (
+                {active && !reduce && (
                   <motion.path
                     d={d}
                     fill="none"
@@ -97,22 +98,24 @@ export function BeamFlow({
                   strokeWidth="1.25"
                   opacity="0.65"
                 />
-                <motion.path
-                  d={d}
-                  fill="none"
-                  stroke="var(--status-success)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeDasharray="22 140"
-                  initial={{ strokeDashoffset: 162 }}
-                  animate={{ strokeDashoffset: 0 }}
-                  transition={{
-                    duration: speed,
-                    delay: 0.35 + i * 0.55,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                />
+                {!reduce && (
+                  <motion.path
+                    d={d}
+                    fill="none"
+                    stroke="var(--status-success)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray="22 140"
+                    initial={{ strokeDashoffset: 162 }}
+                    animate={{ strokeDashoffset: 0 }}
+                    transition={{
+                      duration: speed,
+                      delay: 0.35 + i * 0.55,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                  />
+                )}
               </g>
             );
           })}
@@ -128,8 +131,8 @@ export function BeamFlow({
                 key={node.id}
                 type="button"
                 onClick={() => toggleNode(node.id)}
-                whileTap={{ scale: 0.94 }}
-                transition={SPRING_SNAPPY}
+                whileTap={reduce ? undefined : { scale: 0.94 }}
+                transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                 className="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium cursor-pointer transition-colors"
                 style={{
                   background: selected ? "var(--accent-soft)" : "var(--bg-canvas)",

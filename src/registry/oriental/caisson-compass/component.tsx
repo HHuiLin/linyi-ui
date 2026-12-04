@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SMOOTH } from "@/lib/motion";
 
 export interface CaissonNode {
   id: string;
@@ -33,6 +33,8 @@ export function CaissonCompass({
   compact = false,
   className,
 }: CaissonCompassProps) {
+  const reduce = !!useReducedMotion();
+  const dialTransition = reduce ? INSTANT_TRANSITION : SPRING_SMOOTH;
   const [selected, setSelected] = React.useState(0);
   const active = nodes[selected] ?? nodes[0];
 
@@ -58,7 +60,7 @@ export function CaissonCompass({
         {/* Outer Square Layer */}
         <motion.div
           animate={{ rotate: active.angle * 0.25 }}
-          transition={SPRING_SMOOTH}
+          transition={dialTransition}
           className={cn(
             "absolute rounded-[12px] border border-line-strong bg-surface",
             compact ? "h-[118px] w-[118px]" : "h-[164px] w-[164px]"
@@ -73,7 +75,7 @@ export function CaissonCompass({
         {/* Middle Rotated Layer (Octagonal Tier) */}
         <motion.div
           animate={{ rotate: 45 - active.angle * 0.5 }}
-          transition={SPRING_SMOOTH}
+          transition={dialTransition}
           className={cn(
             "absolute rounded-[10px] border border-accent-border bg-surface-2",
             compact ? "h-[92px] w-[92px]" : "h-[126px] w-[126px]"
@@ -88,7 +90,7 @@ export function CaissonCompass({
         {/* Inner Celestial Well */}
         <motion.div
           animate={{ rotate: active.angle }}
-          transition={SPRING_SMOOTH}
+          transition={dialTransition}
           className={cn(
             "relative z-10 rounded-full flex items-center justify-center",
             compact ? "h-[60px] w-[60px]" : "h-[82px] w-[82px]"

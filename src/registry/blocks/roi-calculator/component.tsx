@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 
 export type ProjectPresetId = "landing" | "saas" | "ai-app";
 
@@ -34,6 +34,7 @@ export function RoiCalculator({
   className,
 }: RoiCalculatorProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [preset, setPreset] = React.useState<ProjectPresetId>("saas");
   const [hours, setHours] = React.useState<number>(96);
   const [hourlyRate, setHourlyRate] = React.useState<number>(350);
@@ -111,7 +112,7 @@ export function RoiCalculator({
                       {active && (
                         <motion.span
                           layoutId={`roi-preset-pill-${uid}`}
-                          transition={SPRING_SNAPPY}
+                          transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                           className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                         />
                       )}
@@ -203,7 +204,7 @@ export function RoiCalculator({
                   <motion.div
                     initial={false}
                     animate={{ clipPath: `inset(0% ${100 - row.pct}% 0% 0% round 9999px)` }}
-                    transition={SPRING_SMOOTH}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SMOOTH}
                     className={cn("h-full w-full", row.barClass)}
                   />
                 </div>

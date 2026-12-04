@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -75,6 +75,7 @@ export function ColorSelector({
   );
   const [copiedField, setCopiedField] = React.useState<"hex" | "rgb" | null>(null);
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
   const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const copyTimerRef = React.useRef<number | null>(null);
 
@@ -169,7 +170,7 @@ export function ColorSelector({
               {active && (
                 <motion.span
                   layoutId={`color-ring-${uid}`}
-                  transition={SPRING_SNAPPY}
+                  transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-full border-2 border-fg"
                 />

@@ -46,9 +46,14 @@ export function Card({
   ref,
   ...props
 }: CardProps) {
-  const defaultProps: useRender.ElementProps<"div"> = {
-    className: cn(cardVariants({ variant, padding }), className),
-  };
+  const resolvedVariant = variant ?? "surface";
+  const resolvedPadding = padding ?? "md";
+  const defaultProps = {
+    "data-slot": "card",
+    "data-variant": resolvedVariant,
+    "data-size": resolvedPadding,
+    className: cn(cardVariants({ variant: resolvedVariant, padding: resolvedPadding }), className),
+  } as useRender.ElementProps<"div">;
 
   return useRender({
     defaultTagName: "div",
@@ -64,6 +69,7 @@ export function CardHeader({
 }: React.ComponentPropsWithRef<"div">) {
   return (
     <div
+      data-slot="card-header"
       className={cn("flex items-start justify-between gap-3", className)}
       {...props}
     />
@@ -76,6 +82,7 @@ export function CardTitle({
 }: React.ComponentPropsWithRef<"h3">) {
   return (
     <h3
+      data-slot="card-title"
       className={cn(
         "text-sm font-semibold tracking-tight text-fg leading-snug",
         className
@@ -91,6 +98,7 @@ export function CardDescription({
 }: React.ComponentPropsWithRef<"p">) {
   return (
     <p
+      data-slot="card-description"
       className={cn("mt-1 text-xs leading-relaxed text-fg-secondary", className)}
       {...props}
     />
@@ -102,7 +110,7 @@ export function CardAction({
   ...props
 }: React.ComponentPropsWithRef<"div">) {
   return (
-    <div className={cn("shrink-0 flex items-center gap-1.5", className)} {...props} />
+    <div data-slot="card-action" className={cn("shrink-0 flex items-center gap-1.5", className)} {...props} />
   );
 }
 
@@ -110,7 +118,7 @@ export function CardContent({
   className,
   ...props
 }: React.ComponentPropsWithRef<"div">) {
-  return <div className={cn("mt-4 flex-1", className)} {...props} />;
+  return <div data-slot="card-content" className={cn("mt-4 flex-1", className)} {...props} />;
 }
 
 export function CardFooter({
@@ -119,6 +127,7 @@ export function CardFooter({
 }: React.ComponentPropsWithRef<"div">) {
   return (
     <div
+      data-slot="card-footer"
       className={cn(
         "mt-4 flex items-center justify-between gap-3 border-t border-line pt-3.5",
         className

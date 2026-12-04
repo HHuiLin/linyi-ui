@@ -45,6 +45,9 @@ export function Separator({
     return (
       <div
         role="separator"
+        data-slot="separator"
+        data-orientation="horizontal"
+        data-variant={tone ?? "subtle"}
         aria-orientation="horizontal"
         className={cn("flex w-full items-center gap-3", className)}
       >
@@ -71,6 +74,9 @@ export function Separator({
 
   return (
     <BaseSeparator
+      data-slot="separator"
+      data-orientation={resolvedOrientation}
+      data-variant={tone ?? "subtle"}
       orientation={resolvedOrientation}
       className={cn(
         separatorVariants({ orientation: resolvedOrientation, tone }),

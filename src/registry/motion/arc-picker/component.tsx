@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { EASE_OUT, SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
+import { PRESS_SCALE_SMALL, SPRING_SMOOTH, SPRING_SNAPPY, swapTextRecipe } from "@/lib/motion";
 
 export interface ArcPickerOption {
   value: string;
@@ -36,6 +36,8 @@ export function ArcPicker({
   );
   const stopRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const uid = React.useId();
+  const reduce = useReducedMotion() ?? false;
+  const labelRecipe = swapTextRecipe(reduce);
 
   const isControlled = value !== undefined;
   const activeValue = isControlled ? value : internalValue;
@@ -113,7 +115,7 @@ export function ArcPicker({
           strokeLinecap="round"
           initial={false}
           animate={{ pathLength: progressRatio }}
-          transition={SPRING_SMOOTH}
+          transition={reduce ? { duration: 0 } : SPRING_SMOOTH}
         />
       </svg>
 
@@ -139,9 +141,9 @@ export function ArcPicker({
             tabIndex={active ? 0 : -1}
             onClick={() => selectIndex(i)}
             onKeyDown={(e) => handleKeyDown(e, i)}
-            whileTap={{ scale: 0.9 }}
+            whileTap={reduce ? undefined : { scale: PRESS_SCALE_SMALL }}
             className={cn(
-              "absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+              "absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-pill font-mono-num text-[11px] flex items-center justify-center cursor-pointer touch-manipulation outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
               active ? "text-white font-semibold" : "text-fg-secondary"
             )}
             style={{ left: x, top: y }}
@@ -149,7 +151,7 @@ export function ArcPicker({
             {active ? (
               <motion.span
                 layoutId={`arc-orb-${uid}`}
-                transition={SPRING_SNAPPY}
+                transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
                 className="absolute inset-0 rounded-pill bg-accent"
                 style={{
                   boxShadow: "0 6px 16px -4px rgba(var(--accent-rgb), 0.55)",
@@ -165,13 +167,12 @@ export function ArcPicker({
 
       {currentOption && (
         <div className="absolute inset-x-0 bottom-1 flex flex-col items-center pointer-events-none">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={currentOption.value}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={EASE_OUT}
+              initial={labelRecipe.initial}
+              animate={labelRecipe.animate}
+              exit={labelRecipe.exit}
               className="text-center"
             >
               <div className="font-mono-num text-sm font-semibold text-fg">

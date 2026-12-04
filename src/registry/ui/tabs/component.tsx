@@ -18,33 +18,36 @@ const TabsListContext = React.createContext<TabsListContextValue>({
   indicatorId: "",
 });
 
-export const tabsListVariants = cva("relative inline-flex items-center select-none", {
-  variants: {
-    variant: {
-      pill: "rounded-pill bg-well border border-line p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]",
-      segmented:
-        "rounded-control bg-well border border-line p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]",
-      line: "border-b border-line gap-1 bg-transparent p-0",
-    },
-    fullWidth: {
-      true: "w-full",
-      false: "",
-    },
-  },
-  defaultVariants: {
-    variant: "pill",
-    fullWidth: false,
-  },
-});
-
-export const tabsTriggerVariants = cva(
-  "relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer select-none transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 text-fg-secondary hover:text-fg data-[active]:text-fg data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+export const tabsListVariants = cva(
+  "relative inline-flex items-center select-none group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:items-stretch",
   {
     variants: {
       variant: {
-        pill: "rounded-pill",
+        pill: "rounded-pill group-data-[orientation=vertical]/tabs:rounded-control bg-well border border-line p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]",
+        segmented:
+          "rounded-control bg-well border border-line p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]",
+        line: "border-b border-line group-data-[orientation=vertical]/tabs:border-b-0 group-data-[orientation=vertical]/tabs:border-r gap-1 bg-transparent p-0",
+      },
+      fullWidth: {
+        true: "w-full",
+        false: "",
+      },
+    },
+    defaultVariants: {
+      variant: "pill",
+      fullWidth: false,
+    },
+  }
+);
+
+export const tabsTriggerVariants = cva(
+  "ui-focus-ring ui-disabled relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer select-none transition-colors text-fg-secondary hover:text-fg data-[active]:text-fg group-data-[orientation=vertical]/tabs:justify-start",
+  {
+    variants: {
+      variant: {
+        pill: "rounded-pill group-data-[orientation=vertical]/tabs:rounded-[8px]",
         segmented: "rounded-[7px]",
-        line: "rounded-t-[6px] pb-2.5",
+        line: "rounded-t-[6px] pb-2.5 group-data-[orientation=vertical]/tabs:rounded-l-[6px] group-data-[orientation=vertical]/tabs:rounded-tr-none group-data-[orientation=vertical]/tabs:pb-0 group-data-[orientation=vertical]/tabs:pr-3",
       },
       size: {
         sm: "h-7 px-3 text-[11px]",
@@ -60,8 +63,23 @@ export const tabsTriggerVariants = cva(
 
 export type TabsProps = React.ComponentPropsWithRef<typeof BaseTabs.Root>;
 
-export function Tabs({ className, ...props }: TabsProps) {
-  return <BaseTabs.Root className={cn("w-full", className)} {...props} />;
+export function Tabs({
+  className,
+  orientation = "horizontal",
+  ...props
+}: TabsProps) {
+  return (
+    <BaseTabs.Root
+      data-slot="tabs"
+      data-orientation={orientation}
+      orientation={orientation}
+      className={cn(
+        "group/tabs w-full data-[orientation=vertical]:flex data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-4",
+        className
+      )}
+      {...props}
+    />
+  );
 }
 
 export interface TabsListProps
@@ -81,6 +99,8 @@ export function TabsList({
   return (
     <TabsListContext.Provider value={{ variant: resolvedVariant, indicatorId }}>
       <BaseTabs.List
+        data-slot="tabs-list"
+        data-variant={resolvedVariant}
         className={cn(tabsListVariants({ variant: resolvedVariant, fullWidth }), className)}
         {...props}
         render={<motion.div layoutRoot />}
@@ -93,11 +113,13 @@ export function TabsList({
 
 function tabIndicatorClass(variant: TabsListContextValue["variant"]) {
   if (variant === "line") {
-    return "pointer-events-none absolute inset-x-0 -bottom-px z-0 h-0.5 rounded-full bg-accent";
+    return "pointer-events-none absolute inset-x-0 -bottom-px z-0 h-0.5 rounded-full bg-accent group-data-[orientation=vertical]/tabs:inset-x-auto group-data-[orientation=vertical]/tabs:inset-y-0 group-data-[orientation=vertical]/tabs:-right-px group-data-[orientation=vertical]/tabs:bottom-0 group-data-[orientation=vertical]/tabs:h-auto group-data-[orientation=vertical]/tabs:w-0.5";
   }
   return cn(
     "pointer-events-none absolute inset-0 z-0 border border-line bg-surface shadow-[var(--tab-pill-shadow)]",
-    variant === "pill" ? "rounded-pill" : "rounded-[7px]"
+    variant === "pill"
+      ? "rounded-pill group-data-[orientation=vertical]/tabs:rounded-[8px]"
+      : "rounded-[7px]"
   );
 }
 
@@ -108,12 +130,16 @@ export interface TabsTriggerProps
 export function TabsTrigger({ className, size = "md", ...props }: TabsTriggerProps) {
   const { variant, indicatorId } = React.useContext(TabsListContext);
   const ownIndicatorId = React.useId();
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() ?? false;
   const layoutId = indicatorId || ownIndicatorId;
+  const resolvedSize = size ?? "md";
 
   return (
     <BaseTabs.Tab
-      className={cn(tabsTriggerVariants({ variant, size }), "flex-1", className)}
+      data-slot="tabs-trigger"
+      data-variant={variant}
+      data-size={resolvedSize}
+      className={cn(tabsTriggerVariants({ variant, size: resolvedSize }), "flex-1", className)}
       render={(elementProps, state) => {
         const { children, ...rest } = elementProps;
         return (
@@ -143,8 +169,9 @@ export type TabsContentProps = React.ComponentPropsWithRef<typeof BaseTabs.Panel
 export function TabsContent({ className, ...props }: TabsContentProps) {
   return (
     <BaseTabs.Panel
+      data-slot="tabs-content"
       className={cn(
-        "mt-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-well",
+        "ui-focus-ring mt-3 rounded-well group-data-[orientation=vertical]/tabs:mt-0 group-data-[orientation=vertical]/tabs:flex-1",
         className
       )}
       {...props}

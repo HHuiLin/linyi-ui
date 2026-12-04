@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SNAPPY } from "@/lib/motion";
 
 export type AnimatedAlertTone = "info" | "success" | "warning" | "danger";
 
@@ -59,14 +59,22 @@ export function AnimatedAlert({
 }: AnimatedAlertProps) {
   const { container, iconColor, Icon } = TONE_CONFIG[tone];
   const role = tone === "danger" || tone === "warning" ? "alert" : "status";
+  const reduce = useReducedMotion() ?? false;
 
   return (
     <motion.div
       role={role}
-      initial={{ opacity: 0, y: 6, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.97 }}
-      transition={SPRING_SNAPPY}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
+      animate={
+        reduce
+          ? { opacity: 1, transition: FADE_REDUCED_IN }
+          : { opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }
+      }
+      exit={
+        reduce
+          ? { opacity: 0, transition: FADE_REDUCED_OUT }
+          : { opacity: 0, y: -4, scale: 0.97, transition: EASE_LEAVE }
+      }
       className={cn(
         "w-full rounded-well border flex items-start gap-2.5",
         compact ? "px-3 py-2" : "px-3.5 py-3",
@@ -92,7 +100,7 @@ export function AnimatedAlert({
           type="button"
           onClick={onDismiss}
           aria-label="关闭提示"
-          className="flex-shrink-0 w-6 h-6 -mr-1 -mt-0.5 rounded-badge flex items-center justify-center text-fg-muted hover:text-fg hover:bg-surface/60 transition-colors cursor-pointer"
+          className="flex-shrink-0 w-6 h-6 -mr-1 -mt-0.5 rounded-badge flex items-center justify-center text-fg-muted touch-manipulation hover:text-fg hover:bg-surface/60 transition-[color,background-color,transform] duration-150 motion-reduce:transition-none active:scale-95 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>

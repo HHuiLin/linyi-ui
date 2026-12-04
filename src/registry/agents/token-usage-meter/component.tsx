@@ -54,9 +54,9 @@ export interface TokenUsageMeterProps
 }
 
 const SEGMENTS = [
-  { key: "input", label: "输入", className: "bg-chart-1" },
-  { key: "output", label: "输出", className: "bg-chart-3" },
-  { key: "cached", label: "缓存命中", className: "bg-chart-5" },
+  { key: "input", label: "输入", className: "bg-chart-1", stroke: "var(--chart-1)" },
+  { key: "output", label: "输出", className: "bg-chart-3", stroke: "var(--chart-3)" },
+  { key: "cached", label: "缓存命中", className: "bg-chart-5", stroke: "var(--chart-5)" },
 ] as const;
 
 /**
@@ -151,27 +151,66 @@ export function TokenUsageMeter({
   if (variant === "ring") {
     const r = 18;
     const c = 2 * Math.PI * r;
+    let ringOffset = 0;
+    const ringParts =
+      parts.length > 0 && limit > 0
+        ? parts.map((p) => {
+            const segRatio = Math.min(1 - ringOffset, Math.max(0, (breakdown?.[p.key] ?? 0) / limit));
+            const start = ringOffset;
+            ringOffset += segRatio;
+            return { ...p, len: c * segRatio, offset: -c * start };
+          })
+        : [];
     return (
-      <div className={cn(tokenUsageMeterVariants({ variant }), "flex-wrap", className)} {...props}>
-        <svg {...meter} viewBox="0 0 44 44" className="size-12 shrink-0 -rotate-90">
-          <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" className="stroke-line" />
-          <circle
-            cx="22"
-            cy="22"
-            r={r}
-            fill="none"
-            strokeWidth="4"
-            strokeLinecap="round"
-            stroke={level.stroke}
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - ratio)}
-            className="transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-          />
-        </svg>
+      <div
+        data-slot="token-usage-meter"
+        data-variant="ring"
+        className={cn(tokenUsageMeterVariants({ variant }), "flex-wrap", className)}
+        {...props}
+      >
+        <div className="relative flex size-13 shrink-0 items-center justify-center">
+          <svg {...meter} viewBox="0 0 44 44" className="size-full -rotate-90">
+            <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" className="stroke-line" />
+            {ringParts.length > 0 && ratio < 0.7 ? (
+              ringParts.map((p) => (
+                <circle
+                  key={p.key}
+                  cx="22"
+                  cy="22"
+                  r={r}
+                  fill="none"
+                  strokeWidth="4"
+                  strokeLinecap="butt"
+                  stroke={p.stroke}
+                  strokeDasharray={`${p.len} ${c}`}
+                  strokeDashoffset={p.offset}
+                  className="transition-[stroke-dasharray,stroke-dashoffset] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                />
+              ))
+            ) : (
+              <circle
+                cx="22"
+                cy="22"
+                r={r}
+                fill="none"
+                strokeWidth="4"
+                strokeLinecap="round"
+                stroke={level.stroke}
+                strokeDasharray={c}
+                strokeDashoffset={c * (1 - ratio)}
+                className="transition-[stroke-dashoffset] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+              />
+            )}
+          </svg>
+          <span
+            className={cn("pointer-events-none absolute font-mono-num text-[11px] font-semibold", level.text)}
+          >
+            {percent}%
+          </span>
+        </div>
         <div className="min-w-0 space-y-0.5">
           <span className="block text-[11px] text-fg-muted">{label}</span>
-          <span className={cn("block font-mono-num text-sm", level.text)}>{percent}%</span>
-          <span className="block font-mono-num text-[11px] text-fg-secondary">
+          <span className="block font-mono-num text-xs text-fg-secondary">
             {formatTokens(used)} / {formatTokens(limit)}
           </span>
         </div>
@@ -188,7 +227,12 @@ export function TokenUsageMeter({
   });
 
   return (
-    <div className={cn(tokenUsageMeterVariants({ variant }), className)} {...props}>
+    <div
+      data-slot="token-usage-meter"
+      data-variant="bar"
+      className={cn(tokenUsageMeterVariants({ variant }), className)}
+      {...props}
+    >
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <span className="text-xs font-medium">{label}</span>
         <span className={cn("font-mono-num text-xs", level.text)}>
@@ -201,14 +245,14 @@ export function TokenUsageMeter({
             <span
               key={p.key}
               aria-hidden="true"
-              className={cn("absolute inset-0 origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none", p.className)}
+              className={cn("absolute inset-0 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none", p.className)}
               style={{ transform: `scaleX(${p.scale})` }}
             />
           ))
         ) : (
           <span
             aria-hidden="true"
-            className={cn("absolute inset-0 origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none", level.bar)}
+            className={cn("absolute inset-0 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none", level.bar)}
             style={{ transform: `scaleX(${ratio})` }}
           />
         )}

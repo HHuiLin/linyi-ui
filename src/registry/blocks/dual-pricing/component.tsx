@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { INSTANT_TRANSITION, SPRING_SNAPPY } from "@/lib/motion";
 
 export type LicenseCycle = "personal" | "team";
 
@@ -83,6 +83,7 @@ export function DualPricing({
   className,
 }: DualPricingProps) {
   const uid = React.useId();
+  const reduce = !!useReducedMotion();
   const [internalCycle, setInternalCycle] = React.useState<LicenseCycle>(defaultCycle);
   const [internalSelected, setInternalSelected] = React.useState<"free" | "pro" | null>(null);
 
@@ -189,7 +190,7 @@ export function DualPricing({
                 {active && (
                   <motion.span
                     layoutId={`dual-pricing-cycle-pill-${uid}`}
-                    transition={SPRING_SNAPPY}
+                    transition={reduce ? INSTANT_TRANSITION : SPRING_SNAPPY}
                     className="absolute inset-0 rounded-pill border border-line bg-surface shadow-panel"
                   />
                 )}

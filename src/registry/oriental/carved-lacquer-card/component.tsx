@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence, useMotionValue, useTransform } from "motion/react";
+import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import { SPRING_SNAPPY, swapTextRecipe } from "@/lib/motion";
+import { isFinePointer } from "@/lib/touch";
 
 export type LacquerCraft = "cinnabar" | "black" | "xipi";
 
@@ -62,6 +63,8 @@ export function CarvedLacquerCard({
   compact = false,
   className,
 }: CarvedLacquerCardProps) {
+  const reduce = !!useReducedMotion();
+  const textSwap = swapTextRecipe(reduce);
   const [internal, setInternal] = React.useState<LacquerCraft>(lacquer ?? "cinnabar");
   // 高光跟随属于逐帧高频数据：用 MotionValue 直驱 transform 与 opacity，绕过 React 重渲染
   const glintX = useMotionValue(32);
@@ -88,6 +91,7 @@ export function CarvedLacquerCard({
   };
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !isFinePointer()) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (!r.width || !r.height) return;
     glintX.set(((e.clientX - r.left) / r.width) * 100);
@@ -103,8 +107,7 @@ export function CarvedLacquerCard({
     <motion.div
       role="button"
       tabIndex={0}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.985 }}
+      whileTap={reduce ? undefined : { scale: 0.985 }}
       transition={SPRING_SNAPPY}
       onClick={cycle}
       onKeyDown={(e) => {
@@ -155,13 +158,10 @@ export function CarvedLacquerCard({
           <span className="font-mono-num text-[10px] tracking-[0.16em]" style={{ color: st.accent }}>
             {edition}
           </span>
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={active}
-              initial={{ opacity: 0, y: -3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 3 }}
-              transition={EASE_OUT}
+              {...textSwap}
               className="rounded-full px-2 py-0.5 text-[10px] font-serif bg-white/10"
             >
               {st.label}
@@ -173,14 +173,11 @@ export function CarvedLacquerCard({
           <div className={cn("font-serif font-medium tracking-wide", compact ? "text-sm" : "text-lg")}>
             {title}
           </div>
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.p
               key={active}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 0.78, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={EASE_OUT}
-              className="text-[11px] leading-relaxed"
+              {...textSwap}
+              className="text-[11px] leading-relaxed text-[color:var(--oriental-carved-inner-fg,#F7F1E8)]/80"
             >
               {st.note}
             </motion.p>

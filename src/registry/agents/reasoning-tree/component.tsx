@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ChevronRight, CheckCircle2, Loader2, Circle, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SMOOTH } from "@/lib/motion";
 
 export type ReasoningStepStatus = "done" | "running" | "pending" | "error";
 
@@ -90,6 +90,7 @@ export function ReasoningTree({
 
   const expandedIds = controlledExpandedIds ?? internalExpandedIds;
   const expandedSet = React.useMemo(() => new Set(expandedIds), [expandedIds]);
+  const reduce = useReducedMotion() ?? false;
 
   const updateExpanded = (next: string[]) => {
     if (controlledExpandedIds === undefined) setInternalExpandedIds(next);
@@ -133,7 +134,7 @@ export function ReasoningTree({
                   <CheckCircle2 className="h-3 w-3 flex-shrink-0 text-success" aria-hidden="true" />
                 ) : s.status === "running" ? (
                   <Loader2
-                    className="h-3 w-3 flex-shrink-0 text-accent animate-spin"
+                    className={cn("h-3 w-3 flex-shrink-0 text-accent", !reduce && "animate-spin motion-reduce:animate-none")}
                     aria-hidden="true"
                   />
                 ) : s.status === "error" ? (
@@ -205,7 +206,7 @@ export function ReasoningTree({
                     />
                   ) : step.status === "running" ? (
                     <Loader2
-                      className="h-3.5 w-3.5 text-accent animate-spin flex-shrink-0"
+                      className={cn("h-3.5 w-3.5 text-accent flex-shrink-0", !reduce && "animate-spin motion-reduce:animate-none")}
                       aria-hidden="true"
                     />
                   ) : step.status === "error" ? (
@@ -231,10 +232,17 @@ export function ReasoningTree({
               <AnimatePresence initial={false}>
                 {open && (
                   <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={SPRING_SMOOTH}
+                    initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                    animate={
+                      reduce
+                        ? { opacity: 1, transition: FADE_REDUCED_IN }
+                        : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }
+                    }
+                    exit={
+                      reduce
+                        ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                        : { height: 0, opacity: 0, transition: EASE_LEAVE }
+                    }
                     className="overflow-hidden"
                   >
                     <ul className="ml-6 mr-3 mb-3 pl-3 border-l border-line space-y-1.5 text-[11px] text-fg-secondary">

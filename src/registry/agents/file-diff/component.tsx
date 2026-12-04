@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, FileCode2, FoldVertical, UnfoldVertical, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SPRING_SMOOTH } from "@/lib/motion";
+import { EASE_LEAVE, FADE_REDUCED_IN, FADE_REDUCED_OUT, SPRING_SMOOTH } from "@/lib/motion";
 
 export type FileDiffLineType = "context" | "add" | "remove";
 
@@ -50,6 +50,7 @@ export function FileDiff({
 }: FileDiffProps) {
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const [internalFoldContext, setInternalFoldContext] = React.useState(defaultFoldContext);
+  const reduce = useReducedMotion() ?? false;
 
   const open = controlledOpen ?? internalOpen;
   const foldContext = controlledFoldContext ?? internalFoldContext;
@@ -137,10 +138,17 @@ export function FileDiff({
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={SPRING_SMOOTH}
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={
+              reduce
+                ? { opacity: 1, transition: FADE_REDUCED_IN }
+                : { height: "auto", opacity: 1, transition: SPRING_SMOOTH }
+            }
+            exit={
+              reduce
+                ? { opacity: 0, transition: FADE_REDUCED_OUT }
+                : { height: 0, opacity: 0, transition: EASE_LEAVE }
+            }
             className="overflow-hidden"
           >
             {hunkHeader && !compact && (

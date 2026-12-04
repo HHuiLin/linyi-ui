@@ -859,7 +859,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
-      "lucide-react"
+      "lucide-react",
+      "motion"
     ],
     "registryDependencies": [],
     "params": [
@@ -1740,7 +1741,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "dependencies": [
       "@base-ui/react",
       "class-variance-authority",
-      "lucide-react"
+      "lucide-react",
+      "motion"
     ],
     "registryDependencies": [
       "cn",
@@ -1801,7 +1803,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "since": "2026-11-27",
     "dependencies": [
       "class-variance-authority",
-      "lucide-react"
+      "lucide-react",
+      "motion"
     ],
     "registryDependencies": [
       "cn",
@@ -1862,7 +1865,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "since": "2026-11-27",
     "dependencies": [
       "class-variance-authority",
-      "lucide-react"
+      "lucide-react",
+      "motion"
     ],
     "registryDependencies": [
       "cn",
@@ -2387,7 +2391,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "stageWidth": "narrow",
     "dependencies": [
       "class-variance-authority",
-      "lucide-react"
+      "lucide-react",
+      "motion"
     ],
     "registryDependencies": [],
     "params": [
@@ -2763,6 +2768,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "since": "2026-12-02",
     "stageWidth": "narrow",
     "dependencies": [
+      "class-variance-authority",
       "lucide-react"
     ],
     "registryDependencies": [
@@ -2770,6 +2776,30 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       "linyi-theme"
     ],
     "params": [
+      {
+        "key": "variant",
+        "label": "节奏形态",
+        "type": "select",
+        "options": [
+          {
+            "value": "ring",
+            "label": "圆环旋转"
+          },
+          {
+            "value": "dots",
+            "label": "三点跳动"
+          },
+          {
+            "value": "bars",
+            "label": "柱形律动"
+          },
+          {
+            "value": "pulse",
+            "label": "呼吸波纹"
+          }
+        ],
+        "defaultValue": "ring"
+      },
       {
         "key": "decorative",
         "label": "只做装饰",
@@ -7366,7 +7396,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -7445,7 +7476,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -7512,7 +7544,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -7707,7 +7740,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -7760,7 +7794,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -7970,7 +8005,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -8009,8 +8045,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "完全摒弃生硬矢量山峰轮廓线，通过多层羽化墨晕、柔焦云气与楮纸肌理营造湿墨渗纸感。"
       },
       {
-        "label": "质感变化",
-        "content": "切换画境时纸底、远岚、近墨与朱砂印章整体连续过渡，指针移动带动三远墨层缓慢呼吸错位。"
+        "label": "质感与动态节奏",
+        "content": "切换画境时纸底、远岚与朱砂印章整体连续过渡；首屏云岚采用 14s 缓漂营造画境，开启减少动态效果时停止漂移与指针视差，触摸屏关闭视差。"
       },
       {
         "label": "应用场景",
@@ -8092,7 +8128,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -8157,7 +8194,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     ],
     "registryDependencies": [
       "cn",
-      "motion"
+      "motion",
+      "touch"
     ],
     "params": [
       {
@@ -8435,6 +8473,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       "motion"
     ],
     "registryDependencies": [
+      "cn",
+      "motion",
       "linyi-theme"
     ],
     "params": [

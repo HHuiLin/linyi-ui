@@ -135,7 +135,7 @@
               "type": "number",
               "required": false,
               "source": "own",
-              "defaultValue": "149"
+              "defaultValue": "221"
             },
             {
               "name": "proUnlocked",

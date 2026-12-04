@@ -708,7 +708,7 @@ export function DataTable<TData>({
                 <tr key={`skeleton-${idx}`} className="h-density-row">
                   {selectable && (
                     <td className="px-density-cell-x py-density-cell-y">
-                      <span className="block h-4 w-4 animate-pulse rounded-[4px] bg-well" />
+                      <span className="block h-4 w-4 animate-pulse motion-reduce:animate-none rounded-[4px] bg-well" />
                     </td>
                   )}
                   {visibleColumns.map((col) => (
@@ -718,7 +718,7 @@ export function DataTable<TData>({
                     >
                       <span
                         className={cn(
-                          "block h-3.5 animate-pulse rounded-badge bg-well",
+                          "block h-3.5 animate-pulse motion-reduce:animate-none rounded-badge bg-well",
                           col.numeric ? "ml-auto w-14" : "w-24"
                         )}
                       />
