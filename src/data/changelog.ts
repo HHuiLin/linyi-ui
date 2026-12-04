@@ -16,61 +16,89 @@ export interface ChangeNote {
 }
 
 /**
- * 手写的条目：组件以外的新增，以及改进和修复。
- * 新组件不用写在这里，按 meta.ts 的 since 自动列出。
- * 每收口一个阶段，把任务卡「完成」里读者看得到的变化挑出来，用读者的话写一两条。
+ * 面向组件库使用者的手写更新条目：新组件以外的功能新增、交互改进与问题修复。
+ * 新组件按 meta.ts 的 since 自动列出，不写在这里。
+ * 只记录使用者在组件、动效、音效、模板或工具能力上直接感知的变化，不写授权运营、法务文案或内部重构记录。
  */
 export const CHANGE_NOTES: Record<string, ChangeNote[]> = {
   "2026-12-03": [
     {
       kind: "added",
-      text: "音效从 11 个补到 42 个，新增操作、结果、通讯、物件四组；音效页按组列出，字母键也能试听。",
+      text: "交互音效扩充至 42 种，新增操作、结果、通讯、物件四组，音效页支持按组浏览与字母键试听。",
       href: "/sounds",
     },
-    { kind: "added", text: "更新记录页，按天列出新组件、改进和修复。" },
-    { kind: "improved", text: "首页展示墙把最近上新直接排到最前排并标注「新」，加入按交互方式筛选，首屏打开就能看到新组件。", href: "/" },
     {
-      kind: "improved",
-      text: "详情页代码面板跟着浅色和深色主题走，默认先给用法，长代码折叠成几行，点「展开代码」再看全文。",
+      kind: "added",
+      text: "图表页新增 13 个可视化与交易图表，支持红涨绿跌与绿涨红跌配色切换。",
+      href: "/charts",
     },
     {
       kind: "improved",
-      text: "换态按钮、展开控件、连体标签页、滑动操作列表改用统一的进出配方：离场更快，虚化按换掉的东西大小分级。",
+      text: "首页展示墙支持按悬停、按下、拖动、输入、加载、声音等交互方式筛选，最新组件排在前排。",
+      href: "/",
     },
-    { kind: "added", text: "触控工具 touch 作为公共件发布，可拖组件安装时自动带上。" },
+    {
+      kind: "improved",
+      text: "详情页代码面板跟随浅色与深色主题切换，默认展示用法示例，长代码支持折叠与展开。",
+    },
+    {
+      kind: "improved",
+      text: "换态按钮、展开控件、连体标签页与滑动操作列表的进出场过渡提速，状态切换更干脆。",
+    },
     {
       kind: "fixed",
-      text: "手机上竖着滑过可拖组件不再误触。滚轮选择、排序手柄、取色区、工作流画布改为长按起手，对比滑块和走势图竖滑不再跳值。",
+      text: "触屏纵向滑过滚轮选择、排序手柄、取色区、工作流画布、对比滑块与走势图时不再误触或跳值。",
     },
-    { kind: "fixed", text: "首页和目录卡里的预览，手指滑过只滚页面，停下点一下才交给组件。" },
-    { kind: "fixed", text: "组件卡片的预览只缩小不放大，同一行卡片的比例一致。" },
-    { kind: "fixed", text: "组件卡片不再整块包在链接里，消除链接嵌套引起的报错。" },
-    { kind: "fixed", text: "赞同按钮点下后，「+1」从按钮顶缘飘起再淡出，不再一闪而过。", href: "/components/motion/upvote-button" },
-    { kind: "improved", text: "图表页新增 13 个图表，交易类图表默认红涨绿跌，可一键切换成绿涨红跌。", href: "/charts" },
-    { kind: "fixed", text: "表情回应器展开时，悬停表情上方的名称胶囊完整显示，不再被托盘裁掉。", href: "/components/motion/reaction-picker" },
+    {
+      kind: "fixed",
+      text: "赞同按钮点击后，「+1」提示从按钮顶缘上浮淡出，不再一闪而过。",
+      href: "/components/motion/upvote-button",
+    },
+    {
+      kind: "fixed",
+      text: "表情回应器展开时，悬停表情上方的名称胶囊完整显示，不再被托盘裁切。",
+      href: "/components/motion/reaction-picker",
+    },
   ],
   "2026-12-02": [
-    { kind: "improved", text: "下拉菜单、弹出层等浮层从触发按钮的位置长出来，收起时缩回原处。" },
-    { kind: "improved", text: "点目录里的组件，页面马上换上，地址同步更新。" },
-    { kind: "improved", text: "详情页打开就能看到组件，不用先往下滚。" },
-    { kind: "improved", text: "预览只保留网页布局，去掉平板和手机切换。" },
+    {
+      kind: "improved",
+      text: "下拉菜单、弹出层与选择器浮层从触发按钮位置展开，收起时沿原路径退回。",
+    },
+    {
+      kind: "improved",
+      text: "组件详情页首屏直接展示可交互预览，无需先向下滚动。",
+    },
   ],
   "2026-12-01": [
-    { kind: "added", text: "4 套整站模板和 6 套完整单页，可整页预览。", href: "/templates" },
-    { kind: "improved", text: "重新划分免费和 Pro：免费组件源码全部公开，Pro 集中在业务区块。", href: "/pricing" },
-    { kind: "improved", text: "区块预览改为全宽舞台，换宽度时过渡更顺。", href: "/blocks" },
-  ],
-  "2026-11-30": [
-    { kind: "improved", text: "重排授权档位，补上隐私政策和退款说明。", href: "/pricing" },
-    { kind: "fixed", text: "统一全站文案和版式。" },
+    {
+      kind: "added",
+      text: "4 套整站模板与 6 套完整单页，支持整页交互预览。",
+      href: "/templates",
+    },
+    {
+      kind: "improved",
+      text: "业务区块支持全宽舞台预览，切换预览宽度时过渡连贯。",
+      href: "/blocks",
+    },
   ],
   "2026-11-28": [
-    { kind: "fixed", text: "去掉内框上的纸纹叠层，手机和电脑上内框底色一致。" },
-    { kind: "improved", text: "手机上的输入框字号不小于 16px，聚焦时页面不再放大。" },
+    {
+      kind: "fixed",
+      text: "移动端输入框默认字号不低于 16px，聚焦输入时页面不再意外放大。",
+    },
   ],
   "2026-11-27": [
-    { kind: "added", text: "MCP 服务和 llms.txt，代理可以直接查组件、取源码。", href: "/llms.txt" },
-    { kind: "added", text: "交互音效，用 Web Audio 现场合成，可在线试听。", href: "/sounds" },
+    {
+      kind: "added",
+      text: "提供 MCP 服务与 llms.txt，编码代理可直接检索组件并读取源码。",
+      href: "/llms.txt",
+    },
+    {
+      kind: "added",
+      text: "交互音效模块，基于 Web Audio 实时合成，支持在线试听与按需安装。",
+      href: "/sounds",
+    },
   ],
 };
 
