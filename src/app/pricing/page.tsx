@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
@@ -17,6 +17,7 @@ import { DeliveryPreview } from "@/components/pricing/delivery-preview";
 import { LicenseComparisonTable } from "@/components/pricing/comparison-and-cost";
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
+import { parsePlanQuery, type PlanQuery } from "@/components/pricing/plan-query";
 import { SiteFooter } from "@/components/site-footer";
 
 const SKU_NAMES: Record<Exclude<PricingSkuId, "free">, string> = {
@@ -33,6 +34,17 @@ export default function PricingPage() {
   const router = useRouter();
   const { proUnlocked } = useApp();
   const [selectedNote, setSelectedNote] = useState<string | null>(null);
+  const [preset, setPreset] = useState<PlanQuery | null>(null);
+
+  // 从 /pro 带着 ?plan= 进来：矩阵切到同样的人数与周期，授权区写明所选档位
+  useEffect(() => {
+    const query = parsePlanQuery(window.location.search);
+    if (!query) return;
+    setPreset(query);
+    const seatText = query.audience === "team" ? `${query.seats} 席位 · ` : "";
+    const cycleText = query.sku === "blocks-yearly" || query.sku === "ui-yearly" ? "年度" : "买断";
+    setSelectedNote(`已选择 ${SKU_NAMES[query.sku as Exclude<PricingSkuId, "free">]}（${seatText}${cycleText}）`);
+  }, []);
 
   const counts = useMemo(() => {
     const proItems = CATALOG_ITEMS.filter((i) => i.tier === "pro");
@@ -122,6 +134,10 @@ export default function PricingPage() {
         {/* 2. PRICING MATRIX */}
         <section id="plans" className="scroll-mt-24">
           <PricingMatrix
+            key={preset ? `${preset.sku}-${preset.audience}-${preset.seats}` : "default"}
+            defaultAudience={preset?.audience}
+            defaultSeats={preset?.audience === "team" ? preset.seats : undefined}
+            defaultUiCycle={preset && (preset.sku === "blocks-yearly" || preset.sku === "ui-yearly") ? "yearly" : undefined}
             mode="three-tier"
             blocksYearly={PRICES.blocksYearly}
             blocksLifetime={PRICES.blocksLifetime}

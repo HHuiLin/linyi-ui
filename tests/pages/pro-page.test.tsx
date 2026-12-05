@@ -11,6 +11,8 @@ import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
 import { BlockSceneShowcase } from "@/components/blocks/block-scene-showcase";
 import { ProDeliveryGrid, ProHeroPoints } from "@/components/pricing/pro-selling-points";
+import { parsePlanQuery, planQueryHref } from "@/components/pricing/plan-query";
+import PricingRoute from "@/app/pricing/page";
 
 
 const routerPush = vi.fn();
@@ -140,5 +142,39 @@ describe("Pro 卖点", () => {
     expect(PRO_DELIVERY).toHaveLength(4);
     for (const text of PRO_HERO_POINTS) expect(screen.getByText(text)).toBeVisible();
     for (const item of PRO_DELIVERY) expect(screen.getByRole("heading", { name: item.title })).toBeVisible();
+  });
+});
+
+describe("定价预选参数", () => {
+  it("写出去再读回来是同一档", () => {
+    const href = planQueryHref({ sku: "bundle", audience: "team", seats: 5, unitPrice: 0, totalPrice: 0 });
+    expect(href).toBe("/pricing/?plan=bundle&audience=team&seats=5#plans");
+    expect(parsePlanQuery("?plan=bundle&audience=team&seats=5")).toEqual({ sku: "bundle", audience: "team", seats: 5 });
+  });
+
+  it("乱写的值一律不预选", () => {
+    expect(parsePlanQuery("")).toBeNull();
+    expect(parsePlanQuery("?plan=hack")).toBeNull();
+    expect(parsePlanQuery("?plan=free")).toBeNull();
+    expect(parsePlanQuery("?plan=bundle&audience=alien")).toEqual({ sku: "bundle", audience: "individual", seats: 1 });
+    expect(parsePlanQuery("?plan=bundle&audience=team&seats=abc")).toEqual({ sku: "bundle", audience: "team", seats: 2 });
+    expect(parsePlanQuery("?plan=bundle&audience=team&seats=999")).toEqual({ sku: "bundle", audience: "team", seats: 50 });
+  });
+});
+
+describe("定价页读取预选", () => {
+  it("带着团队全量的参数进来，授权区写明已选档位和席位，矩阵切到团队", async () => {
+    window.history.replaceState(null, "", "/pricing/?plan=bundle&audience=team&seats=5");
+    render(<AppProvider><PricingRoute /></AppProvider>);
+    expect(await screen.findByText(/已选择 Pro 全量含模板（5 席位/)).toBeVisible();
+    expect(screen.getByRole("tab", { name: /团队/ })).toHaveAttribute("aria-selected", "true");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("参数乱写时不预选", () => {
+    window.history.replaceState(null, "", "/pricing/?plan=hack");
+    render(<AppProvider><PricingRoute /></AppProvider>);
+    expect(screen.queryByText(/已选择/)).toBeNull();
+    window.history.replaceState(null, "", "/");
   });
 });
