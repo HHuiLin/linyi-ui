@@ -1,84 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { visibleProGroups, type ProGroupId } from "@/data/pro-index";
-import { getProStats } from "@/data/pro-sales";
-import { CountUp } from "@/components/ui/count-up";
+import { visibleProGroups } from "@/data/pro-index";
+import type { ProWallFilter } from "@/components/pricing/pro-bento-wall";
 
 export interface ProBlockIndexProps {
-  /** 点了某个用途分组 */
-  onSelectGroup: (id: ProGroupId) => void;
-  /** 点了总数卡里的「区块」，页面把卡片墙切回全部 */
-  onShowAll?: () => void;
+  /** 卡片墙当前的筛选，用来标出当前分类 */
+  active: ProWallFilter;
+  /** 点了「全部」或某个用途分组，页面切卡片墙并滚过去 */
+  onSelect: (filter: ProWallFilter) => void;
 }
 
-const ROW_CLASS =
-  "group flex w-full min-h-12 items-center gap-3 border-b border-line px-1 text-left text-sm transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none";
+// 照 shadcn `apps/v4/components/blocks-nav.tsx`（MIT）：一排文字链接，次要色，悬停和当前项用主色，隐藏的分类不渲染
+const LINK_CLASS =
+  "flex h-7 shrink-0 items-center justify-center rounded-sm px-4 text-center text-base font-medium text-fg-secondary transition-colors first:pl-0 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[active=true]:text-fg motion-reduce:transition-none";
 
-function RowBody({ index, label, count, unit }: { index: number; label: string; count: number; unit: string }) {
-  return (
-    <>
-      <span className="font-mono-num w-6 text-xs text-fg-secondary">{String(index).padStart(2, "0")}</span>
-      <span className="flex-1 font-medium">{label}</span>
-      <span className="font-mono-num text-xs text-fg-secondary">
-        {count} {unit}
-      </span>
-      <ArrowRight aria-hidden="true" className="size-3.5 text-fg-secondary" />
-    </>
-  );
-}
-
-/** Pro 区块索引：左边总数，右边按用途编号列出，点分组交给页面去切卡片墙 */
-export function ProBlockIndex({ onSelectGroup, onShowAll }: ProBlockIndexProps) {
-  const stats = getProStats();
-  const total = stats.blocks + stats.pages + stats.templates;
-  const groups = visibleProGroups();
+/** Pro 区块分类导航：全部、按用途的分组、完整单页、整站模板 */
+export function ProBlockIndex({ active, onSelect }: ProBlockIndexProps) {
+  const filters: { id: ProWallFilter; label: string }[] = [
+    { id: "all", label: "全部" },
+    ...visibleProGroups().map((group) => ({ id: group.id as ProWallFilter, label: group.label })),
+  ];
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-      <div className="lacquer-panel flex flex-col gap-4 rounded-panel p-5 sm:p-6">
-        <span className="text-xs text-fg-secondary">Pro 一共</span>
-        <CountUp value={total} className="font-mono-num text-5xl font-semibold tracking-tight" />
-        <ul className="mt-auto space-y-2 text-sm">
-          {[
-            { label: "区块", value: stats.blocks, href: "#pro-all-wall", onClick: onShowAll },
-            { label: "完整单页", value: stats.pages, href: "/blocks#pages" },
-            { label: "整站模板", value: stats.templates, href: "#pro-templates" },
-          ].map((row) => (
-            <li key={row.label} className="border-t border-line pt-2">
-              <Link
-                href={row.href}
-                onClick={row.onClick}
-                className="group flex items-center justify-between rounded-sm transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
-              >
-                <span className="text-fg-secondary group-hover:text-fg">{row.label}</span>
-                <span className="font-mono-num">{row.value}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <nav aria-label="Pro 区块分类" className="relative overflow-hidden">
+      <div className="flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {filters.map((item) => {
+          const isActive = item.id === active;
+          return (
+            <a
+              key={item.id}
+              href="#pro-all-wall"
+              data-active={isActive}
+              aria-current={isActive ? "true" : undefined}
+              className={LINK_CLASS}
+              onClick={(event) => {
+                event.preventDefault();
+                onSelect(item.id);
+              }}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+        <Link href="/blocks#pages" className={LINK_CLASS}>
+          完整单页
+        </Link>
+        <Link href="#pro-templates" className={LINK_CLASS}>
+          整站模板
+        </Link>
       </div>
-
-      <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-        {groups.map((group, idx) => (
-          <li key={group.id}>
-            <button type="button" className={ROW_CLASS} onClick={() => onSelectGroup(group.id)}>
-              <RowBody index={idx + 1} label={group.label} count={group.slugs.length} unit="个" />
-            </button>
-          </li>
-        ))}
-        <li>
-          <Link href="/blocks#pages" className={ROW_CLASS}>
-            <RowBody index={groups.length + 1} label="完整单页" count={stats.pages} unit="套" />
-          </Link>
-        </li>
-        <li>
-          <Link href="#pro-templates" className={ROW_CLASS}>
-            <RowBody index={groups.length + 2} label="整站模板" count={stats.templates} unit="套" />
-          </Link>
-        </li>
-      </ol>
-    </div>
+    </nav>
   );
 }

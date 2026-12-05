@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getItemBySlug, SECTION_META } from "@/data/catalog";
-import { PRO_GROUPS, findProGroup, type ProGroupId } from "@/data/pro-index";
+import { PRO_GROUPS, findProGroup } from "@/data/pro-index";
 import { getProStats } from "@/data/pro-sales";
 import { PRICES } from "@/data/pricing";
 import { useApp } from "@/components/app-provider";
@@ -62,8 +62,8 @@ export default function ProPage() {
   const stats = useMemo(() => getProStats(), []);
   const [wallFilter, setWallFilter] = useState<ProWallFilter>("all");
 
-  const selectGroup = (id: ProGroupId) => {
-    setWallFilter(id);
+  const selectFilter = (filter: ProWallFilter) => {
+    setWallFilter(filter);
     scrollToId("pro-all-wall");
   };
 
@@ -149,7 +149,7 @@ export default function ProPage() {
         {/* 4. 区块索引 */}
         <section className="space-y-5">
           <h2 className="text-2xl font-semibold tracking-tight">区块索引</h2>
-          <ProBlockIndex onSelectGroup={selectGroup} onShowAll={() => setWallFilter("all")} />
+          <ProBlockIndex active={wallFilter} onSelect={selectFilter} />
         </section>
 
         {/* 5. 整站模板 */}

@@ -16,10 +16,10 @@ export interface PlanQuery {
   seats: number;
 }
 
-/** 从别的页面跳到定价页并预选这一档 */
+/** 从别的页面跳到定价页并预选这一档；直接落到授权区，和在定价页里点「选择此档」一样 */
 export function planQueryHref(sel: PricingSelection): string {
   const params = new URLSearchParams({ plan: sel.sku, audience: sel.audience, seats: String(sel.seats) });
-  return `/pricing/?${params.toString()}#plans`;
+  return `/pricing/?${params.toString()}#license-unlock`;
 }
 
 /** 读地址栏参数；档位不认识时返回 null，其余乱写的值按默认处理 */

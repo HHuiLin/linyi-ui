@@ -66,17 +66,26 @@ describe("Pro 卡片墙与索引", () => {
     expect(screen.getAllByRole("article")).toHaveLength(group.slugs.length);
   });
 
-  it("索引列出八个分组、完整单页、整站模板，点分组回调对应 id", async () => {
+  it("索引照 shadcn 分类导航：一排文字链接，全部、八个分组、完整单页、整站模板，没有编号和数量", async () => {
     const user = userEvent.setup();
     const picked: string[] = [];
-    const { container } = render(<ProBlockIndex onSelectGroup={(id) => picked.push(id)} />);
-    for (const g of PRO_GROUPS) expect(screen.getByRole("button", { name: new RegExp(g.label) })).toBeVisible();
-    // 右侧编号列表；总数卡里也有同名链接，这里只看列表
-    const list = container.querySelector("ol")!;
-    expect(within(list).getByRole("link", { name: /完整单页/ })).toHaveAttribute("href", "/blocks#pages");
-    expect(within(list).getByRole("link", { name: /整站模板/ })).toHaveAttribute("href", "#pro-templates");
-    await user.click(screen.getByRole("button", { name: /AI 工作台/ }));
-    expect(picked).toEqual(["ai"]);
+    render(<ProBlockIndex active="all" onSelect={(id) => picked.push(id)} />);
+    const nav = screen.getByRole("navigation", { name: "Pro 区块分类" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["全部", ...PRO_GROUPS.map((g) => g.label), "完整单页", "整站模板"]);
+    expect(nav.textContent).not.toMatch(/\d/);
+    expect(within(nav).getByRole("link", { name: "完整单页" })).toHaveAttribute("href", "/blocks#pages");
+    expect(within(nav).getByRole("link", { name: "整站模板" })).toHaveAttribute("href", "#pro-templates");
+    await user.click(within(nav).getByRole("link", { name: "AI 工作台" }));
+    await user.click(within(nav).getByRole("link", { name: "全部" }));
+    expect(picked).toEqual(["ai", "all"]);
+  });
+
+  it("索引标出卡片墙当前的分类", () => {
+    render(<ProBlockIndex active="pricing" onSelect={() => {}} />);
+    const nav = screen.getByRole("navigation", { name: "Pro 区块分类" });
+    expect(within(nav).getByRole("link", { name: "定价与转化" })).toHaveAttribute("aria-current", "true");
+    expect(within(nav).getByRole("link", { name: "全部" })).not.toHaveAttribute("aria-current");
   });
 });
 
@@ -156,7 +165,7 @@ describe("Pro 卖点", () => {
 describe("定价预选参数", () => {
   it("写出去再读回来是同一档", () => {
     const href = planQueryHref({ sku: "bundle", audience: "team", seats: 5, unitPrice: 0, totalPrice: 0 });
-    expect(href).toBe("/pricing/?plan=bundle&audience=team&seats=5#plans");
+    expect(href).toBe("/pricing/?plan=bundle&audience=team&seats=5#license-unlock");
     expect(parsePlanQuery("?plan=bundle&audience=team&seats=5")).toEqual({ sku: "bundle", audience: "team", seats: 5 });
   });
 
@@ -186,6 +195,16 @@ describe("定价页读取预选", () => {
     window.history.replaceState(null, "", "/");
   });
 
+  it("从 /pro 带着档位进来，直接落到授权区，不再停在同一排价格卡上", async () => {
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    window.history.replaceState(null, "", "/pricing/?plan=bundle&audience=individual&seats=1#license-unlock");
+    render(<AppProvider><PricingRoute /></AppProvider>);
+    await screen.findByText("已选择 Pro 全量含模板");
+    await vi.waitFor(() => expect(spy.mock.contexts).toContain(document.getElementById("license-unlock")));
+    spy.mockRestore();
+    window.history.replaceState(null, "", "/");
+  });
+
   it("参数乱写时不预选", () => {
     window.history.replaceState(null, "", "/pricing/?plan=hack");
     render(<AppProvider><PricingRoute /></AppProvider>);
@@ -211,14 +230,14 @@ describe("Pro 页版块顺序", () => {
   it("点索引里的「定价与转化」，卡片墙切到这一组", async () => {
     const user = userEvent.setup();
     render(<AppProvider><ProPage /></AppProvider>);
-    await user.click(screen.getByRole("button", { name: /定价与转化/ }));
+    await user.click(within(screen.getByRole("navigation", { name: "Pro 区块分类" })).getByRole("link", { name: "定价与转化" }));
     expect(screen.getByRole("tab", { name: /定价与转化/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("先在索引点了分组，再点「浏览全部」，卡片墙回到全部", async () => {
     const user = userEvent.setup();
     render(<AppProvider><ProPage /></AppProvider>);
-    await user.click(screen.getByRole("button", { name: /定价与转化/ }));
+    await user.click(within(screen.getByRole("navigation", { name: "Pro 区块分类" })).getByRole("link", { name: "定价与转化" }));
     await user.click(screen.getByRole("link", { name: /浏览全部 \d+ 个 Pro 区块/ }));
     // 卡片墙里的演示也有「全部」标签，只看卡片墙自己的筛选条（第一个带 aria-label 的那个）
     const wall = document.getElementById("pro-all-wall")!;
@@ -242,7 +261,7 @@ describe("Pro 页版块顺序", () => {
     })) as typeof window.matchMedia;
     const spy = vi.spyOn(Element.prototype, "scrollIntoView");
     render(<AppProvider><ProPage /></AppProvider>);
-    await user.click(screen.getByRole("button", { name: /AI 工作台/ }));
+    await user.click(within(screen.getByRole("navigation", { name: "Pro 区块分类" })).getByRole("link", { name: "AI 工作台" }));
     expect(spy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "auto" }));
     spy.mockRestore();
     window.matchMedia = original;
@@ -255,7 +274,7 @@ describe("Pro 页版块顺序", () => {
     const plans = document.getElementById("pro-plans")!;
     const buttons = within(plans).getAllByRole("button", { name: "选择此档" });
     await user.click(buttons[buttons.length - 1]);
-    expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/^\/pricing\/\?plan=bundle&audience=individual&seats=\d+#plans$/));
+    expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/^\/pricing\/\?plan=bundle&audience=individual&seats=\d+#license-unlock$/));
   });
 });
 
@@ -325,15 +344,4 @@ describe("终审暂缓项", () => {
     expect(visibleProGroups()).toEqual(PRO_GROUPS.filter((g) => !g.hidden));
   });
 
-  it("总数卡的区块、单页、模板三行都能跳转，区块那行把卡片墙切回全部", async () => {
-    const user = userEvent.setup();
-    let showAll = 0;
-    render(<ProBlockIndex onSelectGroup={() => {}} onShowAll={() => showAll++} />);
-    const card = screen.getByText("Pro 一共").parentElement!;
-    expect(within(card).getByRole("link", { name: /区块/ })).toHaveAttribute("href", "#pro-all-wall");
-    expect(within(card).getByRole("link", { name: /完整单页/ })).toHaveAttribute("href", "/blocks#pages");
-    expect(within(card).getByRole("link", { name: /整站模板/ })).toHaveAttribute("href", "#pro-templates");
-    await user.click(within(card).getByRole("link", { name: /区块/ }));
-    expect(showAll).toBe(1);
-  });
 });

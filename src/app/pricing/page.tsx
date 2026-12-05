@@ -44,6 +44,11 @@ export default function PricingPage() {
     // 档位名里已经带了周期（如「Pro 区块与整页（买断）」），这里只补席位
     const seatText = query.audience === "team" ? `（${query.seats} 席位）` : "";
     setSelectedNote(`已选择 ${SKU_NAMES[query.sku as Exclude<PricingSkuId, "free">]}${seatText}`);
+    // 上方内容挂载后高度会变，等一帧再对准授权区，不靠浏览器按锚点那一下
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("license-unlock")?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const counts = useMemo(() => {
