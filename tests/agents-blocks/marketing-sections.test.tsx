@@ -7,6 +7,7 @@ import { FaqSection } from "@/registry/blocks/faq-section/component";
 import { StatsSection } from "@/registry/blocks/stats-section/component";
 import { MotionConfig } from "motion/react";
 import { StepsSection } from "@/registry/blocks/steps-section/component";
+import { IntegrationsSection } from "@/registry/blocks/integrations-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -188,6 +189,48 @@ describe("StepsSection 使用步骤分节", () => {
   it("什么都不传时用示例步骤，标题区按分节通则", () => {
     const { container } = render(<StepsSection eyebrow="上手" title="标题" description="说明" />);
     expect(screen.getAllByRole("tab").length).toBeGreaterThanOrEqual(3);
+    expectSectionChrome(container);
+  });
+});
+
+describe("IntegrationsSection 集成分节", () => {
+  const items = [
+    { id: "a", name: "云栖存储", category: "data", description: "同步文件", icon: <span /> },
+    { id: "b", name: "北冥消息", category: "chat", description: "推送通知", icon: <span /> },
+  ];
+  const categories = [
+    { id: "data", label: "数据" },
+    { id: "chat", label: "消息" },
+  ];
+
+  it("按类别和名字筛选，没有匹配时提示，申请接入始终在最后", async () => {
+    const user = userEvent.setup();
+    render(<IntegrationsSection items={items} categories={categories} requestAction={{ label: "申请接入", href: "#req" }} />);
+    await user.click(screen.getByRole("tab", { name: "消息" }));
+    expect(screen.queryByRole("button", { name: "云栖存储" })).toBeNull();
+    expect(screen.getByRole("button", { name: "北冥消息" })).toHaveAccessibleDescription("推送通知");
+    const tiles = screen.getAllByRole("listitem");
+    expect(within(tiles[tiles.length - 1]).getByRole("link", { name: "申请接入" })).toHaveAttribute("href", "#req");
+    await user.click(screen.getByRole("tab", { name: "全部" }));
+    await user.type(screen.getByRole("searchbox", { name: "搜索集成" }), "不存在");
+    expect(screen.getByText("没有匹配的集成")).toBeVisible();
+    expect(screen.getAllByRole("link", { name: "申请接入" }).length).toBeGreaterThan(0);
+  });
+
+  it("触屏点按翻出说明", async () => {
+    const user = userEvent.setup();
+    render(<IntegrationsSection items={items} categories={categories} />);
+    const tile = screen.getByRole("button", { name: "云栖存储" });
+    expect(tile).toHaveAttribute("data-open", "false");
+    await user.click(tile);
+    expect(tile).toHaveAttribute("data-open", "true");
+    await user.click(tile);
+    expect(tile).toHaveAttribute("data-open", "false");
+  });
+
+  it("什么都不传时用示例集成，标题区按分节通则", () => {
+    const { container } = render(<IntegrationsSection eyebrow="集成" title="标题" description="说明" />);
+    expect(screen.getAllByRole("listitem").length).toBeGreaterThan(6);
     expectSectionChrome(container);
   });
 });

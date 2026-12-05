@@ -5174,6 +5174,25 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { Check, Circle, Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nexport interface StepItem {\n  id: string;\n  title: string;\n  description: string;\n  /** 右侧演示面板 */\n  panel: React.ReactNode;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/integrations-section": {
+    "slug": "integrations-section",
+    "registryName": "integrations-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/integrations-section.tsx",
+    "registryUrl": "/r/integrations-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "input"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nexport interface IntegrationItem {\n  id: string;\n  name: string;\n  /** 对应 `categories` 里的 id */\n  category: string;\n  description: string;\n  icon: React.ReactNode;\n  /** 有链接时展开后多一个「查看详情」 */\n  href?: string;\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

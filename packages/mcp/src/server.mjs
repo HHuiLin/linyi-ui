@@ -15,6 +15,9 @@ const SECTION_LABEL = {
 
 /** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
 const SYNONYMS = {
+  插件目录: ["integrations-section"],
+  接入: ["integrations-section"],
+  集成: ["integrations-section"],
   上手流程: ["steps-section"],
   步骤: ["steps-section", "onboarding-wizard"],
   使用步骤: ["steps-section"],

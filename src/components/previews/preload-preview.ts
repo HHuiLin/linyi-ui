@@ -249,6 +249,7 @@ const DEMO_LOADERS: Record<string, DemoLoader> = {
   "blocks/hero-showcase-scroll": () => import("@/registry/blocks/hero-showcase-scroll/demo"),
   "blocks/hero-interactive-terminal": () => import("@/registry/blocks/hero-interactive-terminal/demo"),
   "blocks/logo-marquee-wall": () => import("@/registry/blocks/logo-marquee-wall/demo"),
+  "blocks/integrations-section": () => import("@/registry/blocks/integrations-section/demo"),
   "blocks/steps-section": () => import("@/registry/blocks/steps-section/demo"),
   "blocks/stats-section": () => import("@/registry/blocks/stats-section/demo"),
   "blocks/faq-section": () => import("@/registry/blocks/faq-section/demo"),

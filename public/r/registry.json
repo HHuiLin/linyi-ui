@@ -8431,6 +8431,38 @@
           "DEFAULT_STEPS"
         ]
       }
+    },
+    {
+      "name": "integrations-section",
+      "type": "registry:block",
+      "title": "集成分节",
+      "description": "集成方格按类别筛选、能搜索；悬停或聚焦时翻出说明，触屏点按翻出；最后一格是「申请接入」。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/integrations-section/component.tsx",
+          "target": "components/linyi/integrations-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "integrations-section",
+        "section": "blocks",
+        "code": "B.57",
+        "tier": "pro",
+        "exports": [
+          "IntegrationsSection",
+          "DEFAULT_INTEGRATION_CATEGORIES",
+          "DEFAULT_INTEGRATIONS"
+        ]
+      }
     }
   ]
 }
