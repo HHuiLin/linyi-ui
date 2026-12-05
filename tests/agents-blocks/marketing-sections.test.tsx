@@ -278,6 +278,16 @@ describe("TeamSection 团队分节", () => {
     expect(card).toHaveAttribute("data-open", "false");
   });
 
+  it("简介收起时不占高度，展开只撑高当前卡片", () => {
+    render(<TeamSection members={members} />);
+    const card = screen.getByRole("article", { name: "林青" });
+    const toggle = within(card).getByRole("button", { name: "林青的简介" });
+    const detail = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(detail).toHaveClass("grid", "grid-rows-[0fr]", "group-data-[open=true]/member:grid-rows-[1fr]");
+    expect(detail.firstElementChild).toHaveClass("overflow-hidden", "min-h-0");
+    expect(card.parentElement).toHaveClass("items-start");
+  });
+
   it("什么都不传时用示例成员，标题区按分节通则", () => {
     const { container } = render(<TeamSection eyebrow="团队" title="标题" description="说明" />);
     expect(screen.getAllByRole("article").length).toBeGreaterThanOrEqual(4);

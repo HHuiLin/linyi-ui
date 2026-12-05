@@ -78,8 +78,9 @@ function MemberCard({ member, departmentLabel }: { member: TeamMember; departmen
   const nameId = React.useId();
   const detailId = React.useId();
   const hasDetail = Boolean(member.bio || member.links?.length);
+  /** 收起时行高为 0，不占位置；悬停、聚焦或点开时展开，只撑高这一张卡 */
   const reveal =
-    "group-hover/member:opacity-100 group-hover/member:translate-y-0 group-focus-within/member:opacity-100 group-focus-within/member:translate-y-0 group-data-[open=true]/member:opacity-100 group-data-[open=true]/member:translate-y-0";
+    "group-hover/member:grid-rows-[1fr] group-hover/member:opacity-100 group-focus-within/member:grid-rows-[1fr] group-focus-within/member:opacity-100 group-data-[open=true]/member:grid-rows-[1fr] group-data-[open=true]/member:opacity-100";
 
   return (
     <article
@@ -101,35 +102,39 @@ function MemberCard({ member, departmentLabel }: { member: TeamMember; departmen
       <h3 id={nameId} className="mt-4 text-sm font-medium text-fg">
         {member.name}
       </h3>
-      <p className="text-xs text-fg-secondary">{member.role}</p>
+      <p className={cn("text-xs text-fg-secondary", hasDetail && "pr-8")}>{member.role}</p>
 
       {hasDetail && (
         <>
           <div
             id={detailId}
             className={cn(
-              "mt-3 translate-y-1 border-t border-line pt-3 opacity-0",
-              "transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:translate-y-0 motion-reduce:transition-none",
+              "grid grid-rows-[0fr] opacity-0",
+              "transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
               reveal
             )}
           >
-            {member.bio && <p className="text-xs leading-relaxed text-fg-secondary">{member.bio}</p>}
-            {member.links && member.links.length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-3">
-                {member.links.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      onClick={(e) => e.stopPropagation()}
-                      className="ui-focus-ring inline-flex items-center gap-0.5 rounded-control text-xs font-medium text-fg hover:underline"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="size-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="-mx-1 min-h-0 overflow-hidden px-1">
+              <div className="mt-3 border-t border-line pb-1 pt-3">
+                {member.bio && <p className="text-xs leading-relaxed text-fg-secondary">{member.bio}</p>}
+                {member.links && member.links.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-3">
+                    {member.links.map((link) => (
+                      <li key={link.href}>
+                        <a
+                          href={link.href}
+                          onClick={(e) => e.stopPropagation()}
+                          className="ui-focus-ring inline-flex items-center gap-0.5 rounded-control text-xs font-medium text-fg hover:underline"
+                        >
+                          {link.label}
+                          <ArrowUpRight className="size-3" aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
           <button
             type="button"
@@ -240,7 +245,7 @@ export function TeamSection({
 
         <div id={listId} role={tabs.length > 0 ? "tabpanel" : undefined}>
           {visible.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+            <div className="grid grid-cols-2 items-start gap-3 @3xl:grid-cols-4">
               {visible.map((member) => (
                 <MemberCard key={member.id} member={member} departmentLabel={labels.get(member.department)} />
               ))}

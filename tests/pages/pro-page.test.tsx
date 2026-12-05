@@ -31,6 +31,10 @@ describe("Pro 页数字", () => {
     expect(stats.free).toBe(CATALOG_ITEMS.filter((i) => i.tier === "free").length);
     for (const value of Object.values(stats)) expect(value).toBeGreaterThan(0);
   });
+
+  it("阶段 25 之后 Pro 区块是 46 个", () => {
+    expect(getProStats().blocks).toBe(46);
+  });
 });
 
 describe("Pro 区块分组", () => {
