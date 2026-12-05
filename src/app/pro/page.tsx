@@ -2,8 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { CATALOG_ITEMS, getItemsBySection } from "@/data/catalog";
-import { TEMPLATES } from "@/data/templates";
+import { getProStats } from "@/data/pro-sales";
 import { PRICES, yuan } from "@/data/pricing";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
@@ -12,19 +11,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { CountUp } from "@/components/ui/count-up";
 
 export default function ProPage() {
-  const stats = useMemo(() => {
-    const proItems = CATALOG_ITEMS.filter((i) => i.tier === "pro");
-    const motionPro = getItemsBySection("motion").filter((i) => i.tier === "pro").length;
-    const orientalPro = getItemsBySection("oriental").filter((i) => i.tier === "pro").length;
-    const agentPro = getItemsBySection("agents").filter((i) => i.tier === "pro").length;
-    const blockPro = getItemsBySection("blocks").filter((i) => i.tier === "pro").length;
-    return {
-      pro: proItems.length,
-      uiPro: motionPro + blockPro,
-      orientalPro,
-      agentPro,
-    };
-  }, []);
+  const stats = useMemo(() => getProStats(), []);
 
   return (
     <>
@@ -34,7 +21,7 @@ export default function ProPage() {
           <div className="inline-flex items-center gap-2">
             <ProBadge />
             <span className="font-mono-num text-xs text-fg-secondary">
-              {stats.pro} 个 Pro 组件与区块 · {TEMPLATES.length} 套整站模板
+              {stats.blocks} 个 Pro 区块 · {stats.pages} 套完整单页 · {stats.templates} 套整站模板
             </span>
           </div>
 
@@ -51,7 +38,7 @@ export default function ProPage() {
               <span>查看定价</span>
             </Link>
             <a href="#pro-all-wall" className="ui-btn ui-btn-default px-5 h-control-lg text-xs">
-              <span>浏览全部 {stats.pro} 个 Pro</span>
+              <span>浏览全部 {stats.blocks} 个 Pro 区块</span>
             </a>
           </div>
 
@@ -65,10 +52,10 @@ export default function ProPage() {
         {/* 2. PRO ASSET METRICS BAR */}
         <section className="lacquer-panel grid grid-cols-2 lg:grid-cols-4 rounded-[18px] overflow-hidden">
           {[
-            { value: stats.pro, label: "Pro 组件与区块" },
-            { value: stats.orientalPro, label: "东方雅集 Pro" },
-            { value: stats.agentPro, label: "AI 代理 Pro" },
-            { value: stats.uiPro, label: "动效与区块 Pro" },
+            { value: stats.blocks, label: "个 Pro 区块" },
+            { value: stats.pages, label: "套完整单页" },
+            { value: stats.templates, label: "套整站模板" },
+            { value: stats.free, label: "个免费组件" },
           ].map((stat, idx) => (
             <div
               key={stat.label}
@@ -87,7 +74,7 @@ export default function ProPage() {
 
         {/* 4. ALL PRO LIVE CATALOG */}
         <div id="pro-all-wall" className="scroll-mt-24">
-          <ProBentoWall mode="all" heading={`全部 Pro（${stats.pro}）`} />
+          <ProBentoWall mode="all" heading={`全部 Pro（${stats.blocks}）`} />
         </div>
 
       </main>
