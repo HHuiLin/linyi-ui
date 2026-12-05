@@ -4,32 +4,43 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
+import { PRO_GROUPS, type ProGroupId } from "@/data/pro-index";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { SpecimenCard } from "@/components/previews/specimen-card";
 
 const FEATURED_PRO_SLUGS = [
-  "rubbing-reveal",
-  "song-mist-hero",
-  "tea-whisk-ripple",
-  "liquid-glass-lens",
-  "anodized-metal-card",
-  "reasoning-tree",
-  "artifact-split",
+  "hero-showcase-scroll",
   "pricing-matrix",
+  "analytics-dashboard-block",
+  "agent-chat-shell",
+  "workflow-node-canvas",
+  "oriental-exhibition-hero",
+  "roi-calculator",
+  "billing-subscription-block",
 ];
 
-type ProFilter = "all" | "oriental" | "motion" | "agents" | "blocks";
+export type ProWallFilter = "all" | ProGroupId;
 
 export interface ProBentoWallProps {
   mode?: "featured" | "all";
   heading?: string;
+  /** 受控筛选；不传时组件自己管 */
+  filter?: ProWallFilter;
+  onFilterChange?: (next: ProWallFilter) => void;
 }
 
 export function ProBentoWall({
   mode = "featured",
   heading = "Pro 组件预览",
+  filter: controlledFilter,
+  onFilterChange,
 }: ProBentoWallProps) {
-  const [filter, setFilter] = useState<ProFilter>("all");
+  const [innerFilter, setInnerFilter] = useState<ProWallFilter>("all");
+  const filter = controlledFilter ?? innerFilter;
+  const setFilter = (next: ProWallFilter) => {
+    if (controlledFilter === undefined) setInnerFilter(next);
+    onFilterChange?.(next);
+  };
 
   const allProItems = useMemo(
     () => CATALOG_ITEMS.filter((item) => item.tier === "pro"),
@@ -44,38 +55,30 @@ export function ProBentoWall({
       return picked.length ? picked : allProItems.slice(0, 8);
     }
     if (filter === "all") return allProItems;
-    return allProItems.filter((item) => item.section === filter);
+    const group = PRO_GROUPS.find((g) => g.id === filter);
+    return group ? allProItems.filter((item) => group.slugs.includes(item.slug)) : allProItems;
   }, [allProItems, filter, mode]);
 
-  const counts = useMemo(
-    () => ({
-      all: allProItems.length,
-      oriental: allProItems.filter((i) => i.section === "oriental").length,
-      motion: allProItems.filter((i) => i.section === "motion").length,
-      agents: allProItems.filter((i) => i.section === "agents").length,
-      blocks: allProItems.filter((i) => i.section === "blocks").length,
-    }),
-    [allProItems]
+  const filterOptions = useMemo(
+    () => [
+      { id: "all" as ProWallFilter, label: "全部", count: allProItems.length },
+      ...PRO_GROUPS.map((group) => ({ id: group.id as ProWallFilter, label: group.label, count: group.slugs.length })),
+    ],
+    [allProItems.length]
   );
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <h2 className="text-2xl font-semibold tracking-tight">{heading}</h2>
 
         {mode === "all" ? (
-          <div className="overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
+          <div className="min-w-0 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
             <SpringTabs
               layoutId="pro-showcase-filter"
               ariaLabel="筛选 Pro 组件"
               size="sm"
-              options={[
-                { id: "all" as ProFilter, label: "全部", count: counts.all },
-                { id: "oriental" as ProFilter, label: SECTION_META.oriental.label, count: counts.oriental },
-                { id: "motion" as ProFilter, label: SECTION_META.motion.label, count: counts.motion },
-                { id: "agents" as ProFilter, label: SECTION_META.agents.label, count: counts.agents },
-                { id: "blocks" as ProFilter, label: SECTION_META.blocks.label, count: counts.blocks },
-              ]}
+              options={filterOptions}
               value={filter}
               onChange={setFilter}
             />
