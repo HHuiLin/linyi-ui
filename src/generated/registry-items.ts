@@ -12016,7 +12016,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "blocks",
     "code": "B.58",
     "name": "团队分节",
-    "summary": "成员卡按部门筛选；悬停、聚焦或点按时展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
+    "summary": "成员卡按部门筛选；点按卡片展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
     "tier": "pro",
     "since": "2026-12-06",
     "blockCategory": "marketing",
@@ -12033,8 +12033,8 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "部门胶囊筛选成员，空部门写「这个部门还没有成员」并给出「查看全部」。"
       },
       {
-        "label": "三种展开",
-        "content": "悬停和键盘聚焦时简介淡入；触屏点按卡片切换；每张卡右下角的简介按钮带 aria-expanded，键盘也能开合。"
+        "label": "展开与收起",
+        "content": "点按卡片或右下角的简介按钮切换；按钮带 aria-expanded，收起时简介区设为 inert，里面的链接不能聚焦，也不会被读出。"
       },
       {
         "label": "首字头像",

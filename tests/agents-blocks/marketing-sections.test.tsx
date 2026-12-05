@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { NavbarBlock } from "@/registry/blocks/navbar-block/component";
@@ -341,7 +341,7 @@ describe("NewsletterSection 订阅分节", () => {
   });
 
   it("不传回调时按演示处理，标题区按分节通则", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout"] });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { container } = render(<NewsletterSection eyebrow="订阅" title="标题" description="说明" requireConsent={false} />);
     expectSectionChrome(container);
@@ -489,5 +489,57 @@ describe("营销分节默认不带辅助文字", () => {
     render(<TeamSection />);
     const card = screen.getByRole("article", { name: "林青" });
     expect(within(card).queryByText("设计")).toBeNull();
+  });
+});
+
+describe("阶段 25 整支复查修复", () => {
+  it("导航抽屉里点了链接，抽屉关上", async () => {
+    const user = userEvent.setup();
+    render(<NavbarBlock brand="云栖" items={[{ id: "price", label: "定价", href: "#price" }]} />);
+    await user.click(screen.getByRole("button", { name: "打开导航" }));
+    const drawer = await screen.findByRole("dialog", { name: "导航" });
+    await user.click(within(drawer).getByRole("link", { name: "定价" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "导航" })).toBeNull());
+  });
+
+  it("成员简介只按展开状态显示，收起时里面的链接不能聚焦", async () => {
+    const user = userEvent.setup();
+    render(<TeamSection members={[{ id: "1", name: "林青", role: "设计", department: "design", bio: "做界面", links: [{ label: "主页", href: "#a" }] }]} departments={[]} />);
+    const card = screen.getByRole("article", { name: "林青" });
+    const toggle = within(card).getByRole("button", { name: "林青的简介" });
+    const detail = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(detail.className).not.toMatch(/group-hover|group-focus-within/);
+    expect(detail.firstElementChild).toHaveAttribute("inert");
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    expect(detail.firstElementChild).not.toHaveAttribute("inert");
+    await user.tab();
+    expect(within(card).getByRole("link", { name: "主页" })).toHaveFocus();
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(detail.firstElementChild).toHaveAttribute("inert");
+  });
+
+  it("白皮书链接是页内锚点时不加 download", () => {
+    render(<SecuritySection />);
+    const link = screen.getByRole("link", { name: /白皮书/ });
+    expect(link.getAttribute("href")).toMatch(/^#/);
+    expect(link).not.toHaveAttribute("download");
+  });
+
+  it("订阅成功后只显示确认信息和「换个邮箱」，不加写死的说明", async () => {
+    const user = userEvent.setup();
+    render(<NewsletterSection requireConsent={false} onSubscribe={() => Promise.resolve()} />);
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.co");
+    await user.click(screen.getByRole("button", { name: "订阅" }));
+    const status = await screen.findByRole("status");
+    expect(status.textContent).not.toMatch(/下周|点开里面的链接/);
+  });
+
+  it("步骤进度线对准序号圆圈的中心", () => {
+    const { container } = render(<StepsSection />);
+    const rail = container.querySelector('[data-progress]')!.parentElement!;
+    expect(rail).toHaveClass("left-[23px]");
   });
 });

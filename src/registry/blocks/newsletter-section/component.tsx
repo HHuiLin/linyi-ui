@@ -129,7 +129,6 @@ export function NewsletterSection({
                 <MailCheck className="size-5" />
               </span>
               <p className="mt-3 text-sm font-medium text-fg">{successMessage(submitted)}</p>
-              <p className="mt-1 text-xs text-fg-muted">点开里面的链接，下周一起开始收信。</p>
               <Button variant="ghost" size="sm" className="mt-3" onClick={reset}>
                 换个邮箱
               </Button>

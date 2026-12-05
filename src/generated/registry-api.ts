@@ -9551,7 +9551,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
           }
         ],
         "acceptsRef": true,
-        "description": "团队分节：成员卡按部门筛选；悬停、聚焦或点按卡片时显示简介和链接。"
+        "description": "团队分节：成员卡按部门筛选；点按卡片或简介按钮展开简介和链接，收起时里面的链接不能聚焦。"
       }
     ],
     "primary": "TeamSection",

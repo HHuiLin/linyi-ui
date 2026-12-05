@@ -78,10 +78,6 @@ function MemberCard({ member }: { member: TeamMember }) {
   const nameId = React.useId();
   const detailId = React.useId();
   const hasDetail = Boolean(member.bio || member.links?.length);
-  /** 收起时行高为 0，不占位置；悬停、聚焦或点开时展开，只撑高这一张卡 */
-  const reveal =
-    "group-hover/member:grid-rows-[1fr] group-hover/member:opacity-100 group-focus-within/member:grid-rows-[1fr] group-focus-within/member:opacity-100 group-data-[open=true]/member:grid-rows-[1fr] group-data-[open=true]/member:opacity-100";
-
   return (
     <article
       aria-labelledby={nameId}
@@ -103,15 +99,30 @@ function MemberCard({ member }: { member: TeamMember }) {
 
       {hasDetail && (
         <>
+          <button
+            type="button"
+            aria-label={`${member.name}的简介`}
+            aria-expanded={open}
+            aria-controls={detailId}
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen((v) => !v);
+            }}
+            className="ui-focus-ring absolute bottom-3 right-3 inline-flex size-7 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className="size-3.5 transition-transform duration-200 group-data-[open=true]/member:rotate-180 motion-reduce:transition-none"
+            />
+          </button>
           <div
             id={detailId}
             className={cn(
-              "grid grid-rows-[0fr] opacity-0",
-              "transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-              reveal
+              "grid grid-rows-[0fr] opacity-0 group-data-[open=true]/member:grid-rows-[1fr] group-data-[open=true]/member:opacity-100",
+              "transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
             )}
           >
-            <div className="-mx-1 min-h-0 overflow-hidden px-1">
+            <div inert={!open} className="-mx-1 min-h-0 overflow-hidden px-1">
               <div className="mt-3 border-t border-line pb-1 pt-3">
                 {member.bio && <p className="text-xs leading-relaxed text-fg-secondary">{member.bio}</p>}
                 {member.links && member.links.length > 0 && (
@@ -133,22 +144,6 @@ function MemberCard({ member }: { member: TeamMember }) {
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label={`${member.name}的简介`}
-            aria-expanded={open}
-            aria-controls={detailId}
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpen((v) => !v);
-            }}
-            className="ui-focus-ring absolute bottom-3 right-3 inline-flex size-7 items-center justify-center rounded-pill text-fg-muted transition-colors hover:bg-well hover:text-fg"
-          >
-            <ChevronDown
-              aria-hidden="true"
-              className="size-3.5 transition-transform duration-200 group-data-[open=true]/member:rotate-180 motion-reduce:transition-none"
-            />
-          </button>
         </>
       )}
     </article>
@@ -156,7 +151,7 @@ function MemberCard({ member }: { member: TeamMember }) {
 }
 
 /**
- * 团队分节：成员卡按部门筛选；悬停、聚焦或点按卡片时显示简介和链接。
+ * 团队分节：成员卡按部门筛选；点按卡片或简介按钮展开简介和链接，收起时里面的链接不能聚焦。
  * 没有头像图时用姓名第一个字。
  */
 export function TeamSection({

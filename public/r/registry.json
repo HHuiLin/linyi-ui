@@ -8468,7 +8468,7 @@
       "name": "team-section",
       "type": "registry:block",
       "title": "团队分节",
-      "description": "成员卡按部门筛选；悬停、聚焦或点按时展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
+      "description": "成员卡按部门筛选；点按卡片展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
       "dependencies": [
         "lucide-react"
       ],

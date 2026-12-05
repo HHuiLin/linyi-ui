@@ -159,6 +159,11 @@ export function NavbarBlock({
   ...props
 }: NavbarBlockProps) {
   const condensed = useCondensed(scrollContainer, condenseAt);
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  /** 抽屉里点了任何链接就关上，读者能看到跳到了哪里 */
+  const closeOnLink = (event: React.MouseEvent) => {
+    if ((event.target as HTMLElement).closest("a")) setDrawerOpen(false);
+  };
 
   return (
     <header
@@ -211,13 +216,13 @@ export function NavbarBlock({
 
         <div className="ml-auto hidden items-center gap-2 @3xl:flex">{actions}</div>
 
-        <Sheet>
+        <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
           <SheetTrigger
             render={<Button variant="ghost" size="icon" aria-label="打开导航" className="ml-auto @3xl:hidden" />}
           >
             <Menu aria-hidden="true" />
           </SheetTrigger>
-          <SheetContent side="right" className="max-w-sm">
+          <SheetContent side="right" className="max-w-sm" onClick={closeOnLink}>
             <SheetHeader>
               <SheetTitle>{drawerTitle}</SheetTitle>
             </SheetHeader>

@@ -138,7 +138,7 @@ export function SecuritySection({
                 {document.description && <p className="mt-4 text-xs leading-relaxed text-fg-secondary">{document.description}</p>}
                 <a
                   href={document.href}
-                  download
+                  download={document.href.startsWith("#") ? undefined : true}
                   className="ui-focus-ring mt-4 inline-flex items-center justify-between gap-3 rounded-control border border-line px-3 py-2.5 text-sm font-medium text-fg transition-colors hover:border-line-strong hover:bg-well motion-reduce:transition-none"
                 >
                   <span className="min-w-0">

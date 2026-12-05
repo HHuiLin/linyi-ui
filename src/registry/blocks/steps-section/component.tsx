@@ -172,7 +172,7 @@ export function StepsSection({
           <SectionHeader eyebrow={eyebrow} title={title} description={description} headingAs={headingAs} />
 
           <div className="relative">
-            <div aria-hidden="true" className="absolute bottom-5 left-[15px] top-5 w-px bg-line">
+            <div aria-hidden="true" className="absolute bottom-5 left-[23px] top-5 w-px bg-line">
               <div
                 data-progress={Number(progress.toFixed(3))}
                 className="w-full bg-accent transition-[height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
