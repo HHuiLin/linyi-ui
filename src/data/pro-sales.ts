@@ -22,3 +22,18 @@ export function getProStats(): ProStats {
     free: CATALOG_ITEMS.filter((item) => item.tier === "free").length,
   };
 }
+
+/** 首屏三条卖点，说法和 PricingFaq 一致，不新增承诺 */
+export const PRO_HERO_POINTS: readonly string[] = [
+  "源码写进你的项目，可以自由修改",
+  "区块与整页可一次买断，含后续更新",
+  "未购买也能看全部预览",
+];
+
+/** 交付方式四格 */
+export const PRO_DELIVERY: readonly { title: string; desc: string }[] = [
+  { title: "源码交付", desc: "shadcn CLI 把源码写进你的仓库，改样式和状态都直接改文件。" },
+  { title: "浅色与深色", desc: "同一套令牌切换两种表面，换品牌色只改变量。" },
+  { title: "代理可查询", desc: "llms.txt 和 MCP 列出全部条目，编码代理能按名字找到要装的区块。" },
+  { title: "键盘与读屏", desc: "每个区块都过一遍无障碍测试，焦点顺序和读屏名字随源码交付。" },
+];
