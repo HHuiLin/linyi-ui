@@ -10,9 +10,9 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 阶段 24：Pro 销售页 |
-| **下一待执行任务** | `P24-1` 登记阶段并修指标条 |
-| **总进度** | `95 / 103` 项已完成（阶段 0 至阶段 23 全部完成，阶段 24 进行中） |
+| **当前阶段** | 全部完成（阶段 0 至阶段 24） |
+| **下一待执行任务** | 无（全部 103 项任务已完成并归档） |
+| **总进度** | `103 / 103` 项已完成（阶段 0 至阶段 24 全部完成） |
 | **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
 | **当前组件总数** | `258`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 99 [M.01–M.99]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 30 [A.01–A.30]` / 业务区块 `blocks: 52 [B.01–B.52]`；其中免费 `221`、Pro `37`，Pro 全部在区块） |
 | **最后同步日期** | `2026-12-05` |
@@ -55,55 +55,13 @@
 | [阶段 21](docs/历程/阶段-21.md) | AI 代理与音效 | 新增等待态、助手侧栏、生图进度 3 项代理组件，音效从 11 个补到 42 个 | `4 / 4` | `[x]` |
 | [阶段 22](docs/历程/阶段-22.md) | 交互区块 | 新增搜索面板、反馈、预测市场、钱包、兑换等 10 个免费区块 | `4 / 4` | `[x]` |
 | [阶段 23](docs/历程/阶段-23.md) | 存量复查与收口 | 全库按动效配方分四批复查，含原 12 处补表达，全量终检并更新全站数字 | `5 / 5` | `[x]` |
-| 阶段 24 | Pro 销售页 | 按 [Pro 页改版方案](docs/Pro页改版方案.md) 把 `/pro` 补成能看清内容、实景、价格和答疑的销售页 | `0 / 8` | `[-]` |
+| [阶段 24](docs/历程/阶段-24.md) | Pro 销售页 | 按 [Pro 页改版方案](docs/Pro页改版方案.md) 把 `/pro` 补成能看清内容、实景、价格和答疑的销售页 | `8 / 8` | `[x]` |
 
 ---
 
 ## 四、未完成的任务
 
-### 阶段 24：Pro 销售页
-
-设计见 [Pro 页改版方案](docs/Pro页改版方案.md)，逐步做法见 [Pro 页改版计划](docs/Pro页改版计划.md)，两份对照着读。
-
-- [-] **`P24-1` 登记阶段并修指标条**
-  - **执行内容**：登记本阶段任务卡；新增 `getProStats()`，`/pro` 指标条改成 Pro 区块、完整单页、整站模板、免费组件四个数。
-  - **涉及文件**：`ROADMAP.md`、`src/data/pro-sales.ts`、`src/app/pro/page.tsx`、`tests/pages/pro-page.test.tsx`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过；`/pro` 指标条没有 0。
-
-- [ ] **`P24-2` Pro 区块用途分组与构建校验**
-  - **执行内容**：新增 `src/data/pro-index.ts`，37 个 Pro 区块分成 8 个用途组；`registry:verify` 检查每个 Pro 区块恰好归一组。
-  - **涉及文件**：`src/data/pro-index.ts`、`scripts/verify-registry.ts`、`tests/pages/pro-page.test.tsx`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过；删掉一个归类后 `npm run registry:verify` 退出码 1 并指出 slug，改回后退出码 0。
-
-- [ ] **`P24-3` 卡片墙按分组筛选与区块索引**
-  - **执行内容**：`ProBentoWall` 筛选改成全部加 8 个用途组，支持受控；新增 `ProBlockIndex`。
-  - **涉及文件**：`src/components/pricing/pro-bento-wall.tsx`、`src/components/pricing/pro-block-index.tsx`、`tests/pages/pro-page.test.tsx`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过。
-
-- [ ] **`P24-4` 抽出公共区块预览窗**
-  - **执行内容**：首页预览窗抽成 `BlockSceneShowcase`，支持进入视口再加载和窗下说明，首页改用它。
-  - **涉及文件**：`src/components/blocks/block-scene-showcase.tsx`、`src/components/home/home-blocks-showcase.tsx`、`tests/pages/pro-page.test.tsx`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 与 `npm test` 通过。
-
-- [ ] **`P24-5` 首屏卖点与交付方式**
-  - **执行内容**：新增首屏三条卖点和交付方式四格网格。
-  - **涉及文件**：`src/data/pro-sales.ts`、`src/components/pricing/pro-selling-points.tsx`、`tests/pages/pro-page.test.tsx`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过；`node scripts/check-writing.mjs` 对两个文件零命中。
-
-- [ ] **`P24-6` 定价页读取预选参数**
-  - **执行内容**：新增 `planQueryHref`、`parsePlanQuery`；`/pricing` 读到 `?plan=` 后预选方案，乱写的值不预选。
-  - **涉及文件**：`src/components/pricing/plan-query.ts`、`src/app/pricing/page.tsx`、`tests/pages/pro-page.test.tsx`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过。
-
-- [ ] **`P24-7` 拼装 `/pro`**
-  - **执行内容**：按方案第四章顺序拼出 11 个版块。
-  - **涉及文件**：`src/app/pro/page.tsx`、`tests/pages/pro-page.test.tsx`、`tests/setup.ts`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过；`node scripts/check-writing.mjs src/app/pro/page.tsx` 零命中。
-
-- [ ] **`P24-8` 全量验收与回填**
-  - **执行内容**：跑全套命令，浏览器走查桌面浅深、手机宽度、减弱动效和首页，回填并归档。
-  - **涉及文件**：`ROADMAP.md`、`docs/历程/阶段-24.md`
-  - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0；走查结果写进日志。
+当前全部阶段（阶段 0 至阶段 24，共 103 项任务）均已完成并归档至 [历程目录](docs/历程/README.md)。
 
 ---
 
@@ -115,4 +73,4 @@
 | 日期 | 任务编号 | 当前状态 | 过程性进展与实际改动 | 验证结果 | 下一步衔接 |
 | --- | --- | :---: | --- | --- | --- |
 | 2026-12-04 | `P23-5` | `[x]` | 阶段 23 五项任务（`P23-1` 至 `P23-5`）全部完成并归档至 `docs/历程/阶段-23.md`。 | 全套校验、单测（962 项）、无障碍（258 项）、MCP 冒烟与生产构建退出码均为 0。 | 本轮路线图全部收口。 |
-| 2026-12-05 | `P24-1` | `[-]` | 登记阶段 24 共 8 张任务卡，开工修 `/pro` 指标条。设计与计划见 `docs/Pro页改版方案.md`、`docs/Pro页改版计划.md`。 | 待验证。 | 写 `getProStats` 测试。 |
+| 2026-12-05 | `P24-8` | `[x]` | 阶段 24 八项任务（`P24-1` 至 `P24-8`）全部完成并归档至 `docs/历程/阶段-24.md`。 | 全套校验、单测（980 项）、无障碍（258 项）与生产构建退出码均为 0。 | 本轮路线图全部收口。 |
