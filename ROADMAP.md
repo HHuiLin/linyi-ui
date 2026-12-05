@@ -11,8 +11,8 @@
 | 字段 | 当前值 |
 | --- | --- |
 | **当前阶段** | 阶段 25：营销分节扩充 |
-| **下一待执行任务** | `P25-3` 第二批四个区块 |
-| **总进度** | `105 / 107` 项已完成（阶段 0 至阶段 24 全部完成，阶段 25 进行中） |
+| **下一待执行任务** | `P25-4` 并排核对与收口 |
+| **总进度** | `106 / 107` 项已完成（阶段 0 至阶段 24 全部完成，阶段 25 进行中） |
 | **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
 | **当前组件总数** | `258`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 99 [M.01–M.99]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 30 [A.01–A.30]` / 业务区块 `blocks: 52 [B.01–B.52]`；其中免费 `221`、Pro `37`，Pro 全部在区块） |
 | **最后同步日期** | `2026-12-05` |
@@ -56,7 +56,7 @@
 | [阶段 22](docs/历程/阶段-22.md) | 交互区块 | 新增搜索面板、反馈、预测市场、钱包、兑换等 10 个免费区块 | `4 / 4` | `[x]` |
 | [阶段 23](docs/历程/阶段-23.md) | 存量复查与收口 | 全库按动效配方分四批复查，含原 12 处补表达，全量终检并更新全站数字 | `5 / 5` | `[x]` |
 | [阶段 24](docs/历程/阶段-24.md) | Pro 销售页 | 按 [Pro 页改版方案](docs/Pro页改版方案.md) 把 `/pro` 补成能看清内容、实景、价格和答疑的销售页 | `8 / 8` | `[x]` |
-| 阶段 25 | 营销分节扩充 | 按 [营销分节扩充方案](docs/营销分节扩充方案.md) 新增导航栏、常见问题、数据统计等 9 个 Pro 营销分节 | `2 / 4` | `[-]` |
+| 阶段 25 | 营销分节扩充 | 按 [营销分节扩充方案](docs/营销分节扩充方案.md) 新增导航栏、常见问题、数据统计等 9 个 Pro 营销分节 | `3 / 4` | `[-]` |
 
 ---
 
@@ -80,12 +80,13 @@
   - **验收标准**：`npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 与五个区块的无障碍检查通过，`npm run registry:verify` 退出码 0。
   - **完成**：`2026-12-06` 完成。新增 `navbar-block`（B.53）、`faq-section`（B.54）、`stats-section`（B.55）、`steps-section`（B.56）、`integrations-section`（B.57），都按分节通则：眉标、标题、说明三个文案属性，数据和文案都可以不传。
 
-- [-] **`P25-3` 第二批四个区块**
+- [x] **`P25-3` 第二批四个区块**
   - **执行内容**：新增 `team-section`、`newsletter-section`、`contact-section`、`security-section`。
   - **涉及文件**：`src/registry/blocks/` 下四个目录、`src/components/previews/`、`src/data/pro-index.ts`、`packages/mcp/src/server.mjs`、`tests/agents-blocks/marketing-sections.test.tsx`
   - **验收标准**：`npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 与四个区块的无障碍检查通过，`npm run registry:verify` 退出码 0。
+  - **完成**：`2026-12-06` 完成。新增 `team-section`（B.58）、`newsletter-section`（B.59）、`contact-section`（B.60）、`security-section`（B.61）；订阅和联系的提交回调可以不传，不传时按演示处理。
 
-- [ ] **`P25-4` 并排核对与收口**
+- [-] **`P25-4` 并排核对与收口**
   - **执行内容**：九个区块浅深两色、桌面和手机走查，`/pro` 指标条为 46，跑全套命令，回填并归档。
   - **涉及文件**：`tests/pages/pro-page.test.tsx`、`ROADMAP.md`、`docs/历程/阶段-25.md`、`docs/历程/README.md`
   - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0。
@@ -104,3 +105,4 @@
 | 2026-12-06 | `P25-1` | `[-]` | 登记阶段 25 与四张任务卡，开始调整 Pro 分组。 | 未验证。 | 改分组测试为九组。 |
 | 2026-12-06 | `P25-1` | `[x]` | 分组改为九组；行为卡写成 `docs/参照拆解/阶段-25.md`，开头「分节通则」统一九个分节的接口、版式、卡片、筛选、空状态和表单三态。 | `npx vitest run tests/pages/pro-page.test.tsx` 31 项通过，`npm run registry:verify` 通过，行为卡写作检查零命中。 | 做 `navbar-block`。 |
 | 2026-12-06 | `P25-2` | `[x]` | 新增导航栏、常见问题、数据统计、使用步骤、集成五个分节；数据统计改用 `useReducedMotionConfig`，减弱动效时直接显示最终值。 | `npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 18 项通过，五个区块无障碍检查通过，`npm run registry:verify` 通过（263 个组件），`tsc --noEmit` 通过。 | 做 `team-section`。 |
+| 2026-12-06 | `P25-3` | `[x]` | 新增团队、订阅、联系、安全四个分节；联系表单四项一起校验，焦点到第一个出错字段。 | `npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 32 项通过，四个区块无障碍检查通过，`npm run registry:verify` 通过（267 个组件），`tsc --noEmit` 通过。 | 按用户要求先统一九个分节的文案语气，再走查收口。 |

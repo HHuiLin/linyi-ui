@@ -15,6 +15,8 @@ const SECTION_LABEL = {
 
 /** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
 const SYNONYMS = {
+  合规: ["security-section", "audit-log-timeline"],
+  安全: ["security-section"],
   联系我们: ["contact-section"],
   联系: ["contact-section"],
   邮件订阅: ["newsletter-section"],
@@ -246,7 +248,7 @@ const SYNONYMS = {
   终端: ["hero-interactive-terminal", "device-mockup"],
   命令行: ["hero-interactive-terminal"],
   客户标识: ["logo-marquee-wall"],
-  信任: ["logo-marquee-wall", "testimonials-wall"],
+  信任: ["logo-marquee-wall", "testimonials-wall", "security-section"],
   特性: ["feature-scroll-story", "feature-bento"],
   吸顶: ["feature-scroll-story", "sticky-scroll-reveal", "comparison-table-block"],
   对比: ["comparison-table-block", "before-after-slider", "pricing-matrix"],

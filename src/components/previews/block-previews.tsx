@@ -41,6 +41,7 @@ const IntegrationsSectionDemo = bindDemo(() => import("@/registry/blocks/integra
 const TeamSectionDemo = bindDemo(() => import("@/registry/blocks/team-section/demo").then((m) => ({ default: m.TeamSectionDemo })));
 const NewsletterSectionDemo = bindDemo(() => import("@/registry/blocks/newsletter-section/demo").then((m) => ({ default: m.NewsletterSectionDemo })));
 const ContactSectionDemo = bindDemo(() => import("@/registry/blocks/contact-section/demo").then((m) => ({ default: m.ContactSectionDemo })));
+const SecuritySectionDemo = bindDemo(() => import("@/registry/blocks/security-section/demo").then((m) => ({ default: m.SecuritySectionDemo })));
 const SiteFooterMatrixDemo = bindDemo(() => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })));
 
 const AppShellSidebarDemo = bindDemo(() => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })));
@@ -164,6 +165,8 @@ export function BlockPreview({
       return <NewsletterSectionDemo compact={compact} />;
     case "contact-section":
       return <ContactSectionDemo compact={compact} />;
+    case "security-section":
+      return <SecuritySectionDemo compact={compact} />;
     case "logo-marquee-wall":
       return <LogoMarqueeWallDemo compact={compact} />;
     case "feature-scroll-story":

@@ -71,6 +71,7 @@ const loaders: Record<string, () => Promise<AnyDemo>> = {
   "blocks/infinite-masonry": () => import("@/registry/blocks/infinite-masonry/demo").then((mod) => mod.InfiniteMasonryDemo),
   "blocks/knowledge-base-manager": () => import("@/registry/blocks/knowledge-base-manager/demo").then((mod) => mod.KnowledgeBaseManagerDemo),
   "blocks/logo-marquee-wall": () => import("@/registry/blocks/logo-marquee-wall/demo").then((mod) => mod.LogoMarqueeWallDemo),
+  "blocks/security-section": () => import("@/registry/blocks/security-section/demo").then((mod) => mod.SecuritySectionDemo),
   "blocks/contact-section": () => import("@/registry/blocks/contact-section/demo").then((mod) => mod.ContactSectionDemo),
   "blocks/newsletter-section": () => import("@/registry/blocks/newsletter-section/demo").then((mod) => mod.NewsletterSectionDemo),
   "blocks/team-section": () => import("@/registry/blocks/team-section/demo").then((mod) => mod.TeamSectionDemo),

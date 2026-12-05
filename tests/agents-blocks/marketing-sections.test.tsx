@@ -11,6 +11,7 @@ import { IntegrationsSection } from "@/registry/blocks/integrations-section/comp
 import { TeamSection } from "@/registry/blocks/team-section/component";
 import { NewsletterSection } from "@/registry/blocks/newsletter-section/component";
 import { ContactSection } from "@/registry/blocks/contact-section/component";
+import { SecuritySection } from "@/registry/blocks/security-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -403,6 +404,34 @@ describe("ContactSection 联系分节", () => {
     const { container } = render(<ContactSection eyebrow="联系" title="标题" description="说明" />);
     expectSectionChrome(container);
     expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
+  });
+});
+
+describe("SecuritySection 安全与信任分节", () => {
+  it("措施成列表，白皮书可下载", () => {
+    render(
+      <SecuritySection
+        measures={[{ id: "enc", title: "传输与存储加密", description: "说明", icon: <span /> }]}
+        status={null}
+        document={{ label: "下载安全白皮书", href: "/w.pdf", meta: "PDF · 1.2 MB" }}
+      />
+    );
+    expect(within(screen.getByRole("list")).getByText("传输与存储加密")).toBeVisible();
+    const link = screen.getByRole("link", { name: /下载安全白皮书/ });
+    expect(link).toHaveAttribute("href", "/w.pdf");
+    expect(link).toHaveAttribute("download");
+  });
+
+  it("默认带近 90 天服务状态，标题区按分节通则", () => {
+    const { container } = render(<SecuritySection eyebrow="安全" title="标题" description="说明" />);
+    expectSectionChrome(container);
+    expect(container.querySelector('[data-slot="security-status"]')).not.toBeNull();
+  });
+
+  it("演示不写具体认证名", async () => {
+    const { SecuritySectionDemo } = await import("@/registry/blocks/security-section/demo");
+    const { container } = render(<SecuritySectionDemo />);
+    expect(container.textContent).not.toMatch(/SOC ?2|ISO ?27001|GDPR|HIPAA|PCI|等保/);
   });
 });
 

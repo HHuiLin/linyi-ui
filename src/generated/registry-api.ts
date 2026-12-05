@@ -8713,6 +8713,110 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { RoiCalculator } from \"@/components/linyi/roi-calculator\";\n\nexport function Example() {\n  return (\n    <RoiCalculator />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/security-section": {
+    "exports": [
+      {
+        "name": "SecuritySection",
+        "kind": "component"
+      },
+      {
+        "name": "SecurityMeasure",
+        "kind": "type"
+      },
+      {
+        "name": "SecurityStatus",
+        "kind": "type"
+      },
+      {
+        "name": "SecurityDocument",
+        "kind": "type"
+      },
+      {
+        "name": "SecuritySectionProps",
+        "kind": "type"
+      },
+      {
+        "name": "DEFAULT_SECURITY_MEASURES",
+        "kind": "constant"
+      },
+      {
+        "name": "DEFAULT_SECURITY_STATUS",
+        "kind": "constant"
+      },
+      {
+        "name": "DEFAULT_SECURITY_DOCUMENT",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "SecuritySection",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"安全\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"数据放在这里，怎么被保护\""
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "measures",
+            "type": "SecurityMeasure[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_SECURITY_MEASURES",
+            "description": "安全措施，不传用示例"
+          },
+          {
+            "name": "status",
+            "type": "SecurityStatus | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_SECURITY_STATUS",
+            "description": "服务状态（近 90 天可用率），不传用示例，传 null 不显示"
+          },
+          {
+            "name": "document",
+            "type": "SecurityDocument | null",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_SECURITY_DOCUMENT",
+            "description": "白皮书下载，不传用示例，传 null 不显示"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "安全与信任分节：上面是安全措施方格，下面是服务状态和白皮书下载。"
+      }
+    ],
+    "primary": "SecuritySection",
+    "example": "import { SecuritySection } from \"@/components/linyi/security-section\";\n\nexport function Example() {\n  return (\n    <SecuritySection />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/settings-panel": {
     "exports": [
       {

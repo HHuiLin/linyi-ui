@@ -45,7 +45,7 @@ export const PRO_GROUPS: readonly ProGroup[] = [
   {
     id: "trust",
     label: "信任与背书",
-    slugs: ["testimonials-wall", "logo-marquee-wall", "stats-section", "team-section"],
+    slugs: ["testimonials-wall", "logo-marquee-wall", "stats-section", "team-section", "security-section"],
     hidden: false,
   },
   {

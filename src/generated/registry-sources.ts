@@ -5255,6 +5255,25 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "export interface ContactChannel {\n  id: string;\n  label: string;\n  value: string;\n  /** 有链接时整行可点 */\n  href?: string;\n  icon?: React.ReactNode;\n}\nexport interface ContactTopic {\n  value: string;\n  label: string;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/security-section": {
+    "slug": "security-section",
+    "registryName": "security-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/security-section.tsx",
+    "registryUrl": "/r/security-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "uptime-bar"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nexport interface SecurityMeasure {\n  id: string;\n  title: string;\n  description: string;\n  icon: React.ReactNode;\n}\nexport interface SecurityStatus {\n  label: string;\n  data: UptimeDay[];\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

@@ -8562,6 +8562,39 @@
           "DEFAULT_CONTACT_TOPICS"
         ]
       }
+    },
+    {
+      "name": "security-section",
+      "type": "registry:block",
+      "title": "安全与信任分节",
+      "description": "安全措施方格、近 90 天服务状态和白皮书下载入口；只写做法，不写具体认证名。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "uptime-bar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/security-section/component.tsx",
+          "target": "components/linyi/security-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "security-section",
+        "section": "blocks",
+        "code": "B.61",
+        "tier": "pro",
+        "exports": [
+          "SecuritySection",
+          "DEFAULT_SECURITY_MEASURES",
+          "DEFAULT_SECURITY_STATUS",
+          "DEFAULT_SECURITY_DOCUMENT"
+        ]
+      }
     }
   ]
 }
