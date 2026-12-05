@@ -44825,6 +44825,97 @@
       "primary": "StatsSection",
       "example": "import { StatsSection } from \"@/components/linyi/stats-section\";\n\nexport function Example() {\n  return (\n    <StatsSection />\n  );\n}\n",
       "exampleVerified": true
+    },
+    {
+      "name": "steps-section",
+      "slug": "steps-section",
+      "section": "blocks",
+      "code": "B.56",
+      "title": "使用步骤分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "StepsSection",
+          "kind": "component"
+        },
+        {
+          "name": "StepItem",
+          "kind": "type"
+        },
+        {
+          "name": "StepsSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_STEPS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "StepsSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"上手\""
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"三步把它用起来\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "steps",
+              "type": "StepItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_STEPS",
+              "description": "步骤，不传用示例步骤"
+            },
+            {
+              "name": "defaultStepId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "首次渲染时选中的步骤，默认第一步"
+            },
+            {
+              "name": "onStepChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "使用步骤分节：左边竖排步骤，右边跟着换演示面板。"
+        }
+      ],
+      "primary": "StepsSection",
+      "example": "import { StepsSection } from \"@/components/linyi/steps-section\";\n\nexport function Example() {\n  return (\n    <StepsSection />\n  );\n}\n",
+      "exampleVerified": true
     }
   ]
 }

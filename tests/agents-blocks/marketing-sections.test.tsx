@@ -6,6 +6,7 @@ import { NavbarBlock } from "@/registry/blocks/navbar-block/component";
 import { FaqSection } from "@/registry/blocks/faq-section/component";
 import { StatsSection } from "@/registry/blocks/stats-section/component";
 import { MotionConfig } from "motion/react";
+import { StepsSection } from "@/registry/blocks/steps-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -153,5 +154,42 @@ describe("StatsSection 数据统计分节", () => {
   });
 });
 
+describe("StepsSection 使用步骤分节", () => {
+  const steps = [
+    { id: "a", title: "安装", description: "一行命令", panel: <div>面板一</div> },
+    { id: "b", title: "配置", description: "改主题", panel: <div>面板二</div> },
+    { id: "c", title: "上线", description: "部署", panel: <div>面板三</div> },
+  ];
+
+  it("方向键切换步骤，面板和进度跟着变，并回调", async () => {
+    const user = userEvent.setup();
+    const onStepChange = vi.fn();
+    render(<StepsSection steps={steps} onStepChange={onStepChange} />);
+    expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+    screen.getByRole("tab", { name: /第 1 步/ }).focus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("tab", { name: /第 2 步/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /第 2 步/ })).toHaveFocus();
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("面板二");
+    expect(onStepChange).toHaveBeenCalledWith("b");
+    await user.keyboard("{End}");
+    expect(document.querySelector("[data-progress]")).toHaveAttribute("data-progress", "1");
+    await user.keyboard("{Home}");
+    expect(document.querySelector("[data-progress]")).toHaveAttribute("data-progress", "0");
+  });
+
+  it("点击步骤切换面板", async () => {
+    const user = userEvent.setup();
+    render(<StepsSection steps={steps} />);
+    await user.click(screen.getByRole("tab", { name: /上线/ }));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("面板三");
+  });
+
+  it("什么都不传时用示例步骤，标题区按分节通则", () => {
+    const { container } = render(<StepsSection eyebrow="上手" title="标题" description="说明" />);
+    expect(screen.getAllByRole("tab").length).toBeGreaterThanOrEqual(3);
+    expectSectionChrome(container);
+  });
+});
+
 void act;
-void vi;

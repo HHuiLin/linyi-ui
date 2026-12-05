@@ -39,7 +39,7 @@ export const PRO_GROUPS: readonly ProGroup[] = [
   {
     id: "feature",
     label: "特性与叙事",
-    slugs: ["feature-bento", "feature-scroll-story", "beam-flow", "changelog-feed"],
+    slugs: ["feature-bento", "feature-scroll-story", "beam-flow", "changelog-feed", "steps-section"],
     hidden: false,
   },
   {

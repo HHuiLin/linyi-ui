@@ -5156,6 +5156,24 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "export interface StatsSectionProps extends Omit<React.ComponentPropsWithRef<\"section\">, \"title\"> {\n  eyebrow?: React.ReactNode;\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n  headingAs?: \"h2\" | \"h3\";\n  /** 指标，不传用示例指标 */\n  items?: StatItem[];\n  /** 数据截至日期，渲染成「数据截至 …」 */\n  asOf?: string;\n  /** 数字格式的地区，默认 en-US（千分位逗号） */\n  locale?: string;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/steps-section": {
+    "slug": "steps-section",
+    "registryName": "steps-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/steps-section.tsx",
+    "registryUrl": "/r/steps-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { Check, Circle, Loader2 } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nexport interface StepItem {\n  id: string;\n  title: string;\n  description: string;\n  /** 右侧演示面板 */\n  panel: React.ReactNode;\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

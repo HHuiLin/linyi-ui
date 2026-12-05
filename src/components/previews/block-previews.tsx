@@ -36,6 +36,7 @@ const CtaAmbientBannerDemo = bindDemo(() => import("@/registry/blocks/cta-ambien
 const NavbarBlockDemo = bindDemo(() => import("@/registry/blocks/navbar-block/demo").then((m) => ({ default: m.NavbarBlockDemo })));
 const FaqSectionDemo = bindDemo(() => import("@/registry/blocks/faq-section/demo").then((m) => ({ default: m.FaqSectionDemo })));
 const StatsSectionDemo = bindDemo(() => import("@/registry/blocks/stats-section/demo").then((m) => ({ default: m.StatsSectionDemo })));
+const StepsSectionDemo = bindDemo(() => import("@/registry/blocks/steps-section/demo").then((m) => ({ default: m.StepsSectionDemo })));
 const SiteFooterMatrixDemo = bindDemo(() => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })));
 
 const AppShellSidebarDemo = bindDemo(() => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })));
@@ -149,6 +150,8 @@ export function BlockPreview({
       return <FaqSectionDemo compact={compact} />;
     case "stats-section":
       return <StatsSectionDemo compact={compact} />;
+    case "steps-section":
+      return <StepsSectionDemo compact={compact} />;
     case "logo-marquee-wall":
       return <LogoMarqueeWallDemo compact={compact} />;
     case "feature-scroll-story":

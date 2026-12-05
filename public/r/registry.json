@@ -8401,6 +8401,36 @@
           "DEFAULT_STATS"
         ]
       }
+    },
+    {
+      "name": "steps-section",
+      "type": "registry:block",
+      "title": "使用步骤分节",
+      "description": "左边编号步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/steps-section/component.tsx",
+          "target": "components/linyi/steps-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "steps-section",
+        "section": "blocks",
+        "code": "B.56",
+        "tier": "pro",
+        "exports": [
+          "StepsSection",
+          "DEFAULT_STEPS"
+        ]
+      }
     }
   ]
 }
