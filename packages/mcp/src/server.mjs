@@ -15,6 +15,8 @@ const SECTION_LABEL = {
 
 /** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
 const SYNONYMS = {
+  联系我们: ["contact-section"],
+  联系: ["contact-section"],
   邮件订阅: ["newsletter-section"],
   成员介绍: ["team-section", "avatar"],
   团队: ["team-section"],
@@ -39,7 +41,7 @@ const SYNONYMS = {
   抽屉: ["sheet", "drawer"],
   下拉: ["dropdown", "select", "menu", "combobox", "native-select"],
   菜单: ["menu", "dropdown", "context-menu", "command", "navigation-menu", "bloom-menu"],
-  表单: ["field", "form", "input", "textarea", "checkbox", "radio"],
+  表单: ["field", "form", "input", "textarea", "checkbox", "radio", "contact-section"],
   输入: ["input", "textarea", "otp", "prompt", "tag-input", "number-field", "password-input", "formatted-input", "mention-input", "input-group"],
   通知: ["toast", "notification", "alert", "notification-bell"],
   提示: ["tooltip", "toast", "alert", "hover-card", "prompt-suggestions"],

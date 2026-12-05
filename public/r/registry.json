@@ -8527,6 +8527,41 @@
           "NewsletterSection"
         ]
       }
+    },
+    {
+      "name": "contact-section",
+      "type": "registry:block",
+      "title": "联系分节",
+      "description": "左边联系方式和回复时间，右边称呼、邮箱、主题、内容四项表单；逐字段校验，提交有三态。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "input",
+        "native-select",
+        "textarea",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/contact-section/component.tsx",
+          "target": "components/linyi/contact-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "contact-section",
+        "section": "blocks",
+        "code": "B.60",
+        "tier": "pro",
+        "exports": [
+          "ContactSection",
+          "DEFAULT_CONTACT_CHANNELS",
+          "DEFAULT_CONTACT_TOPICS"
+        ]
+      }
     }
   ]
 }

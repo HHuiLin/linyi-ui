@@ -10,6 +10,7 @@ import { StepsSection } from "@/registry/blocks/steps-section/component";
 import { IntegrationsSection } from "@/registry/blocks/integrations-section/component";
 import { TeamSection } from "@/registry/blocks/team-section/component";
 import { NewsletterSection } from "@/registry/blocks/newsletter-section/component";
+import { ContactSection } from "@/registry/blocks/contact-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -339,6 +340,69 @@ describe("NewsletterSection 订阅分节", () => {
     });
     expect(screen.getByRole("status")).toHaveTextContent("a@b.cn");
     vi.useRealTimers();
+  });
+});
+
+describe("ContactSection 联系分节", () => {
+  const topics = [{ value: "sales", label: "购买咨询" }];
+
+  it("空着提交逐项提示，焦点到第一个出错字段", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<ContactSection channels={[]} topics={topics} onSubmit={onSubmit} />);
+    await user.click(screen.getByRole("button", { name: "发送" }));
+    expect(screen.getByText("请填写称呼")).toBeVisible();
+    expect(screen.getByText("请填写邮箱")).toBeVisible();
+    expect(screen.getByText("请选择主题")).toBeVisible();
+    expect(screen.getByText("请填写内容")).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "称呼" })).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "称呼" })).toHaveAttribute("aria-invalid", "true");
+    await user.type(screen.getByRole("textbox", { name: "称呼" }), "林青");
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "abc");
+    await user.type(screen.getByRole("textbox", { name: "内容" }), "太短");
+    await user.click(screen.getByRole("button", { name: "发送" }));
+    expect(screen.getByText("邮箱格式不对")).toBeVisible();
+    expect(screen.getByText("内容至少 10 个字")).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "邮箱" })).toHaveFocus();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("填好后只提交一次并带上载荷，成功后清空", async () => {
+    const user = userEvent.setup();
+    let resolve!: () => void;
+    const onSubmit = vi.fn(() => new Promise<void>((r) => { resolve = r; }));
+    render(<ContactSection channels={[]} topics={topics} responseTime="一个工作日" onSubmit={onSubmit} />);
+    await user.type(screen.getByRole("textbox", { name: "称呼" }), "林青");
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.cn");
+    await user.selectOptions(screen.getByRole("combobox", { name: "主题" }), "sales");
+    await user.type(screen.getByRole("textbox", { name: "内容" }), "想了解团队席位的价格");
+    const send = screen.getByRole("button", { name: "发送" });
+    await user.click(send);
+    await user.click(send);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith({ name: "林青", email: "a@b.cn", topic: "sales", message: "想了解团队席位的价格" });
+    expect(send).toHaveAttribute("aria-busy", "true");
+    await act(async () => resolve());
+    expect(screen.getByRole("status")).toHaveTextContent("已收到，一个工作日内回复");
+    expect(screen.getByRole("textbox", { name: "称呼" })).toHaveValue("");
+  });
+
+  it("失败时提示并保留内容", async () => {
+    const user = userEvent.setup();
+    render(<ContactSection channels={[]} topics={topics} onSubmit={() => Promise.reject(new Error("x"))} />);
+    await user.type(screen.getByRole("textbox", { name: "称呼" }), "林青");
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.cn");
+    await user.selectOptions(screen.getByRole("combobox", { name: "主题" }), "sales");
+    await user.type(screen.getByRole("textbox", { name: "内容" }), "想了解团队席位的价格");
+    await user.click(screen.getByRole("button", { name: "发送" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("没发出去，请稍后再试");
+    expect(screen.getByRole("textbox", { name: "内容" })).toHaveValue("想了解团队席位的价格");
+  });
+
+  it("联系方式有链接时整行可点，标题区按分节通则", () => {
+    const { container } = render(<ContactSection eyebrow="联系" title="标题" description="说明" />);
+    expectSectionChrome(container);
+    expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
   });
 });
 

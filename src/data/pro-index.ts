@@ -51,7 +51,7 @@ export const PRO_GROUPS: readonly ProGroup[] = [
   {
     id: "pricing",
     label: "定价与转化",
-    slugs: ["dual-pricing", "pricing-matrix", "roi-calculator", "comparison-table-block", "cta-ambient-banner", "faq-section", "newsletter-section"],
+    slugs: ["dual-pricing", "pricing-matrix", "roi-calculator", "comparison-table-block", "cta-ambient-banner", "faq-section", "newsletter-section", "contact-section"],
     hidden: false,
   },
   {

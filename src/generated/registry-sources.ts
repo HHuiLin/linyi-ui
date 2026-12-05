@@ -5233,6 +5233,28 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { MailCheck } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { Button } from \"@/components/linyi/button\";\nimport { Checkbox } from \"@/components/linyi/checkbox\";\nimport { Field, FieldControl, FieldError, FieldLabel } from \"@/components/linyi/field\";\nexport type SubmitState = \"idle\" | \"submitting\" | \"success\" | \"error\";",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/contact-section": {
+    "slug": "contact-section",
+    "registryName": "contact-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/contact-section.tsx",
+    "registryUrl": "/r/contact-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "input",
+      "native-select",
+      "textarea",
+      "button"
+    ],
+    "tier": "pro",
+    "previewSnippet": "export interface ContactChannel {\n  id: string;\n  label: string;\n  value: string;\n  /** 有链接时整行可点 */\n  href?: string;\n  icon?: React.ReactNode;\n}\nexport interface ContactTopic {\n  value: string;\n  label: string;\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

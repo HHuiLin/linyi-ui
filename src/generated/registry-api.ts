@@ -5027,6 +5027,129 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { ComparisonTableBlock } from \"@/components/linyi/comparison-table-block\";\n\nexport function Example() {\n  return (\n    <ComparisonTableBlock plans={[]} groups={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/contact-section": {
+    "exports": [
+      {
+        "name": "ContactSection",
+        "kind": "component"
+      },
+      {
+        "name": "ContactChannel",
+        "kind": "type"
+      },
+      {
+        "name": "ContactTopic",
+        "kind": "type"
+      },
+      {
+        "name": "ContactPayload",
+        "kind": "type"
+      },
+      {
+        "name": "ContactSectionProps",
+        "kind": "type"
+      },
+      {
+        "name": "DEFAULT_CONTACT_CHANNELS",
+        "kind": "constant"
+      },
+      {
+        "name": "DEFAULT_CONTACT_TOPICS",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "ContactSection",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"联系\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"有问题，直接问我们\""
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "channels",
+            "type": "ContactChannel[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_CONTACT_CHANNELS",
+            "description": "联系方式，不传用示例"
+          },
+          {
+            "name": "responseTime",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"一个工作日\"",
+            "description": "回复时间，例如「一个工作日」"
+          },
+          {
+            "name": "topics",
+            "type": "ContactTopic[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_CONTACT_TOPICS",
+            "description": "主题下拉的选项，不传用示例"
+          },
+          {
+            "name": "onSubmit",
+            "type": "((payload: ContactPayload) => Promise<void>)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "demoSubmit",
+            "description": "提交表单。返回的 Promise 失败时显示错误句。"
+          },
+          {
+            "name": "submitLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"发送\""
+          },
+          {
+            "name": "minMessageLength",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "10",
+            "description": "内容最少字数，默认 10"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 276
+          }
+        ],
+        "acceptsRef": true,
+        "description": "联系分节：左边联系方式和回复时间，右边表单。"
+      }
+    ],
+    "primary": "ContactSection",
+    "example": "import { ContactSection } from \"@/components/linyi/contact-section\";\n\nexport function Example() {\n  return (\n    <ContactSection />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/craft-process-timeline": {
     "exports": [
       {
