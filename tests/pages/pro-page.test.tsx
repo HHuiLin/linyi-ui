@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { CATALOG_ITEMS } from "@/data/catalog";
@@ -13,6 +13,7 @@ import { BlockSceneShowcase } from "@/components/blocks/block-scene-showcase";
 import { ProDeliveryGrid, ProHeroPoints } from "@/components/pricing/pro-selling-points";
 import { parsePlanQuery, planQueryHref } from "@/components/pricing/plan-query";
 import PricingRoute from "@/app/pricing/page";
+import ProPage from "@/app/pro/page";
 
 
 const routerPush = vi.fn();
@@ -176,5 +177,37 @@ describe("定价页读取预选", () => {
     render(<AppProvider><PricingRoute /></AppProvider>);
     expect(screen.queryByText(/已选择/)).toBeNull();
     window.history.replaceState(null, "", "/");
+  });
+});
+
+describe("Pro 页版块顺序", () => {
+  it("二级标题按设计文档第四章排列，且没有虚构评价", () => {
+    render(<AppProvider><ProPage /></AppProvider>);
+    const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent ?? "");
+    const order = ["Pro 区块实景", "区块索引", "模板", "交付方式", "算一下", "选择方案", "常见问题", "挑好区块", "全部 Pro"];
+    const positions = order.map((name) => h2.findIndex((t) => t.startsWith(name)));
+    expect(positions.every((p) => p >= 0), JSON.stringify(h2)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // 卡片墙里的 testimonials-wall 是在售区块自己的演示；墙以外的页面不能出现虚构评价
+    const wall = document.getElementById("pro-all-wall")!;
+    const outside = screen.queryAllByText(/顾明|沈青|许然/).filter((el) => !wall.contains(el));
+    expect(outside).toHaveLength(0);
+  });
+
+  it("点索引里的「定价与转化」，卡片墙切到这一组", async () => {
+    const user = userEvent.setup();
+    render(<AppProvider><ProPage /></AppProvider>);
+    await user.click(screen.getByRole("button", { name: /定价与转化/ }));
+    expect(screen.getByRole("tab", { name: /定价与转化/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("在定价里选全量，跳到带参数的定价页", async () => {
+    const user = userEvent.setup();
+    routerPush.mockClear();
+    render(<AppProvider><ProPage /></AppProvider>);
+    const plans = document.getElementById("pro-plans")!;
+    const buttons = within(plans).getAllByRole("button", { name: "选择此档" });
+    await user.click(buttons[buttons.length - 1]);
+    expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/^\/pricing\/\?plan=bundle&audience=individual&seats=\d+#plans$/));
   });
 });
