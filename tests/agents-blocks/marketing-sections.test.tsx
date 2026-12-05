@@ -479,6 +479,12 @@ describe("营销分节默认不带辅助文字", () => {
     expect(within(tab).getByText("第 1 步")).toHaveClass("sr-only");
   });
 
+  it("「申请接入」格只有名字，不加引导句", () => {
+    const { container } = render(<IntegrationsSection />);
+    expect(screen.getByRole("link", { name: /申请接入/ })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/告诉我们/);
+  });
+
   it("成员卡不再重复部门标签", () => {
     render(<TeamSection />);
     const card = screen.getByRole("article", { name: "林青" });

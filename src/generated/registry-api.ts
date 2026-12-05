@@ -9232,7 +9232,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"装好、换肤、上线，就这三步。\""
+            "defaultValue": "\"装好、换肤、上线。\""
           },
           {
             "name": "description",

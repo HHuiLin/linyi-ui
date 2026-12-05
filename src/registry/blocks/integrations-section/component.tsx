@@ -63,7 +63,7 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   { id: "sso", name: "单点登录", category: "dev", description: "用公司账号登录，离职自动停用。", icon: <ShieldCheck /> },
 ];
 
-const DEFAULT_REQUEST: IntegrationsRequestAction = { label: "申请接入", href: "#request", note: "没有你要的？告诉我们" };
+const DEFAULT_REQUEST: IntegrationsRequestAction = { label: "申请接入", href: "#request" };
 
 /** 分节通则的标题区 */
 function SectionHeader({
