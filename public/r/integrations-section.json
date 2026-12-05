@@ -86,13 +86,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"和你已经在用的工具连起来\""
+              "defaultValue": "\"接上你正在用的工具。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"悬停或轻点方格，看看每个集成能做什么。\""
             },
             {
               "name": "headingAs",

@@ -124,8 +124,8 @@ function ChannelRow({ channel }: { channel: ContactChannel }) {
  */
 export function ContactSection({
   eyebrow = "联系",
-  title = "有问题，直接问我们",
-  description,
+  title = "有问题，直接写给我们。",
+  description = "选好主题，消息会直接到负责的同事手里。",
   headingAs,
   channels = DEFAULT_CONTACT_CHANNELS,
   responseTime = "一个工作日",
@@ -229,12 +229,12 @@ export function ContactSection({
         <form noValidate onSubmit={submit} className="rounded-panel border border-line bg-surface p-5 @2xl:p-6">
           {state === "success" && (
             <p role="status" className="mb-4 rounded-control border border-success/30 bg-success/5 px-3 py-2 text-xs text-success">
-              已收到，{responseTime}内回复
+              收到了，{responseTime}内回复你。
             </p>
           )}
           {state === "error" && (
             <p role="alert" className="mb-4 rounded-control border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">
-              没发出去，请稍后再试
+              没发出去，稍后再试一次。
             </p>
           )}
 

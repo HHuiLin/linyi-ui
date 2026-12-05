@@ -79,8 +79,8 @@ function Trend({ points, label }: { points: number[]; label: string }) {
  */
 export function StatsSection({
   eyebrow = "数据",
-  title = "每天都在被用起来",
-  description,
+  title = "这些数字，每月更新一次。",
+  description = "口径写在每张卡片下面，截至日期在最底部。",
   headingAs,
   items = DEFAULT_STATS,
   asOf,

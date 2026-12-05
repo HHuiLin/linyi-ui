@@ -22,8 +22,8 @@ export function NavbarBlockDemo({ compact = false }: { compact?: boolean }) {
       >
         <NavbarBlock scrollContainer={scrollRef} />
         <div className="mx-auto max-w-6xl px-4 pb-24 pt-14">
-          <p className="mb-3 font-mono-num text-[11px] text-fg-muted">往下滚动看导航栏变化</p>
-          <h2 className="max-w-xl text-balance text-3xl font-semibold tracking-tight text-fg">一个团队需要的工具，放在一个地方</h2>
+          <p className="mb-3 font-mono-num text-[11px] text-fg-muted">往下滚一点，导航栏会收窄</p>
+          <h2 className="max-w-xl text-balance text-3xl font-semibold tracking-tight text-fg">需求、设计和代码，放在同一处。</h2>
           <div className="mt-12 grid gap-4 @container">
             {SECTIONS.map((s) => (
               <section key={s.id} id={s.id} className="rounded-panel border border-line bg-surface p-6">

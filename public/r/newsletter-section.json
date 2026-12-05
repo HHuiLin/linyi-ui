@@ -72,13 +72,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"每周一封，只讲更新了什么\""
+              "defaultValue": "\"每周一封，只写有用的更新。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"新组件、修过的问题和下周计划，三分钟能读完。\""
             },
             {
               "name": "headingAs",
@@ -91,7 +92,7 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"我同意接收更新邮件，可以随时退订\"",
+              "defaultValue": "\"我同意接收更新邮件\"",
               "description": "同意条款那一行的文字"
             },
             {
@@ -115,7 +116,7 @@
               "type": "((email: string) => ReactNode)",
               "required": false,
               "source": "own",
-              "defaultValue": "(email) => `已发送确认邮件到 ${email}`",
+              "defaultValue": "(email) => `确认邮件已发到 ${email}`",
               "description": "成功后显示的确认信息"
             },
             {
@@ -137,7 +138,7 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"不会转给别人，每封邮件底部都能退订。\"",
+              "defaultValue": "\"不发广告，也不转给别人。每封邮件底部都能退订。\"",
               "description": "表单下方的小字"
             }
           ],

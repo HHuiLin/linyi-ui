@@ -159,8 +159,8 @@ function MemberCard({ member, departmentLabel }: { member: TeamMember; departmen
  */
 export function TeamSection({
   eyebrow = "团队",
-  title = "做这些组件的人",
-  description,
+  title = "这些组件，出自这八个人。",
+  description = "分在设计、工程和运营三组。点开卡片，能看到每个人在管什么。",
   headingAs,
   members = DEFAULT_TEAM_MEMBERS,
   departments = members === DEFAULT_TEAM_MEMBERS ? DEFAULT_TEAM_DEPARTMENTS : [],

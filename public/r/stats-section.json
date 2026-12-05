@@ -75,13 +75,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"每天都在被用起来\""
+              "defaultValue": "\"这些数字，每月更新一次。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"口径写在每张卡片下面，截至日期在最底部。\""
             },
             {
               "name": "headingAs",

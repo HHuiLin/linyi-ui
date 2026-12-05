@@ -125,8 +125,8 @@ function SectionHeader({
  */
 export function StepsSection({
   eyebrow = "上手",
-  title = "三步把它用起来",
-  description,
+  title = "装好、换肤、上线，就这三步。",
+  description = "点左边的步骤，右边换成那一步的样子。",
   headingAs,
   steps = DEFAULT_STEPS,
   defaultStepId,

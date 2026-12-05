@@ -73,13 +73,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"三步把它用起来\""
+              "defaultValue": "\"装好、换肤、上线，就这三步。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"点左边的步骤，右边换成那一步的样子。\""
             },
             {
               "name": "headingAs",

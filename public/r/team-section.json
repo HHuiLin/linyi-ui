@@ -86,13 +86,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"做这些组件的人\""
+              "defaultValue": "\"这些组件，出自这八个人。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"分在设计、工程和运营三组。点开卡片，能看到每个人在管什么。\""
             },
             {
               "name": "headingAs",

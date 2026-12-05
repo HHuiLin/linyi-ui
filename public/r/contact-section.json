@@ -89,13 +89,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"有问题，直接问我们\""
+              "defaultValue": "\"有问题，直接写给我们。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"选好主题，消息会直接到负责的同事手里。\""
             },
             {
               "name": "headingAs",

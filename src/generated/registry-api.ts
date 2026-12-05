@@ -5074,13 +5074,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"有问题，直接问我们\""
+            "defaultValue": "\"有问题，直接写给我们。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"选好主题，消息会直接到负责的同事手里。\""
           },
           {
             "name": "headingAs",
@@ -5812,13 +5813,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"购买前常问的几件事\""
+            "defaultValue": "\"买之前，先把疑问问清楚。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"付款、授权和日常使用里常被问到的，都整理在这里。\""
           },
           {
             "name": "headingAs",
@@ -7042,13 +7044,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"和你已经在用的工具连起来\""
+            "defaultValue": "\"接上你正在用的工具。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"悬停或轻点方格，看看每个集成能做什么。\""
           },
           {
             "name": "headingAs",
@@ -7595,13 +7598,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"每周一封，只讲更新了什么\""
+            "defaultValue": "\"每周一封，只写有用的更新。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"新组件、修过的问题和下周计划，三分钟能读完。\""
           },
           {
             "name": "headingAs",
@@ -7614,7 +7618,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"我同意接收更新邮件，可以随时退订\"",
+            "defaultValue": "\"我同意接收更新邮件\"",
             "description": "同意条款那一行的文字"
           },
           {
@@ -7638,7 +7642,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "((email: string) => ReactNode)",
             "required": false,
             "source": "own",
-            "defaultValue": "(email) => `已发送确认邮件到 ${email}`",
+            "defaultValue": "(email) => `确认邮件已发到 ${email}`",
             "description": "成功后显示的确认信息"
           },
           {
@@ -7660,7 +7664,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"不会转给别人，每封邮件底部都能退订。\"",
+            "defaultValue": "\"不发广告，也不转给别人。每封邮件底部都能退订。\"",
             "description": "表单下方的小字"
           }
         ],
@@ -8764,13 +8768,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"数据放在这里，怎么被保护\""
+            "defaultValue": "\"数据交给我们，会这样被保护。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"每天在做的六件事都列在下面，细节写进了白皮书。\""
           },
           {
             "name": "headingAs",
@@ -9152,13 +9157,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"每天都在被用起来\""
+            "defaultValue": "\"这些数字，每月更新一次。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"口径写在每张卡片下面，截至日期在最底部。\""
           },
           {
             "name": "headingAs",
@@ -9239,13 +9245,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"三步把它用起来\""
+            "defaultValue": "\"装好、换肤、上线，就这三步。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"点左边的步骤，右边换成那一步的样子。\""
           },
           {
             "name": "headingAs",
@@ -9514,13 +9521,14 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"做这些组件的人\""
+            "defaultValue": "\"这些组件，出自这八个人。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own"
+            "source": "own",
+            "defaultValue": "\"分在设计、工程和运营三组。点开卡片，能看到每个人在管什么。\""
           },
           {
             "name": "headingAs",

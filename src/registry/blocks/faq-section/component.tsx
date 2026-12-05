@@ -22,7 +22,7 @@ export interface FaqCategory {
 export interface FaqContact {
   label: string;
   href: string;
-  /** 链接前的一句话，默认「没找到答案？」 */
+  /** 链接前的一句话，默认「还有别的问题？」 */
   note?: string;
 }
 
@@ -60,7 +60,7 @@ export const DEFAULT_FAQ_ITEMS: FaqItem[] = [
   { id: "framework", category: "product", question: "支持哪些框架？", answer: "组件基于 React 写成，Next.js、Vite 和 Remix 项目都能直接用。" },
 ];
 
-const DEFAULT_CONTACT: FaqContact = { label: "联系我们", href: "#contact" };
+const DEFAULT_CONTACT: FaqContact = { label: "写信给我们", href: "#contact" };
 
 function textOf(node: React.ReactNode): string {
   return typeof node === "string" || typeof node === "number" ? String(node) : "";
@@ -89,8 +89,8 @@ function SectionHeader({
  */
 export function FaqSection({
   eyebrow = "常见问题",
-  title = "购买前常问的几件事",
-  description,
+  title = "买之前，先把疑问问清楚。",
+  description = "付款、授权和日常使用里常被问到的，都整理在这里。",
   headingAs,
   items = DEFAULT_FAQ_ITEMS,
   categories = items === DEFAULT_FAQ_ITEMS ? DEFAULT_FAQ_CATEGORIES : [],
@@ -231,7 +231,7 @@ export function FaqSection({
 
           {visible.length > 0 && (
             <p className="mt-6 text-center text-sm text-fg-secondary">
-              {contact.note ?? "没找到答案？"}
+              {contact.note ?? "还有别的问题？"}
               <a href={contact.href} className="ui-focus-ring ml-1 rounded-control font-medium text-fg hover:underline">
                 {contact.label}
               </a>

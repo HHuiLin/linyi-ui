@@ -317,7 +317,7 @@ describe("NewsletterSection 订阅分节", () => {
     expect(onSubscribe).toHaveBeenCalledWith("a@b.cn");
     expect(submit).toHaveAttribute("aria-busy", "true");
     await act(async () => resolve());
-    expect(screen.getByRole("status")).toHaveTextContent("已发送确认邮件到 a@b.cn");
+    expect(screen.getByRole("status")).toHaveTextContent("确认邮件已发到 a@b.cn");
     await user.click(screen.getByRole("button", { name: "换个邮箱" }));
     expect(screen.getByRole("textbox", { name: "邮箱" })).toHaveValue("");
   });
@@ -326,7 +326,7 @@ describe("NewsletterSection 订阅分节", () => {
     const user = userEvent.setup();
     render(<NewsletterSection requireConsent={false} onSubscribe={() => Promise.reject(new Error("x"))} />);
     await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.cn{Enter}");
-    expect(await screen.findByRole("alert")).toHaveTextContent("没订阅上，请稍后再试");
+    expect(await screen.findByRole("alert")).toHaveTextContent("没订阅上，稍后再试一次。");
     expect(screen.getByRole("textbox", { name: "邮箱" })).toHaveValue("a@b.cn");
   });
 
@@ -384,7 +384,7 @@ describe("ContactSection 联系分节", () => {
     expect(onSubmit).toHaveBeenCalledWith({ name: "林青", email: "a@b.cn", topic: "sales", message: "想了解团队席位的价格" });
     expect(send).toHaveAttribute("aria-busy", "true");
     await act(async () => resolve());
-    expect(screen.getByRole("status")).toHaveTextContent("已收到，一个工作日内回复");
+    expect(screen.getByRole("status")).toHaveTextContent("收到了，一个工作日内回复你。");
     expect(screen.getByRole("textbox", { name: "称呼" })).toHaveValue("");
   });
 
@@ -396,7 +396,7 @@ describe("ContactSection 联系分节", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "主题" }), "sales");
     await user.type(screen.getByRole("textbox", { name: "内容" }), "想了解团队席位的价格");
     await user.click(screen.getByRole("button", { name: "发送" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("没发出去，请稍后再试");
+    expect(await screen.findByRole("alert")).toHaveTextContent("没发出去，稍后再试一次。");
     expect(screen.getByRole("textbox", { name: "内容" })).toHaveValue("想了解团队席位的价格");
   });
 

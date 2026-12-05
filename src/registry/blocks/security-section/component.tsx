@@ -95,8 +95,8 @@ function SectionHeader({
  */
 export function SecuritySection({
   eyebrow = "安全",
-  title = "数据放在这里，怎么被保护",
-  description,
+  title = "数据交给我们，会这样被保护。",
+  description = "每天在做的六件事都列在下面，细节写进了白皮书。",
   headingAs,
   measures = DEFAULT_SECURITY_MEASURES,
   status = DEFAULT_SECURITY_STATUS,

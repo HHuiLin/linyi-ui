@@ -11892,7 +11892,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "blocks",
     "code": "B.54",
     "name": "常见问题分节",
-    "summary": "按类别分组的问答，能搜索过滤，一次只展开一条；没找到答案时给出联系入口。",
+    "summary": "按类别分组的问答，能搜索过滤，一次只展开一条；找不到答案时给出联系入口。",
     "tier": "pro",
     "since": "2026-12-06",
     "blockCategory": "marketing",
@@ -11915,7 +11915,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "联系入口",
-        "content": "列表底部常驻「没找到答案？」加链接；没有匹配时换成虚线框空状态，入口还在。"
+        "content": "列表底部常驻「还有别的问题？」加链接；没有匹配时换成虚线框空状态，入口还在。"
       }
     ]
   },

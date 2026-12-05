@@ -58,16 +58,16 @@ function SectionHeader({
  */
 export function NewsletterSection({
   eyebrow = "订阅",
-  title = "每周一封，只讲更新了什么",
-  description,
+  title = "每周一封，只写有用的更新。",
+  description = "新组件、修过的问题和下周计划，三分钟能读完。",
   headingAs,
-  consentLabel = "我同意接收更新邮件，可以随时退订",
+  consentLabel = "我同意接收更新邮件",
   requireConsent = true,
   onSubscribe = demoSubscribe,
-  successMessage = (email) => `已发送确认邮件到 ${email}`,
+  successMessage = (email) => `确认邮件已发到 ${email}`,
   placeholder = "you@example.com",
   submitLabel = "订阅",
-  note = "不会转给别人，每封邮件底部都能退订。",
+  note = "不发广告，也不转给别人。每封邮件底部都能退订。",
   className,
   ...props
 }: NewsletterSectionProps) {
@@ -129,7 +129,7 @@ export function NewsletterSection({
                 <MailCheck className="size-5" />
               </span>
               <p className="mt-3 text-sm font-medium text-fg">{successMessage(submitted)}</p>
-              <p className="mt-1 text-xs text-fg-muted">点邮件里的链接后才会开始发送。</p>
+              <p className="mt-1 text-xs text-fg-muted">点开里面的链接，下周一起开始收信。</p>
               <Button variant="ghost" size="sm" className="mt-3" onClick={reset}>
                 换个邮箱
               </Button>
@@ -138,7 +138,7 @@ export function NewsletterSection({
             <form noValidate onSubmit={submit} className="space-y-3">
               {state === "error" && (
                 <p role="alert" className="rounded-control border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">
-                  没订阅上，请稍后再试
+                  没订阅上，稍后再试一次。
                 </p>
               )}
               <div className="flex flex-col gap-2 @md:flex-row @md:items-start">

@@ -3,7 +3,7 @@
   "name": "faq-section",
   "type": "registry:block",
   "title": "常见问题分节",
-  "description": "按类别分组的问答，能搜索过滤，一次只展开一条；没找到答案时给出联系入口。",
+  "description": "按类别分组的问答，能搜索过滤，一次只展开一条；找不到答案时给出联系入口。",
   "dependencies": [
     "lucide-react"
   ],
@@ -37,7 +37,7 @@
       },
       {
         "label": "联系入口",
-        "content": "列表底部常驻「没找到答案？」加链接；没有匹配时换成虚线框空状态，入口还在。"
+        "content": "列表底部常驻「还有别的问题？」加链接；没有匹配时换成虚线框空状态，入口还在。"
       }
     ],
     "api": {
@@ -87,13 +87,14 @@
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"购买前常问的几件事\""
+              "defaultValue": "\"买之前，先把疑问问清楚。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own"
+              "source": "own",
+              "defaultValue": "\"付款、授权和日常使用里常被问到的，都整理在这里。\""
             },
             {
               "name": "headingAs",

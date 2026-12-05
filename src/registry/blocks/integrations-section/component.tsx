@@ -149,8 +149,8 @@ function Tile({ item, categoryLabel }: { item: IntegrationItem; categoryLabel?: 
  */
 export function IntegrationsSection({
   eyebrow = "集成",
-  title = "和你已经在用的工具连起来",
-  description,
+  title = "接上你正在用的工具。",
+  description = "悬停或轻点方格，看看每个集成能做什么。",
   headingAs,
   items = DEFAULT_INTEGRATIONS,
   categories = DEFAULT_INTEGRATION_CATEGORIES,
