@@ -33,7 +33,7 @@ export const PRO_GROUPS: readonly ProGroup[] = [
   {
     id: "brand",
     label: "导航与页脚",
-    slugs: ["site-footer-matrix"],
+    slugs: ["navbar-block", "site-footer-matrix"],
     hidden: false,
   },
   {

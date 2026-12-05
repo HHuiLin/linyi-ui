@@ -33,6 +33,7 @@ const LogoMarqueeWallDemo = bindDemo(() => import("@/registry/blocks/logo-marque
 const FeatureScrollStoryDemo = bindDemo(() => import("@/registry/blocks/feature-scroll-story/demo").then((m) => ({ default: m.FeatureScrollStoryDemo })));
 const ComparisonTableBlockDemo = bindDemo(() => import("@/registry/blocks/comparison-table-block/demo").then((m) => ({ default: m.ComparisonTableBlockDemo })));
 const CtaAmbientBannerDemo = bindDemo(() => import("@/registry/blocks/cta-ambient-banner/demo").then((m) => ({ default: m.CtaAmbientBannerDemo })));
+const NavbarBlockDemo = bindDemo(() => import("@/registry/blocks/navbar-block/demo").then((m) => ({ default: m.NavbarBlockDemo })));
 const SiteFooterMatrixDemo = bindDemo(() => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })));
 
 const AppShellSidebarDemo = bindDemo(() => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })));
@@ -140,6 +141,8 @@ export function BlockPreview({
       return <HeroShowcaseScrollDemo compact={compact} />;
     case "hero-interactive-terminal":
       return <HeroInteractiveTerminalDemo compact={compact} />;
+    case "navbar-block":
+      return <NavbarBlockDemo compact={compact} />;
     case "logo-marquee-wall":
       return <LogoMarqueeWallDemo compact={compact} />;
     case "feature-scroll-story":

@@ -7105,6 +7105,99 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { MorphingSearch } from \"@/components/linyi/morphing-search\";\n\nexport function Example() {\n  return (\n    <MorphingSearch items={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/navbar-block": {
+    "exports": [
+      {
+        "name": "NavbarBlock",
+        "kind": "component"
+      },
+      {
+        "name": "NavbarLink",
+        "kind": "type"
+      },
+      {
+        "name": "NavbarMenu",
+        "kind": "type"
+      },
+      {
+        "name": "NavbarItem",
+        "kind": "type"
+      },
+      {
+        "name": "NavbarBlockProps",
+        "kind": "type"
+      },
+      {
+        "name": "DEFAULT_NAVBAR_ITEMS",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "NavbarBlock",
+        "props": [
+          {
+            "name": "brand",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "<DefaultBrand />",
+            "description": "左侧品牌，不传用示例品牌"
+          },
+          {
+            "name": "items",
+            "type": "NavbarItem[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_NAVBAR_ITEMS",
+            "description": "导航项：带 `links` 的是下拉菜单，带 `href` 的是直达链接"
+          },
+          {
+            "name": "actions",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "<DefaultActions />",
+            "description": "右侧操作，窄屏时排在抽屉底部"
+          },
+          {
+            "name": "scrollContainer",
+            "type": "RefObject<HTMLElement | null>",
+            "required": false,
+            "source": "own",
+            "description": "监听这个容器的滚动；不传就监听 window"
+          },
+          {
+            "name": "condenseAt",
+            "type": "number",
+            "required": false,
+            "source": "own",
+            "defaultValue": "24",
+            "description": "滚过多少像素后收窄，默认 24"
+          },
+          {
+            "name": "drawerTitle",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"导航\"",
+            "description": "窄屏抽屉的标题"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "营销导航栏：顶部透明，滚过 `condenseAt` 后收窄并加底色。"
+      }
+    ],
+    "primary": "NavbarBlock",
+    "example": "import { NavbarBlock } from \"@/components/linyi/navbar-block\";\n\nexport function Example() {\n  return (\n    <NavbarBlock />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/not-found-block": {
     "exports": [
       {
