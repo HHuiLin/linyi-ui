@@ -10,12 +10,12 @@
 
 | 字段 | 当前值 |
 | --- | --- |
-| **当前阶段** | 阶段 25：营销分节扩充 |
-| **下一待执行任务** | `P25-4` 并排核对与收口 |
-| **总进度** | `106 / 107` 项已完成（阶段 0 至阶段 24 全部完成，阶段 25 进行中） |
+| **当前阶段** | 全部完成（阶段 0 至阶段 25） |
+| **下一待执行任务** | 无（全部 107 项任务已完成并归档） |
+| **总进度** | `107 / 107` 项已完成（阶段 0 至阶段 25 全部完成） |
 | **基线提交记录** | 阶段 10 已把免费与 Pro 边界改完，公开清单不再带 Pro 实现 |
-| **当前组件总数** | `258`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 99 [M.01–M.99]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 30 [A.01–A.30]` / 业务区块 `blocks: 52 [B.01–B.52]`；其中免费 `221`、Pro `37`，Pro 全部在区块） |
-| **最后同步日期** | `2026-12-05` |
+| **当前组件总数** | `267`（基础原语 `ui: 51 [U.01–U.51]` / 动效组件 `motion: 99 [M.01–M.99]` / 东方雅集 `oriental: 26 [E.01–E.26]` / AI 代理 `agents: 30 [A.01–A.30]` / 业务区块 `blocks: 61 [B.01–B.61]`；其中免费 `221`、Pro `46`，Pro 全部在区块） |
+| **最后同步日期** | `2026-12-06` |
 
 标记：`[ ]` 未开始，`[-]` 进行中，`[x]` 已完成，`[!]` 已阻塞。开始改代码前先标成 `[-]`。回填步骤见 [回填说明](docs/规范/09-回填.md)。
 
@@ -56,40 +56,13 @@
 | [阶段 22](docs/历程/阶段-22.md) | 交互区块 | 新增搜索面板、反馈、预测市场、钱包、兑换等 10 个免费区块 | `4 / 4` | `[x]` |
 | [阶段 23](docs/历程/阶段-23.md) | 存量复查与收口 | 全库按动效配方分四批复查，含原 12 处补表达，全量终检并更新全站数字 | `5 / 5` | `[x]` |
 | [阶段 24](docs/历程/阶段-24.md) | Pro 销售页 | 按 [Pro 页改版方案](docs/Pro页改版方案.md) 把 `/pro` 补成能看清内容、实景、价格和答疑的销售页 | `8 / 8` | `[x]` |
-| 阶段 25 | 营销分节扩充 | 按 [营销分节扩充方案](docs/营销分节扩充方案.md) 新增导航栏、常见问题、数据统计等 9 个 Pro 营销分节 | `3 / 4` | `[-]` |
+| [阶段 25](docs/历程/阶段-25.md) | 营销分节扩充 | 按 [营销分节扩充方案](docs/营销分节扩充方案.md) 新增导航栏、常见问题、数据统计等 9 个 Pro 营销分节 | `4 / 4` | `[x]` |
 
 ---
 
 ## 四、未完成的任务
 
-阶段 0 至阶段 24（共 103 项任务）已完成并归档至 [历程目录](docs/历程/README.md)。
-
-### 阶段 25：营销分节扩充
-
-设计见 [营销分节扩充方案](docs/营销分节扩充方案.md)，逐步做法见 [营销分节扩充计划](docs/营销分节扩充计划.md)。
-
-- [x] **`P25-1` 分组调整与行为卡**
-  - **执行内容**：Pro 分组改成九组，新增「信任与背书」，「品牌与页脚」改为「导航与页脚」；为九个区块写行为卡。
-  - **涉及文件**：`src/data/pro-index.ts`、`tests/pages/pro-page.test.tsx`、`docs/参照拆解/阶段-25.md`
-  - **验收标准**：`npx vitest run tests/pages/pro-page.test.tsx` 通过，`npm run registry:verify` 退出码 0；行为卡 `node scripts/check-writing.mjs` 零命中。
-  - **完成**：`2026-12-06` 完成。Pro 分组改成九组（新增「信任与背书」，「品牌与页脚」改为「导航与页脚」，`changelog-feed` 移入特性组）；行为卡开头写了九个分节共用的「分节通则」（接口、版式、卡片、筛选、空状态、表单三态），按用户要求参照 beUI 站的统一做法。
-
-- [x] **`P25-2` 第一批五个区块**
-  - **执行内容**：新增 `navbar-block`、`faq-section`、`stats-section`、`steps-section`、`integrations-section`。
-  - **涉及文件**：`src/registry/blocks/` 下五个目录、`src/components/previews/`、`src/data/pro-index.ts`、`packages/mcp/src/server.mjs`、`tests/agents-blocks/marketing-sections.test.tsx`
-  - **验收标准**：`npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 与五个区块的无障碍检查通过，`npm run registry:verify` 退出码 0。
-  - **完成**：`2026-12-06` 完成。新增 `navbar-block`（B.53）、`faq-section`（B.54）、`stats-section`（B.55）、`steps-section`（B.56）、`integrations-section`（B.57），都按分节通则：眉标、标题、说明三个文案属性，数据和文案都可以不传。
-
-- [x] **`P25-3` 第二批四个区块**
-  - **执行内容**：新增 `team-section`、`newsletter-section`、`contact-section`、`security-section`。
-  - **涉及文件**：`src/registry/blocks/` 下四个目录、`src/components/previews/`、`src/data/pro-index.ts`、`packages/mcp/src/server.mjs`、`tests/agents-blocks/marketing-sections.test.tsx`
-  - **验收标准**：`npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 与四个区块的无障碍检查通过，`npm run registry:verify` 退出码 0。
-  - **完成**：`2026-12-06` 完成。新增 `team-section`（B.58）、`newsletter-section`（B.59）、`contact-section`（B.60）、`security-section`（B.61）；订阅和联系的提交回调可以不传，不传时按演示处理。
-
-- [-] **`P25-4` 并排核对与收口**
-  - **执行内容**：九个区块浅深两色、桌面和手机走查，`/pro` 指标条为 46，跑全套命令，回填并归档。
-  - **涉及文件**：`tests/pages/pro-page.test.tsx`、`ROADMAP.md`、`docs/历程/阶段-25.md`、`docs/历程/README.md`
-  - **验收标准**：`npm run writing:check`、`npm run registry:verify`、`npm run lint`、`npm test`、`npm run test:a11y`、`npm run build` 退出码都为 0。
+当前全部阶段（阶段 0 至阶段 25，共 107 项任务）均已完成并归档至 [历程目录](docs/历程/README.md)。
 
 ---
 
@@ -102,7 +75,4 @@
 | --- | --- | :---: | --- | --- | --- |
 | 2026-12-04 | `P23-5` | `[x]` | 阶段 23 五项任务（`P23-1` 至 `P23-5`）全部完成并归档至 `docs/历程/阶段-23.md`。 | 全套校验、单测（962 项）、无障碍（258 项）、MCP 冒烟与生产构建退出码均为 0。 | 本轮路线图全部收口。 |
 | 2026-12-05 | `P24-8` | `[x]` | 阶段 24 八项任务（`P24-1` 至 `P24-8`）全部完成并归档至 `docs/历程/阶段-24.md`。 | 全套校验、单测（980 项）、无障碍（258 项）与生产构建退出码均为 0。 | 本轮路线图全部收口。 |
-| 2026-12-06 | `P25-1` | `[-]` | 登记阶段 25 与四张任务卡，开始调整 Pro 分组。 | 未验证。 | 改分组测试为九组。 |
-| 2026-12-06 | `P25-1` | `[x]` | 分组改为九组；行为卡写成 `docs/参照拆解/阶段-25.md`，开头「分节通则」统一九个分节的接口、版式、卡片、筛选、空状态和表单三态。 | `npx vitest run tests/pages/pro-page.test.tsx` 31 项通过，`npm run registry:verify` 通过，行为卡写作检查零命中。 | 做 `navbar-block`。 |
-| 2026-12-06 | `P25-2` | `[x]` | 新增导航栏、常见问题、数据统计、使用步骤、集成五个分节；数据统计改用 `useReducedMotionConfig`，减弱动效时直接显示最终值。 | `npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 18 项通过，五个区块无障碍检查通过，`npm run registry:verify` 通过（263 个组件），`tsc --noEmit` 通过。 | 做 `team-section`。 |
-| 2026-12-06 | `P25-3` | `[x]` | 新增团队、订阅、联系、安全四个分节；联系表单四项一起校验，焦点到第一个出错字段。 | `npx vitest run tests/agents-blocks/marketing-sections.test.tsx` 32 项通过，四个区块无障碍检查通过，`npm run registry:verify` 通过（267 个组件），`tsc --noEmit` 通过。 | 按用户要求先统一九个分节的文案语气，再走查收口。 |
+| 2026-12-06 | `P25-4` | `[x]` | 阶段 25 四项任务（`P25-1` 至 `P25-4`）全部完成并归档至 `docs/历程/阶段-25.md`。 | 全套校验、单测（1061 项）、无障碍（267 项）与生产构建退出码均为 0。 | 本轮路线图全部收口。 |
