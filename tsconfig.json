@@ -30,16 +30,15 @@
     }
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts"
+    ".next/types/**/*.ts",
+    "next-env.d.ts"
   ],
   "exclude": [
     "node_modules",
     "tests",
     "vitest.config.mts",
-    "packages",
-    "my-linyi-video"
+    "packages"
   ]
 }
