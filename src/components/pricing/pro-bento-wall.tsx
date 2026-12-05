@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATALOG_ITEMS, SECTION_META, type CatalogSection } from "@/data/catalog";
-import { PRO_GROUPS, type ProGroupId } from "@/data/pro-index";
+import { PRO_GROUPS, visibleProGroups, type ProGroupId } from "@/data/pro-index";
 import { SpringTabs } from "@/components/ui/spring-tabs";
 import { SpecimenCard } from "@/components/previews/specimen-card";
 
@@ -62,7 +62,7 @@ export function ProBentoWall({
   const filterOptions = useMemo(
     () => [
       { id: "all" as ProWallFilter, label: "全部", count: allProItems.length },
-      ...PRO_GROUPS.map((group) => ({ id: group.id as ProWallFilter, label: group.label, count: group.slugs.length })),
+      ...visibleProGroups().map((group) => ({ id: group.id as ProWallFilter, label: group.label, count: group.slugs.length })),
     ],
     [allProItems.length]
   );

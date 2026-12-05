@@ -4,16 +4,8 @@ import type {
   PricingSkuId,
 } from "@/registry/blocks/pricing-matrix/component";
 
-/** 能从地址栏预选的付费档；免费档不预选 */
-const PAID_SKUS: readonly PricingSkuId[] = [
-  "ui-yearly",
-  "ui-lifetime",
-  "blocks-yearly",
-  "blocks-lifetime",
-  "bundle",
-  "oriental-kit",
-  "ai-kit",
-];
+/** 能从地址栏预选的档：只限三档定价矩阵上卖的付费档，免费档不预选 */
+const PAID_SKUS: readonly PricingSkuId[] = ["blocks-yearly", "blocks-lifetime", "bundle"];
 
 const TEAM_MIN_SEATS = 2;
 const TEAM_MAX_SEATS = 50;

@@ -137,7 +137,7 @@ export default function PricingPage() {
             key={preset ? `${preset.sku}-${preset.audience}-${preset.seats}` : "default"}
             defaultAudience={preset?.audience}
             defaultSeats={preset?.audience === "team" ? preset.seats : undefined}
-            defaultUiCycle={preset && (preset.sku === "blocks-yearly" || preset.sku === "ui-yearly") ? "yearly" : undefined}
+            defaultUiCycle={preset?.sku === "blocks-yearly" ? "yearly" : undefined}
             mode="three-tier"
             blocksYearly={PRICES.blocksYearly}
             blocksLifetime={PRICES.blocksLifetime}

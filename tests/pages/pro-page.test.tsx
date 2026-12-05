@@ -5,7 +5,7 @@ import { CATALOG_ITEMS } from "@/data/catalog";
 import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 import { PRO_DELIVERY, PRO_HERO_POINTS, getProStats } from "@/data/pro-sales";
-import { PRO_GROUPS, findProGroup } from "@/data/pro-index";
+import { PRO_GROUPS, findProGroup, visibleProGroups } from "@/data/pro-index";
 import { AppProvider } from "@/components/app-provider";
 import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
@@ -69,10 +69,12 @@ describe("Pro 卡片墙与索引", () => {
   it("索引列出八个分组、完整单页、整站模板，点分组回调对应 id", async () => {
     const user = userEvent.setup();
     const picked: string[] = [];
-    render(<ProBlockIndex onSelectGroup={(id) => picked.push(id)} />);
+    const { container } = render(<ProBlockIndex onSelectGroup={(id) => picked.push(id)} />);
     for (const g of PRO_GROUPS) expect(screen.getByRole("button", { name: new RegExp(g.label) })).toBeVisible();
-    expect(screen.getByRole("link", { name: /完整单页/ })).toHaveAttribute("href", "/blocks#pages");
-    expect(screen.getByRole("link", { name: /整站模板/ })).toHaveAttribute("href", "#pro-templates");
+    // 右侧编号列表；总数卡里也有同名链接，这里只看列表
+    const list = container.querySelector("ol")!;
+    expect(within(list).getByRole("link", { name: /完整单页/ })).toHaveAttribute("href", "/blocks#pages");
+    expect(within(list).getByRole("link", { name: /整站模板/ })).toHaveAttribute("href", "#pro-templates");
     await user.click(screen.getByRole("button", { name: /AI 工作台/ }));
     expect(picked).toEqual(["ai"]);
   });
@@ -254,5 +256,84 @@ describe("Pro 页版块顺序", () => {
     const buttons = within(plans).getAllByRole("button", { name: "选择此档" });
     await user.click(buttons[buttons.length - 1]);
     expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/^\/pricing\/\?plan=bundle&audience=individual&seats=\d+#plans$/));
+  });
+});
+
+describe("终审暂缓项", () => {
+  it("地址栏只能预选定价矩阵上卖的三档", () => {
+    expect(parsePlanQuery("?plan=blocks-yearly")?.sku).toBe("blocks-yearly");
+    expect(parsePlanQuery("?plan=blocks-lifetime")?.sku).toBe("blocks-lifetime");
+    expect(parsePlanQuery("?plan=bundle")?.sku).toBe("bundle");
+    for (const sku of ["ui-yearly", "ui-lifetime", "oriental-kit", "ai-kit"]) {
+      expect(parsePlanQuery(`?plan=${sku}`)).toBeNull();
+    }
+  });
+
+  it("预览窗的标签指向面板，面板由当前标签命名", async () => {
+    const user = userEvent.setup();
+    render(<AppProvider><BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" /></AppProvider>);
+    const panel = screen.getByRole("tabpanel");
+    for (const tab of screen.getAllByRole("tab")) expect(tab).toHaveAttribute("aria-controls", panel.id);
+    await user.click(screen.getByRole("tab", { name: "定价" }));
+    expect(panel).toHaveAttribute("aria-labelledby", screen.getByRole("tab", { name: "定价" }).id);
+    expect(screen.getByRole("tabpanel", { name: "定价" })).toBe(panel);
+  });
+
+  it("浏览器没有 IntersectionObserver 时，延迟加载直接挂预览", () => {
+    const original = globalThis.IntersectionObserver;
+    // @ts-expect-error 模拟不支持的浏览器
+    delete globalThis.IntersectionObserver;
+    try {
+      const { container } = render(
+        <AppProvider><BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" deferUntilVisible /></AppProvider>
+      );
+      expect(container.querySelector("iframe")).not.toBeNull();
+    } finally {
+      globalThis.IntersectionObserver = original;
+    }
+  });
+
+  it("延迟加载的占位块用令牌类名", () => {
+    const original = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    } as never;
+    try {
+      const { container } = render(
+        <AppProvider><BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" deferUntilVisible /></AppProvider>
+      );
+      const placeholder = screen.getByRole("tabpanel").firstElementChild!;
+      expect(placeholder).toHaveClass("bg-canvas");
+      expect(container.innerHTML).not.toContain("bg-[var(--bg-canvas)]");
+    } finally {
+      globalThis.IntersectionObserver = original;
+    }
+  });
+
+  it("分组数据带「是否隐藏」，隐藏的分组不出现在索引和筛选里", () => {
+    for (const g of PRO_GROUPS) expect(typeof g.hidden).toBe("boolean");
+    const shown = visibleProGroups([
+      { id: "hero", label: "首屏", slugs: ["a"], hidden: false },
+      { id: "ai", label: "AI 工作台", slugs: ["b"], hidden: true },
+    ]);
+    expect(shown.map((g) => g.id)).toEqual(["hero"]);
+    expect(visibleProGroups()).toEqual(PRO_GROUPS.filter((g) => !g.hidden));
+  });
+
+  it("总数卡的区块、单页、模板三行都能跳转，区块那行把卡片墙切回全部", async () => {
+    const user = userEvent.setup();
+    let showAll = 0;
+    render(<ProBlockIndex onSelectGroup={() => {}} onShowAll={() => showAll++} />);
+    const card = screen.getByText("Pro 一共").parentElement!;
+    expect(within(card).getByRole("link", { name: /区块/ })).toHaveAttribute("href", "#pro-all-wall");
+    expect(within(card).getByRole("link", { name: /完整单页/ })).toHaveAttribute("href", "/blocks#pages");
+    expect(within(card).getByRole("link", { name: /整站模板/ })).toHaveAttribute("href", "#pro-templates");
+    await user.click(within(card).getByRole("link", { name: /区块/ }));
+    expect(showAll).toBe(1);
   });
 });

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PRO_GROUPS, type ProGroupId } from "@/data/pro-index";
+import { visibleProGroups, type ProGroupId } from "@/data/pro-index";
 import { getProStats } from "@/data/pro-sales";
 import { CountUp } from "@/components/ui/count-up";
 
 export interface ProBlockIndexProps {
   /** 点了某个用途分组 */
   onSelectGroup: (id: ProGroupId) => void;
+  /** 点了总数卡里的「区块」，页面把卡片墙切回全部 */
+  onShowAll?: () => void;
 }
 
 const ROW_CLASS =
@@ -28,31 +30,38 @@ function RowBody({ index, label, count, unit }: { index: number; label: string; 
 }
 
 /** Pro 区块索引：左边总数，右边按用途编号列出，点分组交给页面去切卡片墙 */
-export function ProBlockIndex({ onSelectGroup }: ProBlockIndexProps) {
+export function ProBlockIndex({ onSelectGroup, onShowAll }: ProBlockIndexProps) {
   const stats = getProStats();
   const total = stats.blocks + stats.pages + stats.templates;
+  const groups = visibleProGroups();
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
       <div className="lacquer-panel flex flex-col gap-4 rounded-panel p-5 sm:p-6">
         <span className="text-xs text-fg-secondary">Pro 一共</span>
         <CountUp value={total} className="font-mono-num text-5xl font-semibold tracking-tight" />
-        <dl className="mt-auto space-y-2 text-sm">
+        <ul className="mt-auto space-y-2 text-sm">
           {[
-            { label: "区块", value: stats.blocks },
-            { label: "完整单页", value: stats.pages },
-            { label: "整站模板", value: stats.templates },
+            { label: "区块", value: stats.blocks, href: "#pro-all-wall", onClick: onShowAll },
+            { label: "完整单页", value: stats.pages, href: "/blocks#pages" },
+            { label: "整站模板", value: stats.templates, href: "#pro-templates" },
           ].map((row) => (
-            <div key={row.label} className="flex items-center justify-between border-t border-line pt-2">
-              <dt className="text-fg-secondary">{row.label}</dt>
-              <dd className="font-mono-num">{row.value}</dd>
-            </div>
+            <li key={row.label} className="border-t border-line pt-2">
+              <Link
+                href={row.href}
+                onClick={row.onClick}
+                className="group flex items-center justify-between rounded-sm transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+              >
+                <span className="text-fg-secondary group-hover:text-fg">{row.label}</span>
+                <span className="font-mono-num">{row.value}</span>
+              </Link>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
 
       <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-        {PRO_GROUPS.map((group, idx) => (
+        {groups.map((group, idx) => (
           <li key={group.id}>
             <button type="button" className={ROW_CLASS} onClick={() => onSelectGroup(group.id)}>
               <RowBody index={idx + 1} label={group.label} count={group.slugs.length} unit="个" />
@@ -61,12 +70,12 @@ export function ProBlockIndex({ onSelectGroup }: ProBlockIndexProps) {
         ))}
         <li>
           <Link href="/blocks#pages" className={ROW_CLASS}>
-            <RowBody index={PRO_GROUPS.length + 1} label="完整单页" count={stats.pages} unit="套" />
+            <RowBody index={groups.length + 1} label="完整单页" count={stats.pages} unit="套" />
           </Link>
         </li>
         <li>
           <Link href="#pro-templates" className={ROW_CLASS}>
-            <RowBody index={PRO_GROUPS.length + 2} label="整站模板" count={stats.templates} unit="套" />
+            <RowBody index={groups.length + 2} label="整站模板" count={stats.templates} unit="套" />
           </Link>
         </li>
       </ol>

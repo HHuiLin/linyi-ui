@@ -149,7 +149,7 @@ export default function ProPage() {
         {/* 4. 区块索引 */}
         <section className="space-y-5">
           <h2 className="text-2xl font-semibold tracking-tight">区块索引</h2>
-          <ProBlockIndex onSelectGroup={selectGroup} />
+          <ProBlockIndex onSelectGroup={selectGroup} onShowAll={() => setWallFilter("all")} />
         </section>
 
         {/* 5. 整站模板 */}

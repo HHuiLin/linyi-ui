@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 import { useApp, type ThemeMode } from "@/components/app-provider";
@@ -41,6 +41,9 @@ export function BlockSceneShowcase({
   const [warm, setWarm] = useState<string | null>(null);
   const [visible, setVisible] = useState(!deferUntilVisible);
   const stageRef = useRef<HTMLDivElement>(null);
+  const baseId = useId();
+  const panelId = `${baseId}-panel`;
+  const tabId = (sceneSlug: string) => `${baseId}-tab-${sceneSlug}`;
 
   useEffect(() => {
     if (!themeTouched) setTheme(app.theme);
@@ -50,6 +53,11 @@ export function BlockSceneShowcase({
     if (visible) return;
     const el = stageRef.current;
     if (!el) return;
+    // 不支持 IntersectionObserver 的浏览器直接挂预览，不让占位一直空着
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -75,9 +83,11 @@ export function BlockSceneShowcase({
             return (
               <button
                 key={scene.slug}
+                id={tabId(scene.slug)}
                 type="button"
                 role="tab"
                 aria-selected={selected}
+                aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setSlug(scene.slug)}
                 onPointerEnter={() => setWarm(scene.slug)}
@@ -133,7 +143,7 @@ export function BlockSceneShowcase({
           </button>
         </div>
       </div>
-      <div ref={stageRef}>
+      <div ref={stageRef} id={panelId} role="tabpanel" aria-labelledby={current ? tabId(current.slug) : undefined}>
         {visible ? (
           <BlockPreviewSwitcher
             slugs={slugs}
@@ -144,7 +154,7 @@ export function BlockSceneShowcase({
             preset="xuan"
           />
         ) : (
-          <div aria-hidden="true" className="w-full bg-[var(--bg-canvas)]" style={{ height: PLACEHOLDER_HEIGHT }} />
+          <div aria-hidden="true" className="w-full bg-canvas" style={{ height: PLACEHOLDER_HEIGHT }} />
         )}
       </div>
       {caption && current ? (
