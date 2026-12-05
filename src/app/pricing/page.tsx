@@ -17,7 +17,7 @@ import { DeliveryPreview } from "@/components/pricing/delivery-preview";
 import { LicenseComparisonTable } from "@/components/pricing/comparison-and-cost";
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
-import { parsePlanQuery, type PlanQuery } from "@/components/pricing/plan-query";
+import { PLAN_NAMES, parsePlanQuery, selectionNote, type PlanQuery } from "@/components/pricing/plan-query";
 import { SiteFooter } from "@/components/site-footer";
 
 const SKU_NAMES: Record<Exclude<PricingSkuId, "free">, string> = {
@@ -70,9 +70,7 @@ export default function PricingPage() {
       router.push("/components");
       return;
     }
-    const seatText = sel.audience === "team" ? `${sel.seats} 席位 · ` : "";
-    const cycleText = sel.sku === "blocks-yearly" || sel.sku === "ui-yearly" ? "/年" : " 买断";
-    scrollToUnlock(`已选择 ${SKU_NAMES[sel.sku]}（${seatText}¥${sel.totalPrice.toLocaleString()}${cycleText}）`);
+    scrollToUnlock(selectionNote({ ...sel, sku: sel.sku }));
   };
 
   const handleSelectTablePlan = (sku: PricingSkuId) => {
@@ -89,7 +87,7 @@ export default function PricingPage() {
       "ai-kit": `${yuan(PRICES.blocksLifetime)} 买断`,
       bundle: `${yuan(PRICES.bundle)} 买断`,
     };
-    scrollToUnlock(`已选择 ${SKU_NAMES[sku]}（${prices[sku]}）`);
+    scrollToUnlock(`已选择 ${PLAN_NAMES[sku]}（${prices[sku]}）`);
   };
 
   return (

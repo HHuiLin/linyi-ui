@@ -62,7 +62,7 @@
 5. **整站模板**：沿用 `TemplatesShowcase`，它已经写了「单购 ¥… · Pro 全量含」，不用改。
 6. **卖点网格**：四格，写交付方式：源码交付（shadcn CLI 写进项目）、浅色与深色（同一套令牌切换）、代理可查询（`llms.txt` 与 MCP 能查到全部条目）、键盘与读屏（每个区块都过无障碍测试）。`value-props-split.tsx` 里的 `TechnicalPillars` 没有页面在用，内容也不是这四项，不复用。
 7. **计算器**：`RoiCalculator`，传入 `PRICES.blocksLifetime`，按钮跳到第 8 节。
-8. **定价**：`PricingMatrix mode="three-tier"`，传参和 `/pricing` 一致。选中方案后跳到 `/pricing/?plan=<方案>&audience=<个人或团队>&seats=<席位>#plans`，`/pricing` 读到参数后在定价矩阵里预先选好这一档；下方加一行链接「查看完整授权与对照表」。
+8. **定价**：`PricingMatrix mode="three-tier"`，传参和 `/pricing` 一致。选中付费档后留在本页，和区块索引一样：矩阵下方放激活码解锁面板（`LicenseWorkbench`，与 `/pricing` 同一个），写明「已选择 档位（席位 · 价格 周期）」并平滑滚过去，减弱动效时直接跳；免费档仍去组件页。下方加一行链接「查看完整授权与对照表」。`/pricing` 仍认 `?plan=` 等参数，供外部直链预选。（2026-12-06 改：原先跳到 `/pricing` 再预选，换页后看到的还是同一排价格卡，像没点中。）
 9. **答疑**：直接用 `PricingFaq`。
 10. **文末横幅**：`CtaAmbientBanner`，主按钮选方案（回到第 8 节），次按钮浏览免费组件。
 11. **全部 Pro**：`ProBentoWall` 的筛选现在按 `section` 分，四个分区里三个是 0；`FEATURED_PRO_SLUGS` 里的条目也大多已经不是 Pro。筛选改成和区块索引同一套用途分组，索引点哪组，卡片墙就切到哪组；精选名单换成现有 Pro 区块。

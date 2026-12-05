@@ -16,10 +16,24 @@ export interface PlanQuery {
   seats: number;
 }
 
-/** 从别的页面跳到定价页并预选这一档；直接落到授权区，和在定价页里点「选择此档」一样 */
-export function planQueryHref(sel: PricingSelection): string {
-  const params = new URLSearchParams({ plan: sel.sku, audience: sel.audience, seats: String(sel.seats) });
-  return `/pricing/?${params.toString()}#license-unlock`;
+type PaidSku = Exclude<PricingSkuId, "free">;
+
+/** 档位名，不带周期；周期写在价格后面，免得提示里出现两次 */
+export const PLAN_NAMES: Record<PaidSku, string> = {
+  "ui-yearly": "Pro 区块与整页",
+  "ui-lifetime": "Pro 区块与整页",
+  "blocks-yearly": "Pro 区块与整页",
+  "blocks-lifetime": "Pro 区块与整页",
+  "oriental-kit": "东方雅集套件",
+  bundle: "Pro 全量含模板",
+  "ai-kit": "AI 代理套件",
+};
+
+/** 在定价矩阵里点了付费档后，授权区那行提示 */
+export function selectionNote(sel: PricingSelection & { sku: PaidSku }): string {
+  const seatText = sel.audience === "team" ? `${sel.seats} 席位 · ` : "";
+  const cycleText = sel.sku === "blocks-yearly" || sel.sku === "ui-yearly" ? "/年" : " 买断";
+  return `已选择 ${PLAN_NAMES[sel.sku]}（${seatText}¥${sel.totalPrice.toLocaleString("zh-CN")}${cycleText}）`;
 }
 
 /** 读地址栏参数；档位不认识时返回 null，其余乱写的值按默认处理 */

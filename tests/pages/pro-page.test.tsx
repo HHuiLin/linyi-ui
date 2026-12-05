@@ -11,7 +11,7 @@ import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
 import { BlockSceneShowcase } from "@/components/blocks/block-scene-showcase";
 import { ProDeliveryGrid, ProHeroPoints } from "@/components/pricing/pro-selling-points";
-import { parsePlanQuery, planQueryHref } from "@/components/pricing/plan-query";
+import { parsePlanQuery, selectionNote } from "@/components/pricing/plan-query";
 import PricingRoute from "@/app/pricing/page";
 import ProPage from "@/app/pro/page";
 
@@ -163,10 +163,14 @@ describe("Pro 卖点", () => {
 });
 
 describe("定价预选参数", () => {
-  it("写出去再读回来是同一档", () => {
-    const href = planQueryHref({ sku: "bundle", audience: "team", seats: 5, unitPrice: 0, totalPrice: 0 });
-    expect(href).toBe("/pricing/?plan=bundle&audience=team&seats=5#license-unlock");
+  it("地址栏参数读成同一档", () => {
     expect(parsePlanQuery("?plan=bundle&audience=team&seats=5")).toEqual({ sku: "bundle", audience: "team", seats: 5 });
+  });
+
+  it("选档提示只写一次周期", () => {
+    expect(selectionNote({ sku: "blocks-lifetime", audience: "individual", seats: 1, unitPrice: 899, totalPrice: 899 })).toBe("已选择 Pro 区块与整页（¥899 买断）");
+    expect(selectionNote({ sku: "blocks-yearly", audience: "team", seats: 5, unitPrice: 599, totalPrice: 2995 })).toBe("已选择 Pro 区块与整页（5 席位 · ¥2,995/年）");
+    expect(selectionNote({ sku: "bundle", audience: "individual", seats: 1, unitPrice: 1199, totalPrice: 1199 })).toBe("已选择 Pro 全量含模板（¥1,199 买断）");
   });
 
   it("乱写的值一律不预选", () => {
@@ -202,6 +206,16 @@ describe("定价页读取预选", () => {
     await screen.findByText("已选择 Pro 全量含模板");
     await vi.waitFor(() => expect(spy.mock.contexts).toContain(document.getElementById("license-unlock")));
     spy.mockRestore();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("在对照表里选区块档，提示只写一次周期", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/pricing/");
+    render(<AppProvider><PricingRoute /></AppProvider>);
+    // 对照表桌面和手机各有一份按钮，点第一个
+    await user.click(screen.getAllByRole("button", { name: "选择Pro 区块与整页" })[0]);
+    expect(within(document.getElementById("license-unlock")!).getByText("已选择 Pro 区块与整页（¥899 买断）")).toBeVisible();
     window.history.replaceState(null, "", "/");
   });
 
@@ -267,14 +281,45 @@ describe("Pro 页版块顺序", () => {
     window.matchMedia = original;
   });
 
-  it("在定价里选全量，跳到带参数的定价页", async () => {
+  it("在定价里选全量，留在本页：授权区写明所选档位并平滑滚过去", async () => {
     const user = userEvent.setup();
     routerPush.mockClear();
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
     render(<AppProvider><ProPage /></AppProvider>);
     const plans = document.getElementById("pro-plans")!;
     const buttons = within(plans).getAllByRole("button", { name: "选择此档" });
     await user.click(buttons[buttons.length - 1]);
-    expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/^\/pricing\/\?plan=bundle&audience=individual&seats=\d+#license-unlock$/));
+    expect(routerPush).not.toHaveBeenCalled();
+    const unlock = document.getElementById("license-unlock")!;
+    expect(plans.contains(unlock)).toBe(true);
+    expect(within(unlock).getByText("已选择 Pro 全量含模板（¥1,199 买断）")).toBeVisible();
+    const call = spy.mock.contexts.indexOf(unlock);
+    expect(call).toBeGreaterThanOrEqual(0);
+    expect(spy.mock.calls[call][0]).toEqual(expect.objectContaining({ behavior: "smooth" }));
+    spy.mockRestore();
+  });
+
+  it("减弱动效时，选档跳到授权区不用平滑滚动", async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    render(<AppProvider><ProPage /></AppProvider>);
+    const buttons = within(document.getElementById("pro-plans")!).getAllByRole("button", { name: "选择此档" });
+    await user.click(buttons[0]);
+    const call = spy.mock.contexts.indexOf(document.getElementById("license-unlock")!);
+    expect(spy.mock.calls[call]?.[0]).toEqual(expect.objectContaining({ behavior: "auto" }));
+    spy.mockRestore();
+    window.matchMedia = original;
   });
 });
 

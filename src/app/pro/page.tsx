@@ -15,7 +15,8 @@ import { ProBentoWall, type ProWallFilter } from "@/components/pricing/pro-bento
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
 import { ProDeliveryGrid, ProHeroPoints } from "@/components/pricing/pro-selling-points";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
-import { planQueryHref } from "@/components/pricing/plan-query";
+import { selectionNote } from "@/components/pricing/plan-query";
+import { LicenseWorkbench } from "@/components/pricing/license-workbench";
 import { TemplatesShowcase } from "@/components/templates/templates-showcase";
 import { SiteFooter } from "@/components/site-footer";
 import { RoiCalculator } from "@/registry/blocks/roi-calculator/component";
@@ -30,9 +31,9 @@ const PRO_SCENES: readonly BlockScene[] = [
   { slug: "oriental-exhibition-hero", label: "东方" },
 ];
 
-function scrollToId(id: string) {
+function scrollToId(id: string, block: ScrollLogicalPosition = "start") {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block });
 }
 
 function SceneCaption({ scene }: { scene: BlockScene }) {
@@ -61,6 +62,7 @@ export default function ProPage() {
   const { proUnlocked } = useApp();
   const stats = useMemo(() => getProStats(), []);
   const [wallFilter, setWallFilter] = useState<ProWallFilter>("all");
+  const [selectedNote, setSelectedNote] = useState<string | null>(null);
 
   const selectFilter = (filter: ProWallFilter) => {
     setWallFilter(filter);
@@ -72,7 +74,9 @@ export default function ProPage() {
       router.push("/components");
       return;
     }
-    router.push(planQueryHref(sel));
+    // 和区块索引一样留在本页：授权区写明所选档位，平滑滚过去
+    setSelectedNote(selectionNote({ ...sel, sku: sel.sku }));
+    scrollToId("license-unlock", "center");
   };
 
   return (
@@ -181,6 +185,7 @@ export default function ProPage() {
             proUnlocked={proUnlocked}
             onSelectPlan={selectPlan}
           />
+          <LicenseWorkbench highlightedNote={selectedNote} />
           <Link href="/pricing" className="inline-block text-xs text-fg-secondary underline-offset-4 hover:underline">
             查看完整授权与对照表
           </Link>
