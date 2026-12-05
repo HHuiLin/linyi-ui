@@ -8662,6 +8662,93 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { SiteFooterMatrix } from \"@/components/linyi/site-footer-matrix\";\n\nexport function Example() {\n  return (\n    <SiteFooterMatrix brand={{} as never} columns={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/stats-section": {
+    "exports": [
+      {
+        "name": "StatsSection",
+        "kind": "component"
+      },
+      {
+        "name": "StatItem",
+        "kind": "type"
+      },
+      {
+        "name": "StatsSectionProps",
+        "kind": "type"
+      },
+      {
+        "name": "DEFAULT_STATS",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "StatsSection",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"数据\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"每天都在被用起来\""
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "items",
+            "type": "StatItem[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_STATS",
+            "description": "指标，不传用示例指标"
+          },
+          {
+            "name": "asOf",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "description": "数据截至日期，渲染成「数据截至 …」"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"en-US\"",
+            "description": "数字格式的地区，默认 en-US（千分位逗号）"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "数据统计分节：进入视口后数字滚到位，只滚一次；每个数字另有一段读屏用的最终值。"
+      }
+    ],
+    "primary": "StatsSection",
+    "example": "import { StatsSection } from \"@/components/linyi/stats-section\";\n\nexport function Example() {\n  return (\n    <StatsSection />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/team-rbac-panel": {
     "exports": [
       {

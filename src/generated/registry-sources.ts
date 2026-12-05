@@ -5136,6 +5136,26 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "\"use client\";\nexport interface FaqItem {\n  id: string;\n  question: string;\n  answer: React.ReactNode;\n  /** 对应 `categories` 里的 id */\n  category: string;\n}\nexport interface FaqCategory {\n  id: string;\n  label: string;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/stats-section": {
+    "slug": "stats-section",
+    "registryName": "stats-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/stats-section.tsx",
+    "registryUrl": "/r/stats-section.json",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "number-ticker"
+    ],
+    "tier": "pro",
+    "previewSnippet": "export interface StatsSectionProps extends Omit<React.ComponentPropsWithRef<\"section\">, \"title\"> {\n  eyebrow?: React.ReactNode;\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n  headingAs?: \"h2\" | \"h3\";\n  /** 指标，不传用示例指标 */\n  items?: StatItem[];\n  /** 数据截至日期，渲染成「数据截至 …」 */\n  asOf?: string;\n  /** 数字格式的地区，默认 en-US（千分位逗号） */\n  locale?: string;\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

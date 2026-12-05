@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { NavbarBlock } from "@/registry/blocks/navbar-block/component";
 import { FaqSection } from "@/registry/blocks/faq-section/component";
+import { StatsSection } from "@/registry/blocks/stats-section/component";
+import { MotionConfig } from "motion/react";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -107,6 +109,46 @@ describe("FaqSection 常见问题分节", () => {
   it("什么都不传时用示例问题，标题区按分节通则", () => {
     const { container } = render(<FaqSection eyebrow="常见问题" title="购买前常问的事" description="说明" />);
     expect(screen.getAllByRole("button").length).toBeGreaterThan(3);
+    expectSectionChrome(container);
+  });
+});
+
+describe("StatsSection 数据统计分节", () => {
+  const items = [
+    { id: "teams", value: 3218, label: "在用团队", trend: [1, 3, 2, 5] },
+    { id: "uptime", value: 99.98, decimals: 2, suffix: "%", label: "近一年可用性" },
+  ];
+
+  it("指标按 dl 输出，读屏拿到最终值，走势线有名字", () => {
+    render(<StatsSection items={items} asOf="2026-11-30" />);
+    expect(screen.getByText("在用团队").closest("dt")).not.toBeNull();
+    const finals = [...document.querySelectorAll('[data-slot="stat-final"]')].map((el) => el.textContent);
+    expect(finals).toEqual(["3,218", "99.98%"]);
+    expect(document.querySelector('[data-slot="stat-final"]')).toHaveClass("sr-only");
+    expect(screen.getByRole("img", { name: "在用团队走势" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "近一年可用性走势" })).toBeNull();
+    expect(screen.getByText("数据截至 2026-11-30")).toBeVisible();
+  });
+
+  it("减弱动效时直接显示最终值", () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <StatsSection items={items} />
+      </MotionConfig>
+    );
+    const shown = [...document.querySelectorAll('[data-slot="stat-value"] [aria-hidden="true"]')].map((el) => el.textContent).join("");
+    expect(shown).toContain("3,218");
+  });
+
+  it("没有减弱动效时从 0 开始滚", () => {
+    render(<StatsSection items={items} />);
+    const shown = [...document.querySelectorAll('[data-slot="stat-value"] [aria-hidden="true"]')].map((el) => el.textContent).join("|");
+    expect(shown).not.toContain("3,218");
+  });
+
+  it("什么都不传时用示例指标，标题区按分节通则", () => {
+    const { container } = render(<StatsSection eyebrow="数据" title="标题" description="说明" />);
+    expect(container.querySelectorAll("dt").length).toBeGreaterThanOrEqual(3);
     expectSectionChrome(container);
   });
 });

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stats-section",
+  "type": "registry:block",
+  "title": "数据统计分节",
+  "description": "三到四张指标卡，进入视口时数字滚到位，每张带一句说明和一条小走势线，底部写数据截至日期。",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "number-ticker"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/stats-section/component.tsx",
+      "target": "components/linyi/stats-section.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "stats-section",
+    "section": "blocks",
+    "code": "B.55",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/stats-section",
+    "specs": [
+      {
+        "label": "进入视口再滚",
+        "content": "数字在进入视口前停在 0，进入后用 number-ticker 滚到位，只滚一次；减弱动效时直接显示最终值。"
+      },
+      {
+        "label": "读屏拿最终值",
+        "content": "指标用 dl 输出，每个数字另有一段读屏文字写最终值，不受滚动过程影响。"
+      },
+      {
+        "label": "手画走势线",
+        "content": "走势线是区块里画的 SVG 折线，按最小最大值归一，带名字「标签走势」；点数少于 2 个不画。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "StatsSection",
+          "kind": "component"
+        },
+        {
+          "name": "StatItem",
+          "kind": "type"
+        },
+        {
+          "name": "StatsSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_STATS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "StatsSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"数据\""
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"每天都在被用起来\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "items",
+              "type": "StatItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_STATS",
+              "description": "指标，不传用示例指标"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "数据截至日期，渲染成「数据截至 …」"
+            },
+            {
+              "name": "locale",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"en-US\"",
+              "description": "数字格式的地区，默认 en-US（千分位逗号）"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "数据统计分节：进入视口后数字滚到位，只滚一次；每个数字另有一段读屏用的最终值。"
+        }
+      ],
+      "primary": "StatsSection",
+      "example": "import { StatsSection } from \"@/components/linyi/stats-section\";\n\nexport function Example() {\n  return (\n    <StatsSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

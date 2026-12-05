@@ -8369,6 +8369,38 @@
           "DEFAULT_FAQ_ITEMS"
         ]
       }
+    },
+    {
+      "name": "stats-section",
+      "type": "registry:block",
+      "title": "数据统计分节",
+      "description": "三到四张指标卡，进入视口时数字滚到位，每张带一句说明和一条小走势线，底部写数据截至日期。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "number-ticker"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/stats-section/component.tsx",
+          "target": "components/linyi/stats-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "stats-section",
+        "section": "blocks",
+        "code": "B.55",
+        "tier": "pro",
+        "exports": [
+          "StatsSection",
+          "DEFAULT_STATS"
+        ]
+      }
     }
   ]
 }
