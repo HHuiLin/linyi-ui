@@ -5066,8 +5066,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"联系\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -5080,8 +5079,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"选好主题，消息会直接到负责的同事手里。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -5805,8 +5803,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"常见问题\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -5819,8 +5816,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"付款、授权和日常使用里常被问到的，都整理在这里。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -7036,8 +7032,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"集成\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -7050,8 +7045,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"悬停或轻点方格，看看每个集成能做什么。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -7590,22 +7584,20 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"订阅\""
+            "source": "own"
           },
           {
             "name": "title",
             "type": "ReactNode",
             "required": false,
             "source": "own",
-            "defaultValue": "\"每周一封，只写有用的更新。\""
+            "defaultValue": "\"新组件和修复，每周一封。\""
           },
           {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"新组件、修过的问题和下周计划，三分钟能读完。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -8760,8 +8752,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"安全\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -8774,8 +8765,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"每天在做的六件事都列在下面，细节写进了白皮书。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -9149,8 +9139,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"数据\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -9163,8 +9152,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"口径写在每张卡片下面，截至日期在最底部。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -9237,8 +9225,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"上手\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -9251,8 +9238,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"点左边的步骤，右边换成那一步的样子。\""
+            "source": "own"
           },
           {
             "name": "headingAs",
@@ -9513,8 +9499,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "eyebrow",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"团队\""
+            "source": "own"
           },
           {
             "name": "title",
@@ -9527,8 +9512,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "name": "description",
             "type": "ReactNode",
             "required": false,
-            "source": "own",
-            "defaultValue": "\"分在设计、工程和运营三组。点开卡片，能看到每个人在管什么。\""
+            "source": "own"
           },
           {
             "name": "headingAs",

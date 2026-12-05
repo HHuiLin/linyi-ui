@@ -37,7 +37,7 @@
       },
       {
         "label": "联系入口",
-        "content": "列表底部常驻「还有别的问题？」加链接；没有匹配时换成虚线框空状态，入口还在。"
+        "content": "列表底部常驻联系链接；没有匹配时换成虚线框空状态，入口还在。"
       }
     ],
     "api": {
@@ -79,8 +79,7 @@
               "name": "eyebrow",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"常见问题\""
+              "source": "own"
             },
             {
               "name": "title",
@@ -93,8 +92,7 @@
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"付款、授权和日常使用里常被问到的，都整理在这里。\""
+              "source": "own"
             },
             {
               "name": "headingAs",

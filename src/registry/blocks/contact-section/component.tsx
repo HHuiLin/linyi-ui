@@ -123,9 +123,9 @@ function ChannelRow({ channel }: { channel: ContactChannel }) {
  * 提交时逐字段校验，焦点移到第一个出错的字段；提交有加载、成功、失败三态。
  */
 export function ContactSection({
-  eyebrow = "联系",
+  eyebrow,
   title = "有问题，直接写给我们。",
-  description = "选好主题，消息会直接到负责的同事手里。",
+  description,
   headingAs,
   channels = DEFAULT_CONTACT_CHANNELS,
   responseTime = "一个工作日",

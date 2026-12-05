@@ -1,15 +1,11 @@
 "use client";
 
-import * as React from "react";
 import { StatsSection } from "./component";
 
-export function StatsSectionDemo({ compact = false }: { compact?: boolean }) {
+export function StatsSectionDemo() {
   return (
     <div className="w-full bg-canvas">
-      <StatsSection
-        description={compact ? null : undefined}
-        asOf="2026-11-30"
-      />
+      <StatsSection asOf="2026-11-30" />
     </div>
   );
 }

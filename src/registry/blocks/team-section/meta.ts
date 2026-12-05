@@ -5,7 +5,7 @@ export const meta: RegistryMeta = {
   section: "blocks",
   code: "B.58",
   name: "团队分节",
-  summary: "成员卡按部门筛选；悬停、聚焦或点按时显示简介和链接；没有头像图时用姓名首字。",
+  summary: "成员卡按部门筛选；悬停、聚焦或点按时展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
   tier: "pro",
   since: "2026-12-06",
   blockCategory: "marketing",

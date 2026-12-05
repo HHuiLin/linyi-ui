@@ -73,7 +73,7 @@ function SectionHeader({
   );
 }
 
-function MemberCard({ member, departmentLabel }: { member: TeamMember; departmentLabel?: string }) {
+function MemberCard({ member }: { member: TeamMember }) {
   const [open, setOpen] = React.useState(false);
   const nameId = React.useId();
   const detailId = React.useId();
@@ -92,13 +92,10 @@ function MemberCard({ member, departmentLabel }: { member: TeamMember; departmen
         hasDetail && "cursor-pointer hover:border-line-strong data-[open=true]:border-line-strong"
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <Avatar size="lg" tone="well">
-          {member.avatarSrc && <AvatarImage src={member.avatarSrc} alt="" />}
-          <AvatarFallback>{Array.from(member.name)[0]}</AvatarFallback>
-        </Avatar>
-        {departmentLabel && <span className="rounded-pill border border-line px-2 py-0.5 text-[11px] text-fg-muted">{departmentLabel}</span>}
-      </div>
+      <Avatar size="lg" tone="well">
+        {member.avatarSrc && <AvatarImage src={member.avatarSrc} alt="" />}
+        <AvatarFallback>{Array.from(member.name)[0]}</AvatarFallback>
+      </Avatar>
       <h3 id={nameId} className="mt-4 text-sm font-medium text-fg">
         {member.name}
       </h3>
@@ -163,9 +160,9 @@ function MemberCard({ member, departmentLabel }: { member: TeamMember; departmen
  * 没有头像图时用姓名第一个字。
  */
 export function TeamSection({
-  eyebrow = "团队",
+  eyebrow,
   title = "这些组件，出自这八个人。",
-  description = "分在设计、工程和运营三组。点开卡片，能看到每个人在管什么。",
+  description,
   headingAs,
   members = DEFAULT_TEAM_MEMBERS,
   departments = members === DEFAULT_TEAM_MEMBERS ? DEFAULT_TEAM_DEPARTMENTS : [],
@@ -176,7 +173,6 @@ export function TeamSection({
   const [department, setDepartment] = React.useState("all");
   const listId = React.useId();
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const labels = React.useMemo(() => new Map(departments.map((d) => [d.id, d.label])), [departments]);
 
   const visible = members.filter((m) => department === "all" || m.department === department);
   const tabs = departments.length > 0 ? [{ id: "all", label: "全部" }, ...departments] : [];
@@ -247,7 +243,7 @@ export function TeamSection({
           {visible.length > 0 ? (
             <div className="grid grid-cols-2 items-start gap-3 @3xl:grid-cols-4">
               {visible.map((member) => (
-                <MemberCard key={member.id} member={member} departmentLabel={labels.get(member.department)} />
+                <MemberCard key={member.id} member={member} />
               ))}
             </div>
           ) : (

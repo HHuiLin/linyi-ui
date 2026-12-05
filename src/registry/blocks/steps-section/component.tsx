@@ -124,9 +124,9 @@ function SectionHeader({
  * 竖向 tablist，上下方向键、Home、End 切换；不自动轮播。
  */
 export function StepsSection({
-  eyebrow = "上手",
+  eyebrow,
   title = "装好、换肤、上线，就这三步。",
-  description = "点左边的步骤，右边换成那一步的样子。",
+  description,
   headingAs,
   steps = DEFAULT_STEPS,
   defaultStepId,
@@ -216,7 +216,7 @@ export function StepsSection({
                       {done ? <Check className="size-3.5" /> : index + 1}
                     </span>
                     <span className="min-w-0 py-1">
-                      <span className="block font-mono-num text-[11px] text-fg-muted">第 {index + 1} 步</span>
+                      <span className="sr-only">第 {index + 1} 步</span>
                       <span className={cn("mt-0.5 block text-sm font-medium", selected ? "text-fg" : "text-fg-secondary")}>{step.title}</span>
                       <span className="mt-1 block text-xs leading-relaxed text-fg-muted">{step.description}</span>
                     </span>

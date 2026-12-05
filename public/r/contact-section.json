@@ -81,8 +81,7 @@
               "name": "eyebrow",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"联系\""
+              "source": "own"
             },
             {
               "name": "title",
@@ -95,8 +94,7 @@
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"选好主题，消息会直接到负责的同事手里。\""
+              "source": "own"
             },
             {
               "name": "headingAs",

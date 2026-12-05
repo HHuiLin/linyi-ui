@@ -22,7 +22,7 @@ export interface FaqCategory {
 export interface FaqContact {
   label: string;
   href: string;
-  /** 链接前的一句话，默认「还有别的问题？」 */
+  /** 链接前的一句话，默认不写 */
   note?: string;
 }
 
@@ -88,9 +88,9 @@ function SectionHeader({
  * 没有匹配时给出联系入口，联系入口也常驻在列表底部。
  */
 export function FaqSection({
-  eyebrow = "常见问题",
+  eyebrow,
   title = "买之前，先把疑问问清楚。",
-  description = "付款、授权和日常使用里常被问到的，都整理在这里。",
+  description,
   headingAs,
   items = DEFAULT_FAQ_ITEMS,
   categories = items === DEFAULT_FAQ_ITEMS ? DEFAULT_FAQ_CATEGORIES : [],
@@ -203,17 +203,12 @@ export function FaqSection({
                 onValueChange={(value) => setOpen((value as string[]).slice(-1))}
                 className="overflow-hidden rounded-panel border border-line bg-surface"
               >
-                {visible.map((item, index) => (
+                {visible.map((item) => (
                   <AccordionItem key={item.id} value={item.id} className="border-b border-line last:border-b-0">
                     <AccordionTrigger className="py-4 text-sm @2xl:px-5">
-                      <span className="flex items-baseline gap-3">
-                        <span aria-hidden="true" className="font-mono-num text-[11px] text-fg-muted">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        {item.question}
-                      </span>
+                      {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-sm" innerClassName="pb-5 pl-[2.6rem] @2xl:px-5 @2xl:pl-[3.1rem]">
+                    <AccordionContent className="text-sm" innerClassName="pb-5 @2xl:px-5">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
@@ -231,8 +226,8 @@ export function FaqSection({
 
           {visible.length > 0 && (
             <p className="mt-6 text-center text-sm text-fg-secondary">
-              {contact.note ?? "还有别的问题？"}
-              <a href={contact.href} className="ui-focus-ring ml-1 rounded-control font-medium text-fg hover:underline">
+              {contact.note && <span className="mr-1">{contact.note}</span>}
+              <a href={contact.href} className="ui-focus-ring rounded-control font-medium text-fg hover:underline">
                 {contact.label}
               </a>
             </p>

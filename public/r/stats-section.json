@@ -67,8 +67,7 @@
               "name": "eyebrow",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"数据\""
+              "source": "own"
             },
             {
               "name": "title",
@@ -81,8 +80,7 @@
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"口径写在每张卡片下面，截至日期在最底部。\""
+              "source": "own"
             },
             {
               "name": "headingAs",

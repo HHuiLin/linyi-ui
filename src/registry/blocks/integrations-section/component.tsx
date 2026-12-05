@@ -148,9 +148,9 @@ function Tile({ item, categoryLabel }: { item: IntegrationItem; categoryLabel?: 
  * 最后一格是「申请接入」，没有匹配时空状态里也给这个入口。
  */
 export function IntegrationsSection({
-  eyebrow = "集成",
+  eyebrow,
   title = "接上你正在用的工具。",
-  description = "悬停或轻点方格，看看每个集成能做什么。",
+  description,
   headingAs,
   items = DEFAULT_INTEGRATIONS,
   categories = DEFAULT_INTEGRATION_CATEGORIES,

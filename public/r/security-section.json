@@ -82,8 +82,7 @@
               "name": "eyebrow",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"安全\""
+              "source": "own"
             },
             {
               "name": "title",
@@ -96,8 +95,7 @@
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"每天在做的六件事都列在下面，细节写进了白皮书。\""
+              "source": "own"
             },
             {
               "name": "headingAs",

@@ -11915,7 +11915,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
       },
       {
         "label": "联系入口",
-        "content": "列表底部常驻「还有别的问题？」加链接；没有匹配时换成虚线框空状态，入口还在。"
+        "content": "列表底部常驻联系链接；没有匹配时换成虚线框空状态，入口还在。"
       }
     ]
   },
@@ -11956,7 +11956,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "blocks",
     "code": "B.56",
     "name": "使用步骤分节",
-    "summary": "左边编号步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
+    "summary": "左边竖排步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
     "tier": "pro",
     "since": "2026-12-06",
     "blockCategory": "marketing",
@@ -12016,7 +12016,7 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
     "section": "blocks",
     "code": "B.58",
     "name": "团队分节",
-    "summary": "成员卡按部门筛选；悬停、聚焦或点按时显示简介和链接；没有头像图时用姓名首字。",
+    "summary": "成员卡按部门筛选；悬停、聚焦或点按时展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
     "tier": "pro",
     "since": "2026-12-06",
     "blockCategory": "marketing",

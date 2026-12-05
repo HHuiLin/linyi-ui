@@ -64,22 +64,20 @@
               "name": "eyebrow",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"订阅\""
+              "source": "own"
             },
             {
               "name": "title",
               "type": "ReactNode",
               "required": false,
               "source": "own",
-              "defaultValue": "\"每周一封，只写有用的更新。\""
+              "defaultValue": "\"新组件和修复，每周一封。\""
             },
             {
               "name": "description",
               "type": "ReactNode",
               "required": false,
-              "source": "own",
-              "defaultValue": "\"新组件、修过的问题和下周计划，三分钟能读完。\""
+              "source": "own"
             },
             {
               "name": "headingAs",

@@ -446,3 +446,42 @@ describe("SecuritySection 安全与信任分节", () => {
 });
 
 void act;
+
+describe("营销分节默认不带辅助文字", () => {
+  const sections: Array<[string, React.ReactElement]> = [
+    ["faq", <FaqSection key="faq" />],
+    ["stats", <StatsSection key="stats" />],
+    ["steps", <StepsSection key="steps" />],
+    ["integrations", <IntegrationsSection key="integrations" />],
+    ["team", <TeamSection key="team" />],
+    ["newsletter", <NewsletterSection key="newsletter" />],
+    ["contact", <ContactSection key="contact" />],
+    ["security", <SecuritySection key="security" />],
+  ];
+
+  it.each(sections)("%s 什么都不传时标题区只有标题", (_name, element) => {
+    const { container } = render(element);
+    const header = container.querySelector("section > div header")!;
+    expect(header.querySelector("h2")).not.toBeNull();
+    expect(header.querySelectorAll("p")).toHaveLength(0);
+  });
+
+  it("常见问题不加编号，也不在链接前加引导句", () => {
+    const { container } = render(<FaqSection />);
+    expect(container.textContent).not.toMatch(/0\d|还有别的问题/);
+    expect(screen.getByRole("link", { name: "写信给我们" })).toBeInTheDocument();
+  });
+
+  it("步骤序号只给读屏，页面上靠顺序和进度线表达", () => {
+    render(<StepsSection />);
+    const tab = screen.getAllByRole("tab")[0];
+    expect(tab).toHaveAccessibleName(/^第 1 步/);
+    expect(within(tab).getByText("第 1 步")).toHaveClass("sr-only");
+  });
+
+  it("成员卡不再重复部门标签", () => {
+    render(<TeamSection />);
+    const card = screen.getByRole("article", { name: "林青" });
+    expect(within(card).queryByText("设计")).toBeNull();
+  });
+});

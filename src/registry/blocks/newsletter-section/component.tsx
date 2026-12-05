@@ -57,9 +57,9 @@ function SectionHeader({
  * 校验在提交时做：先查邮箱格式，再查同意；一次只显示第一条错误，焦点移到出错的地方。
  */
 export function NewsletterSection({
-  eyebrow = "订阅",
-  title = "每周一封，只写有用的更新。",
-  description = "新组件、修过的问题和下周计划，三分钟能读完。",
+  eyebrow,
+  title = "新组件和修复，每周一封。",
+  description,
   headingAs,
   consentLabel = "我同意接收更新邮件",
   requireConsent = true,

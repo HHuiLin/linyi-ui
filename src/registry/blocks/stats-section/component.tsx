@@ -78,9 +78,9 @@ function Trend({ points, label }: { points: number[]; label: string }) {
  * 减弱动效时直接显示最终值。
  */
 export function StatsSection({
-  eyebrow = "数据",
+  eyebrow,
   title = "这些数字，每月更新一次。",
-  description = "口径写在每张卡片下面，截至日期在最底部。",
+  description,
   headingAs,
   items = DEFAULT_STATS,
   asOf,

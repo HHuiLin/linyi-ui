@@ -69,7 +69,6 @@ export const DEFAULT_SECURITY_DOCUMENT: SecurityDocument = {
   label: "下载安全白皮书",
   href: "#security-whitepaper",
   meta: "PDF · 1.2 MB",
-  description: "加密方式、权限模型、备份与应急流程都写在里面。",
 };
 
 /** 分节通则的标题区 */
@@ -94,9 +93,9 @@ function SectionHeader({
  * 只写做法，不写具体认证名。
  */
 export function SecuritySection({
-  eyebrow = "安全",
+  eyebrow,
   title = "数据交给我们，会这样被保护。",
-  description = "每天在做的六件事都列在下面，细节写进了白皮书。",
+  description,
   headingAs,
   measures = DEFAULT_SECURITY_MEASURES,
   status = DEFAULT_SECURITY_STATUS,

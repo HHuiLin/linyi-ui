@@ -8406,7 +8406,7 @@
       "name": "steps-section",
       "type": "registry:block",
       "title": "使用步骤分节",
-      "description": "左边编号步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
+      "description": "左边竖排步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
       "dependencies": [
         "lucide-react"
       ],
@@ -8468,7 +8468,7 @@
       "name": "team-section",
       "type": "registry:block",
       "title": "团队分节",
-      "description": "成员卡按部门筛选；悬停、聚焦或点按时显示简介和链接；没有头像图时用姓名首字。",
+      "description": "成员卡按部门筛选；悬停、聚焦或点按时展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
       "dependencies": [
         "lucide-react"
       ],
