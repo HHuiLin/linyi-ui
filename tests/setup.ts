@@ -65,6 +65,7 @@ if (typeof window !== "undefined") {
 
   const proto = Element.prototype as unknown as Record<string, unknown>;
   proto.scrollIntoView ??= function scrollIntoView() {};
+  proto.scrollTo ??= function scrollTo() {};
   proto.hasPointerCapture ??= () => false;
   proto.setPointerCapture ??= () => {};
   proto.releasePointerCapture ??= () => {};

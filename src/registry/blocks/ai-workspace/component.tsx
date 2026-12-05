@@ -140,7 +140,7 @@ export function AIWorkspace({
 
   const replyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const listEndRef = React.useRef<HTMLDivElement | null>(null);
+  const listRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     return () => {
@@ -150,8 +150,10 @@ export function AIWorkspace({
   }, []);
 
   React.useEffect(() => {
-    if (!compact) {
-      listEndRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    // 只滚消息列表自己；scrollIntoView 会连带滚动外层页面
+    const list = listRef.current;
+    if (!compact && list) {
+      list.scrollTo({ top: list.scrollHeight, behavior: reduce ? "auto" : "smooth" });
     }
   }, [messages.length, thinking, compact, reduce]);
 
@@ -318,7 +320,11 @@ export function AIWorkspace({
       </div>
 
       {/* Conversation Thread */}
-      <div className="no-scrollbar flex max-h-[280px] min-h-[210px] flex-col gap-3 overflow-y-auto bg-canvas/50 p-4">
+      <div
+        ref={listRef}
+        data-slot="ai-workspace-messages"
+        className="no-scrollbar flex max-h-[280px] min-h-[210px] flex-col gap-3 overflow-y-auto bg-canvas/50 p-4"
+      >
         <AnimatePresence initial={false}>
           {messages.map((msg) => {
             const isUser = msg.role === "user";
@@ -383,7 +389,6 @@ export function AIWorkspace({
             </motion.div>
           )}
         </AnimatePresence>
-        <div ref={listEndRef} />
       </div>
 
       {/* Suggestions & Liquid Glass Composer */}
