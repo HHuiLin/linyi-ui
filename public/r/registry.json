@@ -8495,6 +8495,38 @@
           "DEFAULT_TEAM_MEMBERS"
         ]
       }
+    },
+    {
+      "name": "newsletter-section",
+      "type": "registry:block",
+      "title": "订阅分节",
+      "description": "邮箱输入、格式校验和同意勾选；提交有加载、成功、失败三态，成功后表单换成确认信息。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "field",
+        "checkbox",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/newsletter-section/component.tsx",
+          "target": "components/linyi/newsletter-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "newsletter-section",
+        "section": "blocks",
+        "code": "B.59",
+        "tier": "pro",
+        "exports": [
+          "NewsletterSection"
+        ]
+      }
     }
   ]
 }

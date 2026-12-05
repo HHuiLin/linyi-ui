@@ -5212,6 +5212,27 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { ArrowUpRight, ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nexport interface TeamMemberLink {\n  label: string;\n  href: string;\n}\nexport interface TeamDepartment {\n  id: string;\n  label: string;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/newsletter-section": {
+    "slug": "newsletter-section",
+    "registryName": "newsletter-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/newsletter-section.tsx",
+    "registryUrl": "/r/newsletter-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "field",
+      "checkbox",
+      "button"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { MailCheck } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nimport { Button } from \"@/components/linyi/button\";\nimport { Checkbox } from \"@/components/linyi/checkbox\";\nimport { Field, FieldControl, FieldError, FieldLabel } from \"@/components/linyi/field\";\nexport type SubmitState = \"idle\" | \"submitting\" | \"success\" | \"error\";",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

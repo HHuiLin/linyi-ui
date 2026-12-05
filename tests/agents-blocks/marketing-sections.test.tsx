@@ -9,6 +9,7 @@ import { MotionConfig } from "motion/react";
 import { StepsSection } from "@/registry/blocks/steps-section/component";
 import { IntegrationsSection } from "@/registry/blocks/integrations-section/component";
 import { TeamSection } from "@/registry/blocks/team-section/component";
+import { NewsletterSection } from "@/registry/blocks/newsletter-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -279,6 +280,65 @@ describe("TeamSection 团队分节", () => {
     const { container } = render(<TeamSection eyebrow="团队" title="标题" description="说明" />);
     expect(screen.getAllByRole("article").length).toBeGreaterThanOrEqual(4);
     expectSectionChrome(container);
+  });
+});
+
+describe("NewsletterSection 订阅分节", () => {
+  it("格式不对或没勾同意时不提交，焦点到出错字段", async () => {
+    const user = userEvent.setup();
+    const onSubscribe = vi.fn().mockResolvedValue(undefined);
+    render(<NewsletterSection onSubscribe={onSubscribe} />);
+    const email = screen.getByRole("textbox", { name: "邮箱" });
+    await user.type(email, "abc");
+    await user.click(screen.getByRole("button", { name: "订阅" }));
+    expect(screen.getByText("邮箱格式不对")).toBeVisible();
+    expect(email).toHaveFocus();
+    await user.clear(email);
+    await user.type(email, "a@b.cn");
+    await user.click(screen.getByRole("button", { name: "订阅" }));
+    expect(screen.queryByText("邮箱格式不对")).toBeNull();
+    expect(screen.getByText("请先勾选同意")).toBeVisible();
+    expect(onSubscribe).not.toHaveBeenCalled();
+  });
+
+  it("提交中连点只发一次，成功后显示确认，可以换个邮箱", async () => {
+    const user = userEvent.setup();
+    let resolve!: () => void;
+    const onSubscribe = vi.fn(() => new Promise<void>((r) => { resolve = r; }));
+    render(<NewsletterSection onSubscribe={onSubscribe} />);
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.cn");
+    await user.click(screen.getByRole("checkbox"));
+    const submit = screen.getByRole("button", { name: "订阅" });
+    await user.click(submit);
+    await user.click(submit);
+    expect(onSubscribe).toHaveBeenCalledTimes(1);
+    expect(onSubscribe).toHaveBeenCalledWith("a@b.cn");
+    expect(submit).toHaveAttribute("aria-busy", "true");
+    await act(async () => resolve());
+    expect(screen.getByRole("status")).toHaveTextContent("已发送确认邮件到 a@b.cn");
+    await user.click(screen.getByRole("button", { name: "换个邮箱" }));
+    expect(screen.getByRole("textbox", { name: "邮箱" })).toHaveValue("");
+  });
+
+  it("失败时提示并保留邮箱", async () => {
+    const user = userEvent.setup();
+    render(<NewsletterSection requireConsent={false} onSubscribe={() => Promise.reject(new Error("x"))} />);
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.cn{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent("没订阅上，请稍后再试");
+    expect(screen.getByRole("textbox", { name: "邮箱" })).toHaveValue("a@b.cn");
+  });
+
+  it("不传回调时按演示处理，标题区按分节通则", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(<NewsletterSection eyebrow="订阅" title="标题" description="说明" requireConsent={false} />);
+    expectSectionChrome(container);
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.cn{Enter}");
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("a@b.cn");
+    vi.useRealTimers();
   });
 });
 

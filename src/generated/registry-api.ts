@@ -7441,6 +7441,120 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { NavbarBlock } from \"@/components/linyi/navbar-block\";\n\nexport function Example() {\n  return (\n    <NavbarBlock />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/newsletter-section": {
+    "exports": [
+      {
+        "name": "NewsletterSection",
+        "kind": "component"
+      },
+      {
+        "name": "SubmitState",
+        "kind": "type"
+      },
+      {
+        "name": "NewsletterSectionProps",
+        "kind": "type"
+      }
+    ],
+    "components": [
+      {
+        "name": "NewsletterSection",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"订阅\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"每周一封，只讲更新了什么\""
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "consentLabel",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"我同意接收更新邮件，可以随时退订\"",
+            "description": "同意条款那一行的文字"
+          },
+          {
+            "name": "requireConsent",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否要求勾选同意，默认 true"
+          },
+          {
+            "name": "onSubscribe",
+            "type": "((email: string) => Promise<void>)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "demoSubscribe",
+            "description": "提交邮箱。返回的 Promise 失败时显示错误句。"
+          },
+          {
+            "name": "successMessage",
+            "type": "((email: string) => ReactNode)",
+            "required": false,
+            "source": "own",
+            "defaultValue": "(email) => `已发送确认邮件到 ${email}`",
+            "description": "成功后显示的确认信息"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"you@example.com\""
+          },
+          {
+            "name": "submitLabel",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"订阅\""
+          },
+          {
+            "name": "note",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"不会转给别人，每封邮件底部都能退订。\"",
+            "description": "表单下方的小字"
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "订阅分节：邮箱、同意勾选，提交有加载、成功、失败三态。"
+      }
+    ],
+    "primary": "NewsletterSection",
+    "example": "import { NewsletterSection } from \"@/components/linyi/newsletter-section\";\n\nexport function Example() {\n  return (\n    <NewsletterSection />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/not-found-block": {
     "exports": [
       {

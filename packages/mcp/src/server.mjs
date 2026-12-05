@@ -15,6 +15,7 @@ const SECTION_LABEL = {
 
 /** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
 const SYNONYMS = {
+  邮件订阅: ["newsletter-section"],
   成员介绍: ["team-section", "avatar"],
   团队: ["team-section"],
   插件目录: ["integrations-section"],
@@ -250,7 +251,7 @@ const SYNONYMS = {
   方案: ["comparison-table-block", "pricing-matrix", "dual-pricing"],
   横幅: ["cta-ambient-banner"],
   页脚: ["site-footer-matrix"],
-  订阅: ["site-footer-matrix", "billing-subscription-block"],
+  订阅: ["site-footer-matrix", "billing-subscription-block", "newsletter-section"],
   侧栏: ["app-shell-sidebar", "bounce-sidebar", "assistant-sidebar"],
   等待: ["agent-wait-states", "dot-matrix-loader", "spinner"],
   思考中: ["agent-wait-states", "chain-of-thought"],
