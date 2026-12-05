@@ -9126,6 +9126,105 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { TeamRbacPanel } from \"@/components/linyi/team-rbac-panel\";\n\nexport function Example() {\n  return (\n    <TeamRbacPanel members={[]} roles={[]} permissions={[]} />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/team-section": {
+    "exports": [
+      {
+        "name": "TeamSection",
+        "kind": "component"
+      },
+      {
+        "name": "TeamMemberLink",
+        "kind": "type"
+      },
+      {
+        "name": "TeamMember",
+        "kind": "type"
+      },
+      {
+        "name": "TeamDepartment",
+        "kind": "type"
+      },
+      {
+        "name": "TeamSectionProps",
+        "kind": "type"
+      },
+      {
+        "name": "DEFAULT_TEAM_DEPARTMENTS",
+        "kind": "constant"
+      },
+      {
+        "name": "DEFAULT_TEAM_MEMBERS",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "TeamSection",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"团队\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"做这些组件的人\""
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "members",
+            "type": "TeamMember[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_TEAM_MEMBERS",
+            "description": "成员，不传用示例成员"
+          },
+          {
+            "name": "departments",
+            "type": "TeamDepartment[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "members === DEFAULT_TEAM_MEMBERS ? DEFAULT_TEAM_DEPARTMENTS : []",
+            "description": "部门筛选；不传时按示例部门，传空数组不显示筛选"
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"这个部门还没有成员\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "团队分节：成员卡按部门筛选；悬停、聚焦或点按卡片时显示简介和链接。"
+      }
+    ],
+    "primary": "TeamSection",
+    "example": "import { TeamSection } from \"@/components/linyi/team-section\";\n\nexport function Example() {\n  return (\n    <TeamSection />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/testimonials-wall": {
     "exports": [
       {

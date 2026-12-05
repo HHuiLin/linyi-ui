@@ -8463,6 +8463,38 @@
           "DEFAULT_INTEGRATIONS"
         ]
       }
+    },
+    {
+      "name": "team-section",
+      "type": "registry:block",
+      "title": "团队分节",
+      "description": "成员卡按部门筛选；悬停、聚焦或点按时显示简介和链接；没有头像图时用姓名首字。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "avatar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/team-section/component.tsx",
+          "target": "components/linyi/team-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "team-section",
+        "section": "blocks",
+        "code": "B.58",
+        "tier": "pro",
+        "exports": [
+          "TeamSection",
+          "DEFAULT_TEAM_DEPARTMENTS",
+          "DEFAULT_TEAM_MEMBERS"
+        ]
+      }
     }
   ]
 }

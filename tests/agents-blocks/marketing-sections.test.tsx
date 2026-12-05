@@ -8,6 +8,7 @@ import { StatsSection } from "@/registry/blocks/stats-section/component";
 import { MotionConfig } from "motion/react";
 import { StepsSection } from "@/registry/blocks/steps-section/component";
 import { IntegrationsSection } from "@/registry/blocks/integrations-section/component";
+import { TeamSection } from "@/registry/blocks/team-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -231,6 +232,52 @@ describe("IntegrationsSection 集成分节", () => {
   it("什么都不传时用示例集成，标题区按分节通则", () => {
     const { container } = render(<IntegrationsSection eyebrow="集成" title="标题" description="说明" />);
     expect(screen.getAllByRole("listitem").length).toBeGreaterThan(6);
+    expectSectionChrome(container);
+  });
+});
+
+describe("TeamSection 团队分节", () => {
+  const members = [
+    { id: "1", name: "林青", role: "设计负责人", department: "design", bio: "做界面", links: [{ label: "主页", href: "#a" }] },
+    { id: "2", name: "周远", role: "工程师", department: "eng" },
+  ];
+  const departments = [
+    { id: "design", label: "设计" },
+    { id: "eng", label: "工程" },
+    { id: "ops", label: "运营" },
+  ];
+
+  it("按部门筛选，空部门有提示，头像回退到首字", async () => {
+    const user = userEvent.setup();
+    render(<TeamSection members={members} departments={departments} />);
+    expect(screen.getByText("林", { selector: '[data-slot="avatar-fallback"]' })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "工程" }));
+    expect(screen.queryByRole("article", { name: "林青" })).toBeNull();
+    expect(screen.getByRole("article", { name: "周远" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "运营" }));
+    expect(screen.getByText("这个部门还没有成员")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "查看全部" }));
+    expect(screen.getByRole("tab", { name: "全部" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("点按卡片显示简介和链接，键盘用简介按钮展开", async () => {
+    const user = userEvent.setup();
+    render(<TeamSection members={members} />);
+    const card = screen.getByRole("article", { name: "林青" });
+    expect(card).toHaveAttribute("data-open", "false");
+    await user.click(card);
+    expect(card).toHaveAttribute("data-open", "true");
+    expect(within(card).getByRole("link", { name: "主页" })).toHaveAttribute("href", "#a");
+    const toggle = within(card).getByRole("button", { name: "林青的简介" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    expect(card).toHaveAttribute("data-open", "false");
+  });
+
+  it("什么都不传时用示例成员，标题区按分节通则", () => {
+    const { container } = render(<TeamSection eyebrow="团队" title="标题" description="说明" />);
+    expect(screen.getAllByRole("article").length).toBeGreaterThanOrEqual(4);
     expectSectionChrome(container);
   });
 });

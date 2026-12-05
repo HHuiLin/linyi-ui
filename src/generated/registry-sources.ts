@@ -5193,6 +5193,25 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nexport interface IntegrationItem {\n  id: string;\n  name: string;\n  /** 对应 `categories` 里的 id */\n  category: string;\n  description: string;\n  icon: React.ReactNode;\n  /** 有链接时展开后多一个「查看详情」 */\n  href?: string;\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/team-section": {
+    "slug": "team-section",
+    "registryName": "team-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/team-section.tsx",
+    "registryUrl": "/r/team-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "avatar"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nimport * as React from \"react\";\nimport { ArrowUpRight, ChevronDown } from \"lucide-react\";\nimport { cn } from \"@/lib/cn\";\nexport interface TeamMemberLink {\n  label: string;\n  href: string;\n}\nexport interface TeamDepartment {\n  id: string;\n  label: string;\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 
