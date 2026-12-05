@@ -5642,6 +5642,135 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
     "example": "import { EvalBenchmarkMatrix } from \"@/components/linyi/eval-benchmark-matrix\";\n\nexport function Example() {\n  return (\n    <EvalBenchmarkMatrix />\n  );\n}\n",
     "exampleVerified": true
   },
+  "blocks/faq-section": {
+    "exports": [
+      {
+        "name": "FaqSection",
+        "kind": "component"
+      },
+      {
+        "name": "FaqItem",
+        "kind": "type"
+      },
+      {
+        "name": "FaqCategory",
+        "kind": "type"
+      },
+      {
+        "name": "FaqContact",
+        "kind": "type"
+      },
+      {
+        "name": "FaqSectionProps",
+        "kind": "type"
+      },
+      {
+        "name": "DEFAULT_FAQ_CATEGORIES",
+        "kind": "constant"
+      },
+      {
+        "name": "DEFAULT_FAQ_ITEMS",
+        "kind": "constant"
+      }
+    ],
+    "components": [
+      {
+        "name": "FaqSection",
+        "props": [
+          {
+            "name": "eyebrow",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"常见问题\""
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"购买前常问的几件事\""
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "headingAs",
+            "type": "\"h2\" | \"h3\"",
+            "required": false,
+            "source": "own"
+          },
+          {
+            "name": "items",
+            "type": "FaqItem[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_FAQ_ITEMS",
+            "description": "问题列表，不传用示例问题"
+          },
+          {
+            "name": "categories",
+            "type": "FaqCategory[]",
+            "required": false,
+            "source": "own",
+            "defaultValue": "items === DEFAULT_FAQ_ITEMS ? DEFAULT_FAQ_CATEGORIES : []",
+            "description": "类别筛选；不传时按示例类别，传空数组不显示筛选"
+          },
+          {
+            "name": "searchable",
+            "type": "boolean",
+            "required": false,
+            "source": "own",
+            "defaultValue": "true",
+            "description": "是否显示搜索框，默认 true"
+          },
+          {
+            "name": "defaultOpenId",
+            "type": "string | null",
+            "required": false,
+            "source": "own",
+            "description": "首次渲染时展开的问题；`null` 全部收起；默认第一条"
+          },
+          {
+            "name": "contact",
+            "type": "FaqContact",
+            "required": false,
+            "source": "own",
+            "defaultValue": "DEFAULT_CONTACT",
+            "description": "列表底部和空结果里的联系入口"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"搜索问题\""
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "source": "own",
+            "defaultValue": "\"没有找到相关问题\""
+          }
+        ],
+        "inherited": [
+          {
+            "from": "react-dom",
+            "count": 277
+          }
+        ],
+        "acceptsRef": true,
+        "description": "常见问题分节：类别筛选加搜索，手风琴一次只开一条； 没有匹配时给出联系入口，联系入口也常驻在列表底部。"
+      }
+    ],
+    "primary": "FaqSection",
+    "example": "import { FaqSection } from \"@/components/linyi/faq-section\";\n\nexport function Example() {\n  return (\n    <FaqSection />\n  );\n}\n",
+    "exampleVerified": true
+  },
   "blocks/feature-bento": {
     "exports": [
       {

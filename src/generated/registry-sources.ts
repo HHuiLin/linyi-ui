@@ -5116,6 +5116,26 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
     "previewSnippet": "export interface NavbarLink {\n  id: string;\n  label: string;\n  href: string;\n  description?: string;\n  icon?: React.ReactNode;\n}\nexport interface NavbarMenu {\n  id: string;\n  label: string;\n  links: NavbarLink[];\n}",
     "componentCode": "",
     "demoCode": ""
+  },
+  "blocks/faq-section": {
+    "slug": "faq-section",
+    "registryName": "faq-section",
+    "section": "blocks",
+    "targetPath": "components/linyi/faq-section.tsx",
+    "registryUrl": "/r/faq-section.json",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "cn",
+      "linyi-theme",
+      "accordion",
+      "input"
+    ],
+    "tier": "pro",
+    "previewSnippet": "\"use client\";\nexport interface FaqItem {\n  id: string;\n  question: string;\n  answer: React.ReactNode;\n  /** 对应 `categories` 里的 id */\n  category: string;\n}\nexport interface FaqCategory {\n  id: string;\n  label: string;\n}",
+    "componentCode": "",
+    "demoCode": ""
   }
 };
 

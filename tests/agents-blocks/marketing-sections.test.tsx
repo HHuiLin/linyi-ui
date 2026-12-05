@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { NavbarBlock } from "@/registry/blocks/navbar-block/component";
+import { FaqSection } from "@/registry/blocks/faq-section/component";
 
 describe("NavbarBlock 营销导航栏", () => {
   const items = [
@@ -55,6 +56,60 @@ describe("NavbarBlock 营销导航栏", () => {
   });
 });
 
-// 后面的任务会用到
+/** 分节通则第 2 条：根节点、容器、标题区写法统一 */
+function expectSectionChrome(container: HTMLElement) {
+  const root = container.firstElementChild as HTMLElement;
+  expect(root.tagName).toBe("SECTION");
+  expect(root.className).toContain("@container");
+  const heading = within(root).getByRole("heading", { level: 2 });
+  expect(heading.className).toContain("text-balance text-2xl font-semibold tracking-tight text-fg @2xl:text-3xl");
+  const header = heading.closest("header")!;
+  expect(header.querySelector("p")!.className).toContain("font-mono-num text-[11px] text-fg-muted");
+}
+
+describe("FaqSection 常见问题分节", () => {
+  const items = [
+    { id: "1", question: "怎么退款？", answer: "七天内可退", category: "billing" },
+    { id: "2", question: "支持团队吗？", answer: "支持席位", category: "team" },
+  ];
+  const categories = [
+    { id: "billing", label: "付款" },
+    { id: "team", label: "团队" },
+  ];
+
+  it("搜索只留下匹配的问题", async () => {
+    const user = userEvent.setup();
+    render(<FaqSection items={items} categories={categories} />);
+    await user.type(screen.getByRole("searchbox", { name: "搜索问题" }), "退款");
+    expect(screen.getByRole("button", { name: "怎么退款？" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "支持团队吗？" })).toBeNull();
+  });
+
+  it("没有结果时给出联系入口", async () => {
+    const user = userEvent.setup();
+    render(<FaqSection items={items} contact={{ label: "联系我们", href: "#contact" }} />);
+    await user.type(screen.getByRole("searchbox", { name: "搜索问题" }), "发票抬头");
+    expect(screen.getByText("没有找到相关问题")).toBeVisible();
+    expect(screen.getAllByRole("link", { name: "联系我们" })[0]).toHaveAttribute("href", "#contact");
+  });
+
+  it("切类别只看这一类，展开一条时其余收起", async () => {
+    const user = userEvent.setup();
+    render(<FaqSection items={items} categories={categories} defaultOpenId={null} />);
+    await user.click(screen.getByRole("button", { name: "怎么退款？" }));
+    expect(screen.getByRole("button", { name: "怎么退款？" })).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("button", { name: "支持团队吗？" }));
+    expect(screen.getByRole("button", { name: "怎么退款？" })).toHaveAttribute("aria-expanded", "false");
+    await user.click(screen.getByRole("tab", { name: "团队" }));
+    expect(screen.queryByRole("button", { name: "怎么退款？" })).toBeNull();
+  });
+
+  it("什么都不传时用示例问题，标题区按分节通则", () => {
+    const { container } = render(<FaqSection eyebrow="常见问题" title="购买前常问的事" description="说明" />);
+    expect(screen.getAllByRole("button").length).toBeGreaterThan(3);
+    expectSectionChrome(container);
+  });
+});
+
 void act;
 void vi;

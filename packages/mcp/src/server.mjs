@@ -15,6 +15,9 @@ const SECTION_LABEL = {
 
 /** 场景同义词：中文业务说法与组件英文命名互相扩展，弥补中文无分词带来的漏检 */
 const SYNONYMS = {
+  FAQ: ["faq-section"],
+  问答: ["faq-section", "accordion"],
+  常见问题: ["faq-section"],
   官网导航: ["navbar-block"],
   顶栏: ["navbar-block"],
   导航栏: ["navbar-block", "navigation-menu"],
