@@ -11,7 +11,7 @@ export interface ProBlockIndexProps {
   onSelect: (filter: ProWallFilter) => void;
 }
 
-// 照 shadcn `apps/v4/components/blocks-nav.tsx`（MIT）：一排文字链接，次要色，悬停和当前项用主色，隐藏的分类不渲染
+// 一排文字链接：次要色，悬停和当前项用主色，隐藏的分类不渲染
 const LINK_CLASS =
   "flex h-7 shrink-0 items-center justify-center rounded-sm px-4 text-center text-base font-medium text-fg-secondary transition-colors first:pl-0 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[active=true]:text-fg motion-reduce:transition-none";
 

@@ -43,7 +43,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
     }
   };
 
-  // Trigger A: Route exploration (after visiting 3+ pages, delay 8s — matches beUI)
+  // Trigger A: Route exploration (after visiting 3+ pages, delay 8s)
   useEffect(() => {
     if (
       proUnlocked ||
