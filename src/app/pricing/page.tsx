@@ -41,9 +41,9 @@ export default function PricingPage() {
     const query = parsePlanQuery(window.location.search);
     if (!query) return;
     setPreset(query);
-    const seatText = query.audience === "team" ? `${query.seats} 席位 · ` : "";
-    const cycleText = query.sku === "blocks-yearly" || query.sku === "ui-yearly" ? "年度" : "买断";
-    setSelectedNote(`已选择 ${SKU_NAMES[query.sku as Exclude<PricingSkuId, "free">]}（${seatText}${cycleText}）`);
+    // 档位名里已经带了周期（如「Pro 区块与整页（买断）」），这里只补席位
+    const seatText = query.audience === "team" ? `（${query.seats} 席位）` : "";
+    setSelectedNote(`已选择 ${SKU_NAMES[query.sku as Exclude<PricingSkuId, "free">]}${seatText}`);
   }, []);
 
   const counts = useMemo(() => {

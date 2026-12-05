@@ -35,5 +35,5 @@ export const PRO_DELIVERY: readonly { title: string; desc: string }[] = [
   { title: "源码交付", desc: "shadcn CLI 把源码写进你的仓库，改样式和状态都直接改文件。" },
   { title: "浅色与深色", desc: "同一套令牌切换两种表面，换品牌色只改变量。" },
   { title: "代理可查询", desc: "llms.txt 和 MCP 列出全部条目，编码代理能按名字找到要装的区块。" },
-  { title: "键盘与读屏", desc: "每个区块都过一遍无障碍测试，焦点顺序和读屏名字随源码交付。" },
+  { title: "键盘与读屏", desc: "每个区块的演示都跑过自动无障碍检查，按钮和控件的读屏名字随源码交付。" },
 ];

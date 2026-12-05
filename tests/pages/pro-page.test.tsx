@@ -144,6 +144,11 @@ describe("Pro 卖点", () => {
     for (const text of PRO_HERO_POINTS) expect(screen.getByText(text)).toBeVisible();
     for (const item of PRO_DELIVERY) expect(screen.getByRole("heading", { name: item.title })).toBeVisible();
   });
+
+  it("卖点不承诺测试没覆盖的内容", () => {
+    const text = PRO_DELIVERY.map((item) => item.desc).join("");
+    expect(text).not.toMatch(/焦点顺序/);
+  });
 });
 
 describe("定价预选参数", () => {
@@ -169,6 +174,13 @@ describe("定价页读取预选", () => {
     render(<AppProvider><PricingRoute /></AppProvider>);
     expect(await screen.findByText(/已选择 Pro 全量含模板（5 席位/)).toBeVisible();
     expect(screen.getByRole("tab", { name: /团队/ })).toHaveAttribute("aria-selected", "true");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("区块档买断只写一次周期", async () => {
+    window.history.replaceState(null, "", "/pricing/?plan=blocks-lifetime&audience=team&seats=5");
+    render(<AppProvider><PricingRoute /></AppProvider>);
+    expect(await screen.findByText("已选择 Pro 区块与整页（买断）（5 席位）")).toBeVisible();
     window.history.replaceState(null, "", "/");
   });
 
@@ -199,6 +211,39 @@ describe("Pro 页版块顺序", () => {
     render(<AppProvider><ProPage /></AppProvider>);
     await user.click(screen.getByRole("button", { name: /定价与转化/ }));
     expect(screen.getByRole("tab", { name: /定价与转化/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("先在索引点了分组，再点「浏览全部」，卡片墙回到全部", async () => {
+    const user = userEvent.setup();
+    render(<AppProvider><ProPage /></AppProvider>);
+    await user.click(screen.getByRole("button", { name: /定价与转化/ }));
+    await user.click(screen.getByRole("link", { name: /浏览全部 \d+ 个 Pro 区块/ }));
+    // 卡片墙里的演示也有「全部」标签，只看卡片墙自己的筛选条（第一个带 aria-label 的那个）
+    const wall = document.getElementById("pro-all-wall")!;
+    const wallAll = within(wall).getAllByRole("tab", { name: "全部" })[0];
+    expect(wallAll).toHaveAttribute("aria-label", "全部");
+    expect(wallAll).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("减弱动效时，索引跳转不用平滑滚动", async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    render(<AppProvider><ProPage /></AppProvider>);
+    await user.click(screen.getByRole("button", { name: /AI 工作台/ }));
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "auto" }));
+    spy.mockRestore();
+    window.matchMedia = original;
   });
 
   it("在定价里选全量，跳到带参数的定价页", async () => {

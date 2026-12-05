@@ -31,7 +31,8 @@ const PRO_SCENES: readonly BlockScene[] = [
 ];
 
 function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
 function SceneCaption({ scene }: { scene: BlockScene }) {
@@ -101,7 +102,11 @@ export default function ProPage() {
             >
               <span>选择方案</span>
             </a>
-            <a href="#pro-all-wall" className="ui-btn ui-btn-default px-5 h-control-lg text-xs">
+            <a
+              href="#pro-all-wall"
+              className="ui-btn ui-btn-default px-5 h-control-lg text-xs"
+              onClick={() => setWallFilter("all")}
+            >
               <span>浏览全部 {stats.blocks} 个 Pro 区块</span>
             </a>
           </div>
