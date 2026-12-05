@@ -106,6 +106,7 @@ async function main() {
     : {};
   const nextBaseline: Record<string, number> = {};
 
+  const proBlockSlugs = new Set<string>();
   let count = 0;
   for (const section of SECTIONS) {
     const sectionDir = path.join(REGISTRY_DIR, section);
@@ -140,6 +141,7 @@ async function main() {
         problems.push({ item: key, rule: "编号格式", detail: `编号 ${meta.code} 应为 ${CODE_PREFIX[section]}.NN` });
       }
       if (section === "blocks") {
+        if (meta.tier === "pro") proBlockSlugs.add(slug);
         if (!meta.blockCategory || !BLOCK_CATEGORIES.has(meta.blockCategory)) {
           problems.push({
             item: key,
@@ -198,6 +200,27 @@ async function main() {
           detail: `组件源码出现 ${bareHex.length} 处裸 #hex 色值（基线允许 ${allowed} 处）：${bareHex.slice(0, 5).join("、")}，请改用语义变量或 var(--x, #hex) 回退写法`,
         });
       }
+    }
+  }
+
+  // `/pro` 的区块索引与卡片墙按用途分组：每个 Pro 区块恰好归一组，分组里只放 Pro 区块
+  const proIndex = (await import(pathToFileURL(path.join(ROOT, "src", "data", "pro-index.ts")).href)) as {
+    PRO_GROUPS: readonly { id: string; slugs: readonly string[] }[];
+  };
+  const grouped = new Map<string, number>();
+  for (const group of proIndex.PRO_GROUPS) {
+    for (const slug of group.slugs) grouped.set(slug, (grouped.get(slug) ?? 0) + 1);
+  }
+  for (const slug of proBlockSlugs) {
+    if (!grouped.has(slug)) {
+      problems.push({ item: `blocks/${slug}`, rule: "Pro 用途分组", detail: "没有写进 src/data/pro-index.ts" });
+    }
+  }
+  for (const [slug, times] of grouped) {
+    if (!proBlockSlugs.has(slug)) {
+      problems.push({ item: `blocks/${slug}`, rule: "Pro 用途分组", detail: "分组里的条目不是 Pro 区块" });
+    } else if (times > 1) {
+      problems.push({ item: `blocks/${slug}`, rule: "Pro 用途分组", detail: `在 src/data/pro-index.ts 里出现了 ${times} 次` });
     }
   }
 

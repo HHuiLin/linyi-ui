@@ -3,6 +3,7 @@ import { CATALOG_ITEMS } from "@/data/catalog";
 import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
 import { getProStats } from "@/data/pro-sales";
+import { PRO_GROUPS, findProGroup } from "@/data/pro-index";
 
 describe("Pro 页数字", () => {
   it("四个数都从数据文件算，且都大于 0", () => {
@@ -12,5 +13,22 @@ describe("Pro 页数字", () => {
     expect(stats.templates).toBe(TEMPLATES.length);
     expect(stats.free).toBe(CATALOG_ITEMS.filter((i) => i.tier === "free").length);
     for (const value of Object.values(stats)) expect(value).toBeGreaterThan(0);
+  });
+});
+
+describe("Pro 区块分组", () => {
+  const proBlocks = CATALOG_ITEMS.filter((i) => i.section === "blocks" && i.tier === "pro").map((i) => i.slug);
+
+  it("每个 Pro 区块恰好属于一个分组，分组里没有别的 slug", () => {
+    const listed = PRO_GROUPS.flatMap((g) => g.slugs);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual([...proBlocks].sort());
+  });
+
+  it("八个分组按固定顺序排列，每组至少一个", () => {
+    expect(PRO_GROUPS.map((g) => g.id)).toEqual(["hero", "feature", "pricing", "brand", "dashboard", "account", "ai", "oriental"]);
+    for (const g of PRO_GROUPS) expect(g.slugs.length).toBeGreaterThan(0);
+    expect(findProGroup("pricing-matrix")).toBe("pricing");
+    expect(findProGroup("button")).toBeUndefined();
   });
 });
