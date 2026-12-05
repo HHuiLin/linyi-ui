@@ -9,6 +9,7 @@ import { PRO_GROUPS, findProGroup } from "@/data/pro-index";
 import { AppProvider } from "@/components/app-provider";
 import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
+import { BlockSceneShowcase } from "@/components/blocks/block-scene-showcase";
 
 
 const routerPush = vi.fn();
@@ -70,5 +71,58 @@ describe("Pro 卡片墙与索引", () => {
     expect(screen.getByRole("link", { name: /整站模板/ })).toHaveAttribute("href", "#pro-templates");
     await user.click(screen.getByRole("button", { name: /AI 工作台/ }));
     expect(picked).toEqual(["ai"]);
+  });
+});
+
+const SCENES = [
+  { slug: "hero-showcase-scroll", label: "首屏" },
+  { slug: "pricing-matrix", label: "定价" },
+  { slug: "agent-chat-shell", label: "AI 工作台" },
+] as const;
+
+describe("区块预览窗", () => {
+  it("键盘左右、Home、End 切换标签", async () => {
+    const user = userEvent.setup();
+    render(<AppProvider><BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" /></AppProvider>);
+    screen.getByRole("tab", { name: "首屏" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "定价" })).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{End}");
+    expect(screen.getByRole("tab", { name: "AI 工作台" })).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Home}");
+    expect(screen.getByRole("tab", { name: "首屏" })).toHaveFocus();
+  });
+
+  it("deferUntilVisible 时，进入视口前没有 iframe，进入后有", () => {
+    const original = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    } as never;
+    const { container, unmount } = render(
+      <AppProvider><BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" deferUntilVisible /></AppProvider>
+    );
+    expect(container.querySelector("iframe")).toBeNull();
+    unmount();
+    globalThis.IntersectionObserver = original;
+    const again = render(
+      <AppProvider><BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" deferUntilVisible /></AppProvider>
+    );
+    expect(again.container.querySelector("iframe")).not.toBeNull();
+  });
+
+  it("caption 跟着当前标签变", async () => {
+    const user = userEvent.setup();
+    render(
+      <AppProvider>
+        <BlockSceneShowcase scenes={SCENES} ariaLabel="Pro 区块" layoutId="t" caption={(s) => `当前：${s.label}`} />
+      </AppProvider>
+    );
+    await user.click(screen.getByRole("tab", { name: "定价" }));
+    expect(screen.getByText("当前：定价")).toBeVisible();
   });
 });
