@@ -44498,6 +44498,1000 @@
       "primary": "TokenSwap",
       "example": "import { TokenSwap } from \"@/components/linyi/token-swap\";\n\nexport function Example() {\n  return (\n    <TokenSwap networks={[]} tokens={[]} />\n  );\n}\n",
       "exampleVerified": true
+    },
+    {
+      "name": "navbar-block",
+      "slug": "navbar-block",
+      "section": "blocks",
+      "code": "B.53",
+      "title": "营销导航栏",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "NavbarBlock",
+          "kind": "component"
+        },
+        {
+          "name": "NavbarLink",
+          "kind": "type"
+        },
+        {
+          "name": "NavbarMenu",
+          "kind": "type"
+        },
+        {
+          "name": "NavbarItem",
+          "kind": "type"
+        },
+        {
+          "name": "NavbarBlockProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_NAVBAR_ITEMS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "NavbarBlock",
+          "props": [
+            {
+              "name": "brand",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "<DefaultBrand />",
+              "description": "左侧品牌，不传用示例品牌"
+            },
+            {
+              "name": "items",
+              "type": "NavbarItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_NAVBAR_ITEMS",
+              "description": "导航项：带 `links` 的是下拉菜单，带 `href` 的是直达链接"
+            },
+            {
+              "name": "actions",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "<DefaultActions />",
+              "description": "右侧操作，窄屏时排在抽屉底部"
+            },
+            {
+              "name": "scrollContainer",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "监听这个容器的滚动；不传就监听 window。"
+            },
+            {
+              "name": "condenseAt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "24",
+              "description": "滚过多少像素后收窄，默认 24"
+            },
+            {
+              "name": "drawerTitle",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"导航\"",
+              "description": "窄屏抽屉的标题"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "营销导航栏：顶部透明，滚过 `condenseAt` 后收窄并加底色。"
+        }
+      ],
+      "primary": "NavbarBlock",
+      "example": "import { NavbarBlock } from \"@/components/linyi/navbar-block\";\n\nexport function Example() {\n  return (\n    <NavbarBlock />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "faq-section",
+      "slug": "faq-section",
+      "section": "blocks",
+      "code": "B.54",
+      "title": "常见问题分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "FaqSection",
+          "kind": "component"
+        },
+        {
+          "name": "FaqItem",
+          "kind": "type"
+        },
+        {
+          "name": "FaqCategory",
+          "kind": "type"
+        },
+        {
+          "name": "FaqContact",
+          "kind": "type"
+        },
+        {
+          "name": "FaqSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_FAQ_CATEGORIES",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_FAQ_ITEMS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "FaqSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"买之前，先把疑问问清楚。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "items",
+              "type": "FaqItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_FAQ_ITEMS",
+              "description": "问题列表，不传用示例问题"
+            },
+            {
+              "name": "categories",
+              "type": "FaqCategory[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "items === DEFAULT_FAQ_ITEMS ? DEFAULT_FAQ_CATEGORIES : []",
+              "description": "类别筛选；不传时按示例类别，传空数组不显示筛选"
+            },
+            {
+              "name": "searchable",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否显示搜索框，默认 true"
+            },
+            {
+              "name": "defaultOpenId",
+              "type": "string | null",
+              "required": false,
+              "source": "own",
+              "description": "首次渲染时展开的问题；`null` 全部收起；默认第一条"
+            },
+            {
+              "name": "contact",
+              "type": "FaqContact",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CONTACT",
+              "description": "列表底部和空结果里的联系入口"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"搜索问题\""
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"没有找到相关问题\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "常见问题分节：类别筛选加搜索，手风琴一次只开一条； 没有匹配时给出联系入口，联系入口也常驻在列表底部。"
+        }
+      ],
+      "primary": "FaqSection",
+      "example": "import { FaqSection } from \"@/components/linyi/faq-section\";\n\nexport function Example() {\n  return (\n    <FaqSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "stats-section",
+      "slug": "stats-section",
+      "section": "blocks",
+      "code": "B.55",
+      "title": "数据统计分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "StatsSection",
+          "kind": "component"
+        },
+        {
+          "name": "StatItem",
+          "kind": "type"
+        },
+        {
+          "name": "StatsSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_STATS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "StatsSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"这些数字，每月更新一次。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "items",
+              "type": "StatItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_STATS",
+              "description": "指标，不传用示例指标"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "数据截至日期，渲染成「数据截至 …」"
+            },
+            {
+              "name": "locale",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"en-US\"",
+              "description": "数字格式的地区，默认 en-US（千分位逗号）"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "数据统计分节：进入视口后数字滚到位，只滚一次；每个数字另有一段读屏用的最终值。"
+        }
+      ],
+      "primary": "StatsSection",
+      "example": "import { StatsSection } from \"@/components/linyi/stats-section\";\n\nexport function Example() {\n  return (\n    <StatsSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "steps-section",
+      "slug": "steps-section",
+      "section": "blocks",
+      "code": "B.56",
+      "title": "使用步骤分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "StepsSection",
+          "kind": "component"
+        },
+        {
+          "name": "StepItem",
+          "kind": "type"
+        },
+        {
+          "name": "StepsSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_STEPS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "StepsSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"装好、换肤、上线。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "steps",
+              "type": "StepItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_STEPS",
+              "description": "步骤，不传用示例步骤"
+            },
+            {
+              "name": "defaultStepId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "首次渲染时选中的步骤，默认第一步"
+            },
+            {
+              "name": "onStepChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "使用步骤分节：左边竖排步骤，右边跟着换演示面板。"
+        }
+      ],
+      "primary": "StepsSection",
+      "example": "import { StepsSection } from \"@/components/linyi/steps-section\";\n\nexport function Example() {\n  return (\n    <StepsSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "integrations-section",
+      "slug": "integrations-section",
+      "section": "blocks",
+      "code": "B.57",
+      "title": "集成分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "IntegrationsSection",
+          "kind": "component"
+        },
+        {
+          "name": "IntegrationItem",
+          "kind": "type"
+        },
+        {
+          "name": "IntegrationCategory",
+          "kind": "type"
+        },
+        {
+          "name": "IntegrationsRequestAction",
+          "kind": "type"
+        },
+        {
+          "name": "IntegrationsSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_INTEGRATION_CATEGORIES",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_INTEGRATIONS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "IntegrationsSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"接上你正在用的工具。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "items",
+              "type": "IntegrationItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_INTEGRATIONS",
+              "description": "集成，不传用示例集成"
+            },
+            {
+              "name": "categories",
+              "type": "IntegrationCategory[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_INTEGRATION_CATEGORIES",
+              "description": "类别筛选，不传用示例类别"
+            },
+            {
+              "name": "requestAction",
+              "type": "IntegrationsRequestAction | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_REQUEST",
+              "description": "最后一格「申请接入」，传 null 不显示"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"搜索集成\""
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"没有匹配的集成\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "集成分节：方格按类别筛选、能搜索；悬停或聚焦时翻出说明，触屏点按翻出。"
+        }
+      ],
+      "primary": "IntegrationsSection",
+      "example": "import { IntegrationsSection } from \"@/components/linyi/integrations-section\";\n\nexport function Example() {\n  return (\n    <IntegrationsSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "team-section",
+      "slug": "team-section",
+      "section": "blocks",
+      "code": "B.58",
+      "title": "团队分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "TeamSection",
+          "kind": "component"
+        },
+        {
+          "name": "TeamMemberLink",
+          "kind": "type"
+        },
+        {
+          "name": "TeamMember",
+          "kind": "type"
+        },
+        {
+          "name": "TeamDepartment",
+          "kind": "type"
+        },
+        {
+          "name": "TeamSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_TEAM_DEPARTMENTS",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_TEAM_MEMBERS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "TeamSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"这些组件，出自这八个人。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "members",
+              "type": "TeamMember[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_TEAM_MEMBERS",
+              "description": "成员，不传用示例成员"
+            },
+            {
+              "name": "departments",
+              "type": "TeamDepartment[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "members === DEFAULT_TEAM_MEMBERS ? DEFAULT_TEAM_DEPARTMENTS : []",
+              "description": "部门筛选；不传时按示例部门，传空数组不显示筛选"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"这个部门还没有成员\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "团队分节：成员卡按部门筛选；点按卡片或简介按钮展开简介和链接，收起时里面的链接不能聚焦。"
+        }
+      ],
+      "primary": "TeamSection",
+      "example": "import { TeamSection } from \"@/components/linyi/team-section\";\n\nexport function Example() {\n  return (\n    <TeamSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "newsletter-section",
+      "slug": "newsletter-section",
+      "section": "blocks",
+      "code": "B.59",
+      "title": "订阅分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "NewsletterSection",
+          "kind": "component"
+        },
+        {
+          "name": "SubmitState",
+          "kind": "type"
+        },
+        {
+          "name": "NewsletterSectionProps",
+          "kind": "type"
+        }
+      ],
+      "components": [
+        {
+          "name": "NewsletterSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"新组件和修复，每周一封。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "consentLabel",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"我同意接收更新邮件\"",
+              "description": "同意条款那一行的文字"
+            },
+            {
+              "name": "requireConsent",
+              "type": "boolean",
+              "required": false,
+              "source": "own",
+              "defaultValue": "true",
+              "description": "是否要求勾选同意，默认 true"
+            },
+            {
+              "name": "onSubscribe",
+              "type": "((email: string) => Promise<void>)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "demoSubscribe",
+              "description": "提交邮箱。返回的 Promise 失败时显示错误句。"
+            },
+            {
+              "name": "successMessage",
+              "type": "((email: string) => ReactNode)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "(email) => `确认邮件已发到 ${email}`",
+              "description": "成功后显示的确认信息"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"you@example.com\""
+            },
+            {
+              "name": "submitLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"订阅\""
+            },
+            {
+              "name": "note",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"不发广告，也不转给别人。每封邮件底部都能退订。\"",
+              "description": "表单下方的小字"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "订阅分节：邮箱、同意勾选，提交有加载、成功、失败三态。"
+        }
+      ],
+      "primary": "NewsletterSection",
+      "example": "import { NewsletterSection } from \"@/components/linyi/newsletter-section\";\n\nexport function Example() {\n  return (\n    <NewsletterSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "contact-section",
+      "slug": "contact-section",
+      "section": "blocks",
+      "code": "B.60",
+      "title": "联系分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "ContactSection",
+          "kind": "component"
+        },
+        {
+          "name": "ContactChannel",
+          "kind": "type"
+        },
+        {
+          "name": "ContactTopic",
+          "kind": "type"
+        },
+        {
+          "name": "ContactPayload",
+          "kind": "type"
+        },
+        {
+          "name": "ContactSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_CONTACT_CHANNELS",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_CONTACT_TOPICS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "ContactSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"有问题，直接写给我们。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "channels",
+              "type": "ContactChannel[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CONTACT_CHANNELS",
+              "description": "联系方式，不传用示例"
+            },
+            {
+              "name": "responseTime",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"一个工作日\"",
+              "description": "回复时间，例如「一个工作日」；传空字符串时不写回复时间"
+            },
+            {
+              "name": "topics",
+              "type": "ContactTopic[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CONTACT_TOPICS",
+              "description": "主题下拉的选项，不传用示例"
+            },
+            {
+              "name": "onSubmit",
+              "type": "((payload: ContactPayload) => Promise<void>)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "demoSubmit",
+              "description": "提交表单。返回的 Promise 失败时显示错误句。"
+            },
+            {
+              "name": "submitLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"发送\""
+            },
+            {
+              "name": "minMessageLength",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "10",
+              "description": "内容最少字数，默认 10"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "联系分节：左边联系方式和回复时间，右边表单。"
+        }
+      ],
+      "primary": "ContactSection",
+      "example": "import { ContactSection } from \"@/components/linyi/contact-section\";\n\nexport function Example() {\n  return (\n    <ContactSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    {
+      "name": "security-section",
+      "slug": "security-section",
+      "section": "blocks",
+      "code": "B.61",
+      "title": "安全与信任分节",
+      "tier": "pro",
+      "exports": [
+        {
+          "name": "SecuritySection",
+          "kind": "component"
+        },
+        {
+          "name": "SecurityMeasure",
+          "kind": "type"
+        },
+        {
+          "name": "SecurityStatus",
+          "kind": "type"
+        },
+        {
+          "name": "SecurityDocument",
+          "kind": "type"
+        },
+        {
+          "name": "SecuritySectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_SECURITY_MEASURES",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_SECURITY_STATUS",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_SECURITY_DOCUMENT",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "SecuritySection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"数据交给我们，会这样被保护。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "measures",
+              "type": "SecurityMeasure[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_SECURITY_MEASURES",
+              "description": "安全措施，不传用示例"
+            },
+            {
+              "name": "status",
+              "type": "SecurityStatus | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_SECURITY_STATUS",
+              "description": "服务状态（近 90 天可用率），不传用示例，传 null 不显示"
+            },
+            {
+              "name": "document",
+              "type": "SecurityDocument | null",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_SECURITY_DOCUMENT",
+              "description": "白皮书下载，不传用示例，传 null 不显示"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "安全与信任分节：上面是安全措施方格，下面是服务状态和白皮书下载。"
+        }
+      ],
+      "primary": "SecuritySection",
+      "example": "import { SecuritySection } from \"@/components/linyi/security-section\";\n\nexport function Example() {\n  return (\n    <SecuritySection />\n  );\n}\n",
+      "exampleVerified": true
     }
   ]
 }

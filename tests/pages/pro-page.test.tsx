@@ -31,6 +31,10 @@ describe("Pro 页数字", () => {
     expect(stats.free).toBe(CATALOG_ITEMS.filter((i) => i.tier === "free").length);
     for (const value of Object.values(stats)) expect(value).toBeGreaterThan(0);
   });
+
+  it("阶段 25 之后 Pro 区块是 46 个", () => {
+    expect(getProStats().blocks).toBe(46);
+  });
 });
 
 describe("Pro 区块分组", () => {
@@ -42,16 +46,22 @@ describe("Pro 区块分组", () => {
     expect([...listed].sort()).toEqual([...proBlocks].sort());
   });
 
-  it("八个分组按固定顺序排列，每组至少一个", () => {
-    expect(PRO_GROUPS.map((g) => g.id)).toEqual(["hero", "feature", "pricing", "brand", "dashboard", "account", "ai", "oriental"]);
+  it("九个分组按落地页顺序排列，每组至少一个", () => {
+    expect(PRO_GROUPS.map((g) => g.id)).toEqual(["hero", "navigation", "feature", "trust", "pricing", "dashboard", "account", "ai", "oriental"]);
+    expect(PRO_GROUPS.find((g) => g.id === "navigation")?.label).toBe("导航与页脚");
+    expect(PRO_GROUPS.find((g) => g.id === "trust")?.label).toBe("信任与背书");
     for (const g of PRO_GROUPS) expect(g.slugs.length).toBeGreaterThan(0);
+    expect(findProGroup("testimonials-wall")).toBe("trust");
+    expect(findProGroup("logo-marquee-wall")).toBe("trust");
+    expect(findProGroup("changelog-feed")).toBe("feature");
+    expect(findProGroup("site-footer-matrix")).toBe("navigation");
     expect(findProGroup("pricing-matrix")).toBe("pricing");
     expect(findProGroup("button")).toBeUndefined();
   });
 });
 
 describe("Pro 卡片墙与索引", () => {
-  it("卡片墙的筛选是全部加八个用途分组，计数都大于 0", () => {
+  it("卡片墙的筛选是全部加各用途分组，计数都大于 0", () => {
     render(<AppProvider><ProBentoWall mode="all" heading="全部 Pro" /></AppProvider>);
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.textContent?.replace(/\d+/g, "").trim())).toEqual(["全部", ...PRO_GROUPS.map((g) => g.label)]);
@@ -66,7 +76,7 @@ describe("Pro 卡片墙与索引", () => {
     expect(screen.getAllByRole("article")).toHaveLength(group.slugs.length);
   });
 
-  it("索引照 shadcn 分类导航：一排文字链接，全部、八个分组、完整单页、整站模板，没有编号和数量", async () => {
+  it("索引是一排文字链接：全部、各分组、完整单页、整站模板，没有编号和数量", async () => {
     const user = userEvent.setup();
     const picked: string[] = [];
     render(<ProBlockIndex active="all" onSelect={(id) => picked.push(id)} />);

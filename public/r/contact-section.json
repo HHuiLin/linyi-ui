@@ -1,0 +1,169 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contact-section",
+  "type": "registry:block",
+  "title": "联系分节",
+  "description": "左边联系方式和回复时间，右边称呼、邮箱、主题、内容四项表单；逐字段校验，提交有三态。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "input",
+    "native-select",
+    "textarea",
+    "button"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/contact-section/component.tsx",
+      "target": "components/linyi/contact-section.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "contact-section",
+    "section": "blocks",
+    "code": "B.60",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/contact-section",
+    "specs": [
+      {
+        "label": "逐字段校验",
+        "content": "提交时检查四项，错误写在各自字段下方并挂到 aria-describedby，焦点移到第一个出错的字段。"
+      },
+      {
+        "label": "三态",
+        "content": "提交中按钮禁用并标 aria-busy，连点只发一次；成功后清空表单并写回复时间，失败保留内容。"
+      },
+      {
+        "label": "联系方式",
+        "content": "有链接的联系方式整行可点；主题用原生下拉，手机上走系统选择器。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "ContactSection",
+          "kind": "component"
+        },
+        {
+          "name": "ContactChannel",
+          "kind": "type"
+        },
+        {
+          "name": "ContactTopic",
+          "kind": "type"
+        },
+        {
+          "name": "ContactPayload",
+          "kind": "type"
+        },
+        {
+          "name": "ContactSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_CONTACT_CHANNELS",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_CONTACT_TOPICS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "ContactSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"有问题，直接写给我们。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "channels",
+              "type": "ContactChannel[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CONTACT_CHANNELS",
+              "description": "联系方式，不传用示例"
+            },
+            {
+              "name": "responseTime",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"一个工作日\"",
+              "description": "回复时间，例如「一个工作日」；传空字符串时不写回复时间"
+            },
+            {
+              "name": "topics",
+              "type": "ContactTopic[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_CONTACT_TOPICS",
+              "description": "主题下拉的选项，不传用示例"
+            },
+            {
+              "name": "onSubmit",
+              "type": "((payload: ContactPayload) => Promise<void>)",
+              "required": false,
+              "source": "own",
+              "defaultValue": "demoSubmit",
+              "description": "提交表单。返回的 Promise 失败时显示错误句。"
+            },
+            {
+              "name": "submitLabel",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"发送\""
+            },
+            {
+              "name": "minMessageLength",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "10",
+              "description": "内容最少字数，默认 10"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 276
+            }
+          ],
+          "acceptsRef": true,
+          "description": "联系分节：左边联系方式和回复时间，右边表单。"
+        }
+      ],
+      "primary": "ContactSection",
+      "example": "import { ContactSection } from \"@/components/linyi/contact-section\";\n\nexport function Example() {\n  return (\n    <ContactSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

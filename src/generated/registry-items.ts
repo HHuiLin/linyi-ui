@@ -11853,5 +11853,291 @@ export const REGISTRY_ITEMS: RegistryMeta[] = [
         "content": "没填金额写「输入金额」，超出余额变红并轻晃一下，兑换中转圈，成功后画出对勾再复位。"
       }
     ]
+  },
+  {
+    "slug": "navbar-block",
+    "section": "blocks",
+    "code": "B.53",
+    "name": "营销导航栏",
+    "summary": "官网顶部导航：桌面带下拉大菜单，窄屏收进抽屉，页面往下滚时变窄并加底色。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "navigation-menu",
+      "sheet",
+      "button"
+    ],
+    "specs": [
+      {
+        "label": "滚动收窄",
+        "content": "滚过阈值后高度收窄、加半透明底色和底边线；可传滚动容器，不传就跟着页面滚动。"
+      },
+      {
+        "label": "下拉大菜单",
+        "content": "桌面用 navigation-menu，每项带图标、标题和一句说明；Esc 收起并回到触发项。"
+      },
+      {
+        "label": "窄屏抽屉",
+        "content": "按容器宽度切换；窄屏只留品牌和「打开导航」，抽屉里下拉菜单折叠展开，操作按钮排在底部。"
+      }
+    ]
+  },
+  {
+    "slug": "faq-section",
+    "section": "blocks",
+    "code": "B.54",
+    "name": "常见问题分节",
+    "summary": "按类别分组的问答，能搜索过滤，一次只展开一条；找不到答案时给出联系入口。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "accordion",
+      "input"
+    ],
+    "specs": [
+      {
+        "label": "类别与搜索",
+        "content": "类别胶囊和搜索同时生效，切类别不清空搜索词；结果数用隐藏的播报句告诉读屏。"
+      },
+      {
+        "label": "一次一条",
+        "content": "手风琴一次只开一条，默认展开第一条，`defaultOpenId` 传 null 全部收起。"
+      },
+      {
+        "label": "联系入口",
+        "content": "列表底部常驻联系链接；没有匹配时换成虚线框空状态，入口还在。"
+      }
+    ]
+  },
+  {
+    "slug": "stats-section",
+    "section": "blocks",
+    "code": "B.55",
+    "name": "数据统计分节",
+    "summary": "三到四张指标卡，进入视口时数字滚到位，每张带一句说明和一条小走势线，底部写数据截至日期。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react",
+      "motion"
+    ],
+    "registryDependencies": [
+      "number-ticker"
+    ],
+    "specs": [
+      {
+        "label": "进入视口再滚",
+        "content": "数字在进入视口前停在 0，进入后用 number-ticker 滚到位，只滚一次；减弱动效时直接显示最终值。"
+      },
+      {
+        "label": "读屏拿最终值",
+        "content": "指标用 dl 输出，每个数字另有一段读屏文字写最终值，不受滚动过程影响。"
+      },
+      {
+        "label": "手画走势线",
+        "content": "走势线是区块里画的 SVG 折线，按最小最大值归一，带名字「标签走势」；点数少于 2 个不画。"
+      }
+    ]
+  },
+  {
+    "slug": "steps-section",
+    "section": "blocks",
+    "code": "B.56",
+    "name": "使用步骤分节",
+    "summary": "左边竖排步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [],
+    "specs": [
+      {
+        "label": "竖向标签页",
+        "content": "步骤是竖向 tablist，上下方向键、Home、End 切换并移焦点；读屏名字写成「第 N 步 标题」。"
+      },
+      {
+        "label": "进度线",
+        "content": "左侧竖线按当前步填充，已完成的步骤换成对勾；减弱动效时不做过渡。"
+      },
+      {
+        "label": "不自动轮播",
+        "content": "只在点击或按键时切换，读者正在看的面板不会被切走；窄屏步骤在上、面板在下。"
+      }
+    ]
+  },
+  {
+    "slug": "integrations-section",
+    "section": "blocks",
+    "code": "B.57",
+    "name": "集成分节",
+    "summary": "集成方格按类别筛选、能搜索；悬停预览说明，点按或回车翻开；最后一格是「申请接入」。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "input"
+    ],
+    "specs": [
+      {
+        "label": "筛选与搜索",
+        "content": "类别胶囊和搜索同时生效，搜索匹配名字和说明；结果数用隐藏的播报句告诉读屏。"
+      },
+      {
+        "label": "翻出说明",
+        "content": "悬停时说明替换类别淡入作为预览；点按或回车切换并保持，状态写在 aria-expanded 上；说明同时挂在按钮的描述上，读屏不用翻也能听到。"
+      },
+      {
+        "label": "申请接入",
+        "content": "最后一格是虚线框的「申请接入」；没有匹配时空状态给出「清空筛选」和同一个入口。"
+      }
+    ]
+  },
+  {
+    "slug": "team-section",
+    "section": "blocks",
+    "code": "B.58",
+    "name": "团队分节",
+    "summary": "成员卡按部门筛选；点按卡片展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "avatar"
+    ],
+    "specs": [
+      {
+        "label": "部门筛选",
+        "content": "部门胶囊筛选成员，空部门写「这个部门还没有成员」并给出「查看全部」。"
+      },
+      {
+        "label": "展开与收起",
+        "content": "点按卡片或右下角的简介按钮切换；按钮带 aria-expanded，收起时简介区设为 inert，里面的链接不能聚焦，也不会被读出。"
+      },
+      {
+        "label": "首字头像",
+        "content": "不传头像图时 avatar 显示姓名第一个字，演示里一律不用真人照片。"
+      }
+    ]
+  },
+  {
+    "slug": "newsletter-section",
+    "section": "blocks",
+    "code": "B.59",
+    "name": "订阅分节",
+    "summary": "邮箱输入、格式校验和同意勾选；提交有加载、成功、失败三态，成功后表单换成确认信息。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "field",
+      "checkbox",
+      "button"
+    ],
+    "specs": [
+      {
+        "label": "提交时校验",
+        "content": "先查邮箱格式，再查是否勾选同意；一次只显示第一条错误，焦点移到出错的地方。"
+      },
+      {
+        "label": "三态",
+        "content": "提交中按钮禁用并标 aria-busy，连点只发一次；成功换成确认信息，失败保留邮箱并显示错误句。"
+      },
+      {
+        "label": "回调可选",
+        "content": "onSubscribe 返回 Promise；不传时按演示处理，600 毫秒后当作成功，接入时务必传入。"
+      }
+    ]
+  },
+  {
+    "slug": "contact-section",
+    "section": "blocks",
+    "code": "B.60",
+    "name": "联系分节",
+    "summary": "左边联系方式和回复时间，右边称呼、邮箱、主题、内容四项表单；逐字段校验，提交有三态。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "input",
+      "native-select",
+      "textarea",
+      "button"
+    ],
+    "specs": [
+      {
+        "label": "逐字段校验",
+        "content": "提交时检查四项，错误写在各自字段下方并挂到 aria-describedby，焦点移到第一个出错的字段。"
+      },
+      {
+        "label": "三态",
+        "content": "提交中按钮禁用并标 aria-busy，连点只发一次；成功后清空表单并写回复时间，失败保留内容。"
+      },
+      {
+        "label": "联系方式",
+        "content": "有链接的联系方式整行可点；主题用原生下拉，手机上走系统选择器。"
+      }
+    ]
+  },
+  {
+    "slug": "security-section",
+    "section": "blocks",
+    "code": "B.61",
+    "name": "安全与信任分节",
+    "summary": "安全措施方格、近 90 天服务状态和白皮书下载入口；只写做法，不写具体认证名。",
+    "tier": "pro",
+    "since": "2026-12-06",
+    "blockCategory": "marketing",
+    "stageWidth": "wide",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "uptime-bar"
+    ],
+    "specs": [
+      {
+        "label": "措施方格",
+        "content": "加密、权限、留痕、备份等做法排成方格，窄屏一列、宽屏三列。"
+      },
+      {
+        "label": "服务状态",
+        "content": "组合 uptime-bar 显示近 90 天可用率，悬停或聚焦每一天能看到当天的说明。"
+      },
+      {
+        "label": "白皮书下载",
+        "content": "下载卡写文件类型和大小，链接带 download 属性；status 或 document 传 null 可以不显示。"
+      }
+    ]
   }
 ];

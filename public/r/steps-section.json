@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps-section",
+  "type": "registry:block",
+  "title": "使用步骤分节",
+  "description": "左边竖排步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/steps-section/component.tsx",
+      "target": "components/linyi/steps-section.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "steps-section",
+    "section": "blocks",
+    "code": "B.56",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/steps-section",
+    "specs": [
+      {
+        "label": "竖向标签页",
+        "content": "步骤是竖向 tablist，上下方向键、Home、End 切换并移焦点；读屏名字写成「第 N 步 标题」。"
+      },
+      {
+        "label": "进度线",
+        "content": "左侧竖线按当前步填充，已完成的步骤换成对勾；减弱动效时不做过渡。"
+      },
+      {
+        "label": "不自动轮播",
+        "content": "只在点击或按键时切换，读者正在看的面板不会被切走；窄屏步骤在上、面板在下。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "StepsSection",
+          "kind": "component"
+        },
+        {
+          "name": "StepItem",
+          "kind": "type"
+        },
+        {
+          "name": "StepsSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_STEPS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "StepsSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"装好、换肤、上线。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "steps",
+              "type": "StepItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_STEPS",
+              "description": "步骤，不传用示例步骤"
+            },
+            {
+              "name": "defaultStepId",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "description": "首次渲染时选中的步骤，默认第一步"
+            },
+            {
+              "name": "onStepChange",
+              "type": "((id: string) => void)",
+              "required": false,
+              "source": "own"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "使用步骤分节：左边竖排步骤，右边跟着换演示面板。"
+        }
+      ],
+      "primary": "StepsSection",
+      "example": "import { StepsSection } from \"@/components/linyi/steps-section\";\n\nexport function Example() {\n  return (\n    <StepsSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

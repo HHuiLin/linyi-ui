@@ -8303,6 +8303,298 @@
           "TokenSwap"
         ]
       }
+    },
+    {
+      "name": "navbar-block",
+      "type": "registry:block",
+      "title": "营销导航栏",
+      "description": "官网顶部导航：桌面带下拉大菜单，窄屏收进抽屉，页面往下滚时变窄并加底色。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "navigation-menu",
+        "sheet",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/navbar-block/component.tsx",
+          "target": "components/linyi/navbar-block.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "navbar-block",
+        "section": "blocks",
+        "code": "B.53",
+        "tier": "pro",
+        "exports": [
+          "NavbarBlock",
+          "DEFAULT_NAVBAR_ITEMS"
+        ]
+      }
+    },
+    {
+      "name": "faq-section",
+      "type": "registry:block",
+      "title": "常见问题分节",
+      "description": "按类别分组的问答，能搜索过滤，一次只展开一条；找不到答案时给出联系入口。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "accordion",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/faq-section/component.tsx",
+          "target": "components/linyi/faq-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "faq-section",
+        "section": "blocks",
+        "code": "B.54",
+        "tier": "pro",
+        "exports": [
+          "FaqSection",
+          "DEFAULT_FAQ_CATEGORIES",
+          "DEFAULT_FAQ_ITEMS"
+        ]
+      }
+    },
+    {
+      "name": "stats-section",
+      "type": "registry:block",
+      "title": "数据统计分节",
+      "description": "三到四张指标卡，进入视口时数字滚到位，每张带一句说明和一条小走势线，底部写数据截至日期。",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "number-ticker"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/stats-section/component.tsx",
+          "target": "components/linyi/stats-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "stats-section",
+        "section": "blocks",
+        "code": "B.55",
+        "tier": "pro",
+        "exports": [
+          "StatsSection",
+          "DEFAULT_STATS"
+        ]
+      }
+    },
+    {
+      "name": "steps-section",
+      "type": "registry:block",
+      "title": "使用步骤分节",
+      "description": "左边竖排步骤列表，右边跟着换演示面板；点步骤或按方向键切换，进度线连到当前步。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/steps-section/component.tsx",
+          "target": "components/linyi/steps-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "steps-section",
+        "section": "blocks",
+        "code": "B.56",
+        "tier": "pro",
+        "exports": [
+          "StepsSection",
+          "DEFAULT_STEPS"
+        ]
+      }
+    },
+    {
+      "name": "integrations-section",
+      "type": "registry:block",
+      "title": "集成分节",
+      "description": "集成方格按类别筛选、能搜索；悬停预览说明，点按或回车翻开；最后一格是「申请接入」。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/integrations-section/component.tsx",
+          "target": "components/linyi/integrations-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "integrations-section",
+        "section": "blocks",
+        "code": "B.57",
+        "tier": "pro",
+        "exports": [
+          "IntegrationsSection",
+          "DEFAULT_INTEGRATION_CATEGORIES",
+          "DEFAULT_INTEGRATIONS"
+        ]
+      }
+    },
+    {
+      "name": "team-section",
+      "type": "registry:block",
+      "title": "团队分节",
+      "description": "成员卡按部门筛选；点按卡片展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "avatar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/team-section/component.tsx",
+          "target": "components/linyi/team-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "team-section",
+        "section": "blocks",
+        "code": "B.58",
+        "tier": "pro",
+        "exports": [
+          "TeamSection",
+          "DEFAULT_TEAM_DEPARTMENTS",
+          "DEFAULT_TEAM_MEMBERS"
+        ]
+      }
+    },
+    {
+      "name": "newsletter-section",
+      "type": "registry:block",
+      "title": "订阅分节",
+      "description": "邮箱输入、格式校验和同意勾选；提交有加载、成功、失败三态，成功后表单换成确认信息。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "field",
+        "checkbox",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/newsletter-section/component.tsx",
+          "target": "components/linyi/newsletter-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "newsletter-section",
+        "section": "blocks",
+        "code": "B.59",
+        "tier": "pro",
+        "exports": [
+          "NewsletterSection"
+        ]
+      }
+    },
+    {
+      "name": "contact-section",
+      "type": "registry:block",
+      "title": "联系分节",
+      "description": "左边联系方式和回复时间，右边称呼、邮箱、主题、内容四项表单；逐字段校验，提交有三态。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "input",
+        "native-select",
+        "textarea",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/contact-section/component.tsx",
+          "target": "components/linyi/contact-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "contact-section",
+        "section": "blocks",
+        "code": "B.60",
+        "tier": "pro",
+        "exports": [
+          "ContactSection",
+          "DEFAULT_CONTACT_CHANNELS",
+          "DEFAULT_CONTACT_TOPICS"
+        ]
+      }
+    },
+    {
+      "name": "security-section",
+      "type": "registry:block",
+      "title": "安全与信任分节",
+      "description": "安全措施方格、近 90 天服务状态和白皮书下载入口；只写做法，不写具体认证名。",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "linyi-theme",
+        "uptime-bar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/security-section/component.tsx",
+          "target": "components/linyi/security-section.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "slug": "security-section",
+        "section": "blocks",
+        "code": "B.61",
+        "tier": "pro",
+        "exports": [
+          "SecuritySection",
+          "DEFAULT_SECURITY_MEASURES",
+          "DEFAULT_SECURITY_STATUS",
+          "DEFAULT_SECURITY_DOCUMENT"
+        ]
+      }
     }
   ]
 }

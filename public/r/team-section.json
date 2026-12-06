@@ -1,0 +1,142 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "team-section",
+  "type": "registry:block",
+  "title": "团队分节",
+  "description": "成员卡按部门筛选；点按卡片展开简介和链接，只撑高这一张卡；没有头像图时用姓名首字。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "avatar"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/team-section/component.tsx",
+      "target": "components/linyi/team-section.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "team-section",
+    "section": "blocks",
+    "code": "B.58",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/team-section",
+    "specs": [
+      {
+        "label": "部门筛选",
+        "content": "部门胶囊筛选成员，空部门写「这个部门还没有成员」并给出「查看全部」。"
+      },
+      {
+        "label": "展开与收起",
+        "content": "点按卡片或右下角的简介按钮切换；按钮带 aria-expanded，收起时简介区设为 inert，里面的链接不能聚焦，也不会被读出。"
+      },
+      {
+        "label": "首字头像",
+        "content": "不传头像图时 avatar 显示姓名第一个字，演示里一律不用真人照片。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "TeamSection",
+          "kind": "component"
+        },
+        {
+          "name": "TeamMemberLink",
+          "kind": "type"
+        },
+        {
+          "name": "TeamMember",
+          "kind": "type"
+        },
+        {
+          "name": "TeamDepartment",
+          "kind": "type"
+        },
+        {
+          "name": "TeamSectionProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_TEAM_DEPARTMENTS",
+          "kind": "constant"
+        },
+        {
+          "name": "DEFAULT_TEAM_MEMBERS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "TeamSection",
+          "props": [
+            {
+              "name": "eyebrow",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"这些组件，出自这八个人。\""
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "headingAs",
+              "type": "\"h2\" | \"h3\"",
+              "required": false,
+              "source": "own"
+            },
+            {
+              "name": "members",
+              "type": "TeamMember[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_TEAM_MEMBERS",
+              "description": "成员，不传用示例成员"
+            },
+            {
+              "name": "departments",
+              "type": "TeamDepartment[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "members === DEFAULT_TEAM_MEMBERS ? DEFAULT_TEAM_DEPARTMENTS : []",
+              "description": "部门筛选；不传时按示例部门，传空数组不显示筛选"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"这个部门还没有成员\""
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "团队分节：成员卡按部门筛选；点按卡片或简介按钮展开简介和链接，收起时里面的链接不能聚焦。"
+        }
+      ],
+      "primary": "TeamSection",
+      "example": "import { TeamSection } from \"@/components/linyi/team-section\";\n\nexport function Example() {\n  return (\n    <TeamSection />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

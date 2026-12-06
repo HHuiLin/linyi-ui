@@ -33,6 +33,15 @@ const LogoMarqueeWallDemo = bindDemo(() => import("@/registry/blocks/logo-marque
 const FeatureScrollStoryDemo = bindDemo(() => import("@/registry/blocks/feature-scroll-story/demo").then((m) => ({ default: m.FeatureScrollStoryDemo })));
 const ComparisonTableBlockDemo = bindDemo(() => import("@/registry/blocks/comparison-table-block/demo").then((m) => ({ default: m.ComparisonTableBlockDemo })));
 const CtaAmbientBannerDemo = bindDemo(() => import("@/registry/blocks/cta-ambient-banner/demo").then((m) => ({ default: m.CtaAmbientBannerDemo })));
+const NavbarBlockDemo = bindDemo(() => import("@/registry/blocks/navbar-block/demo").then((m) => ({ default: m.NavbarBlockDemo })));
+const FaqSectionDemo = bindDemo(() => import("@/registry/blocks/faq-section/demo").then((m) => ({ default: m.FaqSectionDemo })));
+const StatsSectionDemo = bindDemo(() => import("@/registry/blocks/stats-section/demo").then((m) => ({ default: m.StatsSectionDemo })));
+const StepsSectionDemo = bindDemo(() => import("@/registry/blocks/steps-section/demo").then((m) => ({ default: m.StepsSectionDemo })));
+const IntegrationsSectionDemo = bindDemo(() => import("@/registry/blocks/integrations-section/demo").then((m) => ({ default: m.IntegrationsSectionDemo })));
+const TeamSectionDemo = bindDemo(() => import("@/registry/blocks/team-section/demo").then((m) => ({ default: m.TeamSectionDemo })));
+const NewsletterSectionDemo = bindDemo(() => import("@/registry/blocks/newsletter-section/demo").then((m) => ({ default: m.NewsletterSectionDemo })));
+const ContactSectionDemo = bindDemo(() => import("@/registry/blocks/contact-section/demo").then((m) => ({ default: m.ContactSectionDemo })));
+const SecuritySectionDemo = bindDemo(() => import("@/registry/blocks/security-section/demo").then((m) => ({ default: m.SecuritySectionDemo })));
 const SiteFooterMatrixDemo = bindDemo(() => import("@/registry/blocks/site-footer-matrix/demo").then((m) => ({ default: m.SiteFooterMatrixDemo })));
 
 const AppShellSidebarDemo = bindDemo(() => import("@/registry/blocks/app-shell-sidebar/demo").then((m) => ({ default: m.AppShellSidebarDemo })));
@@ -140,6 +149,24 @@ export function BlockPreview({
       return <HeroShowcaseScrollDemo compact={compact} />;
     case "hero-interactive-terminal":
       return <HeroInteractiveTerminalDemo compact={compact} />;
+    case "navbar-block":
+      return <NavbarBlockDemo compact={compact} />;
+    case "faq-section":
+      return <FaqSectionDemo compact={compact} />;
+    case "stats-section":
+      return <StatsSectionDemo compact={compact} />;
+    case "steps-section":
+      return <StepsSectionDemo compact={compact} />;
+    case "integrations-section":
+      return <IntegrationsSectionDemo compact={compact} />;
+    case "team-section":
+      return <TeamSectionDemo compact={compact} />;
+    case "newsletter-section":
+      return <NewsletterSectionDemo compact={compact} />;
+    case "contact-section":
+      return <ContactSectionDemo compact={compact} />;
+    case "security-section":
+      return <SecuritySectionDemo compact={compact} />;
     case "logo-marquee-wall":
       return <LogoMarqueeWallDemo compact={compact} />;
     case "feature-scroll-story":

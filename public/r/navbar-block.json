@@ -1,0 +1,139 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "navbar-block",
+  "type": "registry:block",
+  "title": "营销导航栏",
+  "description": "官网顶部导航：桌面带下拉大菜单，窄屏收进抽屉，页面往下滚时变窄并加底色。",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "cn",
+    "linyi-theme",
+    "navigation-menu",
+    "sheet",
+    "button"
+  ],
+  "files": [
+    {
+      "path": "src/registry/blocks/navbar-block/component.tsx",
+      "target": "components/linyi/navbar-block.tsx",
+      "type": "registry:block"
+    }
+  ],
+  "meta": {
+    "slug": "navbar-block",
+    "section": "blocks",
+    "code": "B.53",
+    "tier": "pro",
+    "docs": "https://linyiui.cn/components/blocks/navbar-block",
+    "specs": [
+      {
+        "label": "滚动收窄",
+        "content": "滚过阈值后高度收窄、加半透明底色和底边线；可传滚动容器，不传就跟着页面滚动。"
+      },
+      {
+        "label": "下拉大菜单",
+        "content": "桌面用 navigation-menu，每项带图标、标题和一句说明；Esc 收起并回到触发项。"
+      },
+      {
+        "label": "窄屏抽屉",
+        "content": "按容器宽度切换；窄屏只留品牌和「打开导航」，抽屉里下拉菜单折叠展开，操作按钮排在底部。"
+      }
+    ],
+    "api": {
+      "exports": [
+        {
+          "name": "NavbarBlock",
+          "kind": "component"
+        },
+        {
+          "name": "NavbarLink",
+          "kind": "type"
+        },
+        {
+          "name": "NavbarMenu",
+          "kind": "type"
+        },
+        {
+          "name": "NavbarItem",
+          "kind": "type"
+        },
+        {
+          "name": "NavbarBlockProps",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_NAVBAR_ITEMS",
+          "kind": "constant"
+        }
+      ],
+      "components": [
+        {
+          "name": "NavbarBlock",
+          "props": [
+            {
+              "name": "brand",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "<DefaultBrand />",
+              "description": "左侧品牌，不传用示例品牌"
+            },
+            {
+              "name": "items",
+              "type": "NavbarItem[]",
+              "required": false,
+              "source": "own",
+              "defaultValue": "DEFAULT_NAVBAR_ITEMS",
+              "description": "导航项：带 `links` 的是下拉菜单，带 `href` 的是直达链接"
+            },
+            {
+              "name": "actions",
+              "type": "ReactNode",
+              "required": false,
+              "source": "own",
+              "defaultValue": "<DefaultActions />",
+              "description": "右侧操作，窄屏时排在抽屉底部"
+            },
+            {
+              "name": "scrollContainer",
+              "type": "RefObject<HTMLElement | null>",
+              "required": false,
+              "source": "own",
+              "description": "监听这个容器的滚动；不传就监听 window。"
+            },
+            {
+              "name": "condenseAt",
+              "type": "number",
+              "required": false,
+              "source": "own",
+              "defaultValue": "24",
+              "description": "滚过多少像素后收窄，默认 24"
+            },
+            {
+              "name": "drawerTitle",
+              "type": "string",
+              "required": false,
+              "source": "own",
+              "defaultValue": "\"导航\"",
+              "description": "窄屏抽屉的标题"
+            }
+          ],
+          "inherited": [
+            {
+              "from": "react-dom",
+              "count": 277
+            }
+          ],
+          "acceptsRef": true,
+          "description": "营销导航栏：顶部透明，滚过 `condenseAt` 后收窄并加底色。"
+        }
+      ],
+      "primary": "NavbarBlock",
+      "example": "import { NavbarBlock } from \"@/components/linyi/navbar-block\";\n\nexport function Example() {\n  return (\n    <NavbarBlock />\n  );\n}\n",
+      "exampleVerified": true
+    },
+    "requiresLicense": true
+  }
+}

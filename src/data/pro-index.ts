@@ -6,9 +6,10 @@
 
 export type ProGroupId =
   | "hero"
+  | "navigation"
   | "feature"
+  | "trust"
   | "pricing"
-  | "brand"
   | "dashboard"
   | "account"
   | "ai"
@@ -30,21 +31,27 @@ export const PRO_GROUPS: readonly ProGroup[] = [
     hidden: false,
   },
   {
+    id: "navigation",
+    label: "导航与页脚",
+    slugs: ["navbar-block", "site-footer-matrix"],
+    hidden: false,
+  },
+  {
     id: "feature",
     label: "特性与叙事",
-    slugs: ["feature-bento", "feature-scroll-story", "beam-flow"],
+    slugs: ["feature-bento", "feature-scroll-story", "beam-flow", "changelog-feed", "steps-section", "integrations-section"],
+    hidden: false,
+  },
+  {
+    id: "trust",
+    label: "信任与背书",
+    slugs: ["testimonials-wall", "logo-marquee-wall", "stats-section", "team-section", "security-section"],
     hidden: false,
   },
   {
     id: "pricing",
     label: "定价与转化",
-    slugs: ["dual-pricing", "pricing-matrix", "roi-calculator", "comparison-table-block", "cta-ambient-banner"],
-    hidden: false,
-  },
-  {
-    id: "brand",
-    label: "品牌与页脚",
-    slugs: ["testimonials-wall", "logo-marquee-wall", "changelog-feed", "site-footer-matrix"],
+    slugs: ["dual-pricing", "pricing-matrix", "roi-calculator", "comparison-table-block", "cta-ambient-banner", "faq-section", "newsletter-section", "contact-section"],
     hidden: false,
   },
   {
