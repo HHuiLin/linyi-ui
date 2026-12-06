@@ -9,11 +9,10 @@ import { getProStats } from "@/data/pro-sales";
 import { PRICES } from "@/data/pricing";
 import { useApp } from "@/components/app-provider";
 import { BlockSceneShowcase, type BlockScene } from "@/components/blocks/block-scene-showcase";
-import { ProBadge } from "@/components/ui/pro-badge";
 import { CountUp } from "@/components/ui/count-up";
 import { ProBentoWall, type ProWallFilter } from "@/components/pricing/pro-bento-wall";
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
-import { ProDeliveryGrid, ProHeroPoints } from "@/components/pricing/pro-selling-points";
+import { ProDeliveryGrid } from "@/components/pricing/pro-selling-points";
 import { PricingFaq } from "@/components/pricing/pricing-faq";
 import { selectionNote } from "@/components/pricing/plan-query";
 import { LicenseWorkbench } from "@/components/pricing/license-workbench";
@@ -84,13 +83,6 @@ export default function ProPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-20">
         {/* 1. 首屏 */}
         <section className="space-y-5">
-          <div className="inline-flex items-center gap-2">
-            <ProBadge />
-            <span className="font-mono-num text-xs text-fg-secondary">
-              {stats.blocks} 个 Pro 区块 · {stats.pages} 套完整单页 · {stats.templates} 套整站模板
-            </span>
-          </div>
-
           <h1 className="text-balance text-3xl sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.12]">
             Linyi
             <span className="font-serif-ed font-normal mx-1.5" style={{ color: "var(--accent)" }}>
@@ -114,8 +106,6 @@ export default function ProPage() {
               <span>浏览全部 {stats.blocks} 个 Pro 区块</span>
             </a>
           </div>
-
-          <ProHeroPoints />
         </section>
 
         {/* 2. 指标条 */}
@@ -197,7 +187,6 @@ export default function ProPage() {
         {/* 10. 文末横幅 */}
         <CtaAmbientBanner
           title="挑好区块，改成你的产品"
-          description={`${stats.blocks} 个 Pro 区块、${stats.pages} 套完整单页和 ${stats.templates} 套整站模板，源码写进你的项目。`}
           primaryAction={{ label: "选择方案", onClick: () => scrollToId("pro-plans") }}
           secondaryAction={{ label: "浏览免费组件", href: "/components" }}
         />

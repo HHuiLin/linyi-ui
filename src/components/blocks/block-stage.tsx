@@ -59,16 +59,7 @@ export function BlockStage({ item, source }: { item: CatalogItem; source: BlockS
           <Link href={detailHref} className="truncate text-sm font-medium hover:underline">
             {item.name}
           </Link>
-          {item.tier === "pro" ? (
-            <ProBadge />
-          ) : (
-            <span
-              className="font-mono-num shrink-0 rounded-[5px] px-1.5 py-[3px] text-[10px]"
-              style={{ background: "var(--bg-well)", color: "var(--fg-secondary)" }}
-            >
-              免费
-            </span>
-          )}
+          {item.tier === "pro" && <ProBadge />}
         </div>
 
         <div className="flex flex-wrap items-center gap-1">

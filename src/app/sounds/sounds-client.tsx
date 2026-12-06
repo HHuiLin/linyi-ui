@@ -195,17 +195,8 @@ export function SoundsClient() {
   return (
     <div className="space-y-9">
       <div className="space-y-4">
-        <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          Web Audio API · {SOUND_CATALOG.length} 种实时合成音
-        </div>
-
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">交互音效</h1>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--fg-secondary)" }}>
-              点击按键，或按键盘 1–9、0、- 试听。
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">交互音效</h1>
 
           <button
             type="button"
@@ -217,23 +208,18 @@ export function SoundsClient() {
             ) : (
               <VolumeX className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
             )}
-            <span>{soundEnabled ? "全局音效：已开启" : "全局音效：已静音（点击开启）"}</span>
+            <span>{soundEnabled ? "音效已开启" : "音效已关闭"}</span>
           </button>
         </div>
       </div>
 
       {/* 合成音试听板，按用途分组 */}
       <section className="space-y-3" aria-label={`${SOUND_CATALOG.length} 种 Web Audio 实时合成音`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="font-mono-num text-[11px] tracking-wider" style={{ color: "var(--fg-muted)" }}>
-            合成音试听板 ({SOUND_CATALOG.length})
-          </div>
-          {!soundEnabled && (
-            <span className="text-[11px]" style={{ color: "var(--accent)" }}>
-              当前处于静音状态，请先开启全局音效再试听
-            </span>
-          )}
-        </div>
+        {!soundEnabled && (
+          <p className="text-[11px]" style={{ color: "var(--accent)" }}>
+            已静音，开启音效后才能试听
+          </p>
+        )}
 
         <div className="space-y-5" onKeyDown={onBoardKeyDown}>
           {SOUND_GROUPS.map((group) => (
@@ -317,7 +303,7 @@ export function SoundsClient() {
           <div className="space-y-0.5">
             <h2 className="text-sm font-semibold">安装音效引擎（lib/sound.ts）</h2>
             <p className="text-xs" style={{ color: "var(--fg-secondary)" }}>
-              零第三方依赖，安装后直接调用 <code className="font-mono-num text-fg">playSound(&quot;tap&quot;)</code> 即可合成。
+              安装后调用 <code className="font-mono-num text-fg">playSound(&quot;tap&quot;)</code>。
             </p>
           </div>
           <a

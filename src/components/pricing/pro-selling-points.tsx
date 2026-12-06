@@ -1,19 +1,4 @@
-import { Check } from "lucide-react";
-import { PRO_DELIVERY, PRO_HERO_POINTS } from "@/data/pro-sales";
-
-/** 首屏按钮下方的三条卖点 */
-export function ProHeroPoints() {
-  return (
-    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-fg-secondary">
-      {PRO_HERO_POINTS.map((text) => (
-        <li key={text} className="inline-flex items-center gap-1.5">
-          <Check aria-hidden="true" className="size-3.5 text-accent" />
-          <span>{text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { PRO_DELIVERY } from "@/data/pro-sales";
 
 /** 交付方式四格 */
 export function ProDeliveryGrid() {

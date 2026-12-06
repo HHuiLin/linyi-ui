@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import { CATALOG_ITEMS } from "@/data/catalog";
 import { PAGES } from "@/data/pages";
 import { TEMPLATES } from "@/data/templates";
-import { PRO_DELIVERY, PRO_HERO_POINTS, getProStats } from "@/data/pro-sales";
+import { PRO_DELIVERY, getProStats } from "@/data/pro-sales";
 import { PRO_GROUPS, findProGroup, visibleProGroups } from "@/data/pro-index";
 import { AppProvider } from "@/components/app-provider";
 import { ProBentoWall } from "@/components/pricing/pro-bento-wall";
 import { ProBlockIndex } from "@/components/pricing/pro-block-index";
 import { BlockSceneShowcase } from "@/components/blocks/block-scene-showcase";
-import { ProDeliveryGrid, ProHeroPoints } from "@/components/pricing/pro-selling-points";
+import { ProDeliveryGrid } from "@/components/pricing/pro-selling-points";
 import { parsePlanQuery, selectionNote } from "@/components/pricing/plan-query";
 import PricingRoute from "@/app/pricing/page";
 import ProPage from "@/app/pro/page";
@@ -143,16 +143,9 @@ describe("区块预览窗", () => {
 });
 
 describe("Pro 卖点", () => {
-  it("首屏三条、网格四格都渲染出来", () => {
-    render(
-      <>
-        <ProHeroPoints />
-        <ProDeliveryGrid />
-      </>
-    );
-    expect(PRO_HERO_POINTS).toHaveLength(3);
+  it("交付方式四格都渲染出来", () => {
+    render(<ProDeliveryGrid />);
     expect(PRO_DELIVERY).toHaveLength(4);
-    for (const text of PRO_HERO_POINTS) expect(screen.getByText(text)).toBeVisible();
     for (const item of PRO_DELIVERY) expect(screen.getByRole("heading", { name: item.title })).toBeVisible();
   });
 

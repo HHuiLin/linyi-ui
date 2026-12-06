@@ -169,15 +169,6 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
               >
                 Linyi Pro
               </span>
-              <span
-                className="inline-flex h-6 items-center rounded-full px-2.5 text-[11px] font-medium"
-                style={{
-                  background: "var(--bg-inverse)",
-                  color: "var(--fg-inverse)",
-                }}
-              >
-                一次买断
-              </span>
             </div>
 
             {/* Top-right close button */}
@@ -196,7 +187,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
             </button>
 
             {/* 3 Fanned Miniature Block Cards */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-center pt-9">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-center pt-9">
               {/* Left fanned card: Oriental Palette */}
               <motion.div
                 initial={{ opacity: 0, y: 18, x: "-42%", rotate: -6 }}
@@ -217,7 +208,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   <span className="h-1.5 w-10 rounded-full bg-[var(--fg-primary)]/20" />
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--accent)" }} />
                 </div>
-                <div className="mt-2 text-[9px] font-semibold leading-tight">东方雅集材质</div>
+                <div className="mt-2 h-1.5 w-14 rounded-full bg-[var(--fg-primary)]/25" />
                 <div className="mt-1.5 grid grid-cols-3 gap-1">
                   <span className="h-6 rounded bg-well" />
                   <span className="h-6 rounded bg-accent-soft" />
@@ -245,7 +236,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--status-success)" }} />
                   <span className="h-1.5 w-12 rounded-full bg-[var(--fg-primary)]/20" />
                 </div>
-                <div className="mt-2 text-[9px] font-semibold leading-tight">AI 代理工作流</div>
+                <div className="mt-2 h-1.5 w-14 rounded-full bg-[var(--fg-primary)]/25" />
                 <div className="mt-1.5 space-y-1">
                   <div className="h-2.5 w-full rounded bg-[var(--bg-well)]" />
                   <div className="h-2.5 w-4/5 rounded bg-[var(--bg-well)]" />
@@ -267,26 +258,12 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[8px] font-medium" style={{ color: "var(--fg-muted)" }}>
-                    Linyi Pro
-                  </span>
-                  <span
-                    className="rounded-full px-1.5 py-0.5 font-mono-num text-[8px]"
-                    style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
-                  >
-                    {proCount}
-                  </span>
+                  <span className="h-1.5 w-10 rounded-full bg-[var(--fg-primary)]/20" />
+                  <span className="h-2.5 w-6 rounded-full" style={{ background: "var(--accent-soft)" }} />
                 </div>
-                <div className="mt-1.5 text-[10px] font-semibold tracking-tight leading-snug">
-                  动效、器物与代理组件
-                </div>
+                <div className="mt-2 h-2 w-24 rounded-full bg-[var(--fg-primary)]/30" />
                 <div className="mt-2 flex items-center gap-1.5">
-                  <span
-                    className="inline-flex h-4 items-center rounded-full px-2 text-[8px] font-medium"
-                    style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
-                  >
-                    解锁全部
-                  </span>
+                  <span className="h-4 w-12 rounded-full" style={{ background: "var(--accent)" }} />
                   <span className="h-4 flex-1 rounded-full" style={{ background: "var(--bg-well)" }} />
                 </div>
               </motion.div>
@@ -315,7 +292,7 @@ export function ProPromoPopup({ proUnlocked }: { proUnlocked: boolean }) {
                   </span>
                 </div>
                 <div className="text-[11px]" style={{ color: "var(--fg-muted)" }}>
-                  区块档 {yuan(PRICES.blocksYearly)} 起 · 全量一次买断
+                  区块档 {yuan(PRICES.blocksYearly)} 起
                 </div>
               </div>
 

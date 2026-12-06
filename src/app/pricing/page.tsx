@@ -96,21 +96,6 @@ export default function PricingPage() {
         {/* 1. HERO + INTERACTIVE DELIVERY PREVIEW */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex flex-wrap items-center gap-2">
-              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {counts.freeCount} 个免费
-              </span>
-              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {counts.blocksProCount} 个 Pro 区块
-              </span>
-              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {PAGES.length} 套完整单页
-              </span>
-              <span className="px-3 min-h-[30px] tactile rounded-full text-xs font-mono-num inline-flex items-center text-fg-secondary">
-                {TEMPLATES.length} 套模板
-              </span>
-            </div>
-
             <h1 className="text-3xl sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.12]">
               Linyi UI
               <span className="font-serif-ed font-normal mx-1.5" style={{ color: "var(--accent)" }}>

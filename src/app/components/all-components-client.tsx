@@ -72,19 +72,9 @@ export function AllComponentsClient() {
     });
   }, [section, tier, query]);
 
-  const freeCount = useMemo(
-    () => CATALOG_ITEMS.filter((i) => i.tier === "free").length,
-    []
-  );
-  const proCount = CATALOG_ITEMS.length - freeCount;
-
   return (
     <div className="space-y-7">
       <div className="space-y-4">
-        <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          {CATALOG_ITEMS.length} 个组件 · {freeCount} 个免费 · {proCount} 个 Pro
-        </div>
-
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">全部组件</h1>
 
@@ -143,9 +133,11 @@ export function AllComponentsClient() {
       </div>
 
       <section className="space-y-3">
-        <div className="font-mono-num text-[11px] tracking-wider" style={{ color: "var(--fg-muted)" }}>
-          当前显示 {filtered.length} / {CATALOG_ITEMS.length} 个组件
-        </div>
+        {filtered.length < CATALOG_ITEMS.length && (
+          <div className="font-mono-num text-[11px] tracking-wider" style={{ color: "var(--fg-muted)" }}>
+            当前显示 {filtered.length} / {CATALOG_ITEMS.length} 个组件
+          </div>
+        )}
 
         {filtered.length === 0 ? (
           <div className="specimen-panel p-10 text-center space-y-3">

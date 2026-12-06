@@ -103,8 +103,7 @@ describe("区块页的完整单页分类", () => {
       </AppProvider>
     );
     await user.click(screen.getByRole("tab", { name: "完整单页" }));
-    // 只认页头的计数；单页预览懒加载后，定价卡里也会出现同样的文字。
-    expect(screen.getByText("6 套完整单页", { selector: "div" })).toBeVisible();
+    for (const page of PAGES) expect(screen.getByRole("link", { name: page.name })).toBeVisible();
     expect(screen.getByRole("link", { name: "SaaS 产品着陆页" })).toBeVisible();
     expect(screen.getByRole("link", { name: "东方器物品牌专题页" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "视差舞台首屏" })).not.toBeInTheDocument();

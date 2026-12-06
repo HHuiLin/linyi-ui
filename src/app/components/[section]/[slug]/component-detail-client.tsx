@@ -293,28 +293,7 @@ export function ComponentDetailClient({
             {item.code}
           </span>
           <h1 className="text-lg font-semibold tracking-tight">{item.name}</h1>
-          {item.tier === "pro" ? (
-            <ProBadge />
-          ) : (
-            <span
-              className="font-mono-num text-[10px] px-1.5 py-[3px] rounded-[5px]"
-              style={{ background: "var(--bg-well)", color: "var(--fg-secondary)" }}
-            >
-              免费
-            </span>
-          )}
-          {detailSource && (
-            <span
-              className="font-mono-num text-[10px] px-1.5 py-[3px] rounded-[5px]"
-              style={{
-                background: "var(--status-success-soft)",
-                color: "var(--status-success)",
-                border: "1px solid var(--status-success-border)",
-              }}
-            >
-              可安装
-            </span>
-          )}
+          {item.tier === "pro" && <ProBadge />}
         </div>
 
         <div className="flex items-center gap-2">
@@ -386,6 +365,7 @@ export function ComponentDetailClient({
 
           {hasParams && inspectorOpen && (
             <aside
+              aria-label="参数"
               className="lg:col-span-4 rounded-[12px] p-4 flex flex-col justify-between gap-4"
               style={{
                 background: "var(--bg-canvas)",
@@ -394,10 +374,9 @@ export function ComponentDetailClient({
             >
               <div className="space-y-4">
                 <div
-                  className="flex items-center justify-between pb-2.5"
+                  className="flex items-center justify-end pb-2.5"
                   style={{ borderBottom: "1px solid var(--line-subtle)" }}
                 >
-                  <span className="text-xs font-medium">参数调节</span>
                   <button
                     type="button"
                     onClick={() => setValues(getDefaultParams(item))}

@@ -117,12 +117,8 @@ export function FooterKeycaps() {
 
   return (
     <div className="pb-2">
-      <p
-        className="mb-3 flex items-center justify-between text-xs"
-        style={{ color: "var(--fg-muted)" }}
-      >
-        <span>按下按键，或键入 l i n y i</span>
-        {completed && <span style={{ color: "var(--accent)" }}>Linyi UI</span>}
+      <p aria-live="polite" className="mb-3 flex h-4 items-center justify-end text-xs" style={{ color: "var(--accent)" }}>
+        {completed ? "Linyi UI" : null}
       </p>
 
       <div className="grid grid-cols-5 gap-2 sm:gap-3.5">

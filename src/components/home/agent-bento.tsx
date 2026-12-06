@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Check, RefreshCw, Terminal, FileText, Sparkles } from "lucide-react";
+import { Check, RefreshCw } from "lucide-react";
 import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
 import { SpringTabs } from "@/components/ui/spring-tabs";
@@ -146,70 +146,39 @@ export function AgentBento({
 
   return (
     <section id="landing-agents" className="space-y-5 scroll-mt-20">
-      {/* Two-tone section header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <Reveal y={5} duration={0.24} immediate className="max-w-2xl">
-          <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
-            检索组件，写入源码
-          </h2>
-        </Reveal>
-
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto flex-shrink-0">
-          <a
-            href="/AGENTS.md"
-            className="ui-btn ui-btn-default h-control-sm px-3 text-xs"
-          >
-            <span>AGENTS.md</span>
-          </a>
-          <a
-            href="/llms-full.txt"
-            className="ui-btn ui-btn-default h-control-sm px-3 text-xs"
-          >
-            <span>llms-full.txt</span>
-          </a>
-          <a
-            href="/llms.txt"
-            className="ui-btn ui-btn-default h-control-sm px-3.5 text-xs"
-          >
-            <span>查看 llms.txt</span>
-          </a>
-        </div>
-      </div>
+      <Reveal y={5} duration={0.24} immediate className="max-w-2xl">
+        <h2 className="text-2xl sm:text-[1.75rem] font-medium tracking-tight">
+          检索组件，写入源码
+        </h2>
+      </Reveal>
 
       {/* Asymmetric 3-Column Bento Grid: (2 + 1) / (1 + 2) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Card 1 (col-span-2): Agent Discovery & Install Flow */}
         <div className="specimen-panel lg:col-span-2 flex flex-col">
           <div className="inset-well flex-1 p-4 sm:p-5 flex flex-col justify-between gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num" style={{ color: "var(--fg-muted)" }}>
-                <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
-                <span>代理工作流</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1">
-                {AGENT_SCENARIOS.map((item, idx) => {
-                  const active = idx === scenarioIdx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        playSound("tap", { volume: 0.45 });
-                        setScenarioIdx(idx);
-                      }}
-                      className="px-2.5 h-6 rounded-full text-[11px] cursor-pointer transition-colors"
-                      style={{
-                        background: active ? "var(--bg-surface)" : "transparent",
-                        color: active ? "var(--fg-primary)" : "var(--fg-muted)",
-                        border: active ? "1px solid var(--line-strong)" : "1px solid transparent",
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {AGENT_SCENARIOS.map((item, idx) => {
+                const active = idx === scenarioIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      playSound("tap", { volume: 0.45 });
+                      setScenarioIdx(idx);
+                    }}
+                    className="px-2.5 h-6 rounded-full text-[11px] cursor-pointer transition-colors"
+                    style={{
+                      background: active ? "var(--bg-surface)" : "transparent",
+                      color: active ? "var(--fg-primary)" : "var(--fg-muted)",
+                      border: active ? "1px solid var(--line-strong)" : "1px solid transparent",
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
 
             <div key={scenario.id} className="space-y-2.5">
@@ -384,10 +353,6 @@ export function AgentBento({
         {/* Card 3 (col-span-1): Theme Token Sync */}
         <div className="specimen-panel flex flex-col">
           <div className="inset-well flex-1 p-4 flex flex-col justify-between gap-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono-num" style={{ color: "var(--fg-muted)" }}>
-              <Terminal className="w-3.5 h-3.5" />
-              <span>主题变量</span>
-            </div>
 
             <div className="grid grid-cols-4 gap-2">
               {THEME_SWATCHES.map((sw) => (
@@ -491,16 +456,6 @@ export function AgentBento({
                     border: "1px solid var(--line-subtle)",
                   }}
                 >
-                  <div className="flex items-center justify-between text-[11px] font-medium">
-                    <span className="inline-flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
-                      <span>代理与 MCP 入口</span>
-                    </span>
-                    <span className="font-mono-num text-[10px]" style={{ color: "var(--fg-muted)" }}>
-                      原生 MCP
-                    </span>
-                  </div>
-
                   <div className="flex flex-col gap-1.5">
                     <a
                       href="/llms.txt"

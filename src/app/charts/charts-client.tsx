@@ -47,10 +47,6 @@ export function ChartsClient() {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          {CHART_COLLECTION.label} · {chartItems.length} 个
-        </div>
-
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{CHART_COLLECTION.label}</h1>
 
@@ -66,36 +62,28 @@ export function ChartsClient() {
 
         {/* 8-Color Calibrated Chart Palette Strip */}
         <div
-          className="specimen-panel p-3 flex flex-wrap items-center justify-between gap-3"
+          role="group"
           aria-label="图表语义色板"
+          className="specimen-panel p-3 flex flex-wrap items-center gap-2"
         >
-          <span className="font-mono-num text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-            图表色板
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {CHART_TOKENS.map((tok) => (
-              <span
-                key={tok.name}
-                className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono-num text-[10px]"
-                style={{
-                  background: "var(--bg-well)",
-                  border: "1px solid var(--line-subtle)",
-                  color: "var(--fg-secondary)",
-                }}
-              >
-                <span className={`w-2.5 h-2.5 rounded-full ${tok.className}`} aria-hidden="true" />
-                <span>{tok.name.replace("--", "")}</span>
-              </span>
-            ))}
-          </div>
+          {CHART_TOKENS.map((tok) => (
+            <span
+              key={tok.name}
+              className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono-num text-[10px]"
+              style={{
+                background: "var(--bg-well)",
+                border: "1px solid var(--line-subtle)",
+                color: "var(--fg-secondary)",
+              }}
+            >
+              <span className={`w-2.5 h-2.5 rounded-full ${tok.className}`} aria-hidden="true" />
+              <span>{tok.name.replace("--", "")}</span>
+            </span>
+          ))}
         </div>
       </div>
 
       <section className="space-y-3">
-        <div className="font-mono-num text-[11px] tracking-wider" style={{ color: "var(--fg-muted)" }}>
-          可视化组件 ({filtered.length})
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 auto-rows-[304px]">
           {filtered.map((item) => (
             <SpecimenCard

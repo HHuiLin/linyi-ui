@@ -21,7 +21,7 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
 
         <main className="min-w-0">{children}</main>
 
-        <aside aria-label="快捷与 Pro 信息" className="hidden xl:block sticky top-[76px] space-y-4">
+        <aside aria-label="Pro 信息" className="hidden xl:block sticky top-[76px] space-y-4">
           <div
             data-theme="obsidian"
             className="rounded-[18px] p-4 space-y-3"
@@ -45,25 +45,6 @@ export function ComponentsShell({ children }: { children: React.ReactNode }) {
               <Link href="/pro" className="ui-btn ui-btn-default w-full py-2 text-[11px]">
                 <span>全部 Pro 组件</span>
               </Link>
-            </div>
-          </div>
-
-          <div
-            className="rounded-[18px] p-4 space-y-2.5 text-xs"
-            style={{ background: "var(--bg-surface)", border: "1px solid var(--line-subtle)" }}
-          >
-            <div className="font-medium">快捷键</div>
-            <div className="flex items-center justify-between text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-              <span>全局搜索</span>
-              <kbd className="font-mono-num px-1.5 py-0.5 rounded" style={{ background: "var(--bg-well)" }}>
-                ⌘K
-              </kbd>
-            </div>
-            <div className="flex items-center justify-between text-[11px]" style={{ color: "var(--fg-secondary)" }}>
-              <span>演播态录屏</span>
-              <kbd className="font-mono-num px-1.5 py-0.5 rounded" style={{ background: "var(--bg-well)" }}>
-                P
-              </kbd>
             </div>
           </div>
         </aside>

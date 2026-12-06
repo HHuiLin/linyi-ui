@@ -14,12 +14,7 @@ export default function TemplatesPage() {
     <>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="font-mono-num text-xs text-fg-muted">
-              {TEMPLATES.length} 套整站模板
-            </div>
-            <h1 className="text-3xl font-semibold tracking-tight">模板</h1>
-          </div>
+          <h1 className="text-3xl font-semibold tracking-tight">模板</h1>
 
           <Link href="/pricing" className="lg-btn lg-accent btn-beam px-5 h-control-md text-xs">
             <span>查看 Pro 授权方案</span>
@@ -46,7 +41,7 @@ export default function TemplatesPage() {
                     onPointerEnter={() => preloadTemplate(tpl.slug)}
                     onFocus={() => preloadTemplate(tpl.slug)}
                   >
-                    <span>全屏交互预览</span>
+                    <span>全屏预览</span>
                   </Link>
                 </div>
 

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import {
   CATALOG_ITEMS,
   getBuildDate,
@@ -257,14 +256,10 @@ export function LiveBentoWall() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/changelog"
-            className="group/log inline-flex items-center gap-1 text-xs transition-colors hover:text-[var(--fg-primary)]"
+            className="inline-flex items-center text-xs transition-colors hover:text-[var(--fg-primary)]"
             style={{ color: "var(--fg-muted)" }}
           >
             <span>{newCount > 0 ? `最近新增 ${newCount} 个` : "更新记录"}</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover/log:translate-x-0.5"
-              aria-hidden="true"
-            />
           </Link>
 
           <Link

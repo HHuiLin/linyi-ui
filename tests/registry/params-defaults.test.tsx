@@ -51,11 +51,11 @@ describe("参数调节面板与音效默认约定", () => {
     const toggle = screen.getByRole("button", { name: "参数" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.parentElement?.className).toContain("absolute");
-    expect(screen.queryByText("参数调节")).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: "参数" })).not.toBeInTheDocument();
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("参数调节")).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "参数" })).toBeInTheDocument();
   });
 
   it("全站顶栏通栏不限宽，组件页三栏采用 240/1fr/240 对称居中结构", () => {

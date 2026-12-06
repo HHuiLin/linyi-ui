@@ -64,9 +64,6 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          {meta.label} · {allItems.length} 个组件
-        </div>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{meta.title}</h1>
 
@@ -103,12 +100,6 @@ export function SectionCatalogClient({ rawSection }: { rawSection: string }) {
       )}
 
       <section className="space-y-3">
-        <div className="font-mono-num text-[11px] tracking-wider" style={{ color: "var(--fg-muted)" }}>
-          {newItem
-            ? `其余 ${meta.label} (${gridItems.length}) · 本区共 ${filtered.length} 个`
-            : `全部 ${meta.label} (${filtered.length})`}
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 auto-rows-[282px]">
           {gridItems.map((item, idx) => (
             <SpecimenCard

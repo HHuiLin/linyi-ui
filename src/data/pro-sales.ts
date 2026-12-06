@@ -23,13 +23,6 @@ export function getProStats(): ProStats {
   };
 }
 
-/** 首屏三条卖点，说法和 PricingFaq 一致，不新增承诺 */
-export const PRO_HERO_POINTS: readonly string[] = [
-  "源码写进你的项目，可以自由修改",
-  "区块与整页可一次买断，含后续更新",
-  "未购买也能看全部预览",
-];
-
 /** 交付方式四格 */
 export const PRO_DELIVERY: readonly { title: string; desc: string }[] = [
   { title: "源码交付", desc: "shadcn CLI 把源码写进你的仓库，改样式和状态都直接改文件。" },

@@ -74,9 +74,6 @@ export function BlocksShowcaseClient({
   return (
     <div className="min-w-0 space-y-6">
       <div className="space-y-4">
-        <div className="font-mono-num text-xs" style={{ color: "var(--fg-muted)" }}>
-          {showPages ? `${PAGES.length} 套完整单页` : `${blocks.length} 个区块`}
-        </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">区块与整页</h1>
           <SpringTabs

@@ -116,13 +116,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right column: Pitch + CTAs + Single-row AI Agent Ecosystem */}
+          {/* Right column: CTAs + Single-row AI Agent Ecosystem */}
           <div className="lg:pb-0.5">
-            <p className="text-sm leading-6" style={{ color: "var(--fg-secondary)" }}>
-              免费组件可以直接安装。Pro 提供动效区块、完整单页和整站模板。
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/components"
                 onMouseEnter={() => preloadRoutePreviews("/components")}
