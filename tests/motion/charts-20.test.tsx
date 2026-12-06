@@ -299,6 +299,16 @@ describe("CandlestickChart K 线图", () => {
     fireEvent.keyDown(slider, { key: "Escape" });
     expect(slider).toHaveAttribute("aria-valuetext", expect.stringMatching(/^d，/));
   });
+
+  it("首次渲染时实体和成交量柱就带着高度，不从 0 起算，避免第一帧算出负高度", () => {
+    const { container } = render(<CandlestickChart candles={[make("a", 11), make("b", 9.5), make("c", 11.5)]} />);
+    const rects = [...container.querySelectorAll("rect")].filter((r) => r.getAttribute("fill") !== "transparent");
+    expect(rects.length).toBeGreaterThanOrEqual(6);
+    for (const rect of rects) {
+      expect(rect.hasAttribute("height")).toBe(true);
+      expect(Number.parseFloat(rect.getAttribute("height")!)).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe("OrderBook 买卖盘", () => {

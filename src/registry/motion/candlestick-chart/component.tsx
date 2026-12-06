@@ -249,7 +249,7 @@ export function CandlestickChart({
                   x={cx(i) - bodyW / 2}
                   width={bodyW}
                   rx={1}
-                  initial={reduce ? false : { scaleY: 0 }}
+                  initial={reduce ? false : { height: bodyH, scaleY: 0 }}
                   animate={{ y: top, height: bodyH, scaleY: grown ? 1 : 0 }}
                   transition={{ y: spring, height: spring, scaleY: reduce ? { duration: 0 } : { ...SPRING_SMOOTH, delay } }}
                   style={{ transformBox: "fill-box", transformOrigin: "center" }}
@@ -259,7 +259,7 @@ export function CandlestickChart({
                   <motion.rect
                     x={cx(i) - bodyW / 2}
                     width={bodyW}
-                    initial={reduce ? false : { scaleY: 0 }}
+                    initial={reduce ? false : { height: vOf(c.volume), scaleY: 0 }}
                     animate={{ y: volTop + volumeHeight - vOf(c.volume), height: vOf(c.volume), scaleY: grown ? 1 : 0 }}
                     transition={{ y: spring, height: spring, scaleY: reduce ? { duration: 0 } : { ...SPRING_SMOOTH, delay } }}
                     style={{ transformBox: "fill-box", transformOrigin: "bottom" }}
