@@ -98,14 +98,17 @@ function RequestLink({ action, className, children }: { action: IntegrationsRequ
 function Tile({ item, categoryLabel }: { item: IntegrationItem; categoryLabel?: string }) {
   const [open, setOpen] = React.useState(false);
   const descId = React.useId();
+  /** 指针悬停只是预览（只在能悬停的设备上生效）；展开状态只认 `open`，和 aria-expanded 一致 */
   const reveal =
-    "group-hover/tile:opacity-100 group-hover/tile:translate-y-0 group-focus-visible/tile:opacity-100 group-focus-visible/tile:translate-y-0 group-data-[open=true]/tile:opacity-100 group-data-[open=true]/tile:translate-y-0";
-  const conceal = "group-hover/tile:opacity-0 group-focus-visible/tile:opacity-0 group-data-[open=true]/tile:opacity-0";
+    "group-hover/tile:opacity-100 group-hover/tile:translate-y-0 group-data-[open=true]/tile:opacity-100 group-data-[open=true]/tile:translate-y-0";
+  const conceal = "group-hover/tile:opacity-0 group-data-[open=true]/tile:opacity-0";
   return (
     <li className="relative">
       <button
         type="button"
         data-open={open ? "true" : "false"}
+        aria-expanded={open}
+        aria-controls={descId}
         aria-describedby={descId}
         onClick={() => setOpen((v) => !v)}
         className="ui-focus-ring group/tile flex h-full min-h-[148px] w-full flex-col items-start rounded-panel border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong data-[open=true]:border-line-strong motion-reduce:transition-none"
@@ -163,6 +166,7 @@ export function IntegrationsSection({
   const [category, setCategory] = React.useState("all");
   const [query, setQuery] = React.useState("");
   const listId = React.useId();
+  const searchRef = React.useRef<HTMLInputElement>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const labels = React.useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
 
@@ -210,6 +214,7 @@ export function IntegrationsSection({
                     tabRefs.current[index] = el;
                   }}
                   type="button"
+                  id={`${listId}-tab-${tab.id}`}
                   role="tab"
                   aria-selected={selected}
                   aria-controls={listId}
@@ -232,6 +237,7 @@ export function IntegrationsSection({
             })}
           </div>
           <Input
+            ref={searchRef}
             type="search"
             aria-label={placeholder}
             placeholder={placeholder}
@@ -246,7 +252,7 @@ export function IntegrationsSection({
           共 {visible.length} 个
         </p>
 
-        <div id={listId} role="tabpanel">
+        <div id={listId} role="tabpanel" aria-labelledby={`${listId}-tab-${category}`}>
           {visible.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @4xl:grid-cols-4">
               {visible.map((item) => (
@@ -276,6 +282,7 @@ export function IntegrationsSection({
                   onClick={() => {
                     setQuery("");
                     setCategory("all");
+                    searchRef.current?.focus();
                   }}
                   className="ui-focus-ring rounded-control text-fg-secondary hover:text-fg"
                 >

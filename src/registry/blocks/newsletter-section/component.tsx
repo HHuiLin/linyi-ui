@@ -79,6 +79,8 @@ export function NewsletterSection({
   const emailRef = React.useRef<HTMLInputElement>(null);
   const consentRef = React.useRef<HTMLButtonElement>(null);
   const pending = React.useRef(false);
+  const statusRef = React.useRef<HTMLDivElement>(null);
+  const focusEmailNext = React.useRef(false);
   const emailErrorId = React.useId();
   const consentErrorId = React.useId();
 
@@ -113,9 +115,18 @@ export function NewsletterSection({
   const reset = () => {
     setEmail("");
     setConsent(false);
+    focusEmailNext.current = true;
     setState("idle");
-    requestAnimationFrame(() => emailRef.current?.focus());
   };
+
+  /** 成功后焦点移到确认信息；点「换个邮箱」回到表单后焦点回邮箱框 */
+  React.useEffect(() => {
+    if (state === "success") statusRef.current?.focus();
+    if (state === "idle" && focusEmailNext.current) {
+      focusEmailNext.current = false;
+      emailRef.current?.focus();
+    }
+  }, [state]);
 
   return (
     <section data-slot="newsletter-section" className={cn("@container w-full", className)} {...props}>
@@ -124,7 +135,7 @@ export function NewsletterSection({
 
         <div className="mx-auto max-w-xl rounded-panel border border-line bg-surface p-5 @2xl:p-6">
           {state === "success" ? (
-            <div role="status" className="flex flex-col items-center py-2 text-center">
+            <div ref={statusRef} role="status" tabIndex={-1} className="flex flex-col items-center py-2 text-center outline-none">
               <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-pill bg-success/10 text-success">
                 <MailCheck className="size-5" />
               </span>

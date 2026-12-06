@@ -116,7 +116,7 @@
               "required": false,
               "source": "own",
               "defaultValue": "\"一个工作日\"",
-              "description": "回复时间，例如「一个工作日」"
+              "description": "回复时间，例如「一个工作日」；传空字符串时不写回复时间"
             },
             {
               "name": "topics",

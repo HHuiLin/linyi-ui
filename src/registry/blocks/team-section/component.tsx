@@ -73,7 +73,7 @@ function SectionHeader({
   );
 }
 
-function MemberCard({ member }: { member: TeamMember }) {
+function MemberCard({ member, nameAs: Name }: { member: TeamMember; nameAs: "h3" | "h4" }) {
   const [open, setOpen] = React.useState(false);
   const nameId = React.useId();
   const detailId = React.useId();
@@ -92,9 +92,9 @@ function MemberCard({ member }: { member: TeamMember }) {
         {member.avatarSrc && <AvatarImage src={member.avatarSrc} alt="" />}
         <AvatarFallback>{Array.from(member.name)[0]}</AvatarFallback>
       </Avatar>
-      <h3 id={nameId} className="mt-4 text-sm font-medium text-fg">
+      <Name id={nameId} className="mt-4 text-sm font-medium text-fg">
         {member.name}
-      </h3>
+      </Name>
       <p className={cn("text-xs text-fg-secondary", hasDetail && "pr-8")}>{member.role}</p>
 
       {hasDetail && (
@@ -127,8 +127,8 @@ function MemberCard({ member }: { member: TeamMember }) {
                 {member.bio && <p className="text-xs leading-relaxed text-fg-secondary">{member.bio}</p>}
                 {member.links && member.links.length > 0 && (
                   <ul className="mt-2 flex flex-wrap gap-3">
-                    {member.links.map((link) => (
-                      <li key={link.href}>
+                    {member.links.map((link, index) => (
+                      <li key={`${index}-${link.href}`}>
                         <a
                           href={link.href}
                           onClick={(e) => e.stopPropagation()}
@@ -207,6 +207,7 @@ export function TeamSection({
                     tabRefs.current[index] = el;
                   }}
                   type="button"
+                  id={`${listId}-tab-${tab.id}`}
                   role="tab"
                   aria-selected={selected}
                   aria-controls={listId}
@@ -234,11 +235,15 @@ export function TeamSection({
           共 {visible.length} 人
         </p>
 
-        <div id={listId} role={tabs.length > 0 ? "tabpanel" : undefined}>
+        <div
+          id={listId}
+          role={tabs.length > 0 ? "tabpanel" : undefined}
+          aria-labelledby={tabs.length > 0 ? `${listId}-tab-${department}` : undefined}
+        >
           {visible.length > 0 ? (
             <div className="grid grid-cols-2 items-start gap-3 @3xl:grid-cols-4">
               {visible.map((member) => (
-                <MemberCard key={member.id} member={member} />
+                <MemberCard key={member.id} member={member} nameAs={headingAs === "h3" ? "h4" : "h3"} />
               ))}
             </div>
           ) : (
@@ -246,7 +251,10 @@ export function TeamSection({
               <p className="text-sm text-fg-secondary">{emptyText}</p>
               <button
                 type="button"
-                onClick={() => setDepartment("all")}
+                onClick={() => {
+                  setDepartment("all");
+                  tabRefs.current[0]?.focus();
+                }}
                 className="ui-focus-ring mt-3 rounded-control text-sm font-medium text-accent hover:underline"
               >
                 查看全部

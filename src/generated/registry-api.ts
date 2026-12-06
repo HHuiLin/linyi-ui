@@ -5101,7 +5101,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "required": false,
             "source": "own",
             "defaultValue": "\"一个工作日\"",
-            "description": "回复时间，例如「一个工作日」"
+            "description": "回复时间，例如「一个工作日」；传空字符串时不写回复时间"
           },
           {
             "name": "topics",
@@ -7528,7 +7528,7 @@ export const REGISTRY_API: Record<string, ComponentApi> = {
             "type": "RefObject<HTMLElement | null>",
             "required": false,
             "source": "own",
-            "description": "监听这个容器的滚动；不传就监听 window"
+            "description": "监听这个容器的滚动；不传就监听 window。"
           },
           {
             "name": "condenseAt",

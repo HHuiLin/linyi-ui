@@ -36,7 +36,7 @@ export interface ContactSectionProps extends Omit<React.ComponentPropsWithRef<"s
   headingAs?: "h2" | "h3";
   /** 联系方式，不传用示例 */
   channels?: ContactChannel[];
-  /** 回复时间，例如「一个工作日」 */
+  /** 回复时间，例如「一个工作日」；传空字符串时不写回复时间 */
   responseTime?: string;
   /** 主题下拉的选项，不传用示例 */
   topics?: ContactTopic[];
@@ -140,6 +140,7 @@ export function ContactSection({
   const [errors, setErrors] = React.useState<Errors>({});
   const [state, setState] = React.useState<"idle" | "submitting" | "success" | "error">("idle");
   const pending = React.useRef(false);
+  const statusRef = React.useRef<HTMLParagraphElement>(null);
   const baseId = React.useId();
   const refs = {
     name: React.useRef<HTMLInputElement>(null),
@@ -197,9 +198,14 @@ export function ContactSection({
     }
   };
 
+  /** 发送成功后把焦点移到确认句上，读屏会读出来，键盘也不会落回页面开头 */
+  React.useEffect(() => {
+    if (state === "success") statusRef.current?.focus();
+  }, [state]);
+
   const describe = (key: FieldKey) => (errors[key] ? errorId(key) : undefined);
   const labelClass = "mb-1.5 block text-xs font-medium text-fg";
-  const ErrorText = ({ field }: { field: FieldKey }) =>
+  const errorText = (field: FieldKey) =>
     errors[field] ? (
       <p id={errorId(field)} className="mt-1 text-[11px] leading-snug text-danger">
         {errors[field]}
@@ -228,8 +234,13 @@ export function ContactSection({
 
         <form noValidate onSubmit={submit} className="rounded-panel border border-line bg-surface p-5 @2xl:p-6">
           {state === "success" && (
-            <p role="status" className="mb-4 rounded-control border border-success/30 bg-success/5 px-3 py-2 text-xs text-success">
-              收到了，{responseTime}内回复你。
+            <p
+              ref={statusRef}
+              role="status"
+              tabIndex={-1}
+              className="mb-4 rounded-control border border-success/30 bg-success/5 px-3 py-2 text-xs text-success outline-none"
+            >
+              {responseTime ? `收到了，${responseTime}内回复你。` : "收到了。"}
             </p>
           )}
           {state === "error" && (
@@ -252,7 +263,7 @@ export function ContactSection({
                 invalid={Boolean(errors.name)}
                 aria-describedby={describe("name")}
               />
-              <ErrorText field="name" />
+              {errorText("name")}
             </div>
             <div>
               <label htmlFor={id("email")} className={labelClass}>
@@ -269,7 +280,7 @@ export function ContactSection({
                 invalid={Boolean(errors.email)}
                 aria-describedby={describe("email")}
               />
-              <ErrorText field="email" />
+              {errorText("email")}
             </div>
           </div>
 
@@ -294,7 +305,7 @@ export function ContactSection({
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            <ErrorText field="topic" />
+            {errorText("topic")}
           </div>
 
           <div className="mt-4">
@@ -312,7 +323,7 @@ export function ContactSection({
               invalid={Boolean(errors.message)}
               aria-describedby={describe("message")}
             />
-            <ErrorText field="message" />
+            {errorText("message")}
           </div>
 
           <div className="mt-5 flex items-center justify-end">

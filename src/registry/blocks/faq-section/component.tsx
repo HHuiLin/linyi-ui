@@ -9,6 +9,7 @@ import { Input } from "@/registry/ui/input/component";
 export interface FaqItem {
   id: string;
   question: string;
+  /** 可以是文字，也可以是元素；搜索会读元素里嵌套的文字，组件内部自己渲染出来的文字搜不到 */
   answer: React.ReactNode;
   /** 对应 `categories` 里的 id */
   category: string;
@@ -62,8 +63,12 @@ export const DEFAULT_FAQ_ITEMS: FaqItem[] = [
 
 const DEFAULT_CONTACT: FaqContact = { label: "写信给我们", href: "#contact" };
 
+/** 取出答案里的文字供搜索：字符串、数字，以及元素里逐层嵌套的子节点 */
 function textOf(node: React.ReactNode): string {
-  return typeof node === "string" || typeof node === "number" ? String(node) : "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) return textOf(node.props.children);
+  return "";
 }
 
 /** 分节通则的标题区 */
@@ -156,6 +161,7 @@ export function FaqSection({
                           tabRefs.current[index] = el;
                         }}
                         type="button"
+                        id={`${listId}-tab-${tab.id}`}
                         role="tab"
                         aria-selected={selected}
                         aria-controls={listId}
@@ -196,7 +202,11 @@ export function FaqSection({
             共 {visible.length} 条
           </p>
 
-          <div id={listId} role={tabs.length > 0 ? "tabpanel" : undefined}>
+          <div
+            id={listId}
+            role={tabs.length > 0 ? "tabpanel" : undefined}
+            aria-labelledby={tabs.length > 0 ? `${listId}-tab-${category}` : undefined}
+          >
             {visible.length > 0 ? (
               <Accordion
                 value={open}

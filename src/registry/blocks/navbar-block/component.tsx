@@ -38,7 +38,10 @@ export interface NavbarBlockProps extends Omit<React.ComponentPropsWithRef<"head
   items?: NavbarItem[];
   /** 右侧操作，窄屏时排在抽屉底部 */
   actions?: React.ReactNode;
-  /** 监听这个容器的滚动；不传就监听 window */
+  /**
+   * 监听这个容器的滚动；不传就监听 window。
+   * 传了但容器还没挂载时先不收窄，等容器出现后的下一次渲染再接上。
+   */
   scrollContainer?: React.RefObject<HTMLElement | null>;
   /** 滚过多少像素后收窄，默认 24 */
   condenseAt?: number;
@@ -99,15 +102,30 @@ function DefaultActions() {
 
 function useCondensed(scrollContainer: NavbarBlockProps["scrollContainer"], condenseAt: number) {
   const [condensed, setCondensed] = React.useState(false);
+  const bound = React.useRef<{ target: HTMLElement | Window; condenseAt: number; unbind: () => void } | null>(null);
+
+  // 每次渲染后核对一次滚动目标：容器是条件渲染、晚于导航栏出现时，也能换过去
   React.useEffect(() => {
-    const el = scrollContainer?.current ?? null;
-    const target: HTMLElement | Window = el ?? window;
-    const read = () => (el ? el.scrollTop : window.scrollY);
+    const target = scrollContainer ? scrollContainer.current : window;
+    if (bound.current && bound.current.target === target && bound.current.condenseAt === condenseAt) return;
+    bound.current?.unbind();
+    bound.current = null;
+    if (!target) return;
+    const read = () => (target === window ? window.scrollY : (target as HTMLElement).scrollTop);
     const update = () => setCondensed(read() > condenseAt);
     update();
     target.addEventListener("scroll", update, { passive: true });
-    return () => target.removeEventListener("scroll", update);
-  }, [scrollContainer, condenseAt]);
+    bound.current = { target, condenseAt, unbind: () => target.removeEventListener("scroll", update) };
+  });
+
+  React.useEffect(
+    () => () => {
+      bound.current?.unbind();
+      bound.current = null;
+    },
+    []
+  );
+
   return condensed;
 }
 

@@ -104,6 +104,7 @@ export function SecuritySection({
   ...props
 }: SecuritySectionProps) {
   const hasBottom = Boolean(status || document);
+  const ItemHeading = headingAs === "h3" ? "h4" : "h3";
   return (
     <section data-slot="security-section" className={cn("@container w-full", className)} {...props}>
       <div className="mx-auto max-w-6xl px-4 py-14 @3xl:py-20">
@@ -116,7 +117,7 @@ export function SecuritySection({
                 <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-well bg-well text-fg-secondary [&_svg]:size-4">
                   {m.icon}
                 </span>
-                <h3 className="mt-4 text-sm font-medium text-fg">{m.title}</h3>
+                <ItemHeading className="mt-4 text-sm font-medium text-fg">{m.title}</ItemHeading>
                 <p className="mt-1 text-xs leading-relaxed text-fg-secondary">{m.description}</p>
               </li>
             ))}

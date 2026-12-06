@@ -543,3 +543,158 @@ describe("阶段 25 整支复查修复", () => {
     expect(rail).toHaveClass("left-[23px]");
   });
 });
+
+describe("阶段 25 次要问题修复", () => {
+  const fillContact = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(screen.getByLabelText("称呼"), "林");
+    await user.type(screen.getByLabelText("邮箱"), "a@b.co");
+    await user.selectOptions(screen.getByLabelText("主题"), "sales");
+    await user.type(screen.getByLabelText("内容"), "想了解团队版的授权方式");
+  };
+
+  it("回复时间为空时，成功提示不拼出半句话", async () => {
+    const user = userEvent.setup();
+    render(<ContactSection responseTime="" onSubmit={() => Promise.resolve()} />);
+    await fillContact(user);
+    await user.click(screen.getByRole("button", { name: "发送" }));
+    const status = await screen.findByRole("status");
+    expect(status).toHaveTextContent("收到了。");
+    expect(status.textContent).not.toMatch(/内回复/);
+  });
+
+  it("联系表单的错误句在别处输入时不重新挂载", async () => {
+    const user = userEvent.setup();
+    render(<ContactSection />);
+    await user.click(screen.getByRole("button", { name: "发送" }));
+    const nameError = screen.getByText("请填写称呼");
+    await user.type(screen.getByLabelText("邮箱"), "a");
+    expect(screen.getByText("请填写称呼")).toBe(nameError);
+  });
+
+  it("提交成功后焦点落在确认信息上", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<NewsletterSection requireConsent={false} onSubscribe={() => Promise.resolve()} />);
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.co{Enter}");
+    expect(await screen.findByRole("status")).toHaveFocus();
+    unmount();
+    render(<ContactSection onSubmit={() => Promise.resolve()} />);
+    await fillContact(user);
+    await user.click(screen.getByRole("button", { name: "发送" }));
+    expect(await screen.findByRole("status")).toHaveFocus();
+  });
+
+  it("点「换个邮箱」后焦点立即回到邮箱框", async () => {
+    const user = userEvent.setup();
+    render(<NewsletterSection requireConsent={false} onSubscribe={() => Promise.resolve()} />);
+    await user.type(screen.getByRole("textbox", { name: "邮箱" }), "a@b.co{Enter}");
+    await user.click(await screen.findByRole("button", { name: "换个邮箱" }));
+    expect(screen.getByRole("textbox", { name: "邮箱" })).toHaveFocus();
+  });
+
+  it("空状态的按钮点完后焦点不丢", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<IntegrationsSection />);
+    await user.type(screen.getByRole("searchbox"), "不存在的集成");
+    await user.click(screen.getByRole("button", { name: "清空筛选" }));
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+    unmount();
+    render(
+      <TeamSection
+        members={[{ id: "1", name: "林青", role: "设计", department: "design" }]}
+        departments={[
+          { id: "design", label: "设计" },
+          { id: "ops", label: "运营" },
+        ]}
+      />
+    );
+    await user.click(screen.getByRole("tab", { name: "运营" }));
+    await user.click(screen.getByRole("button", { name: "查看全部" }));
+    expect(screen.getByRole("tab", { name: "全部" })).toHaveFocus();
+  });
+
+  it("分节标题降为 h3 时，卡片里的小标题跟着降为 h4", () => {
+    render(
+      <>
+        <TeamSection headingAs="h3" />
+        <SecuritySection headingAs="h3" />
+      </>
+    );
+    expect(screen.getByRole("heading", { level: 4, name: "林青" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
+  });
+
+  it("集成方格的展开状态写在 aria-expanded 上，聚焦不再自动翻开", async () => {
+    const user = userEvent.setup();
+    render(<IntegrationsSection />);
+    const tile = screen.getAllByRole("button", { expanded: false })[0];
+    const desc = document.getElementById(tile.getAttribute("aria-controls")!)!;
+    expect(desc.className).not.toMatch(/focus-visible/);
+    await user.click(tile);
+    expect(tile).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it.each([
+    ["faq", () => render(<FaqSection />)],
+    ["integrations", () => render(<IntegrationsSection />)],
+    ["team", () => render(<TeamSection />)],
+  ])("%s 的筛选面板以当前标签命名", (_name, renderIt) => {
+    renderIt();
+    const selected = screen.getByRole("tab", { selected: true });
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", selected.id);
+    expect(selected.id).not.toBe("");
+  });
+
+  it("成员的两个链接地址相同时不报重复 key", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <TeamSection
+        departments={[]}
+        members={[{ id: "1", name: "林青", role: "设计", department: "d", bio: "做界面", links: [{ label: "作品", href: "#a" }, { label: "主页", href: "#a" }] }]}
+      />
+    );
+    expect(spy.mock.calls.flat().join(" ")).not.toMatch(/same key/);
+    spy.mockRestore();
+  });
+
+  it("常见问题能搜到写成元素的答案里的文字", async () => {
+    const user = userEvent.setup();
+    render(
+      <FaqSection
+        categories={[]}
+        items={[
+          { id: "a", category: "x", question: "怎么退款？", answer: <p>在账单页提交<strong>退款申请</strong>即可</p> },
+          { id: "b", category: "x", question: "怎么开票？", answer: "填写抬头" },
+        ]}
+      />
+    );
+    await user.type(screen.getByRole("searchbox"), "退款申请");
+    expect(screen.getByText("怎么退款？")).toBeInTheDocument();
+    expect(screen.queryByText("怎么开票？")).toBeNull();
+  });
+
+  it("滚动容器晚于导航栏出现时，出现后改为跟着容器收窄", async () => {
+    const user = userEvent.setup();
+    const Harness = () => {
+      const ref = React.useRef<HTMLDivElement>(null);
+      const [show, setShow] = React.useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setShow(true)}>显示</button>
+          <NavbarBlock brand="云栖" items={[]} scrollContainer={ref} />
+          {show && <div ref={ref} data-testid="late" />}
+        </>
+      );
+    };
+    render(<Harness />);
+    const header = document.querySelector('[data-slot="navbar-block"]')!;
+    Object.defineProperty(window, "scrollY", { value: 100, configurable: true });
+    fireEvent.scroll(window);
+    expect(header).toHaveAttribute("data-condensed", "false");
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    await user.click(screen.getByRole("button", { name: "显示" }));
+    const late = screen.getByTestId("late");
+    late.scrollTop = 100;
+    fireEvent.scroll(late);
+    expect(header).toHaveAttribute("data-condensed", "true");
+  });
+});

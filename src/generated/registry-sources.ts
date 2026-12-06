@@ -5133,7 +5133,7 @@ export const REGISTRY_SOURCES: Record<string, GeneratedRegistrySource> = {
       "input"
     ],
     "tier": "pro",
-    "previewSnippet": "\"use client\";\nexport interface FaqItem {\n  id: string;\n  question: string;\n  answer: React.ReactNode;\n  /** 对应 `categories` 里的 id */\n  category: string;\n}\nexport interface FaqCategory {\n  id: string;\n  label: string;\n}",
+    "previewSnippet": "export interface FaqItem {\n  id: string;\n  question: string;\n  /** 可以是文字，也可以是元素；搜索会读元素里嵌套的文字，组件内部自己渲染出来的文字搜不到 */\n  answer: React.ReactNode;\n  /** 对应 `categories` 里的 id */\n  category: string;\n}\nexport interface FaqCategory {\n  id: string;\n  label: string;\n}",
     "componentCode": "",
     "demoCode": ""
   },

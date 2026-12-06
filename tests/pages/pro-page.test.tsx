@@ -47,14 +47,14 @@ describe("Pro 区块分组", () => {
   });
 
   it("九个分组按落地页顺序排列，每组至少一个", () => {
-    expect(PRO_GROUPS.map((g) => g.id)).toEqual(["hero", "brand", "feature", "trust", "pricing", "dashboard", "account", "ai", "oriental"]);
-    expect(PRO_GROUPS.find((g) => g.id === "brand")?.label).toBe("导航与页脚");
+    expect(PRO_GROUPS.map((g) => g.id)).toEqual(["hero", "navigation", "feature", "trust", "pricing", "dashboard", "account", "ai", "oriental"]);
+    expect(PRO_GROUPS.find((g) => g.id === "navigation")?.label).toBe("导航与页脚");
     expect(PRO_GROUPS.find((g) => g.id === "trust")?.label).toBe("信任与背书");
     for (const g of PRO_GROUPS) expect(g.slugs.length).toBeGreaterThan(0);
     expect(findProGroup("testimonials-wall")).toBe("trust");
     expect(findProGroup("logo-marquee-wall")).toBe("trust");
     expect(findProGroup("changelog-feed")).toBe("feature");
-    expect(findProGroup("site-footer-matrix")).toBe("brand");
+    expect(findProGroup("site-footer-matrix")).toBe("navigation");
     expect(findProGroup("pricing-matrix")).toBe("pricing");
     expect(findProGroup("button")).toBeUndefined();
   });

@@ -101,7 +101,7 @@
               "type": "RefObject<HTMLElement | null>",
               "required": false,
               "source": "own",
-              "description": "监听这个容器的滚动；不传就监听 window"
+              "description": "监听这个容器的滚动；不传就监听 window。"
             },
             {
               "name": "condenseAt",

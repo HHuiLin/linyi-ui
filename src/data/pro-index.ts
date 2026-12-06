@@ -6,7 +6,7 @@
 
 export type ProGroupId =
   | "hero"
-  | "brand"
+  | "navigation"
   | "feature"
   | "trust"
   | "pricing"
@@ -31,7 +31,7 @@ export const PRO_GROUPS: readonly ProGroup[] = [
     hidden: false,
   },
   {
-    id: "brand",
+    id: "navigation",
     label: "导航与页脚",
     slugs: ["navbar-block", "site-footer-matrix"],
     hidden: false,
